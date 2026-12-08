@@ -1,0 +1,80 @@
+---
+title: Retarget a link
+description: Point an existing document link at a different document without changing its URL.
+---
+
+Retargeting changes the document behind a link while keeping the same public URL, access gates, and link settings. Use it when you replace a proposal, deck, or board pack and don't want to resend a new URL.
+
+## Before you start
+
+- Retargeting requires **Business** and higher.
+- Only **document links** and **personal links** can be retargeted. Data room, group, and collect links cannot.
+- The link must be active and not archived.
+- You must have access to the document you want to use.
+- The new document must not be archived, deleted, or an agreement.
+
+## Change the document
+
+<Steps>
+  <Step title="Open the link actions">
+    Open the document's **Overview** links table, or the link detail view, and select **Change document**.
+  </Step>
+  <Step title="Choose the new document">
+    Select a document in the picker. The current document is excluded.
+  </Step>
+  <Step title="Confirm">
+    Select **Change document**. Hvelv shows **Link now points to &lt;name&gt;**.
+  </Step>
+</Steps>
+
+After saving, the link keeps the same URL but opens the new document.
+
+If the link has invitation child links that still point to the previous document, Hvelv moves those child links too. Each recipient keeps their personal URL.
+
+## What stays the same
+
+- The public URL, including the custom domain and slug
+- The link name
+- Access gates: email, password, allow and block lists, expiry, watermark, and agreement
+- Download settings and custom meta tags
+- Tags and link analytics
+
+Past views keep the previous document in their history. New opens show the new document.
+
+## What changes
+
+- The document link count moves from the old document to the new one.
+- A `link.updated` webhook fires with `documentId` in the updated fields.
+
+## Requirements for the new document
+
+| Requirement | Why |
+| --- | --- |
+| Not archived | Archived documents cannot be shared |
+| Not deleted | Deleted documents have no file to serve |
+| Not an agreement | Agreements are used through the agreement flow, not as link content |
+| Accessible to you | Hvelv checks your document access before retargeting |
+| Different from the current document | Re-selecting the same document returns an error |
+
+## Troubleshooting
+
+| Message | Cause | Fix |
+| --- | --- | --- |
+| **Changing the link document requires Business or higher. Upgrade to continue.** | The workspace plan is below Business | Upgrade, or create a new link |
+| **Only document links can change their document** | The link is a data room, group, or collect link | Create a new link instead |
+| **Unarchive the link before changing its document** | The link is archived | Unarchive the link |
+| **Change document** is missing or disabled | The link is inactive or archived | Activate or unarchive the link |
+| **That document is already linked** | You selected the current document | Choose a different document |
+| **That document is archived** | The target document is archived | Restore the document |
+| **That document was deleted** | The target document is deleted | Restore it from trash or choose another document |
+| **Agreements cannot be used as link content** | The target document is an agreement | Choose a regular document |
+| **Document not found or access denied** | The document is missing, or you do not have access | Ask for access or choose another document |
+| **Failed to change link document** | The update failed | Retry; if it persists, check the link and document state |
+
+## Related
+
+- [Link types](/sharing/link-types): Choose between document, personal, data room, group, and collect links.
+- [Create a link](/sharing/create-a-link): Set up a document, data room, group, or collect link and send it.
+- [Link lifecycle](/sharing/link-lifecycle): Activate, deactivate, expire, and archive a link without deleting its history.
+- [Link permissions](/sharing/link-permissions): Choose what one data room link can view and download, and what happens to files added later.
+- [Document detail](/documents/document-detail): Rename a document, add versions, create links, and review its placements, tags, and activity.

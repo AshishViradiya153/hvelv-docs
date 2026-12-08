@@ -1,0 +1,21 @@
+{
+  "title": "Documents",
+  "icon": "FileText",
+  "description": "Upload, organize, and download documents.",
+  "pages": [
+    "listDocuments",
+    "createDocument",
+    "getDocument",
+    "updateDocument",
+    "deleteDocument",
+    "restoreDocument",
+    "createUpload",
+    "downloadDocument",
+    "listDocumentVersions",
+    "addDocumentVersion",
+    "getDocumentVersion",
+    "downloadDocumentVersion",
+    "restoreDocumentVersion",
+    "listDocumentVisits"
+  ]
+}

@@ -1,0 +1,109 @@
+---
+title: Link lifecycle
+description: Activate, deactivate, expire, and archive a link without deleting its history.
+---
+
+Every link has a lifecycle. A link can be active, inactive, expired, or archived. The state decides whether viewers can open it and whether it appears in the active list.
+
+Link actions don't delete links from the links table. Deactivating stops new visits and page loads; archiving removes the link from the active list and blocks its APIs. Both keep the link's settings and history. Deleting the parent room or group does delete its links, with no link-level restore.
+
+## States
+
+| State | Can viewers open it? | Where it appears | Recovery |
+| --- | --- | --- | --- |
+| **Active** | Yes, subject to its gates | Active links list | None needed |
+| **Inactive** | No; **Link inactive** | Active links list with the switch off | Activate the link |
+| **Expired** | No; **This link has expired and is no longer available.** | Active links list with an **Expired** badge | Extend **Expires At** or create a new link |
+| **Archived** | No; **Link archived** | **Archive Links** view | Unarchive the link |
+
+Activating a link does not clear an **Expires At** value that has passed. Update the date in **Expiration** or create a new link.
+
+## Deactivate and activate
+
+Use the switch in the links table, or **Deactivate** / **Activate** in the link actions.
+
+- **Deactivate** stops new page loads, re-authentication, downloads, and index exports immediately. The row stays in the active list with the switch off. Archive the link to remove it from the active list as well.
+- **Activate** turns the link on again with the same URL, settings, and gates.
+- An inactive link disables its row actions until you activate it.
+
+## Expire a link
+
+Set **Expires At** in the link settings under **Expiration**. The link stops working at that exact date and time.
+
+- The link stays in the active list with an **Expired** badge.
+- The link detail header shows **Expired**.
+- Changing the date restores access if the new date is in the future.
+- Expiration is a lifecycle control, not a viewer gate.
+
+## Archive and unarchive
+
+Archive a link when you no longer want it in the active list.
+
+1. Open the link actions and select **Archive**.
+2. The link moves to the **Archive Links** view.
+3. To restore it, open **Archive Links**, select **Unarchive**, or use the row action.
+
+You can archive several links at once from the selection bar. The header switches between **Archive Links** and **Show Active Links**.
+
+Archived links keep their settings, analytics, and invitation history. Unarchiving restores the same URL.
+
+## Remove access without changing other links
+
+| Goal | Use |
+| --- | --- |
+| Stop access but keep the link in the active list | **Deactivate** |
+| Remove the link from the active list | **Archive** |
+| End access at a fixed time | **Expires At** |
+| Remove one recipient's personal link | **Revoke access** in **Invitations** |
+| Remove a data room link's per-file rules | **Reset** in **File permissions** |
+
+## Related states
+
+| State | Effect |
+| --- | --- |
+| **Room archived** | The room's links table is read-only and link cells show **Archived data room**. Viewers see **Link is no longer available.** |
+| **Group archived** | The group page is read-only and group links fail closed until you restore the group. |
+| **Domain archived** | Links on that domain are blocked until you restore it. Check **Settings → Domain** before archiving a domain that active links use. |
+| **Link deleted by room or group deletion** | Deleting a room or group deletes its links. There is no link-level restore. |
+
+## What viewers and the team see
+
+- Copying an inactive link shows **Inactive link**.
+- Copying a link in an archived room shows **Archived data room**.
+- The link detail header shows **Inactive**, **Archived**, and **Expired** badges.
+- A group link also shows the group name in the header.
+- Changing a link's state writes an audit event and a webhook event: `link.activated`, `link.deactivated`, `link.archived`, or `link.unarchived`.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Link actions are disabled | The link is inactive | Activate the link |
+| Viewer cannot open a link after activation | **Expires At** is still in the past | Update the date in **Expiration** |
+| Link is missing from the active list | It was archived | Open **Archive Links** and unarchive it |
+| Unarchive restores the URL but access still fails | The room, group, or custom domain is archived | Restore that parent resource |
+| Link expired earlier than expected | The wrong time zone was used when setting **Expires At** | Set the exact date and time again |
+| A recipient still has access after the link is archived | The recipient uses a personal child link | Revoke access from the **Invitations** tab |
+| Deleting a room removed a link | Room deletion removes its links | Create a new link in another room |
+
+## Examples
+
+### Pause access temporarily
+
+A client asks for a short pause. **Deactivate** the link. New page loads stop, and the same URL can be reactivated later. Archive it only if you want it out of the active list.
+
+### End a deal
+
+Archive the room link when the deal closes. The URL stops working and the link moves to **Archive Links**. Unarchive it if the conversation reopens.
+
+### Set a hard deadline
+
+Use **Expires At** when access must end at a known time. The link stays in the active list with an **Expired** badge. Activating it again does not clear the past date.
+
+## Related
+
+- [Data room links](/data-rooms/links): Create one link per audience, configure access, and maintain each link.
+- [Sessions and access gates](/sharing/sessions-and-gates): How a viewer session starts, how long it lasts, and how link gates combine.
+- [Invitations](/sharing/invitations): Email a link to named recipients and track each invitation.
+- [Link types](/sharing/link-types): Choose between document, personal, data room, group, and collect links.
+- [Create a link](/sharing/create-a-link): Set up a document, data room, group, or collect link and send it.

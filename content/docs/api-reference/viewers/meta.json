@@ -1,0 +1,11 @@
+{
+  "title": "Viewers",
+  "icon": "Eye",
+  "description": "People who viewed shared content.",
+  "pages": [
+    "listViewers",
+    "getViewer",
+    "updateViewer",
+    "deleteViewer"
+  ]
+}

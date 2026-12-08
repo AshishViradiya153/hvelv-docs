@@ -1,0 +1,109 @@
+---
+title: Link index file
+description: Let a data room link export the room index, and generate one for a specific link.
+---
+
+An index file lists a data room's folders and documents in a flat table. A link can expose that list to its viewers and use the link's own URLs in the file.
+
+Enable the viewer export here. For columns, formats, and the full comparison of team and viewer files, see [Room index file](/data-rooms/index-file).
+
+## Before you start
+
+- The link must point to a data room. Document and collect links do not have an index.
+- **Index file download** requires **Business+**.
+- The link must not be archived or expired.
+- The viewer export also requires **Allow Download** and at least one downloadable item, an active room, an active custom domain, and an active group when the link uses one.
+- A viewer needs an active session from an active link. Deactivating or archiving the link blocks new exports and page loads immediately. An export that is already streaming may finish.
+
+## Enable the viewer index
+
+<Steps>
+  <Step title="Open the link settings">
+    Create a data room link, or open an existing link and select **Edit**.
+  </Step>
+  <Step title="Turn on Index file download">
+    In the link form, turn on **Index file download**.
+  </Step>
+  <Step title="Save the link">
+    Select **Create link** or **Update link**.
+  </Step>
+</Steps>
+
+After saving, the viewer toolbar shows **Index** with **Excel**, **CSV**, and **JSON**.
+
+The viewer export requires the link-level **Allow Download** toggle and at least one downloadable item. If either is missing, the viewer sees **Downloads are not allowed for this document.** when they select a format.
+
+The index contains only items the viewer can view. An individual item does not need its own download permission; download permission for rows does not add or remove them.
+
+## What the viewer gets
+
+- A root row for the data room, then the folders and documents the viewer can view.
+- The viewer's link URL in each **Online Link** value, using the link's custom domain and slug when set.
+- The columns in the order defined by the index schema. Viewer exports use all columns.
+- No ZIP and no file contents. The index is a list, not a download of the room.
+
+Hvelv filters the viewer export by view permission and ancestor visibility. If a folder is hidden, its children are excluded even when a child has its own view row.
+
+<Callout type="note" title="Group rows and the viewer index">
+  The viewer index reflects the link's resolved permissions. For group links that combine group and link rows, review the generated index before sharing so the recipient sees exactly the intended files.
+</Callout>
+
+## Generate an index for a link
+
+Team members can generate an index from the link actions.
+
+<Steps>
+  <Step title="Open the link actions">
+    Open **Links & Permissions** and select **Generate index** on the link.
+  </Step>
+  <Step title="Choose columns">
+    Select **Default**, **All columns**, or **Custom**.
+  </Step>
+  <Step title="Choose a format">
+    Select **Excel**, **CSV**, or **JSON**.
+  </Step>
+  <Step title="Generate">
+    Select **Generate**. Hvelv downloads the file.
+  </Step>
+</Steps>
+
+The generated file uses the selected link's URLs. It is still a team file: it includes all active room content, not only the content that link can view. Do not forward it to viewers.
+
+## Team index and viewer index
+
+| | Team index | Viewer index |
+| --- | --- | --- |
+| Who creates it | A team member with room access | A viewer from the link |
+| Where | **Generate index** in the link actions | **Index** in the viewer toolbar |
+| Content | All active room content | Only content the viewer can view |
+| Columns | Default, all, or custom | All columns |
+| Formats | Excel, CSV, JSON | Excel, CSV, JSON |
+| URLs | The selected link | The viewer's link |
+| Use | Internal manifest | A viewer-facing manifest |
+
+## Link states and errors
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Index** is missing for the viewer | **Index file download** is off, the plan is below **Business+**, or the viewer is in preview | Enable the setting and confirm the plan |
+| **Index file download is disabled for this link** | The link setting is off | Enable it and save the link |
+| **View session has expired** | The view is too old | Reload the link and pass the gates again |
+| **Link has expired** | **Expires At** passed | Extend the date or create a new link |
+| **Link is archived** | The link is archived | Unarchive the link |
+| **Link is no longer available** | The room or custom domain is archived | Restore the room or domain |
+| **Unauthorized** | The preview or asset token is stale | Reload the link |
+| **Downloads are not allowed for this document.** | **Allow Download** is off, or the room has no downloadable item | Enable **Allow Download** and confirm at least one item can be downloaded |
+| An export finishes after the link is deactivated | The export started before the link changed state | No action needed; new downloads and exports are blocked |
+| Viewer paths are simplified | The viewer index prioritizes accessible items | Use the team index when full paths matter |
+
+## Audit
+
+Hvelv records index downloads in the room audit record with the actor and format. Team generation also records the selected columns; viewer generation records the view session instead. Hvelv attributes a viewer download to the viewer when known, otherwise to an anonymous viewer.
+
+## Related
+
+- [Room index file](/data-rooms/index-file): Generate a flat list of a room's folders and documents as Excel, CSV, or JSON.
+- [Data room links](/data-rooms/links): Create one link per audience, configure access, and maintain each link.
+- [Sessions and access gates](/sharing/sessions-and-gates): How a viewer session starts, how long it lasts, and how link gates combine.
+- [Create a link](/sharing/create-a-link): Set up a document, data room, group, or collect link and send it.
+- [Viewer experience](/sharing/viewer-experience): What recipients see from the first gate to content, downloads, uploads, and tasks.

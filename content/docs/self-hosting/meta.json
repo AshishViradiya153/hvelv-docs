@@ -1,0 +1,19 @@
+{
+  "title": "Self-hosting",
+  "icon": "Server",
+  "description": "Deploy and operate your own Hvelv instance.",
+  "pages": [
+    "index",
+    "licensing",
+    "deployment",
+    "configuration",
+    "storage",
+    "email",
+    "authentication",
+    "background-jobs",
+    "upgrades",
+    "backups",
+    "monitoring",
+    "troubleshooting"
+  ]
+}

@@ -1,0 +1,119 @@
+---
+title: Add a link as a document
+description: Share an external web link as a document in All Documents or a data room, and see who opens it.
+---
+
+Add a link as a document when the content you want to share already lives on a public web page. Hvelv stores the URL as a document. The document sits alongside your files in **All Documents** or a data room, uses the same links and gates, and records each time a viewer opens it. The document is click-only: viewers see a link page, not a file preview.
+
+## Link document or document link
+
+This is different from a [document link](/sharing/link-types). A document link is the access grant that opens content in Hvelv. A link document is the content itself: an external URL that opens outside Hvelv.
+
+## Before you start
+
+- You need permission to add documents to the workspace or data room.
+- The target must be a public `http` or `https` page. Hvelv does not fetch, copy, or host the page.
+- The page loads in the viewer's browser, so the viewer needs access to the public URL.
+
+## Add a link document
+
+<Steps>
+  <Step title="Open the upload menu">
+    In **All Documents**, a folder, or a data room, open the **Upload** split button.
+  </Step>
+  <Step title="Select Add Link">
+    Select **Add Link**, or press `L`. The **Add Link** dialog opens.
+  </Step>
+  <Step title="Enter the URL">
+    Paste the public web address into **Link URL**. Hvelv validates the address before you can save it.
+  </Step>
+  <Step title="Name the document">
+    Enter a **Name** to help your team find the document. This is optional; Hvelv uses the URL's domain when you leave it blank.
+  </Step>
+  <Step title="Save">
+    Select **Save**. Hvelv adds the link document to the current location and confirms with **"Name" has been added to your documents**.
+  </Step>
+</Steps>
+
+You can then share it like any other document. Select **Create link** to choose an audience, add gates, and copy the URL. See [Create a link](/sharing/create-a-link).
+
+When you add a link document inside a data room, the room may ask which links should see the new file. If you skip that step, you can set the link's file permissions later.
+
+## Validation rules
+
+Hvelv validates the address when you save it and again when a viewer opens the link. Only valid public web addresses are accepted.
+
+| Rule | Detail |
+| --- | --- |
+| Scheme | `http` and `https` only |
+| Hostname | Must contain a dot, such as `example.com` |
+| Length | Up to 2,048 characters |
+| Credentials | URLs with an embedded username or password are rejected |
+| Max name length | 255 characters |
+
+The dialog shows **Only public http(s) links are supported. Viewers see a link page and are tracked when they open it.** An invalid address shows **Invalid link URL** with the reason.
+
+A rejected address includes `javascript:` and `data:` URLs, bare hostnames, and addresses that contain credentials.
+
+## What viewers see
+
+A document link to a link document opens a dedicated link page. It shows the document name, who shared it, and the destination address. There is no file preview.
+
+The page has one action: **Open link**, with the note **Opens in a new tab**. The destination is deliberately not copyable, so every open goes through the tracked action. Selecting **Open link** records a link click and opens the external site in a new tab with `noopener` and `noreferrer`.
+
+Before the page loads, the viewer passes any gates you set on the link, such as email, a password, or an agreement. Gates, expiry, and link state work the same as for other documents. The page also warns that the destination is an external website and asks the viewer to check the address before entering personal information.
+
+## Activity and analytics
+
+Opening the link is the engagement event for a link document. Each click on **Open link** is recorded, and Hvelv reports a **Link activity** panel with two metrics:
+
+| Metric | Meaning |
+| --- | --- |
+| **Link clicks** | External link opens in the selected time period |
+| **Unique visitors** | Distinct visitors who opened the link in the selected time period |
+
+The link's Visits table lists each visit with its **Viewer** and **Viewed At** time. Expand a visit to see the timed **Link opened** event.
+
+Link documents do not produce a duration chart, completion figure, or page-level charts. Time on page, completion, and page charts are not measured because the content loads outside Hvelv. See [Document analytics](/analytics/document-analytics).
+
+## Versions
+
+A link document can have more than one version. Select **Add Version** on the document to open the **Add Link Version** dialog, then enter the new URL. The newest version becomes **Primary**, and viewers who open the document see the current destination.
+
+Earlier versions and their activity remain in **Versions**. See [Versions](/documents/versions).
+
+## Downloads and protection
+
+Link documents have no file to download, so the link-level **Allow Download** control is hidden. Watermarking and screen fencing are also unavailable for link documents, because there is no Hvelv-hosted page to apply them to.
+
+If you need to protect the destination itself, use the destination site's own access controls. A link document controls who can reach the link page and see the tracked open, not who can access the external site.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Invalid link URL** on save | The address is not a valid public `http` or `https` URL, is too long, or contains credentials | Use a public `https` address under 2,048 characters with no username or password |
+| **This link can't be opened.** for a viewer | The stored address no longer passes validation | Add a new version with a valid URL |
+| The external page does not load | The page is no longer public, or the viewer's network cannot reach it | Check the address in a browser, then update the document with a new version |
+| No duration or completion data | Link documents track opens only | Read **Link clicks** and **Unique visitors** in the activity panel |
+| No **Download** action | Link documents have no file to download | Expected; share the destination directly when a download is required |
+| The destination address cannot be copied | The viewer page keeps opens on the tracked action | Preview the link; the link page shows the destination address |
+
+## Examples
+
+### Share a public proposal page
+
+Add a link to a public proposal site as a link document, then create a link for one recipient. The viewer sees the proposal title and **Open link**. Your team sees who opened it and when, without hosting a copy of the page.
+
+### Point existing links at a new destination
+
+Add a new version to the link document with the updated URL. Every link to that document continues to work and serves the new destination. To change which document a link opens, use [Retarget a link](/sharing/retarget-a-link) instead.
+
+## Related
+
+- [Link types](/sharing/link-types): Tell a document link, data room link, and collect link apart.
+- [Create a link](/sharing/create-a-link): Choose an audience, set gates, and share a document.
+- [Viewer experience](/sharing/viewer-experience): What recipients see from the first gate to content.
+- [Versions](/documents/versions): Replace a link document's destination while keeping its history.
+- [Document analytics](/analytics/document-analytics): Engagement metrics by document and version.
+- [Choose a file format](/documents/file-types): Pick an uploaded format that previews, converts, or downloads as expected.

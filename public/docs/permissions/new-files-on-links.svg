@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420" role="img" aria-labelledby="title desc">
+  <title id="title">New files on links settings placeholder</title>
+  <desc id="desc">Placeholder for the Settings, New files on links page with three policy options.</desc>
+  <rect width="720" height="420" fill="#f4f4f5" />
+  <g>
+    <rect x="40" y="32" width="640" height="356" rx="16" fill="#ffffff" stroke="#e4e4e7" />
+    <text x="64" y="66" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="600" fill="#18181b">New files on links</text>
+    <text x="64" y="88" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#71717a">Your default applies to dataroom links that already use per-folder or per-file permissions.</text>
+
+    <rect x="64" y="108" width="592" height="70" rx="10" fill="#fafafa" stroke="#e4e4e7" />
+    <circle cx="84" cy="130" r="7" fill="#18181b" />
+    <text x="102" y="132" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="#18181b">Don't include them</text>
+    <text x="102" y="152" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#71717a">New files stay hidden on the link until you set permissions for them.</text>
+
+    <rect x="64" y="188" width="592" height="70" rx="10" fill="#fafafa" stroke="#18181b" />
+    <circle cx="84" cy="210" r="7" fill="#18181b" />
+    <text x="102" y="212" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="#18181b">Include automatically (recommended)</text>
+    <text x="102" y="232" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#71717a">New files inherit view and download from their parent folder.</text>
+
+    <rect x="64" y="268" width="592" height="70" rx="10" fill="#fafafa" stroke="#e4e4e7" />
+    <circle cx="84" cy="290" r="7" fill="#e4e4e7" stroke="#a1a1aa" />
+    <text x="102" y="292" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="#18181b">Let me approve each file</text>
+    <text x="102" y="312" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#71717a">After upload, choose view and download per link.</text>
+  </g>
+  <g opacity="0.55">
+    <rect x="252" y="378" width="216" height="24" rx="12" fill="#e4e4e7" />
+    <text x="360" y="394" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="600" letter-spacing="1.2" fill="#71717a" text-anchor="middle">SCREENSHOT PLACEHOLDER</text>
+  </g>
+</svg>

@@ -1,0 +1,104 @@
+---
+title: Danger zone
+description: Transfer workspace ownership or permanently delete a workspace or account.
+---
+
+The **Danger Zone** contains irreversible actions. Workspace deletion lives in **Settings → General**, account deletion in **Account → Profile**, and ownership transfer under **Settings → Members**.
+
+Only the workspace owner can delete a workspace or transfer ownership. Only the account holder can delete their account.
+
+## Workspace deletion
+
+Open **Settings → General → Danger Zone**.
+
+1. Select **Delete Organization**.
+2. Review the deletion requirements.
+3. Enter the confirmation phrase.
+4. Confirm the deletion.
+
+The action permanently removes:
+
+- Every document in the workspace, including library documents, room placements, and documents placed in other rooms.
+- Every document version and stored file, including agreement archives.
+- Every link assigned to the workspace; shared URLs stop working.
+- Groups, memberships, and group permissions.
+- Q&A, tasks, and board data.
+- Database view rows and workspace settings.
+- Workspace domains.
+
+Analytics and audit history is managed in separate stores and erased through a support request. See [Privacy and retention](/security/privacy-and-retention).
+
+Deletion runs as a background task and completes after you confirm. Deleting the workspace also cancels its subscription immediately; do not cancel the plan separately.
+
+## Transfer ownership
+
+Only the current owner can transfer ownership. Open **Settings → Members**, choose the new owner, and confirm **Transfer ownership**. The previous owner becomes an admin. See [Transfer ownership](/workspace/members-and-roles#transfer-ownership) for the full procedure.
+
+Transferring ownership is required before the current owner can delete their account while owning a workspace.
+
+## Account deletion
+
+Open **Account → Profile → Danger Zone**.
+
+1. Select **Delete Account**.
+2. Review the deletion requirements.
+3. Enter the confirmation phrase.
+4. Confirm the deletion.
+
+Account deletion removes your personal data, including profile, sessions, passkeys, and preferences. You must delete or transfer ownership of every workspace you own first.
+
+If you own a workspace, Hvelv blocks account deletion and asks you to transfer ownership or delete the workspace. See [Members and roles](/workspace/members-and-roles) and [Organizations](/workspace/organizations).
+
+## Confirmation phrases
+
+The delete dialog asks for a confirmation phrase:
+
+| Target | Phrase |
+| --- | --- |
+| **Workspace** | `confirm delete organization` |
+| **Account** | `confirm delete account` |
+
+The confirmation is case-insensitive. It prevents an accidental click from deleting a workspace or account.
+
+## Before you delete
+
+Export the data you want to keep before you confirm. Deletion removes the workspace database and managed storage as a background task. Analytics and audit history live in separate stores and are erased through a support request.
+
+| Check | Why |
+| --- | --- |
+| Export documents, versions, and room or link indexes | Documents, versions, and links are removed with the workspace |
+| Export analytics and request audit erasure from support | These stores are managed separately from the workspace database |
+| Confirm no active audience still needs the links | Shared URLs stop working after deletion |
+| Handle connected storage and custom domains you want to keep | Workspace settings are removed |
+| Confirm the plan will be cancelled by deletion | Do not cancel it separately |
+
+See [Privacy and retention](/security/privacy-and-retention) for the erasure request workflow.
+
+## Example: retire a client workspace
+
+1. Export the room index, analytics, and audit data.
+2. Notify the client that the links will stop working.
+3. Confirm the plan will be cancelled by deletion; do not cancel it separately.
+4. Export any library documents you need to keep outside Hvelv.
+5. Open **Settings → General → Danger Zone**.
+6. Delete the workspace with the confirmation phrase.
+7. Request analytics and audit erasure from support if required.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Delete Organization** is missing | You are not the owner | Ask the owner to transfer ownership or delete |
+| The action says **Review requirements** | A deletion requirement is unmet, such as owning a workspace | Review the listed gates, transfer ownership, or delete the workspace |
+| The confirmation fails | The phrase does not match | Enter the phrase shown in the dialog; casing does not matter |
+| Links still open after deletion | The workspace deletion did not complete | Refresh and confirm the workspace is gone |
+| Analytics still appear after deletion | Analytics and audit stores are separate | Include them in a support erasure request |
+| Billing continues after deletion | Deletion is still running or the subscription cancellation did not complete | Check **Billing and invoice**; if it persists, contact support |
+
+## Related
+
+- [Workspace overview](/workspace): The workspace settings map.
+- [General settings](/workspace/general-settings): Where workspace deletion lives.
+- [Members and roles](/workspace/members-and-roles): Transfer ownership.
+- [Billing and plans](/workspace/billing-and-plans): Understand plan and billing behavior around deletion.
+- [Privacy and retention](/security/privacy-and-retention): Analytics and audit erasure.

@@ -1,0 +1,19 @@
+{
+  "title": "Webhook endpoints",
+  "icon": "Webhook",
+  "description": "Manage webhook endpoints, deliveries, and signing secrets through the API.",
+  "pages": [
+    "listWebhooks",
+    "createWebhook",
+    "listWebhookEvents",
+    "getWebhook",
+    "updateWebhook",
+    "deleteWebhook",
+    "rotateWebhookSecret",
+    "listWebhookDeliveries",
+    "clearWebhookDeliveries",
+    "getWebhookDelivery",
+    "retryDelivery",
+    "sendTestEvent"
+  ]
+}

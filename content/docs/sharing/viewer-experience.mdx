@@ -1,0 +1,131 @@
+---
+title: Viewer experience
+description: What recipients see from the first gate to content, downloads, uploads, and tasks.
+---
+
+Viewers don't need a Hvelv account. They open the link, pass the gates the sender enabled, then see only the content the link allows. The viewer never sees the workspace, the links table, analytics, or settings.
+
+## Pass the gates first
+
+A link can ask for several things before content loads:
+
+| Gate | What the viewer does |
+| --- | --- |
+| **Email Protection** | Enters an email address |
+| **Email Authentication** | Enters the one-time password sent to that email |
+| **Password Protection** | Enters the password from the sender |
+| **Require Agreement** | Opens and accepts the agreement |
+| **Allow & Block Lists** | Nothing extra; Hvelv checks the email against the lists |
+
+If a gate fails, the viewer stays outside the content. The gate screen shows the workspace name and the fields the viewer must complete. The name field appears only when an agreement is attached. See [Sessions and access gates](/sharing/sessions-and-gates) for session timing and errors.
+
+## Idle auto-pause
+
+After 60 seconds of inactivity, a poster covers the content and view-time accounting stops. Media playback counts as activity, so watching a video keeps the session active. Dismiss the poster with `Esc`, a click, or any mouse or key activity; view-time accounting resumes.
+
+## Viewer localization
+
+Viewers can choose from 27 locales. A language switcher appears on the gate screen and in the viewer header, so recipients can switch languages before or after they enter. Arabic and Hebrew render right to left.
+
+## Document links
+
+A document link opens the document directly. It doesn't show the room tab set.
+
+What the viewer gets depends on the file type:
+
+- PDF, Word, and slides open in the page viewer.
+- Spreadsheets and CSV files open in their grid viewer.
+- Images, video, and audio open in their media viewer.
+- Notion pages open in the Notion viewer.
+- Link documents open a link page with an **Open link** action; the destination opens on the external site.
+- Download-only and unsupported files open a download prompt.
+
+See [Viewer media types](/sharing/viewer-media-types) for controls and limits by format.
+
+Depending on the link, the viewer can also see:
+
+- **Download** when the link allows it.
+- In-document text search when **In-document text search** is on.
+- A watermark, screenshot deterrence, or screen fencing.
+- Custom fields before the document.
+- An agreement before the document.
+
+## Data room links
+
+A data room link opens **Content**, plus the tabs the link enables.
+
+| Tab or action | When it appears |
+| --- | --- |
+| **Content** | Always, with the folders and files the viewer can view |
+| **Uploads** | **Viewer uploads** is on for a data room link |
+| **Tasks** | The room has connected task board sections and **Tasks** is on |
+| **Downloads** | An export exists or the viewer starts one |
+| **Q&A** | The room has Q&A enabled or published questions |
+| **Index** | **Index file download** is on, in the content toolbar |
+
+### Find content
+
+The viewer works in **Content**. Folders and files follow the link's view permissions; hidden items do not appear.
+
+- **Search folders and documents…** filters by name.
+- **No matches** and **No folders or documents match your search.** appear when a search returns nothing.
+- The folder tree and the file list show the same permitted content.
+- A folder shows only the items the viewer can view.
+
+### Download content
+
+- A **Download** action appears on an item only when the viewer can download it.
+- **Download zip** exports the room's permitted files. For a smaller export, use **Download** on one file or **Download folder** on a folder.
+- **Download index** exports the room list as Excel, CSV, or JSON when the link enables it and allows download. See [Link index file](/sharing/index-file).
+- Exports appear in **Downloads** and expire after 3 days.
+
+See [Downloads](/data-rooms/downloads) and [Link index file](/sharing/index-file).
+
+### Upload content
+
+On a data room link with **Viewer uploads**, the **Uploads** tab lets the viewer send files into the room. A collect link uses the standalone **Your uploads** page instead of the room tabs.
+
+The upload area shows the remaining file count and size. Each viewer can submit up to 500 files and 5 GiB per link. If **Folder uploads** is on, the viewer can send a folder tree. See [Quotas and sessions](/collect-documents/quotas-and-sessions).
+
+When **Manage submissions** is on, the viewer can replace, version, or delete files they submitted. Replace and version are mutually exclusive for the same file. Those actions require email verification.
+
+### Work with tasks
+
+The **Tasks** tab lists task items and required uploads.
+
+- A required upload shows **Upload** until the viewer submits a file.
+- The status can be **Pending review**, **Approved**, **Rejected**, or **Replaced**.
+- A rejected task shows the reason and lets the viewer upload again.
+- A past-due task closes its actions.
+
+Task availability depends on the board sections connected to the link.
+
+### Ask a question
+
+The **Q&A** action appears in the room header when the room has Q&A enabled or published questions. The viewer can ask a question, or read published answers. A preview can read published Q&A but cannot ask.
+
+## Custom fields and agreements
+
+If the link collects custom fields, the viewer answers the questions before the document content. If the link requires an agreement, the viewer accepts it before content loads. Both are part of the visit, not separate tabs.
+
+## If the link stops working
+
+| What the viewer sees | Meaning | What to do |
+| --- | --- | --- |
+| **Link inactive** | The sender deactivated the link | Ask the sender to activate it |
+| **Link archived** | The link was archived | Ask the sender for a new link |
+| **This link has expired and is no longer available.** | **Expires At** passed | Ask the sender to extend it or create a new link |
+| **Link is no longer available.** | The room, group, or custom domain is archived | Ask the sender to restore it |
+| **View session not found. Please refresh the page.** | The viewer session expired or is missing | Reload the link |
+| **You don't have permission to access this content.** | An allow or block list rejected the email | Ask the sender to update the list |
+| **Downloads are not allowed for this document.** | Download is off for that item or link | Ask the sender to enable it |
+| **Document is not in this dataroom** | The document moved or was removed | Ask the sender for an updated link |
+
+## Related
+
+- [Viewer media types](/sharing/viewer-media-types): How Hvelv renders each file type in the viewer and which controls apply.
+- [Sessions and access gates](/sharing/sessions-and-gates): How a viewer session starts, how long it lasts, and how link gates combine.
+- [Link access and security](/sharing/access-control): Control who can open a link with email, one-time codes, passwords, lists, expiry, watermark, and agreements.
+- [Link permissions](/sharing/link-permissions): Choose what one data room link can view and download, and what happens to files added later.
+- [Downloads](/data-rooms/downloads): Run and monitor ZIP export jobs for folders and data rooms.
+- [Link index file](/sharing/index-file): Let a data room link export the room index, and generate one for a specific link.

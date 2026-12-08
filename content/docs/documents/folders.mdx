@@ -1,0 +1,134 @@
+---
+title: Folders and structure
+description: Organize documents with folders, nest them, and move content between places.
+---
+
+Folders group documents by project, client, deal, or any structure your team uses. They exist in **All Documents** and inside data rooms.
+
+## Folders in All Documents
+
+All Documents folders hold files and other folders. They do not carry viewer permissions; access is controlled by the links that point at the documents.
+
+<Steps>
+  <Step title="Create a folder">
+    Open the folder actions menu and select **Create Folder**, or use the create action in the toolbar.
+  </Step>
+  <Step title="Name the folder">
+    Enter **Folder Name** and select **Create Folder**. Hvelv shows **Folder created successfully** with an **Open folder** action.
+  </Step>
+  <Step title="Add documents">
+    Upload into the folder, drag documents into it, or use **Move to folder** from the row actions menu.
+  </Step>
+</Steps>
+
+Folder rows show the number of **Folders** and **Documents** inside them, including nested content.
+
+The create dialog also offers a **Multiple** tab for adding several folder names in one pass, alongside the AI and import workflows below.
+
+## Create folders with AI
+
+In a data room, open the folder create dialog and select the **AI** tab. The dialog title becomes **Create Folders with AI**. You need access to the room and permission to create folders there; this tab is available only in data rooms, not in **All Documents**.
+
+<Steps>
+  <Step title="Describe the structure">
+    Enter a description in **Describe your folder structure**, such as `Series E fundraising dataroom for a SaaS company`. Select **Generate structure**, or press `⌘+Enter`.
+  </Step>
+  <Step title="Watch the thinking phase">
+    Hvelv shows **Thinking about your folder structure…**, then streams the thinking text as it builds the tree. You can stop generation and use **Start over** to reset the description.
+  </Step>
+  <Step title="Review the preview">
+    The streamed preview shows the folder count and nesting depth. Edit folder names in the preview, or select **Retry** when generation fails.
+  </Step>
+  <Step title="Create the folders">
+    Select the create action labelled with the folder count, such as **Create 5 folders**. Hvelv creates the tree in the current data room and refreshes the folder list.
+  </Step>
+</Steps>
+
+AI generation is limited to 60 folders, 2 levels of nesting, and 100 characters per path. The review step checks these limits before creation.
+
+## Import a structure from CSV or Excel
+
+Open the folder create dialog and select the **Import** tab. The dialog title becomes **Import Folder Structure**. The tab is available in **All Documents** and in data rooms, and requires permission to create folders in the current location.
+
+<Steps>
+  <Step title="Download the template">
+    Select **Download template** to get `folder-structure-template.xlsx`, which contains a **Folder Structure** sheet.
+  </Step>
+  <Step title="Fill in the folder index">
+    Use the **Index** and **Folder Name** columns. The template uses `1`, `1.1`, and `1.1.1` to show nesting. The importer also accepts a `Path` column or a data room index export.
+  </Step>
+  <Step title="Upload the spreadsheet">
+    Drop the `.xlsx`, `.xls`, or `.csv` file into the upload area, or click to choose it. Hvelv parses the file and shows a preview.
+  </Step>
+  <Step title="Create the folders">
+    Review the folder count and depth, then select the labelled create action, such as **Create 5 folders**. Hvelv creates the tree in the current location.
+  </Step>
+</Steps>
+
+Imports are limited to 5 MB, 500 folders, 10 levels of nesting, and 400 characters per path. Rows missing an index or a folder name are reported before creation; the dialog shows the first 8 issues and a count of any remaining ones.
+
+## Nest folders
+
+Folders can be nested up to 64 levels deep. The create method sets its own limits:
+
+| Method | Folders | Levels |
+| --- | --- | --- |
+| Import from CSV or Excel | 500 | 10 |
+| Drag a folder tree from your device | 1,000 | 20 |
+| **Create Folders with AI** | 60 | 2 |
+
+CSV or Excel imports are limited to a 5 MB file. The folder count available to you also depends on your plan:
+
+| Plan | Folders |
+| --- | --- |
+| **Personal** | 50 |
+| **Pro** and above | Unlimited |
+
+Uploading an entire folder tree from your device requires **Pro** or above.
+
+## Move and rename
+
+- **Move to folder** moves a document or folder without changing its versions, tags, or links within **All Documents**.
+- Drag rows between folders where drag and drop is available.
+- **Rename** changes the name shown in Hvelv and the name used in downloads.
+- Reorder rows only in a data room, and only when the list uses its default order with no filters or tag filters.
+
+Moving a document within All Documents does not break its links. A data room link includes the document only while the document stays in that room. Moving content into or between rooms creates a new placement and can change placement-level tags; see [Bring content into a room](/data-rooms/bring-content-into-a-room).
+
+## Download a folder
+
+Select **Download** on a folder to export it as a ZIP. Hvelv includes the downloadable documents inside, keeps the folder structure, and creates the archive in the background. The export appears in **Downloads** and expires after 3 days.
+
+An empty folder returns **This folder has no downloadable items.**
+
+## Create a data room from a folder
+
+Select exactly one folder, then choose **Create dataroom from folder**. Hvelv creates a room and adds the folder and its contents. This is useful when a library folder already matches the structure you want to share. Creating a data room requires **Business** or higher.
+
+## Folders and sections inside data rooms
+
+Data rooms add structure on top of folders:
+
+- **Sections** group content into top-level parts of the index, such as Corporate, Financials, and Legal.
+- **Folders** sit inside sections and can be nested.
+- **Index numbers** show the order viewers see.
+
+Use **Add section** or press `E` to create a section, then add folders and documents inside it. Drag to reorder rows. Their order is the room order viewers see.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Cannot create a nested folder | Plan does not include nested folders, or the 64-level depth cap was reached | Create a top-level folder, upgrade, or shorten the tree |
+| **Duplicate folder names found. Please remove duplicates before creating folders.** | The batch or CSV contains the same folder name twice | Rename or remove the duplicate rows |
+| Folder download is empty | The folder has no downloadable documents | Check that files exist and can be downloaded |
+| Moved document disappeared from a link | The link points at a data room the document is no longer in | Add the document back to that room, or send a link from its current room |
+| Cannot move a folder into a data room | The action is not available in that context | Select the folder and use **Add to dataroom** or **Move to dataroom**, or create a room from the folder |
+| Folder order keeps changing | The list is sorted by a column | Clear the sort or use the index column in a data room |
+
+## Related
+
+- [Documents overview](/documents): Use All Documents as the workspace library for uploads, versions, permissions, and sharing.
+- [Upload documents](/documents/upload): Add files to All Documents or a data room, retry failures, and control room-only placement.
+- [Bulk actions](/documents/bulk-actions): Move, tag, trash, and transfer many documents and folders at once.
+- [Data room links](/data-rooms/links): Create one link per audience, configure access, and maintain each link.

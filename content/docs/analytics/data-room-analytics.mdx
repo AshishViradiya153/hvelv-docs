@@ -1,0 +1,175 @@
+---
+title: "Data room analytics"
+description: "Most visited documents, recent visits, and group scope for one data room."
+---
+
+Data room analytics shows which documents carry the room and which viewers visited recently. Open the room and select **Analytics**. Two tabs share one date filter: **Most Visited Documents** shows what got opened. **Recent Visits** shows who opened it.
+
+## Before you start
+
+| Requirement | Detail |
+| --- | --- |
+| **Plan** | Room analytics is included with room access. You need the room and membership with room access. |
+| **Access** | Any member with room access can view and export room analytics. Viewers (link recipients) never see this workspace. |
+| **Date filter** | Both tabs share one time range. Select a preset range or a custom range at the top of the page. |
+
+## How room analytics works
+
+One room visit is one **view session**. A viewer who reloads the room still counts as one visit. Each session rolls up to the viewers and documents inside it.
+
+| Term | Meaning |
+| --- | --- |
+| **Visit** | One viewer session in the room. Reloading the room does not create a new visit. |
+| **Total visits** | All sessions in the selected period. |
+| **Unique viewers** | Distinct identified viewers in the period. |
+| **Documents visited** | Sum of distinct documents opened per session. Opening the same document twice in one session counts once. |
+| **Downloads** | Total downloads across all visits. |
+| **Files uploaded** | Total files viewers uploaded through the room. |
+
+A visit is created after the viewer passes that link's gates. Viewers who fail email, password, allow-list, or agreement gates are not counted. Anonymous visits appear as **Anonymous viewer**; enable Email Protection or use per-recipient links when you need one identity per person. **Avg Time** is measured dwell time per view, not time the tab was open. Recent Visits sessions include room opens and file-request link opens.
+
+## Most Visited Documents
+
+The **Most Visited Documents** tab ranks documents by views in the selected period. Use it to find which asset carries a room. Documents with downloads and no views can appear with 0 views; those rows report the download without a version chart.
+
+### Top metrics
+
+Four cards summarize the tab. Tooltips define each one.
+
+| Card | Meaning |
+| --- | --- |
+| **Document Views** | Total document-view events in the room. Opening the same document twice counts twice. |
+| **Unique Viewers** | Distinct viewers in the room overview, which can include viewers who opened the room but not a document. |
+| **Documents Downloaded (All)** | Total downloads across all documents. |
+| **Total Time Spent** | Total measured viewing time across all visits. |
+
+### Columns
+
+| Column | What it shows | Sort |
+| --- | --- | --- |
+| **Document** | Document name with type icon. Select it to open the document detail. | Name |
+| **Views** | Total views. | Views |
+| **Visitors** | Distinct viewers per document. | Visitors |
+| **Downloads** | Download count. | Downloads |
+| **Avg Time** | Average time spent per view. | Avg time |
+| **Last Viewed** | Timestamp of the most recent document-view event for the document in the selected period. | Last viewed |
+
+Default sort is **Views**, descending. Expand a row with at least one view to see the primary version's average page duration chart, or its playback dropoff chart for audio or video.
+
+A 0-view download row reports the download without a version chart. If the document has no versions, the panel shows **No document versions available**. Row totals aggregate all versions in the selected period.
+
+Row **Views** count document-view events, while **Avg Time** divides dwell by distinct view sessions, so `Avg Time × Views` need not equal total time.
+
+#### How table rows and cards measure different scopes
+
+The cards are room-level aggregates. The **Most Visited Documents** rows list active documents; trashed or deleted documents leave the rows while card totals preserve the period totals. Summing row **Visitors** can exceed the **Unique Viewers** card because the card deduplicates viewers across the room while rows count viewers per document.
+
+Two more effects can change the comparison:
+
+- Most Visited ranks every active document in the selected period and returns up to 5,000 rows in an export. Narrow the date range or use a group scope to focus the result.
+- If a panel cannot load, Hvelv shows a panel-specific message such as **Documents could not be loaded.** or **Visits could not be loaded.** Retry the action or narrow the date range.
+
+### Filter and export
+
+| Action | Detail |
+| --- | --- |
+| **Filter by document name** | Type to search the **Document** column. |
+| **Export** | Select `Export` to open the export dialog. |
+
+The export dialog offers:
+
+- **Date range**: Today, Current month, Last 7 days, Last 14 days, Last 30 days, Last 4 weeks, Last month, All, Custom.
+- **Columns**: Default, All columns, Custom.
+- **Format**: Excel (.xlsx), CSV, JSON.
+
+The dialog shows the range, time zone, **Up to 5000 rows**, and the applied filter note. It shows a matching row count when the count is known. A truncation notice appears in the downloaded file when the result exceeds 5,000 rows. See [Exports](/analytics/exports).
+
+**Most Visited Documents** refreshes when the window regains focus or reconnects. Results are cached server-side for 45–54 seconds, so a same-range reload inside that window can show the prior result. A range change uses a new cache key.
+
+## Recent Visits
+
+The **Recent Visits** tab lists visit sessions. Use it to answer "who was here recently" and follow up with a specific viewer.
+
+### Top metrics
+
+| Card | Meaning |
+| --- | --- |
+| **Total Visits** | Visit sessions in the period. Reloading the room stays one visit. |
+| **Unique Viewers** | Distinct viewers in the period. |
+| **Documents Visited** | Sum of distinct documents opened per session. Opening the same document twice in one session counts once. |
+| **Documents Downloaded (Sessions)** | Downloads across all visits. |
+| **Files Uploaded** | Files viewers uploaded through the room. |
+
+### Columns
+
+| Column | What it shows | Sort |
+| --- | --- | --- |
+| **Viewer** | Name, email, verification state, and internal flag. Filter by viewer. Anonymous visits show **Anonymous viewer**. | Viewer |
+| **Documents** | Documents visited in this session. Expand to see the per-document list. | Documents |
+| **Downloads** | Downloads in this session. | Downloads |
+| **Files uploaded** | Files uploaded in this session. Expand to see the file list. | Files uploaded |
+| **First Visited** | First room or file-request open in this session. | First visited |
+| **Last Visited** | Last room or file-request open in this session. | Last visited |
+
+Default sort is **Last Visited**, descending. Expand a row to see the per-document list, **View Duration**, **Completion**, a download icon whose accessible label names the source, and **Viewed At**, plus any files uploaded in the session. Expanding a document row opens its per-view analytics; per-view device and location appear there for **Pro** and above.
+
+### Verified filter (Recent Visits only)
+
+Select the `Filter visits` funnel button, then `Verified viewer`. This keeps views where the view or its contact is verified and scopes the session set used for the cards. For rooms above the fallback window, combine it with a date range so the verified set is focused. **Most Visited Documents** has its own view. The filter also applies to exports.
+
+### Filter and export
+
+| Action | Detail |
+| --- | --- |
+| **Filter by viewer** | Search the viewer list, then select one or more viewers. In the default cursor path the picker is built from viewers on the current page, so a viewer on another page may not appear until the fallback path runs. |
+| **Export** | Select `Export`, then `Date range`, `Columns`, and `Format`. Exports respect the viewer filter, verified filter, and sort. The dialog shows **Up to 5000 rows** and a matching row count when known; truncation is noted in the downloaded file. |
+| **Per page** | 100, 250, or 500 rows. Default is 100. The footer shows **Page X of Y** with first, previous, next, and last controls when there is more than one page. Cursor paging is the backend default; a non-default sort or a viewer filter uses a bounded source window. For results beyond that window, narrow the date range or filter by viewer. |
+
+## Group scope
+
+To scope analytics to a group, open **Groups → [group] → Analytics**. There, totals reflect only views through that group's links and content. Group analytics also requires the room groups feature, which starts at **Business+**. On every table, the top cards are room (or group) aggregates, so changing the page size does not change the cards.
+
+## Link scope
+
+Data room links reuse the **Recent Visits** table on the link's **Analytics** tab, scoped to that link and without the top cards, **Export**, or visible date-range control. The tab reads the URL range and defaults to 7 days. See [Link analytics](/analytics/link-analytics).
+
+## Archive and delete effects
+
+Archived rooms stay readable here and are read-only. Trashed or deleted **documents** leave **Most Visited Documents** rows while card totals preserve the period totals. Deleting a group removes its scoped analytics view. See [Deletion and lifecycle](/analytics/privacy-and-ip#deletion-and-lifecycle) for what is stored after each action.
+
+## Example: focus the room report
+
+A proposal PDF carries the room. Open [Document analytics](/analytics/document-analytics#example-build-a-reading-heat-map) to read the per-page chart, then move the pricing table earlier.
+
+## Roles and plans
+
+| Capability | Required role | Plan |
+| --- | --- | --- |
+| View room analytics | Member with room access | **Business** and higher |
+| View group analytics | Member with group access | Room groups feature (**Business+**) |
+| Export room analytics | Member with room access | No analytics-specific plan check |
+| Per-visit device and location | Member with room access | **Pro** or above; open a Recent Visits row and expand a document. The document **Analytics** tab has an aggregate device/OS/browser panel but no location |
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Most Visited Documents** is empty | No views in the selected period, or a date filter excludes them | Widen the date range and clear filters |
+| **Recent Visits** shows **Anonymous viewer** | The viewer did not pass an identifying gate | Enable Email Protection or use per-recipient links if you need identities |
+| **Documents could not be loaded.** | Transient load failure | Retry, or narrow the date range |
+| **Visits could not be loaded.** | Transient load failure | Retry, or clear the viewer filter |
+| Cards are higher than the row sum | Rows are capped, archived documents remain in cards, or per-document visitors overlap | See the card-versus-rows caveats above |
+| Export downloaded fewer rows than the table total | The export hit the 5,000-row cap | Narrow the date range or filters and export again; the truncation warning appears in the toast after download |
+| A reload shows the previous result | Most Visited is cached for 45–54 seconds | Wait up to a minute or change the range |
+| Numbers do not match document analytics | Room analytics aggregates all versions in the period; document analytics can split by version | Check the version in document analytics |
+
+## Related
+
+<Cards columns={3}>
+  <Card title="Link analytics" description="The same tables scoped to one link." href="/analytics/link-analytics" />
+  <Card title="Document analytics" description="Completion, page time, and playback per version." href="/analytics/document-analytics" />
+  <Card title="Metric glossary" description="Definitions for views, visitors, time, and completion." href="/analytics/metric-glossary" />
+  <Card title="Exports" description="Export room analytics with the 5,000-row cap." href="/analytics/exports" />
+  <Card title="Contacts" description="The same viewers across all links." href="/analytics/contacts" />
+  <Card title="Data rooms overview" description="Stage documents for audiences with structure, groups, and links." href="/data-rooms" />
+</Cards>

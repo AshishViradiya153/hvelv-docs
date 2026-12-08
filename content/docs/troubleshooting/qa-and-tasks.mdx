@@ -1,0 +1,418 @@
+---
+title: Q&A and tasks
+description: Diagnose Q&A publishing, task links, due dates, submissions, viewer limits, notifications, and deletion effects.
+---
+
+Most Q&A and task problems come from plan access or an item status that blocks the action. Other causes are a task section that is not attached to the link or a viewer session that needs renewal. Match the exact message first, then change only the setting that controls that layer.
+
+## First checks
+
+| Check | What to confirm |
+| --- | --- |
+| Plan | **Advanced** for Q&A, tasks, document requests, and submission review |
+| Room state | The data room is not archived. Archived rooms are read-only and their viewer links are disabled. Unarchiving a room requires an owner or admin. |
+| Room access | You can open the room. Q&A and task work does not require an owner or admin role. |
+| Link state | The link is active and not expired or archived |
+| Link tasks | **Viewer tasks → Connect tasks** is on and at least one named task section is attached |
+| Section | The task is in a named task section. Tasks in **General** are never shared. |
+| Item status | The question is not **Closed**. The task is not **Cancelled** or archived. The request is not **Approved**, **Waived**, or **Cancelled**. |
+| Submission status | Review controls appear only for a submission in **Pending review** |
+| Viewer session | The viewer has a verified identity and a current view. Preview cannot ask a question or open **Tasks**. |
+| Notifications | The member's per-kind **In-app** or **Email** preference is on. The link's **Enable Notifications** switch does not control Q&A or task kinds. |
+
+## Q&A
+
+Q&A is an **Advanced** feature and is enabled per data room. The **Q&A** page stays in the room navigation; the plan locks **Add Q&A** and the **Enabled Q&A** control, not the page itself.
+
+### A question or answer will not publish
+
+A question appears in the viewer FAQ only when both conditions are true:
+
+1. The question's **Published** switch is on.
+2. The question has at least one answer with status **PUBLISHED**.
+
+Publishing the question also requires status **Answered**. A draft answer is never shown to viewers.
+
+| Action | Answer | Question | Viewer FAQ | Viewer email |
+| --- | --- | --- | --- | --- |
+| **Save as Draft** | Draft | In Progress | No | No |
+| **Save** on a new answer | Published | Answered | No, until **Published** is on | Yes, for a viewer question |
+| **Send** on a viewer question | Published | Answered | No, until **Published** is on | Yes |
+| **Save & Publish** or **Send & Publish** | Published | Answered and published | Yes | Yes, when the question came from a viewer |
+| **Save** on an existing draft | Published | Answered and published | Yes | Yes, when the question came from a viewer |
+| **Published** switch off | Unchanged | Unpublished | No | No |
+
+The table and chat view lock **Status**, **Priority**, and **Assigned To** after any answer is published. Plan those fields before you publish. The lock remains while a published answer exists.
+
+Common publish messages:
+
+| Message | Cause | Fix |
+| --- | --- | --- |
+| `Cannot publish question without a published answer` | No answer has status **PUBLISHED** | Publish an answer with **Send** or **Save**, then turn on **Published** |
+| `Cannot publish question. Question status must be ANSWERED to publish` | The question is **Open**, **In Progress**, or **Closed** | Set **Status** to **Answered**, then publish |
+| `Question status must be ANSWERED and have a published answer to publish as FAQ. Please publish the answer first using 'Send' or 'Save'.` | You used **Save & Publish** on an existing draft before the question was **Answered** or before a published answer existed | Publish the answer, set **Answered**, then retry |
+| `Cannot create answer for a closed question` | The question is **Closed** | Reopen the question before answering |
+| `Question cannot exceed 2000 characters` | The question is over 2,000 characters | Shorten it or split it |
+| `Answer cannot exceed 5000 characters` | The answer is over 5,000 characters | Shorten it |
+
+A draft answer does not remove an existing FAQ entry. While the question is published and has a published answer, viewers still see the published answer set. The **Published** switch opens the draft editor while a draft exists, so publish the draft before you change the question's FAQ state.
+
+### The answer is saved but viewers cannot see it
+
+Work in this order:
+
+1. Open the question thread and confirm the answer is **PUBLISHED**, not **Draft**.
+2. Confirm the question's **Published** switch is on.
+3. Confirm the question status is **Answered**. Publishing requires it.
+4. Ask the viewer to reload the link and open **View Q&A** again. An expired viewer session also hides the latest content.
+5. Confirm the viewer opened a link to this data room, not a standalone document link. Q&A belongs to the room.
+6. If the viewer received an answer email but sees no FAQ entry, the answer was published while the question stayed unpublished. Publish the draft if one exists, then turn on **Published**.
+
+Published Q&A is shared across every link to the room, including group links. Group folder permissions do not scope the FAQ.
+
+### A question or answer cannot be deleted
+
+| Message | Cause | Fix |
+| --- | --- | --- |
+| `Cannot delete answer` with `Cannot delete the last published answer from a published question` | The question is published and this is its only published answer | Add and publish another answer, or delete the whole question |
+| `Question must be published to delete answers` | The question is unpublished | Publish the question before deleting an answer, or delete the question |
+
+Deleting a question also deletes all of its answers. The action cannot be undone. Bulk delete removes every selected question and its answers.
+
+### A viewer cannot ask a question
+
+The room header shows **Q&A** when the room has published questions or asking is enabled. The action reads **View Q&A** when published questions exist and **Ask a Question** when asking is the available path.
+
+| What the viewer sees | Cause | Fix |
+| --- | --- | --- |
+| No **Q&A** action | No published questions and Q&A is disabled, or the viewer is in preview with no published FAQ | Enable Q&A, publish a question, or open the real link |
+| `Q&A is not enabled for this data room` | Q&A is disabled for the room | Turn on **Enabled Q&A** |
+| `This is a preview of your link. Asking a question is switched off because a preview is not recorded as a visit.` | The viewer opened a preview | Open the real link |
+| `Q&A needs a verified viewer - please verify your email on this link first.` | The viewer identity is missing | Complete the email gate and reload |
+| `This share link is missing - please refresh and try again.` | The link context is missing | Open the current link again |
+| `Please view the content first before asking a question.` | No view record exists for this link and viewer | Open the room content first |
+| `Viewer session required. Please view the data room first.` | No room session | Open the room and pass the gates |
+| `Viewer session expired. Please refresh and try again.` | The room session ended | Reload and verify again |
+| `Viewer session does not match this data room` | The session belongs to another link or room | Open the correct link |
+| `Data room is no longer available` | The room is archived | Unarchive the room |
+| `Data room not found` | The room was deleted or the link points to another workspace | Open the current room link |
+| `Link not found, archived, or access denied` | The link is archived, deleted, or outside the workspace | Check the link state |
+| `Viewer does not have access to this link` | The view is missing for this viewer and link | Reload and pass the gates |
+
+Disabling Q&A stops new questions. It does not remove the published FAQ. Q&A belongs to the data room. A standalone document link has no Q&A surface.
+
+### Q&A notifications
+
+| Kind | Recipients | Channel | Dedupe |
+| --- | --- | --- | --- |
+| New question | Workspace members not excluded from the room | In-app; email when the member's **Email** toggle is on | Once per question |
+| New answer | Workspace members not excluded from the room, except the answering member | In-app. The viewer who asked also receives a separate answer email. | Once per answer |
+| Question assigned | The assignee | In-app only | Once per question and assignee |
+| Question updated | The assignee, when the status changes | In-app only. Questions without an assignee are skipped. | Once per question, status, and day |
+
+Q&A notifications do not depend on the link's **Enable Notifications** switch. That switch suppresses view and upload kinds for the link. Check the member's per-kind preference and the actor exclusion instead. For room-wide kinds, also check room exclusion. A member who performs the action does not receive their own notification. A question saved as a draft sends no answer notification.
+
+### Q&A state transitions
+
+| State | Set by | Effect |
+| --- | --- | --- |
+| **Open** | A viewer asks | Visible in the queue; not published |
+| **In Progress** | **Save as Draft** | Answer stays private; status, priority, and assignee remain editable |
+| **Answered** | **Save**, **Send**, or **Save & Publish** | Required before the question can be published |
+| **Closed** | Status change | Blocks new answers; existing answers remain |
+| **Published** | **Published** switch on | Adds the question to the FAQ when a published answer exists |
+| **Unpublished** | **Published** switch off | Removes the question from the FAQ; answers remain |
+
+## Tasks
+
+Tasks are an **Advanced** feature and live inside a data room. A link shows tasks only when **Viewer tasks → Connect tasks** is on and at least one task section is attached.
+
+### A task control is missing or locked
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Add Q&A** or **Create task** is locked | The plan is below **Advanced** | Upgrade to use the feature |
+| **Add section** is locked | The plan is below **Advanced** | Upgrade to use task sections |
+| The **Tasks** page is missing | You cannot open the room, or you are not in a data room | Ask an owner or admin to restore room access, or open the data room |
+| Viewer has no **Tasks** tab | **Connect tasks** is off, no task section is attached, the viewer is in preview, or the room is archived | Enable tasks, attach a task section, or open the real link |
+| Viewer sees **No tasks yet** and **The host has not shared any tasks on this link yet.** | The link shares no tasks | Attach a task section that contains tasks |
+| Viewer sees **Could not load tasks** and **Check your connection and retry.** | The checklist request failed | Retry, then check the link and session |
+
+### A task is missing from the viewer
+
+Check these causes in order:
+
+1. The task is in **General**. Tasks in **General** are never shared.
+2. The task's section is not attached to this link.
+3. The task is **Cancelled**.
+4. The task is archived. Archived tasks appear only in the team **Archived** view.
+5. The task is a subtask. The viewer **Tasks** tab shows top-level tasks only.
+6. The viewer opened a preview. Preview does not open **Tasks**.
+7. The viewer opened a different link that shares a different set of task sections.
+8. The viewer's task section is collapsed. Expand the task section in the viewer.
+
+The team **All** filter also excludes archived tasks. Use **Archived** to find them.
+
+### A task cannot be connected to a link
+
+Only tasks in a named task section can be connected to a link. Tasks left in **General** cannot be connected.
+
+1. Create or open the task's section.
+2. Move the task into that section.
+3. Open the link and select **Viewer tasks**.
+4. Turn on **Connect tasks** and select the task sections to share.
+5. Save the link.
+
+If the room has no task sections, the link shows:
+
+`No sections yet. Create a named section. Tasks left in General cannot be connected to a link.`
+
+Task sections can be shared across multiple links. Moving a task into a shared task section makes it visible on every link that shares that section. Moving it to **General**, or to a task section that no link shares, removes it from every viewer **Tasks** tab.
+
+Deleting a task section is blocked while any link uses it:
+
+`Section is connected to a dataroom link. Disconnect it first.`
+
+Disconnect the task section from every link, then delete it. Its tasks move to **General**.
+
+### Due dates and overdue behavior
+
+Viewer actions stay open through the due date and close 24 hours after it. Hvelv compares the current time with `dueAt + 1 day`.
+
+| Surface | Rule |
+| --- | --- |
+| Viewer actions | Open until `dueAt + 1 day`; then the action is disabled |
+| Team **Overdue** filter | **Open** or **In Progress** tasks with `dueAt + 1 day` in the past |
+| Overdue request banner | Request not **Approved**, **Waived**, or **Cancelled** and `dueAt + 1 day` in the past |
+| Task due notification | Daily sweep at 08:00 UTC for **Open** or **In Progress** tasks due within the next 24 hours |
+| Task overdue notification | Daily sweep at 08:00 UTC for **Open** or **In Progress** tasks past the due date; repeats weekly |
+
+A task with no due date never becomes overdue and never closes its actions. The overdue reminder can arrive before the team **Overdue** filter includes the task and before viewer actions close. Use the viewer action state as the source of truth for what the viewer can do.
+
+| What the viewer sees | Cause | Fix |
+| --- | --- | --- |
+| `Past due. Actions are closed.` | The due date plus 1 day has passed and the request is not complete, waived, or cancelled | Set a future due date, or close or waive the request |
+| `This task is past its due date.` | The viewer tried an action after the due window closed | Extend the due date or finish the request |
+| `This request is complete.` | The request is **Approved**, **Waived**, or **Cancelled** | Create a new request when more work is needed |
+
+The team's overdue-request banner says `Past due. Still waiting on files, or finish / waive the request.` Use **Close request** or **Waive** to end the request, or extend the due date to keep it open.
+
+Extending the due date reopens viewer actions only while the request is not complete, waived, or cancelled. Ask the viewer to reload the link after the change.
+
+### A task update fails
+
+| Message | Cause | Fix |
+| --- | --- | --- |
+| `Title is required` | The title is empty | Enter a title |
+| `Title is too long` | The title is over 500 characters | Shorten it |
+| `Description is too long` | The description is over 5,000 characters | Shorten it |
+| `Due date must be on or after the start date` | The due date is earlier than the start date | Fix the dates |
+| `All assignees must be members of this organization` | An assignee is no longer a team member | Remove the assignee or invite them again |
+| `Task is archived. Restore it to make changes.` | The task is archived | Restore it from **Archived** |
+| `This data room is archived. Restore it to make changes.` | The room is archived | Unarchive the room |
+| `Section not found` | The task section was deleted | Choose an existing task section |
+| `This request is closed and can no longer be reopened` | You tried to reopen an **Approved**, **Waived**, or **Cancelled** request | Create a new request |
+| `Name is required` or `Name is too long` | A task section name is empty or over 120 characters | Fix the name |
+| `Description is too long` on a task section | The task section description is over 500 characters | Shorten it |
+| `Finish or waive the file request to change status` | You used the task checkbox on a document request | Use **Close request** or **Waive** |
+| `Failed to update task`, `Failed to save task`, `Failed to create task`, or `Failed to restore task` | A save, create, or restore action failed | Refresh, retry, and capture the exact message |
+
+Autosave can create an **Untitled task** before you enter a title. Add a title to complete the task record. Task comments support up to 5,000 plain-text characters.
+
+### Task comments and mentions
+
+Task comments are in-app only. They notify the task's assignees and creator, excluding the commenter.
+
+- A mention must be a full email address in the comment, such as `@alex@example.com`. A display name is not a mention.
+- A mentioned member gets a separate mention row only when they were not already notified and are not excluded from the room.
+- Mentions do not send email.
+- Archived tasks do not accept new comments.
+- A member can edit or delete only their own comments.
+
+### Task archive and restore
+
+| Action | Effect |
+| --- | --- |
+| **Archive** | Hides the task and its subtasks from the viewer and from **Open**, **Overdue**, **Complete**, **Cancelled**, and **All**. The task becomes read-only. |
+| **Restore** | Returns the task to its section and makes it editable again. If the section was deleted, the task returns to **General**. |
+
+Archiving stops due and overdue reminders. The task remains in **Archived** until you restore or delete it. The task sheet shows **This task is archived.** while the task is read-only.
+
+### Document requests and submissions
+
+An **Upload file** action turns a task into a document request. The viewer uploads one file per submission, and the upload creates a document in the destination folder configured on the action.
+
+| Request status | Meaning |
+| --- | --- |
+| **Requested** | No accepted submission yet |
+| **Submitted** | The viewer uploaded a file and review has not started; if review already started, the request stays **Under review** |
+| **Under review** | The team opened the task with a pending submission |
+| **Approved** | The request is complete |
+| **Waived** | The team cancelled the request without accepting a file |
+| **Cancelled** | The request is closed without review |
+
+| Submission status | Meaning |
+| --- | --- |
+| **Pending review** | Waiting for the team |
+| **Approved** | Accepted by the team |
+| **Rejected** | Rejected with a reason; the viewer can upload again |
+| **Replaced** | A newer submission or a request decision superseded it |
+
+The review controls live in the task detail sheet under **Submissions**, not in the task row.
+
+| Team action | Request | Task | Submissions |
+| --- | --- | --- | --- |
+| **Approve** the last submission | **Approved** when no pending or rejected submission remains | **Complete** | The approved file stays; other pending or rejected submissions for the same viewer and link become **Replaced** |
+| **Approve** while another rejected submission from another viewer or link remains | **Requested** | Unchanged | The approved file stays; the rejected row remains |
+| **Reject** with another pending submission | **Under review** | Unchanged | The rejected row stays; the viewer can upload again |
+| **Reject** with no pending submission | **Requested** | Unchanged | The rejected row stays; the viewer can upload again |
+| **Close request** | **Approved** | **Complete** | Pending and rejected submissions become **Replaced** |
+| **Waive** | **Waived** | **Cancelled** | Pending and rejected submissions become **Replaced** |
+
+A rejected file stays in the destination folder. Rejecting changes the submission to **Rejected**; it does not remove the document from the room. The viewer sees the rejection reason and can upload a replacement. The replacement moves the request back to **Submitted**, or keeps it **Under review** when review had already started. The earlier rejected submission becomes **Replaced**.
+
+Changing the task action away from **Upload file** clears the request gate. The task is no longer a document request, and its existing submissions no longer show review controls.
+
+### A submission cannot be reviewed
+
+| Message | Cause | Fix |
+| --- | --- | --- |
+| `Submission is not awaiting review` | The submission is **Approved**, **Rejected**, or **Replaced** | Refresh and review the current **Pending review** row |
+| `Request cannot be reviewed in its current state` | The request is not **Submitted** or **Under review** | Check the request status; closed requests cannot be reviewed |
+| `Request cannot be closed in its current state` | The request is already **Approved**, **Waived**, or **Cancelled** | Refresh the task |
+| `Request cannot be waived in its current state` | The request is already **Approved**, **Waived**, or **Cancelled** | Refresh the task |
+| `Add a rejection reason` or `Rejection reason is required` | You selected **Reject** without a reason | Enter a reason |
+| `Review failed`, `Close failed`, or `Waive failed` | The action failed | Retry, then refresh the task |
+
+Opening a task with a **Submitted** request and a **Pending review** submission moves the request to **Under review**. A reviewer needs room access; no owner or admin role is required.
+
+### A submission is not visible
+
+| Where | What to check |
+| --- | --- |
+| Viewer task row | The latest submission appears under the task with **Pending review**, **Approved**, or **Rejected**. **Replaced** rows are hidden from the latest view. |
+| Viewer content | The uploaded file is a document in the destination folder. Folder permissions and the link's new-files policy decide whether the viewer sees it in **Content**. |
+| Team task sheet | Open the task's **Submissions** section. The newest pending submission sorts first. |
+| Team room content | Open the destination folder and confirm the document exists. A rejected file stays there. |
+| Upload completion | A partial upload creates no submission. Ask the viewer to retry and wait for the upload to finish. |
+| Link and session | The viewer needs a current session and a link that shares the task's section. |
+
+A task upload does not need **Viewer uploads** on the link. It needs **Tasks** and the task's section. See [New files on links](/data-rooms/new-content-policy) when the file is in the room but hidden from the viewer's **Content** tab.
+
+### A viewer cannot upload requested files
+
+| Message or symptom | Cause | Fix |
+| --- | --- | --- |
+| `This request is complete.` | The request is **Approved**, **Waived**, or **Cancelled** | Create a new request |
+| `This task is past its due date.` | The due date plus 1 day has passed | Extend the due date or close the request |
+| `Your file is awaiting review.` | A submission is **Pending review** | Review or reject it |
+| `This file was already approved.` | The submission is **Approved** | Reject the submission before the viewer uploads a replacement |
+| `Uploads are closed for this task.` | The request state blocks upload and no more specific message applies | Check the request and submission status |
+| `This request does not accept file uploads.` | The task action is **Link** or **File download** | Change the action to **Upload file** |
+| `This link has no task sections.` | The link has no attached task sections | Attach a task section |
+| `This task is not available on this link.` | The task's section is not attached to the link | Attach the task section |
+| `This request is not available on this link` | The task section changed during the upload | Attach the task section and ask the viewer to retry |
+| `Task not found.` | The task was archived, cancelled, deleted, or is a subtask | Restore the task or use a top-level task |
+| No **Tasks** tab | Tasks are off, no task section is attached, or the viewer is in preview | Enable tasks and attach a task section |
+| Upload fails before it starts | The file exceeds the plan size or the 40 GiB hard ceiling, or the file type is not allowed | Check [Limits](/reference/limits) and [Supported file types](/reference/supported-file-types) |
+| Upload stops mid-transfer | The viewer session ended or the network dropped | Reload the link, verify again, and retry |
+
+A viewer can upload only one file per submission. The viewer cannot change task status, assignees, dates, comments, task sections, or actions.
+
+### A viewer cannot use a task action
+
+| Message | Cause | Fix |
+| --- | --- | --- |
+| `This task is not a link action.` | The action is not **Link** | Set the action to **Link** and enter a name and URL |
+| `This task is not a download action.` | The action is not **File download** | Set the action to **File download** and attach a room file |
+| `The download file is no longer available.` | The attached document was trashed or deleted | Attach an active room file |
+| `Document does not belong to this workspace.` | The attached document is outside the workspace | Attach a document from this data room |
+| `Could not open link` or `Download failed` | The action request failed | Retry, then check the URL or the attached file |
+| `Task not found.` | The task was archived, cancelled, deleted, or is a subtask | Restore the task or use a top-level task |
+
+### What viewers can do
+
+- The viewer **Tasks** tab shows top-level tasks in task sections attached to that link.
+- **Cancelled** and archived tasks are excluded.
+- **General** and unattached task sections are never shown.
+- The viewer sees the task title, description, start date, due date, action, and latest submission. The **Status** column shows the request status, not the internal task status.
+- The viewer cannot see subtasks, comments, assignees, priority, other viewers' submissions, or the internal task status label.
+- The viewer can open a link, download a file, or upload a file. A task with no action shows an empty action cell.
+- Required uploads carry a **Required** badge, and the tab shows **X of Y required** or **No required uploads**.
+- Preview cannot open **Tasks**. Preview can read published Q&A but cannot ask a question.
+- A rejected submission shows the reason and **Upload again**.
+- A pending or approved submission shows **Uploaded** and blocks another upload until the team rejects it.
+
+### Task notifications
+
+| Kind | Recipients | Channel | Dedupe |
+| --- | --- | --- | --- |
+| Task assigned | The assignees | In-app only | Once per task and assignee set |
+| New comment | Assignees and the creator, except the commenter | In-app only | Once per comment; mentions use their own row |
+| Task updated | Assignees and the creator, except the actor | In-app only | Once per task, status, and day |
+| Task due | Assignees and the creator | In-app only | Once per task and due date |
+| Task overdue | Assignees and the creator | In-app only | Once per task per weekly bucket |
+| Submission received | Workspace members not excluded from the room | In-app only | Once per submission |
+| Submission approved or rejected | Workspace members not excluded from the room, except the reviewer | In-app only | Once per submission and decision |
+
+Task notifications do not depend on the link's **Enable Notifications** switch. A completed, cancelled, or archived task stops due and overdue reminders. The task sweep runs at 08:00 UTC.
+
+## Stale state and recovery
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| A plan change did not unlock a control | The room or billing cache is stale | Reload the room after the plan change |
+| A task appeared or disappeared after a task section change | Viewer visibility follows the task sections attached to the link | Reload the viewer link |
+| A due-date change did not reopen the viewer action | The viewer page still has the old task state | Ask the viewer to reload |
+| A reviewed submission still shows **Pending review** | The viewer page has not refreshed | Ask the viewer to reload the link |
+| A published question is missing from the viewer | The viewer has an old Q&A page or an expired session | Reload and open **View Q&A** again |
+| The viewer sees an old link state | The link, room, or group changed after the page loaded | Reload the link |
+| A filter hides a task | The team filter is set to **Open**, **Overdue**, **Complete**, **Cancelled**, or **Archived** | Select **All** or the matching filter |
+| A collapsed viewer task section hides tasks | The task section is collapsed | Expand the task section |
+| An archived task is missing from **All** | **All** excludes archived tasks | Open **Archived** |
+
+## Deletion and move effects
+
+| Action | Effect | Recovery |
+| --- | --- | --- |
+| Delete a question | Deletes its answers and removes the FAQ entry | None; the action cannot be undone |
+| Unpublish a question | Removes the FAQ entry; answers remain | Turn **Published** on again when the question is **Answered** and has a published answer |
+| Delete a task section | Blocked while a link uses it. Otherwise the task section is removed and its tasks move to **General**. | Recreate the task section and move the tasks back |
+| Move a task to another task section | Viewer visibility follows the target task section's link attachments | Move it back or attach the target task section |
+| Move a task to **General** | Removes it from every viewer **Tasks** tab and from link connection | Move it into a shared task section |
+| Archive a task | Hides it and its subtasks from the viewer and active views; makes it read-only | Restore from **Archived** |
+| Delete a task | Deletes its subtasks, comments, submissions, assignees, and action. Uploaded documents stay in the destination folder. | The task cannot be restored; uploaded documents remain in the room |
+| Change the action away from **Upload file** | Clears the request gate and removes submission review controls | Set **Upload file** again and reconfigure the destination |
+| Close a request | Request **Approved**, task **Complete**, open submissions **Replaced**; files stay | None |
+| Waive a request | Request **Waived**, task **Cancelled**, open submissions **Replaced**; files stay | Create a new request |
+| Reject a submission | Submission **Rejected**; request returns to **Requested** when no pending submission remains; the file stays | Review a replacement upload |
+| Archive a data room | Blocks viewer links and makes the room read-only | Unarchive the room |
+| Delete a data room | Removes its Q&A, tasks, submissions, links, and groups. Library documents remain; room-only documents are removed. | None |
+
+Deleting a question or a task does not delete the notifications that point to it. The notification remains as history until it expires or is deleted.
+
+## Evidence to collect
+
+| Area | Include |
+| --- | --- |
+| All problems | Workspace name, data room name, plan, exact message, time with time zone, screenshot, and whether one or many viewers are affected |
+| Q&A | Question text and ID, question status, **Published** state, answer status and published-answer count, whether the asker was a viewer or team member, and the viewer email |
+| Tasks | Task title and ID, task section, assignees, internal status, action type, start and due dates, archived state, and whether the task is a subtask |
+| Requests | Request status, submission statuses, rejection reasons, submission filenames, and the destination folder |
+| Links | Link name and URL, **Connect tasks** state, attached task sections, active or expired state, and whether the viewer used preview |
+| Viewer | Viewer email, the gate the viewer passed, the exact action label or tooltip, and whether a reload changes the result |
+| Notifications | Notification kind, recipient, per-kind **In-app** and **Email** preferences, room exclusion, and the time the event occurred |
+| Audit | Question asked, answered, answer updated, and answer deleted in [Audit logs](/analytics/audit-logs); task link opened and task document downloaded in the room audit record |
+
+Do not send passwords, one-time codes, API keys, or full presigned URLs. Redact viewer personal data that is not needed to reproduce the issue.
+
+## Related
+
+- [Q&A](/collaboration/q-and-a): Ask, answer, publish, and manage questions.
+- [Tasks and document requests](/collaboration/tasks): Assign, track, connect, and archive tasks.
+- [Data room links](/data-rooms/links): Create one link per audience and configure viewer tasks.
+- [New files on links](/data-rooms/new-content-policy): Decide whether files added after a link exists are hidden, included, or approved.
+- [Notifications](/troubleshooting/notifications): Fix missing in-app and email alerts.
+- [Plans and limits](/reference/plans-and-limits): Confirm feature availability by plan.
+- [Limits](/reference/limits): Check file sizes, upload ceilings, and viewer limits.
+- [Room settings](/data-rooms/settings): Archive or restore a room and manage room access.

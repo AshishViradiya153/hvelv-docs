@@ -1,0 +1,119 @@
+---
+title: Bring content into a room
+description: Add, upload, move, copy, and import content into a data room.
+---
+
+Bringing content into a room creates a placement, not a duplicate file. A document keeps its versions, links, and engagement history wherever it appears. Tags are stored per placement, so a new room placement does not automatically copy library tags.
+
+## Ways to add content
+
+How you add content decides whether it also stays in **All Documents**.
+
+| Method | Best for | What happens |
+| --- | --- | --- |
+| **Upload** inside the room | New files | Hvelv uploads and processes the file in the room |
+| **Add to dataroom** from **All Documents** | Existing library files | Adds a room placement and keeps the library copy |
+| **Move to dataroom** from **All Documents** | Files that belong only in the room | Adds the room placement and removes it from **All Documents** |
+| **Add to another dataroom** | Reusing content across rooms | Adds a placement in the target room and keeps the source placement |
+| **Move to another dataroom** | Moving content between rooms | Adds the target placement and removes the source placement |
+| **Create dataroom from folder** | A library folder that already matches the room | Creates a room and adds the folder and its contents |
+| **Import from S3** | Objects that already exist in a connected bucket | Scans and copies selected objects into Hvelv |
+
+## Add from All Documents
+
+<Steps>
+  <Step title="Select the content">
+    In **All Documents**, select one or more documents or folders.
+  </Step>
+  <Step title="Choose Add to dataroom">
+    Use **Add to dataroom** from the row actions or bulk bar.
+  </Step>
+  <Step title="Pick the destination">
+    Select **Select Existing**, choose a **Dataroom**, then choose the destination folder.
+  </Step>
+  <Step title="Add">
+    Select **Add to Dataroom**.
+  </Step>
+</Steps>
+
+To create the room at the same time, select **Create New**, enter a name, and select **Create & Add**. With **Create New**, there is no folder picker; content goes to the new room's root.
+
+Added folders include their subfolders and files. The content stays in **All Documents** as well.
+
+## Move from All Documents
+
+Follow the same steps, but choose **Move to dataroom** instead. The dialog explains that the items will no longer appear in **All Documents**.
+
+Select **Create & Move** to create a new room for the content.
+
+Moving a document out of the library does not delete its versions, links, or engagement history. It removes the library placement. Tags on that placement are not carried automatically to the new placement.
+
+## Upload into the room
+
+Uploads inside a room follow the room's **Room-only uploads** setting. New rooms start with the setting on, so uploads stay in the room. The **Also upload to All Documents** switch in the upload dialog overrides that default for the current batch.
+
+| Choice | Where the files land |
+| --- | --- |
+| **Room-only uploads** on | Room only |
+| **Room-only uploads** off | Room and **All Documents** |
+| **Also upload to All Documents** on | Room and **All Documents**, for this batch |
+| **Also upload to All Documents** off | Room only, for this batch |
+
+For upload steps, file limits, and archive extraction, see [Upload documents](/documents/upload). For new files after a link exists, see [New files on links](/data-rooms/new-content-policy).
+
+## Copy or move between rooms
+
+Inside a data room, select content and choose:
+
+- **Add to another dataroom** to place it in a second room while keeping the source placement.
+- **Move to another dataroom** to place it in a second room and remove the source placement.
+
+Choose **Select Existing** and pick the destination folder, or choose **Create New** to send the content to the new room's root. Then select **Copy** or **Move**.
+
+You cannot copy or move within the same room. Use **Move to folder** to change the place inside the current room.
+
+If every selected document is already in the destination room, Hvelv reports **All selected documents are already in the destination dataroom**.
+
+## Add a whole folder
+
+Use **Create dataroom from folder** from **All Documents** when a folder already has the structure you want. Hvelv creates a room and adds the folder and its contents. See [Create a data room](/data-rooms/create).
+
+## Import from connected storage
+
+If the room's storage is a connected S3-compatible bucket, you can import objects that already exist in the bucket. Choose the room as the destination in the import wizard. See [Import from S3](/connect-s3/import-from-s3).
+
+## What happens after content is added
+
+- **Versions and engagement stay with the document.** The room placement points at the same document.
+- **Tags are stored per placement.** Tagging the library placement and the room placement can differ, and moving content can drop placement tags.
+- **Links keep working.** Existing document links and room links resolve to the same document.
+- **Existing permissions do not change.** The new placement follows the room's groups, links, and per-file permissions.
+- **New files may need approval.** For interactive upload, add, move, and copy flows, if a link uses **Let me approve each file**, Hvelv opens the **New file permissions** sheet after the content is added. S3 imports and API-created placements do not open the sheet; they only run the new-content policy. See [New files on links](/data-rooms/new-content-policy).
+
+## Plans and limits
+
+- Data rooms require **Business** or above.
+- Creating a room from the add dialog counts against the room limit.
+- Document capacity is metered per data room on **Business** and above: 1,500 per room on **Business**, 3,500 on **Business+**, and 4,500 on **Advanced**. See [Limits](/reference/limits).
+- Adding a library document to a room consumes a destination-room document slot. Moving it from the library does not reduce that room's count.
+- New rooms default to **Room-only uploads** on; the upload switch can override it for a batch.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Add to dataroom** is missing | You are already in a data room | Use **Add to another dataroom** |
+| **All selected documents are already in the destination dataroom** | The target room already contains every selected document | Choose a different room or destination |
+| Cannot copy or move within the same room | The source and destination are the same room | Use **Move to folder** instead |
+| The file is not in **All Documents** after moving | **Move to dataroom** removed the library placement | Add it back to the library, or use **Add to dataroom** next time |
+| New file is hidden from a link | The link uses per-folder or per-file permissions and the new-files policy hid it | Check **New files on this link**, or approve the file |
+| Added folder is missing files | The folder was empty, or its files were unsupported | Check the folder contents and file types |
+| **Create New** is locked | The room limit is reached | Archive or delete unused rooms, or upgrade |
+
+## Related
+
+- [Sections, folders, and content](/data-rooms/structure): Organize the room tree, order the room, and manage the content viewers see.
+- [Create a data room](/data-rooms/create): Start a room from the room list or an existing folder, then add structure and access.
+- [New files on links](/data-rooms/new-content-policy): Choose whether files added after a link exists are hidden, included automatically, or approved per link.
+- [Upload documents](/documents/upload): Add files to All Documents or a data room, retry failures, and control room-only placement.
+- [Import from S3](/connect-s3/import-from-s3): Scan and copy existing bucket objects into Hvelv.

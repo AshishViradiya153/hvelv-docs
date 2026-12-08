@@ -1,0 +1,16 @@
+{
+  "title": "Links",
+  "icon": "Link",
+  "description": "Share documents and data rooms through controlled links.",
+  "pages": [
+    "listLinks",
+    "createLink",
+    "getLink",
+    "updateLink",
+    "deleteLink",
+    "getLinkPermissions",
+    "updateLinkPermissions",
+    "createInvitation",
+    "listLinkVisits"
+  ]
+}

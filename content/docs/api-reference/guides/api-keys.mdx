@@ -1,0 +1,273 @@
+---
+title: API keys
+description: Create, scope, narrow, expire, and revoke workspace API keys, with exact fields and security behavior.
+---
+
+API keys authenticate v1 API requests. Each key belongs to one workspace (the API calls it an organization) and can be limited by scope, data room or link narrowing, IP allowlist, expiry, and the creator's role.
+
+Creating a key requires **Business+** or higher. Every bearer request also requires it. The key management routes require an owner or admin dashboard session.
+
+## Key management routes
+
+| Route | Purpose | Idempotency |
+| --- | --- | --- |
+| `GET /api/v1/api-keys` | List keys | Not used |
+| `POST /api/v1/api-keys` | Create a key | Required |
+| `GET /api/v1/api-keys/{id}` | Get one key | Not used |
+| `PATCH /api/v1/api-keys/{id}` | Update a key | Optional |
+| `DELETE /api/v1/api-keys/{id}` | Revoke a key | Optional |
+
+All five routes are session-admin-only. A Bearer key cannot call them. Use an owner or admin dashboard session.
+
+## List keys
+
+`GET /api/v1/api-keys` returns keys newest first. Use `limit` (default `25`, range 1 to 100) and the opaque `cursor` from `pagination.nextCursor`:
+
+```json
+{
+  "data": [],
+  "pagination": {
+    "nextCursor": null,
+    "hasMore": false
+  }
+}
+```
+
+The API-key list uses cursor pagination. It is not page-based, so `page` and `perPage` do not apply. An invalid cursor returns `400 bad_request`.
+
+List, get, and update responses never include `secret`.
+
+## Create a key
+
+### In the dashboard
+
+1. Open **Settings → Developers → API keys**.
+2. Select **New API key**.
+3. Enter a **Name**. **Expiry** defaults to **Never**; choose **30 days**, **90 days**, or **1 year**. **Access** defaults to **Read-only**; choose **Full access** or **Custom**.
+4. If you choose **Custom**, select **Scopes**.
+5. Select **Create key**.
+6. In **Save your API key**, select **Copy API key**. Select **Done**.
+
+The new key appears in the list with status **Active**, its prefix, scope count, expiry, last use, and creation time.
+
+The dashboard form sets `name`, `expiresInDays`, and `scopes`. To set `dataroomIds`, `linkIds`, or `ipAllowlist`, use the API. The only row action in the dashboard list is delete; use `PATCH` to change a key.
+
+<Callout type="warning" title="The secret is shown once">
+  Copy the secret before you select **Done**. Hvelv stores only a digest and cannot show it again. If you lose it, revoke the key and create a replacement.
+</Callout>
+
+### With the API
+
+`POST /api/v1/api-keys` accepts:
+
+| Field | Required | Limits |
+| --- | --- | --- |
+| `owner` | No | `organization` (default) or `personal`. Organization keys use their own role and outlive the creator; personal keys track the creator's membership |
+| `name` | Yes | String, 1 to 100 characters after trimming |
+| `scopes` | Yes | Array of 1 to 50 scope strings. No default |
+| `expiresInDays` | No | Integer 1 to 365, `null`, or omitted. Omit or send `null` for no expiry |
+| `dataroomIds` | No | Up to 100 IDs, each 1 to 100 characters. Non-empty. Cannot combine with `linkIds`. IDs must belong to the workspace |
+| `linkIds` | No | Up to 100 IDs, each 1 to 100 characters. Non-empty. Cannot combine with `dataroomIds`. IDs must belong to the workspace |
+| `ipAllowlist` | No | Up to 20 IPv4/IPv6 addresses or CIDR ranges, each 1 to 50 characters. Non-empty. Invalid entries return `422` |
+
+Valid scopes are `*`, `organizations:read`, `links:read`, `links:write`, `documents:read`, `documents:write`, `datarooms:read`, `datarooms:write`, `folders:read`, `folders:write`, `groups:read`, `groups:write`, `viewers:read`, `viewers:write`, `webhooks:read`, `webhooks:write`, `analytics:read`, and `audit:read`. See [API scopes](/api-reference/guides/scopes) for endpoint coverage.
+
+Any other field returns `422`. The key's `role` is copied from your workspace role at creation; you cannot set or raise it through the API.
+
+```json title="Create request"
+{
+  "name": "CI pipeline",
+  "scopes": ["documents:read", "links:read"],
+  "expiresInDays": 90,
+  "dataroomIds": ["0199c0a4-2b3c-7d4e-8f5a-6b7c8d9e0f1a"],
+  "ipAllowlist": ["203.0.113.0/24"]
+}
+```
+
+A first create returns `201` with the key record plus `secret`, and sets `Location: /api/v1/api-keys/{id}`:
+
+```json title="Create response"
+{
+  "data": {
+    "id": "0199c0a4-7f3e-7c2a-9b3d-1a2b3c4d5e6f",
+    "organizationId": "0199c0a4-1a2b-7c3d-8e4f-5a6b7c8d9e0f",
+    "name": "CI pipeline",
+    "keyPrefix": "hv_live_dGhpc2",
+    "scopes": ["documents:read", "links:read"],
+    "dataroomIds": ["0199c0a4-2b3c-7d4e-8f5a-6b7c8d9e0f1a"],
+    "linkIds": null,
+    "role": "admin",
+    "owner": "organization",
+    "expiresAt": "2026-02-03T00:00:00.000Z",
+    "lastUsedAt": null,
+    "ipAllowlist": ["203.0.113.0/24"],
+    "createdAt": "2025-11-05T00:00:00.000Z",
+    "updatedAt": "2025-11-05T00:00:00.000Z",
+    "secret": "hv_live_dGhpc2lzYWZha2VzZWNyZXRrZXkxMjM0NTY3ODkw"
+  }
+}
+```
+
+The secret has the form `hv_live_` plus 32 random bytes encoded as base64url. `keyPrefix` is the first 14 characters, such as `hv_live_dGhpc2`. It is safe to display and does not authenticate. Hvelv stores a keyed digest of the secret, never the plaintext.
+
+Create requires `Idempotency-Key`. A replay with the same key and body returns `201` with `Idempotency-Replayed: true` and `Idempotency-Redacted: true`; `data.secret` is omitted. See [API idempotency](/api-reference/guides/idempotency).
+
+## Update a key
+
+`PATCH /api/v1/api-keys/{id}` accepts:
+
+| Field | Required | Behavior |
+| --- | --- | --- |
+| `name` | No | String, 1 to 100 characters after trimming |
+| `scopes` | No | Array of 1 to 50 scope strings |
+| `dataroomIds` | No | Up to 100 IDs. Send `null` to clear. A non-empty list clears `linkIds` |
+| `linkIds` | No | Up to 100 IDs. Send `null` to clear. A non-empty list clears `dataroomIds` |
+| `ipAllowlist` | No | Up to 20 addresses or CIDR ranges. Send `null` to clear |
+
+At least one field is required. An empty body, an unknown field, or `role`, `expiresAt`, or `expiresInDays` returns `422`. You cannot change a key's role or expiry through the API.
+
+An empty narrowing array is rejected. Send `null` to clear. Setting `dataroomIds` to a non-empty list clears `linkIds`, and the reverse.
+
+```json title="Update request"
+{
+  "name": "CI pipeline (restricted)",
+  "scopes": ["documents:read"],
+  "ipAllowlist": ["203.0.113.0/24"]
+}
+```
+
+A successful update returns `200` with the key record, without `secret`. A key that is not in the workspace returns `404 not_found`.
+
+An update that widens access rechecks the **Business+** plan, records a `widened` audit action, and notifies workspace admins. Widening includes adding scopes, adding IDs to a narrowing list, clearing a narrowing list, or expanding the IP allowlist.
+
+## Revoke a key
+
+`DELETE /api/v1/api-keys/{id}` deletes the key immediately and returns `204` with no body.
+
+Requests with the revoked key fail with `401 unauthorized` on the next call. Revocation deletes the key record. It is not a soft delete, and it is not plan-gated, so you can revoke keys after a downgrade.
+
+`DELETE` accepts `Idempotency-Key` optionally. A replay returns the same `204` response. An unknown key returns `404 not_found`.
+
+To rotate without downtime, create a replacement key with the same scopes and narrowing, deploy it, confirm the workload, then revoke the old key. Every step is audited.
+
+## Scopes and narrowing
+
+### Scopes
+
+A key can use `*` for full access, the read-only preset for every `:read` scope, or a custom list. See [API scopes](/api-reference/guides/scopes) for the full mapping.
+
+`*` bypasses scope checks only. It does not bypass role requirements, data room or link narrowing, plan gates, or session-only routes.
+
+### Narrowing
+
+A key can be unnarrowed, data-room-narrowed, or link-narrowed. On create, `null` or an omitted field means unrestricted. On update, `null` clears a narrowing and an omitted field leaves it unchanged. An empty array is rejected.
+
+| Narrowing | List behavior | Resource behavior |
+| --- | --- | --- |
+| **None** | Normal list envelopes | The key can reach any resource its role and scopes allow |
+| **`dataroomIds`** | Link, document, folder, group, and viewer lists require `?dataroomId=`; missing returns `400 bad_request`. The data room list returns only allowed rooms | Resources outside the allowed rooms return `404 not_found`. Link creation must target an allowed data room |
+| **`linkIds`** | Collection lists for links, documents, folders, groups, viewers, and data rooms return `404 not_found` | The key can read and update only its allowed links, including permissions and invitations, and read documents that an allowed document link points to. Link visits for allowed links remain available. It cannot create links, documents, data rooms, folders, or groups; upload files; or add versions |
+
+`dataroomIds` and `linkIds` cannot both be set. Sending both returns `422`. Data room and link IDs must belong to the workspace; otherwise the request returns `404 not_found`.
+
+## Expiry and IP allowlist
+
+**Expiry.** `expiresInDays` sets a fixed `expiresAt` at creation. It accepts 1 to 365 days; omit it or send `null` for no expiry. The dashboard offers **Never**, **30 days**, **90 days**, and **1 year**. Expiry cannot be changed later. An expired key remains in the list with status **Expired** and returns `401 key_expired`.
+
+**IP allowlist.** `ipAllowlist` accepts up to 20 IPv4/IPv6 addresses or CIDR ranges. The check is fail-closed: a request from an address outside the list returns `403 forbidden`, and a request whose client IP Hvelv cannot resolve also fails. On self-hosted deployments, set `TRUSTED_PROXY_HEADER` to a header your reverse proxy overwrites. Set `TRUSTED_PROXY_CIDRS` when the header carries a proxy chain.
+
+## Plan gate
+
+Creating a key requires **Business+** or higher, and every bearer request also requires it. If the workspace drops below Business+, existing keys return `403 exceeded_limit` on their next request.
+
+Listing, reading, and revoking keys are not plan-gated, so you can audit and revoke access after a downgrade. A `PATCH` checks the plan only when it widens access.
+
+## Roles and membership changes
+
+The `owner` field decides how a key relates to its creator. `organization` is the default: the key acts as a machine user with its minted role and is not tied to the creator's membership. `personal` keys act as the creator and are capped by that member's live role.
+
+| Event | `organization` key | `personal` key |
+| --- | --- | --- |
+| Key creation | `role` is copied from the creator and used as-is | `role` is copied from the creator and capped by the live role |
+| Authenticated request | Uses the key's stored role | Uses the lower of the stored role and the creator's current role |
+| Creator demoted to `member` | No change | Role becomes `member` and scopes become read-only |
+| Creator removed from the workspace | No change; admins are alerted | Key is deleted |
+| Role-gated endpoint | `403 forbidden` if the role does not qualify | `403 forbidden` if the effective role does not qualify |
+
+A promotion never raises an existing key. Key management requires an owner or admin session. The API never accepts a `role` field on create or update.
+
+## Usage and audit
+
+`lastUsedAt` updates at most once every hour per key. It is not a per-request usage log, and the API does not expose per-request usage rows.
+
+Hvelv records these API-key audit actions:
+
+| Action | When |
+| --- | --- |
+| `created` | A key is created |
+| `updated` | A key changes without widening access |
+| `widened` | An update adds scopes, adds IDs to a narrowing list, clears a narrowing list, or expands the IP allowlist |
+| `deleted` | A key is revoked with `DELETE` |
+| `deleted_on_member_remove` | A personal key's creator is removed and their keys are deleted |
+| `downgraded_on_member_demote` | A personal key's creator is demoted to `member`; the key role becomes `member` and scopes become read-only |
+
+These API-key audit records are separate from the [data room audit log](/api-reference/guides/audit-logs). Workspace admins receive a security alert when a key is created, widened, or revoked.
+
+## Response fields
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | string | Key ID |
+| `organizationId` | string | Workspace ID |
+| `name` | string | Dashboard label |
+| `owner` | string | `organization` or `personal` |
+| `keyPrefix` | string | First 14 characters of the secret. Safe to display |
+| `scopes` | string array | Granted scopes |
+| `dataroomIds` | string array or `null` | `null` means all data rooms |
+| `linkIds` | string array or `null` | `null` means all links |
+| `role` | string | Stored role ceiling. The effective role may be lower |
+| `expiresAt` | ISO 8601 string or `null` | Fixed at creation |
+| `lastUsedAt` | ISO 8601 string or `null` | Last recorded use. `null` until first use |
+| `ipAllowlist` | string array or `null` | `null` means any client IP |
+| `createdAt` | ISO 8601 string | Creation time |
+| `updatedAt` | ISO 8601 string | Last update time |
+| `secret` | string | Create response only. Omitted from replays and all other responses |
+
+## Security practices
+
+- Store the secret in a secret manager or environment variable. Never commit it, log it, or send it over chat.
+- Use the key only from server-side code, and send it only as `Authorization: Bearer <secret>`.
+- Create one key per integration or environment so revoking one does not disrupt the others.
+- Start with read-only or custom scopes, narrow the key to the data rooms or links it needs, and add an IP allowlist and expiry for automated jobs.
+- Review `lastUsedAt` and the key list, and revoke keys that are no longer used.
+- Rotate by creating a replacement, deploying it, confirming it works, then revoking the old key.
+- If a secret leaks or a create response is lost, revoke the key immediately and create a replacement.
+
+## Errors
+
+| Status | Code | Cause | What to do |
+| --- | --- | --- | --- |
+| `400` | `bad_request` | Malformed JSON, invalid cursor, or a data-room-narrowed list without `?dataroomId=` | Fix the request or add the data room filter |
+| `400` | `idempotency_key_invalid` | Missing or invalid `Idempotency-Key` on create | Send a 1 to 256 character key from `A-Z`, `a-z`, `0-9`, `-`, `_` |
+| `401` | `unauthorized` | No dashboard session, unknown or revoked key, or the creator is no longer a member | Use a valid session or key |
+| `401` | `key_expired` | `expiresAt` has passed | Create a replacement key |
+| `403` | `forbidden` | Session is not owner or admin, IP is not allowlisted, or the effective role cannot perform the operation | Use an allowed session, IP, or role |
+| `403` | `invalid_scope` | The key lacks the endpoint scope | Grant the scope or create a new key |
+| `403` | `exceeded_limit` | The workspace is below **Business+** | Upgrade the workspace |
+| `404` | `not_found` | Key, data room, or link ID is not in the workspace, or the resource is outside the key's narrowing | Use IDs and a key that cover the resource |
+| `409` | `idempotency_key_conflict` | The same idempotency key is still processing | Retry with the same key and body |
+| `422` | `unprocessable_entity` | Invalid scope, IP, expiry, empty list, both narrowing lists, unknown field, or no update fields | Fix every field in `details` |
+| `422` | `idempotency_key_reuse` | The same idempotency key was used with a different body | Use a new key for a different request |
+| `429` | `rate_limit_exceeded` | The key's request budget is exhausted | Retry after `Retry-After` |
+
+See [API errors](/api-reference/guides/errors) for the envelope, validation details, and retry rules.
+
+## Related
+
+- [API authentication](/api-reference/guides/authentication): Bearer auth, check order, and request IDs.
+- [API scopes](/api-reference/guides/scopes): Scope-to-endpoint mapping and narrowing details.
+- [API idempotency](/api-reference/guides/idempotency): Create-key replay behavior.
+- [API rate limits](/api-reference/guides/rate-limits): Per-key request budgets.
+- [API errors](/api-reference/guides/errors): Error envelope and retry behavior.
+- [Plans and limits](/reference/plans-and-limits): Business+ entitlements.
+- [Audit logs](/api-reference/guides/audit-logs): Data room audit records.

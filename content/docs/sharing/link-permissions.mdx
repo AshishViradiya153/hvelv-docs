@@ -1,0 +1,130 @@
+---
+title: Link permissions
+description: Choose what one data room link can view and download, and what happens to files added later.
+---
+
+Use link permissions when two links to the same room should behave differently. Access controls decide who can open a link; link permissions decide what an admitted viewer sees and downloads.
+
+## Which controls you get
+
+| Link type | What controls content |
+| --- | --- |
+| **Document link** | The link-level **Allow Download** toggle. A download-only document is always downloadable when viewable. |
+| **Data room link** | **File permissions**, group defaults, the link-level **Allow Download** toggle, and **New files on this link** |
+| **Collect link** | No content permissions. The link only accepts uploads. |
+
+Granular file permissions and the new-files policy are data room features. A document link has no file tree to permission.
+
+## Default state
+
+A new data room link starts with **Default permissions active**:
+
+- Every folder and document is viewable.
+- Download is off until you turn on **Allow Download** or set download on specific items.
+- No permission rows are stored while the link is at its default, so later room changes apply to the link automatically.
+
+Open **File permissions** to leave the default state. Hvelv then stores a row for every item you change.
+
+## Set file permissions
+
+<Steps>
+  <Step title="Open the link">
+    Open the room's **Links & Permissions** table and select the actions menu on the link.
+  </Step>
+  <Step title="Open File permissions">
+    Select **File permissions**. The panel opens with **Default permissions active**.
+  </Step>
+  <Step title="Customize">
+    Select **Customize permissions** to open the folder and document tree.
+  </Step>
+  <Step title="Set view and download">
+    Use the eye and download toggles on a folder or document. A folder toggle applies the same setting to every folder and document inside it.
+  </Step>
+  <Step title="Review partial folders">
+    A folder shows **(partial)** when only some children match its state. Expand the folder to find the item that differs.
+  </Step>
+  <Step title="Save">
+    Select **Save changes**. Hvelv shows **Permissions updated successfully**.
+  </Step>
+</Steps>
+
+Turning view off hides an item from the viewer. Turning download on for an item lets the viewer download it even when the link-level **Allow Download** is off. If download is on but view is off, the item stays hidden.
+
+### First save and later saves
+
+- The first save writes a permission row for the full visible tree.
+- Later saves show **Changes pending (N)** and write only the items you changed.
+- **Back** returns to the default view without discarding saved changes.
+
+## Reset to the default
+
+**Reset** appears when at least one item has download enabled. It opens **Delete custom permissions**.
+
+- It removes every custom row for the link and returns the link to **Default permissions active**.
+- The action cannot be undone. The confirmation asks you to type `delete` before it removes the rows.
+- Row-less items then follow the link-level **Allow Download** or the group permission. Download can stay enabled after a reset when **Allow Download** is on.
+
+## Decide what happens to new files
+
+**New files on this link** controls files uploaded to the room after the link exists. The uploading team member's account default sets the default; a link override applies to everyone.
+
+| Option | What the link does |
+| --- | --- |
+| **Apply my account default** | Follow the uploading team member's default |
+| **Don't include them** | Keep the file hidden until someone sets a permission |
+| **Include automatically (recommended)** | Inherit view and download from the closest folder with a permission |
+| **Let me approve each file** | Ask which links can view and download the file after upload |
+
+The link override applies to everyone who uploads. See [New files on links](/data-rooms/new-content-policy) for the approval flow and fallback rules.
+
+## Group links
+
+A group link uses the group's permission rows for items where the link has no row of its own. Precedence is always:
+
+1. Link row
+2. Group row, for group links only
+3. Download-only file
+4. Link-level **Allow Download**
+5. View only
+
+Links that aren't group links ignore group rows entirely. For the complete model, see [Document permissions](/documents/permissions) and [Groups](/data-rooms/groups).
+
+For group links that combine group and link rows, preview the generated index before sharing. See [Link index file](/sharing/index-file).
+
+## Verify before you send
+
+To confirm the final resolved access for a viewer, use the document's **Permissions** tab:
+
+1. Open the document in **All Documents**.
+2. Select the **Permissions** tab.
+3. In the **Dataroom links** table, read the **Viewer access** column.
+
+**Viewer access** shows the resolved view and download state and the rule that decided it: link row, group row, download-only, or link-level allow download.
+
+## Roles and plans
+
+- Changing link file permissions requires an owner or admin.
+- Per-folder and per-file permissions are available on data room links; data rooms require **Business** or higher.
+- Group defaults and group links require **Business+**.
+- The link-level **Allow Download** toggle is available on all plans.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Viewer can download a file you did not permit | **Allow Download** is on and the item has no row | Turn off **Allow Download** or store a download-off row |
+| Folder shows **(partial)** | Some children differ | Expand the folder and align the child toggles |
+| **Reset** is missing | No item has download enabled | Set a download row first, or use **Allow Download** |
+| Reset did not make everything view only | Reset removes rows; row-less items fall back to **Allow Download** or group access | Turn off **Allow Download** or change the group permission |
+| **Couldn't load file permissions** | The tree request failed | Select **Try again** |
+| **No folders or documents found in this dataroom** | The room is empty | Add content, then reopen the panel |
+| New file is missing | The link requires approval, or **Don't include them** is set | Approve it or set the file's view permission |
+| Viewer access is unexpected | A link row, group row, download-only rule, or **Allow Download** won | Check the rule named in **Viewer access** |
+
+## Related
+
+- [Document permissions](/documents/permissions): Control view and download through links, groups, folders, and per-file permissions, and see exactly what each viewer gets.
+- [New files on links](/data-rooms/new-content-policy): Choose whether files added after a link exists are hidden, included automatically, or approved per link.
+- [Groups](/data-rooms/groups): Create room groups, add viewers, and scope their folder and file access.
+- [Link access and security](/sharing/access-control): Control who can open a link with email, one-time codes, passwords, lists, expiry, watermark, and agreements.
+- [Data room links](/data-rooms/links): Create one link per audience, configure access, and maintain each link.

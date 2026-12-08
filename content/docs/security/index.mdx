@@ -1,0 +1,59 @@
+---
+title: Security and trust
+description: How Hvelv protects documents, controls access, and keeps a record you can audit.
+---
+
+Hvelv protects documents that carry commercial, legal, or board-level risk with identity, access rules, document protection, and an audit record. Use this section to configure the controls you own—members, roles, links, permissions, agreements, and retention. See how Hvelv secures the application and managed storage, with data access scoped by organization.
+
+<Callout type="note" title="Certification program">
+  Controls are aligned to SOC 2 and ISO 27001, and the certification program is in progress with independent security partners. Current status, auditor communications, and the security questionnaire are available from [security@hvelv.io](mailto:security@hvelv.io).
+</Callout>
+
+## Start with a task
+
+<Cards columns={3}>
+  <Card icon="workspace" title="Control who has access" description="Set workspace roles, room access, and link permissions." href="/security/access-controls" />
+  <Card icon="share" title="Set link gates" description="See the checks a viewer passes before content loads." href="/security/link-gates" />
+  <Card icon="data-room" title="Protect shared content" description="Apply watermarks, screenshot deterrence, and download rules." href="/security/content-protection" />
+  <Card icon="api" title="Read the audit record" description="See the per-action room record and what it covers." href="/security/audit-records" />
+  <Card icon="workspace" title="Check compliance status" description="Review GDPR alignment, certification progress, and evidence requests." href="/security/compliance" />
+  <Card icon="api" title="Report a vulnerability" description="Report an issue privately and see how Hvelv responds." href="/security/vulnerability-disclosure" />
+</Cards>
+
+## Browse every security topic
+
+| Page | What it covers |
+| --- | --- |
+| [Access controls](/security/access-controls) | Workspace roles, room access, link audiences, and permission precedence |
+| [Link gates](/security/link-gates) | The server-side checks a viewer passes before content loads |
+| [Viewer sessions and policy changes](/security/sessions-and-ip-binding) | Session lifetime, binding, policy hash, tokens, and revocation |
+| [Content protection](/security/content-protection) | Watermarks, screenshot deterrence, Screen Fencing, and downloads |
+| [Encryption](/security/encryption) | Encryption in transit, at rest, and for storage credentials |
+| [Data regions](/security/data-regions) | Hosted document storage locations and residency boundaries |
+| [Privacy and retention](/security/privacy-and-retention) | Data map, retention lifecycle, IP redaction, and erasure |
+| [Audit records](/security/audit-records) | The per-action room record and its coverage |
+| [Content hardening](/security/content-hardening) | Scriptable files, embeds, and download-only formats |
+| [Compliance](/security/compliance) | Security program, GDPR alignment, and certification progress |
+| [Vulnerability disclosure](/security/vulnerability-disclosure) | How to report a security issue privately and what to expect |
+| [Audit logs](/analytics/audit-logs) | The room table, filters, exports, and API |
+
+## Rate limits
+
+Limits apply per surface so one viewer or key cannot consume shared capacity. A refusal returns 429. For API budgets and retry headers, see [API rate limits](/api-reference/guides/rate-limits).
+
+| Surface | Limit |
+| --- | --- |
+| Viewer view pages | 120 requests / 60 s per IP + link |
+| Agreement acceptance | 30 requests / 60 s per link |
+| Task download | 30 requests / 60 s per link |
+| Task open | 60 requests / 60 s |
+| Request list | 60 requests / 60 s |
+| API | 100 requests / 60 s per resource bucket per key; 600 / 60 s total per key; 3,000 / 60 s per IP before authentication |
+| OTP resend | 1 per 60 s and 5 per hour per recipient; 60 per hour per link |
+| Password attempts | 20 failures / 15 min per link |
+
+A correct password clears its failure counter. OTP resend responses include `Retry-After`, and a 429 from an API budget carries `X-RateLimit-*` headers and `Retry-After`. For code lifetime and attempt behavior, see [Viewer sessions and policy changes](/security/sessions-and-ip-binding).
+
+## Report a vulnerability
+
+Report a suspected security issue privately to [security@hvelv.io](mailto:security@hvelv.io). Hvelv aims to respond within one business day and coordinates triage, fixes, and disclosure with the reporter.

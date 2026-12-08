@@ -1,0 +1,12 @@
+{
+  "title": "Webhooks",
+  "icon": "Webhook",
+  "description": "Receive, verify, and retry signed callbacks for product activity.",
+  "pages": [
+    "index",
+    "events",
+    "signatures",
+    "deliveries-and-retries",
+    "secret-rotation"
+  ]
+}

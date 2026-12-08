@@ -1,0 +1,99 @@
+---
+title: Account security
+description: Manage your password, two-factor authentication, and passkeys.
+---
+
+Account security protects your personal sign-in across every workspace. Workspace roles control what you can do; account security controls how you prove it is you.
+
+Open **Account → Security**.
+
+## Security controls
+
+| Control | What it does |
+| --- | --- |
+| **Password** | Shows whether a password is set and sends a secure reset link |
+| **Two-factor authentication** | Adds a one-time code after sign-in |
+| **Passkeys** | Adds device-based sign-in with Face ID, Touch ID, or a security key |
+
+Passkeys have their own page under **Account → Passkeys**. See [Passkeys](/workspace/passkeys). Two-factor setup is covered in [Two-factor authentication](/workspace/two-factor-authentication).
+
+## Password
+
+The **Password** card shows:
+
+- The account email.
+- Whether a password is set.
+- A **Verification email** action.
+
+Hvelv does not change the password directly from this card. It sends a verification link to your email. Open the link, confirm the change, then choose a new password on the secure reset page.
+
+After a successful reset, other sessions are signed out. Sign in again with the new password.
+
+### Password requirements
+
+Passwords must meet the length and character requirements in [Password reset](/workspace/password-reset#choose-a-new-password).
+
+## Two-factor authentication
+
+The **Two-factor authentication** card shows whether 2FA is **Enabled** or **Disabled**.
+
+When enabled, you can:
+
+- **Show QR** to view the authenticator setup code again.
+- **New backup codes** to replace the previous set.
+- **Disable** 2FA.
+
+These management actions require a sign-in younger than 15 minutes or confirmation of your account password. If the session is older and the account has no password, sign in again.
+
+When disabled, select **Enable 2FA** and follow the authenticator setup flow. Passwordless accounts can use 2FA as well.
+
+See [Two-factor authentication](/workspace/two-factor-authentication) for setup, backup codes, and trusted browsers.
+
+## Passkeys
+
+Passkeys let you sign in with the device lock instead of typing a password or email code. If 2FA is enabled, the second factor still applies after the passkey step. You can add more than one passkey.
+
+- **Account → Passkeys → Add a passkey**.
+- Use Face ID, Touch ID, Windows Hello, or a security key.
+- Rename or remove passkeys from the same page.
+
+See [Passkeys](/workspace/passkeys) for requirements and troubleshooting.
+
+## Sign-in methods
+
+Your account can use one or more of:
+
+- Email and password.
+- Email one-time code.
+- Google, LinkedIn, or Apple when enabled for the deployment.
+- Passkey.
+
+The sign-in screen shows the methods enabled for the deployment. The last method you used in this browser is marked **Last**.
+
+## Example: secure a new account
+
+1. Set a strong password with uppercase, lowercase, and a number.
+2. Add a passkey on your primary device.
+3. Enable 2FA and save the backup codes.
+4. Add a second passkey on a backup device.
+5. Confirm you can sign in with the passkey and with the authenticator code.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The reset email does not arrive | Wrong address, spam filter, or delivery delay | Check the address and spam, then resend after the cooldown |
+| The password reset link is invalid | The link expired or was already used | Request a new reset link |
+| 2FA code is rejected | The device clock is off, or the code expired | Sync the device clock and use the current code |
+| Backup codes are lost | They were not saved, or the set was regenerated | Use another sign-in method, or regenerate codes after signing in |
+| A passkey is missing | It was removed, or the device/browser does not support it | Add a passkey on the current device |
+| Other sessions were signed out | A password reset completed | Sign in again with the new password |
+
+## Related
+
+- [Passkeys](/workspace/passkeys): Add, rename, and remove device-based sign-in.
+- [Two-factor authentication](/workspace/two-factor-authentication): Set up TOTP, backup codes, and trusted devices.
+- [Password reset](/workspace/password-reset): Recover access when you forget your password.
+- [Viewer sessions and policy changes](/security/sessions-and-ip-binding): Session lifetime, policy hashes, and why a viewer is asked to verify again.
+- [Sign in and sign up](/workspace/sign-in-and-sign-up): Available sign-in methods.
+- [Account profile](/workspace/account-profile): Name, email, and profile image.

@@ -1,0 +1,302 @@
+---
+title: Data room links
+description: Create one link per audience, configure access, and maintain each link.
+---
+
+A data room link controls who can open the room, what they can see, and how you track engagement. Send one link per audience so access and activity stay traceable.
+
+## Before you start
+
+- Data rooms require **Business** or above.
+- You need access to the room to create a link. Changing file permissions requires an owner or admin.
+- Groups and group links require **Business+**.
+- Sending invitations by email requires **Advanced**.
+- Decide the audience first. Create a general link from the room and a group link from the group so the audience is built into the link.
+
+## How a data room link works
+
+| Layer | What it decides | Where to manage it |
+| --- | --- | --- |
+| **Audience** | Whether the link is general or targets a group | Link creation |
+| **Gates** | What the viewer must pass first: email, password, expiry, agreement, allow and block lists | [Link access and security](/sharing/access-control) |
+| **Content permissions** | Which folders and files the viewer sees and downloads | [Document permissions](/documents/permissions) |
+| **Lifecycle** | Whether the link is active, inactive, expired, or archived | This page |
+
+## Choose general or group
+
+| Link type | Audience | Use when | Where to create it |
+| --- | --- | --- | --- |
+| **General link** | Anyone with the link who passes the gates | A prospect, client, or one-off share | Room → **Create link** |
+| **Group link** | A room group | The audience is already defined and needs its own folder access | Group → **Create group link** |
+
+The create sheet sets the audience by where you start. Create a group link from the group when you need a group audience.
+
+## Create a link
+
+<Steps>
+  <Step title="Open the links table">
+    Open the data room and select **Links & Permissions**. The table is **Dataroom and Groups Links**.
+  </Step>
+  <Step title="Create the link">
+    Select **Create link** for a general link. For a group link, open the group and select **Create group link**.
+  </Step>
+  <Step title="Configure the link">
+    Set the name, URL, gates, download rules, and content options. Group links start with the group preselected; you can change it in the **Group** dropdown.
+  </Step>
+  <Step title="Create">
+    Select **Create link**. Hvelv creates the link and opens its file permissions panel.
+  </Step>
+  <Step title="Finish permissions">
+    Save or close the permissions panel. Hvelv then shows **Dataroom link created** with **Send via email**, **Preview link**, and **Done**.
+  </Step>
+</Steps>
+
+<Callout type="warning" title="Preview creates the link">
+  **Preview** in the create sheet saves the link and opens the viewer with a 1-hour preview token. Download is disabled in preview, so you can check the gate and content safely.
+</Callout>
+
+For the full sheet, defaults, and validation messages, see [Create a link](/sharing/create-a-link).
+
+<Callout type="note" title="Shortcuts">
+  Group **Create group link** is `G`. For a data room link, select **Create link**. Use **Import from CSV** from the create split button or the table toolbar for bulk creation.
+</Callout>
+
+## Link settings
+
+Defaults for a new data room link:
+
+- **Email Protection** on
+- **Email Authentication** off
+- **Allow Download** off
+- **Enable Notifications** off
+- Screenshot deterrence and Screen Fencing off
+- Index file download off
+
+| Setting | What it does | Plan |
+| --- | --- | --- |
+| **Name** | Internal label for the link | All plans |
+| **Link URL** | The default Hvelv URL for the link | All plans |
+| **Domain** | Use a verified custom domain. The domain must be verified before it appears here. | **Business+** |
+| **Slug** | Customize the URL endpoint, up to 100 characters | **Pro** |
+| **Password Protection** | Requires a password before access. Leaving it blank on edit keeps the current password; it is not shown again | All plans |
+| **Email Protection** | Requires viewers to enter an email | All plans |
+| **Email Authentication** | Verifies email with a one-time password | Pro and higher |
+| **Allow & Block Lists** | Allows or blocks specific emails and domains. Requires Email Protection | **Business** |
+| **Expires At** | Stops the link at an exact date and time | **Pro** |
+| **Require Agreement** | Requires one-click acceptance of an agreement before content loads; forces Email Protection. | **Business** |
+| **Enable Watermark** | Adds a saved or manual watermark. Hidden for media and Notion links | **Business** |
+| **Screenshot deterrence** | Discourages screenshots with overlays | **Business** |
+| **Screen Fencing** | Masks the page outside a moving reading band to make captures less useful | **Business+** |
+| **Allow Download** | Link-level fallback for items without their own permission | All plans |
+| **Enable Notifications** | Notifies you when someone views or uploads; separate from invitations | **Pro** |
+| **Index file download** | Shows the **Index** button in the viewer. Selecting a format also needs **Allow Download** and a downloadable item. | **Business+** |
+| **In-document text search** | Adds search inside the viewer for page-based content. | **Pro** or above |
+| **Custom Meta Tags** | Controls the link preview title, description, image, and favicon shown when the URL is shared. | **Pro** |
+| **Viewer uploads** | Lets viewers upload into a chosen room folder | **Business+** |
+| **Manage submissions** | Lets viewers review and publish their own uploads | **Advanced** |
+| **Tasks** | Enables task-board access for viewers | **Advanced** |
+
+Data room links focus on room structure and permissions. For custom fields and media player settings, create a document link.
+
+A preset can auto-fill security and content settings. Presets preserve the current link name, group, domain, and slug.
+
+## Link actions
+
+| Action | What it does |
+| --- | --- |
+| **Preview link** | Opens the public viewer with a preview token; download is off |
+| **Open** | Opens the internal link detail tab with Overview, Analytics, and Invitations |
+| **Edit** | Opens the link settings sheet |
+| **Send via email** | Sends the link to recipients; requires an active link and **Advanced** |
+| **Duplicate** | Copies settings, tags, and per-link node permissions, and appends `(copy)` to the link name. It does not copy task-board attachments or invitation campaigns |
+| **Generate index** | Opens **Generate Dataroom Index File** to choose columns and Excel, CSV, or JSON |
+| **File permissions** | Opens the per-link folder and file permission panel |
+| **New files on this link** | Opens the same panel scrolled to the new-files policy |
+| **Get embed code** | Shows **Embed URL** and **Embed code** with copy actions |
+| **Assign tags** | Applies workspace tags to the link |
+| **Archive** / **Unarchive** | Moves the link out of the active list or restores it |
+| **Activate** / **Deactivate** | Turns the link on or off |
+
+Archive a link to retire it without losing its history.
+
+Inactive links disable the row actions menu. Activate the link before editing, previewing, sending, or changing permissions.
+
+## Links table
+
+The table columns are **Name**, **Link**, **Security**, **Activity**, **Tags**, **Updated At**, and **Actions**.
+
+| Column | What it shows |
+| --- | --- |
+| **Name** | Link label. Blank names show **Untitled Link**; expired links show an **Expired** badge; group links show a group icon. |
+| **Link** | URL cell. Active links copy on select; inactive links show **Inactive link**; archived rooms show **Archived data room**. |
+| **Security** | Icons for email, password, screenshot deterrence, screen fencing, watermark, agreement, or **None**. |
+| **Activity** | View count with an expand control to open the visits table. |
+| **Updated At** | Last update time. |
+
+## Link detail tabs
+
+Select **Open** in the link actions to open its internal detail view.
+
+| Tab | What it shows |
+| --- | --- |
+| **Overview** | Views, invitations, creation date, expiry, linked content, and settings |
+| **Analytics** | Engagement for this link, including views and downloads |
+| **Invitations** | Email campaigns, recipients, and delivery activity |
+
+The detail view is a team surface. Viewers never see it; they see the public link.
+
+## Invitations and per-recipient links
+
+**Send via email** sends the link to recipients and records the campaign on the **Invitations** tab. It requires an active link and **Advanced**.
+
+- **Unique link per recipient** creates a private child link for each recipient. Each child link is locked to that recipient's email and makes activity attributable to one person.
+- Data room invitations always restrict access to the recipients. Hvelv adds their emails to the allow list and requires email verification, whether or not you use a unique link per recipient.
+
+A per-recipient link is cloned from the parent link when the invitation is sent. Test one recipient before you send a large campaign.
+
+## Link states
+
+| State | What happens | Recovery |
+| --- | --- | --- |
+| **Active** | The link opens, subject to its gates | None |
+| **Inactive** | The link does not open; row actions are disabled | Activate the link |
+| **Expired** | **Expires At** passed; the link stays in the active list with an **Expired** badge | Extend **Expires At** or create a new link; activating does not clear expiry |
+| **Archived** | The link moves to the archived view and viewers cannot use it | Unarchive the link |
+| **Room archived** | The links table is read-only; link cells show **Archived data room** | Unarchive the room |
+| **Group archived** | The group page is read-only | Unarchive the group |
+| **Domain archived** | Viewers cannot open links on that domain | Unarchive the domain |
+
+Use **Show Active Links** and **Archive Links** above the table to switch views.
+
+An **EXP-1** error means the link expired. A **CAP-1** error means the link is deactivated. Both are states, not outages. See [Link lifecycle](/sharing/link-lifecycle#troubleshooting).
+
+## Sessions and what the viewer experiences
+
+Passing the gates creates a viewer session.
+
+| Token or record | Lifetime | Behavior |
+| --- | --- | --- |
+| Authentication session | 2 hours | Fixed from first authentication; activity does not extend it. The viewer passes the gates again after it expires. |
+| View record used for downloads | Up to 23 hours | A newer view record is required for a download after this window. |
+| Asset token | 15 minutes | Reminted automatically while the page stays open. |
+
+A reload after an expired view session is a recovery step, not an error. See [Sessions and access gates](/sharing/sessions-and-gates).
+
+## Attribution and privacy
+
+A view is attributed by the email the viewer enters, by the invitation recipient, or by the per-recipient child link. Anonymous views cannot be deduplicated into unique viewers.
+
+Hvelv withholds the IP address for privacy-restricted countries (EU, EEA, UK, Switzerland, and territories) and treats unknown countries as restricted. Country, device, and referer are still collected. See [Privacy and IP handling](/analytics/privacy-and-ip) and [Metric glossary](/analytics/metric-glossary).
+
+## Internal viewers
+
+Some viewers belong to a workspace team. Hvelv marks them as internal in the Viewer record (`isInternal`). Leaving a workspace does not delete a viewer's history; the identity and its views persist until the workspace is removed. Archived viewers keep their rows but stop accruing new activity.
+
+## What viewers see
+
+A data room link opens the viewer with the tabs the link enables:
+
+| Viewer surface | When it appears |
+| --- | --- |
+| **Content** | Always, with folders and files the link allows |
+| **Uploads** | **Viewer uploads** is on |
+| **Tasks** | The room has task board sections and **Tasks** is on |
+| **Downloads** | An export exists or the viewer starts one |
+| **Index** | **Index file download** is on |
+
+A viewer without download permission sees the preview but no **Download** action. A viewer who cannot view an item does not see it at all. See [Viewer experience](/sharing/viewer-experience).
+
+## File permissions for a link
+
+Open **File permissions** from the link actions to set view and download for folders and files. Folder toggles cascade to descendants, and parent folders show a partial state when children differ. Changing link permissions requires an owner or admin.
+
+See [Link permissions](/sharing/link-permissions) for the default state, the first-save and later-save behavior, **Reset**, and validation messages.
+
+## New files on this link
+
+The **New files on this link** panel controls files added after the link exists. It applies to links whose policy is **Don't include them** or **Let me approve each file**, even before you set any per-link folder or file permission.
+
+A link that uses only group folder permissions or the link-level **Allow Download** toggle follows the account default instead. Choose **Apply my account default**, **Don't include them**, **Include automatically (recommended)**, or **Let me approve each file**. The choice saves immediately.
+
+See [New files on links](/data-rooms/new-content-policy).
+
+## Bulk-create links from CSV
+
+Use **Import from CSV** from the create split button or the table toolbar.
+
+- The sheet walks through **Defaults**, **Upload**, **Review**, and **Done**.
+- Files are limited to 5 MB. Imports over 50 rows are truncated with a warning.
+- Empty cells inherit the selected preset or the organization's default preset.
+- Booleans use `true`/`false`; dates use `YYYY-MM-DD`; emails are comma-separated.
+- On a group page, rows become group links, with the group supplying the audience.
+- Invalid rows are excluded. Results show created URLs and failed rows, with **Copy all URLs**, **Download CSV**, **Create more**, and **Done**.
+- Bulk creation does not send invitations or retarget existing links. Use **Send invite** on an existing link for email.
+
+## Index files and embeds
+
+**Generate index** opens **Generate Dataroom Index File**. Choose **Default**, **All columns**, or **Custom**, then **Excel**, **CSV**, or **JSON**, and select **Generate**. The selected link is recorded with the index, but a team-generated index includes all active room content; a viewer index is filtered to what the viewer can see. See [Room index file](/data-rooms/index-file).
+
+**Get embed code** shows the embed URL and iframe code. Custom domains use `https://<domain>/embed/<key>`.
+
+## Share and monitor
+
+1. Copy the link from the **Link** cell. Hvelv shows **Copied!**; an inactive link shows **Inactive link**, and an archived room shows **Archived data room**.
+2. Test the link as a viewer before sending it.
+3. Share the link. If you use a password or allow list, share those separately.
+4. Open the link's **Analytics** tab, or see [Data room analytics](/analytics/data-room-analytics), to review views, unique viewers, downloads, and engagement.
+
+To see the resolved view and download result for a viewer, open **Document → Permissions → Dataroom links → Viewer access**; the tooltip names the rule that decided it.
+
+## Common workflows
+
+| Goal | Do this |
+| --- | --- |
+| Share one room with one client | Create a general link, set gates, and send the URL |
+| Give two audiences different folders | Create a room group per audience, then a group link per group |
+| Track who opened the link | Send via email with **Unique link per recipient** |
+| Stop new access | Deactivate the link, or archive it to remove it from the active list |
+| Replace the audience | Create a new link from the matching surface. |
+
+## Roles and plans
+
+- Creating a group requires **Business+**. A room link on a custom domain requires **Business+**; a custom slug requires **Pro**.
+- Viewing or changing link file permissions requires an owner or admin.
+- Viewer index download requires **Business+**.
+- Viewer uploads require **Business+**. Managing submissions requires **Advanced**.
+- Sending invitations requires **Advanced**.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The wrong audience can open the link | A general link was created where a group link was needed | Create a new group link from the group |
+| Link actions are disabled | The link is inactive | Activate the link first |
+| Viewer cannot open the link | Link inactive, expired, archived, room archived, or domain archived | Check the state and recovery table above |
+| Viewer is blocked before content | Email, password, allow-list, or agreement gate | Review the gates in [Link access and security](/sharing/access-control) |
+| Viewer cannot download | Item permission is view only, or **Allow Download** is off | Check the item permission and the link-level fallback |
+| New file is missing | The link is granular and the new-files policy hid it | Check **New files on this link** |
+| Reset did not make everything view only | Reset removes custom rows; row-less items fall back to **Allow Download** or the group permission | Turn off **Allow Download** or set the group permission |
+| Email sending is locked | The link is inactive or the plan is below **Advanced** | Activate the link or upgrade |
+| Viewer index button is missing | **Index file download** is off or the plan is below **Business+** | Enable index download and confirm the plan |
+| Bulk CSV import created fewer links | Rows were invalid, or the file exceeded 5 MB | Fix the row errors or split the file |
+
+## Example: one room, two audiences
+
+An M&A room has a **Legal** audience and a **Finance** audience.
+
+1. Create a **Legal** group and grant view on the legal folders.
+2. Create a **Finance** group and grant view on the financial folders.
+3. Create a **group link** from each group.
+4. Send each group its own link.
+
+A general link would ignore both group rows and show its own default access. Use group links when each audience must see a different folder set.
+
+## Related
+
+- [Document permissions](/documents/permissions): Control view and download through links, groups, folders, and per-file permissions, and see exactly what each viewer gets.
+- [New files on links](/data-rooms/new-content-policy): Choose whether files added after a link exists are hidden, included automatically, or approved per link.
+- [Link access and security](/sharing/access-control): Control who can open a link with email, one-time codes, passwords, lists, expiry, watermark, and agreements.
+- [Invitations](/sharing/invitations): Email a link to named recipients and track each invitation.
+- [Link lifecycle](/sharing/link-lifecycle): Activate, deactivate, expire, and archive a link without deleting its history.
+- [Viewer experience](/sharing/viewer-experience): What recipients see from the first gate to content, downloads, uploads, and tasks.
+- [Data rooms overview](/data-rooms): Stage documents for different audiences with structure, groups, links, and an audit record.

@@ -1,0 +1,20 @@
+{
+  "title": "API reference",
+  "icon": "Braces",
+  "description": "REST endpoints for documents, links, data rooms, groups, viewers, analytics, and webhooks.",
+  "pages": [
+    "index",
+    "guides",
+    "errors",
+    "organizations",
+    "links",
+    "documents",
+    "data-rooms",
+    "folders",
+    "api-keys",
+    "groups",
+    "webhooks",
+    "viewers",
+    "analytics"
+  ]
+}

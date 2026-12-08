@@ -1,0 +1,93 @@
+---
+title: Deliveries and retries
+description: Retry behavior, endpoint health, delivery history, and custom headers.
+---
+
+Every matching event creates one delivery per endpoint. Hvelv sends an HTTP `POST` with a JSON body and the headers described in [Webhooks](/webhooks). A `2xx` response returned within 15 seconds acknowledges the delivery. Redirects are not followed.
+
+## Outcomes and retries
+
+| Outcome | Retried? |
+| --- | --- |
+| `2xx` | No |
+| `3xx` redirect | No |
+| Most `4xx` | No |
+| `429` and `5xx` | Yes |
+| Timeout or network error | Yes |
+| Response body larger than 256 KiB | No |
+| Unsafe target URL or invalid signing key | No |
+
+Retryable deliveries use up to 8 attempts. Backoff starts at 60 seconds, multiplies by 3, and caps at 6 hours, with jitter. The full sequence takes roughly 12 hours.
+
+| Attempt | Approximate delay before attempt |
+| --- | --- |
+| 2 | 1 minute |
+| 3 | 3 minutes |
+| 4 | 9 minutes |
+| 5 | 27 minutes |
+| 6 | 1 hour 21 minutes |
+| 7 | 4 hours 3 minutes |
+| 8 | 6 hours |
+
+Each retry gets a new `webhook-timestamp` and `webhook-signature`, but the `webhook-id` stays the same. A manual retry re-queues the same delivery ID with a fresh budget of up to 8 attempts.
+
+## Endpoint health and auto-disable
+
+Hvelv records `consecutiveFailures` and the start of the failure streak per endpoint. A successful delivery resets both. After 5 days without a successful delivery, Hvelv sets `disabledAt`, sends an email and an in-app notification to workspace owners and admins, and stops delivering to the endpoint. Queued deliveries to a disabled endpoint return without an HTTP attempt.
+
+To re-enable a disabled endpoint:
+
+- In the dashboard, save the endpoint with delivery enabled.
+- With the API, send `PATCH /webhooks/{id}` with `"enabled": true`.
+- With the API, change `targetUrl` or `operations` to a different value.
+
+A description-only or secret-only PATCH does not re-enable the endpoint. Rotating the secret does not re-enable it either. Sending `"enabled": false` pauses deliveries without deleting the endpoint. Test sends and manual retries return `409` while the endpoint is disabled.
+
+## Delivery history
+
+Each delivery has one row that holds its latest outcome. The attempt counter is internal; the API returns the latest outcome, not a per-attempt timeline. Delivery records are retained for 90 days.
+
+| Status | Meaning |
+| --- | --- |
+| `pending` | Queued; no attempt has completed. |
+| `retrying` | An attempt failed, but an automatic retry is scheduled. |
+| `succeeded` | An attempt returned `2xx`. |
+| `failed` | Retryable attempts are exhausted, or the failure was non-retryable. |
+
+- [`GET /webhooks/{id}/deliveries`](/api-reference/webhooks/listWebhookDeliveries) lists deliveries, newest first, with an optional event type filter.
+- [`GET /webhooks/{id}/deliveries/{deliveryId}`](/api-reference/webhooks/getWebhookDelivery) returns the request and response previews, SHA-256 hashes, and target URL.
+- [`DELETE /webhooks/{id}/deliveries`](/api-reference/webhooks/clearWebhookDeliveries) clears history. Pass up to 100 IDs to delete selected rows.
+- [`POST /webhooks/{id}/deliveries/{deliveryId}/retry`](/api-reference/webhooks/retryDelivery) re-queues a delivery and returns `202`.
+
+A list row returns `id`, `eventId`, `status`, `eventName`, `httpStatus`, `error`, and `createdAt`. The `id` is the delivery ID sent as `webhook-id`. The detail response also includes `requestBodyPreview`, `responsePreview`, `requestBodySha256`, `responseBodySha256`, and `targetUrl`. Previews are truncated to 2,000 characters and encrypted at rest.
+
+A manual retry after the payload is purged returns `404 Event payload expired`. Send a new event; an expired payload cannot be replayed.
+
+## Test deliveries
+
+Test sends produce a real `test.ping` delivery through the outbox, signing, retry, and history pipeline. They ignore the endpoint's `operations` filter and are limited to 10 per rolling hour per endpoint. See [Event catalog](/webhooks/events#test-pings).
+
+## Custom headers
+
+You can configure up to 10 custom headers per endpoint. Names are 1 to 64 characters from `A-Z`, `a-z`, `0-9`, and `-`. Values are 1 to 1,024 characters and cannot contain control characters other than tab.
+
+Values are encrypted at rest; the API returns only `customHeaderNames`. System headers take precedence. Hvelv reserves the system headers and all six signing aliases (`webhook-id`, `webhook-timestamp`, `webhook-signature`, `svix-id`, `svix-timestamp`, `svix-signature`). See [custom headers](/troubleshooting/api-and-webhooks#custom-headers) for the full rule.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Endpoint is disabled | Continuous failures for 5 days | Fix the endpoint, then save it with delivery enabled, send `enabled: true`, or change the target URL or operations. |
+| A `4xx` was not retried | Most `4xx` responses and redirects are non-retryable | Fix your handler, then send a test or manual retry. |
+| Retry returns `409` | The endpoint is disabled, or the delivery is still pending or retrying | Re-enable the endpoint, or wait for automatic retries to finish. |
+| Retry returns `404 Event payload expired` | The payload passed retention | Send a new event. |
+| No response preview | The endpoint never returned a body or the call failed early | Use the stored SHA-256 hashes and your own request logs. |
+| Custom header is missing | A system or reserved header won | Rename the custom header. |
+
+## Related
+
+- [Webhooks](/webhooks): Delivery contract and setup.
+- [Event catalog](/webhooks/events): Payload shapes.
+- [Verify signatures](/webhooks/signatures): Signature verification.
+- [Secret rotation](/webhooks/secret-rotation): Safe secret changes.
+- [Webhooks API](/api-reference/webhooks/listWebhooks): Endpoint management.

@@ -1,0 +1,91 @@
+---
+title: Account profile
+description: Update your display name, email, profile image, and default workspace.
+---
+
+Your account profile is personal to you. It follows you across every workspace you join. Workspace settings do not change your account name or email.
+
+Open **Account → Profile**.
+
+## What you can change
+
+| Field | What it does | Limits |
+| --- | --- | --- |
+| **Name** | Your display name in workspace and collaboration surfaces | Up to 255 characters |
+| **Email** | The address used to sign in and receive notifications | Requires verification of the new address |
+| **Profile Image** | Avatar shown to other members | Up to 4 MB; 200×200 px recommended; PNG, JPG, or WebP |
+| **Default Workspace** | The workspace selected by default after sign-in. Switching workspaces later updates it | Any workspace you belong to |
+
+Each field saves independently.
+
+## Change your name
+
+1. Open **Account → Profile**.
+2. Edit **Name**.
+3. Save.
+
+The new name appears in member lists, comments, and other collaboration surfaces. It does not change your email or workspace role.
+
+## Change your email
+
+1. Open **Account → Profile**.
+2. Edit **Email**.
+3. Review the current and new addresses in the confirmation dialog.
+4. Select **Send Verification Email**.
+5. Open the verification email sent to the new address.
+6. Confirm the change.
+
+The new email becomes active only after verification. Until then, the current email remains the sign-in address.
+
+Hvelv rejects the current email and invalid addresses. If the new address belongs to another account, the change can fail.
+
+## Profile image
+
+1. Open **Account → Profile**.
+2. Select the avatar control.
+3. Upload an image. The new image saves automatically.
+
+- Maximum size: 4 MB.
+- Recommended size: 200×200 px.
+- PNG, JPG, or WebP works best.
+- Removing the image restores the fallback avatar.
+
+## Default workspace
+
+**Default Workspace** chooses the workspace Hvelv selects after sign-in.
+
+1. Open **Account → Profile**.
+2. Open **Default Workspace**.
+3. Select a workspace. The change saves automatically.
+
+You can still switch to any other workspace from the workspace switcher or [Organizations](/workspace/organizations). Switching workspaces later updates the same last-active field, so the next sign-in uses the most recent workspace. If the stored workspace is unavailable, Hvelv opens the first available workspace; with none, it opens `/welcome`.
+
+## Account deletion
+
+**Danger Zone** at the bottom of the profile permanently deletes your account and personal data. You must delete or transfer ownership of workspaces you own first. See [Danger zone](/workspace/danger-zone).
+
+## Example: update your identity
+
+1. Change **Name** to the name clients should see.
+2. Upload a square profile image.
+3. Add and verify a work email.
+4. Set the client workspace as **Default Workspace**.
+5. Sign out and back in to confirm the new email and default workspace.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The email did not change | The new address is not verified yet | Open the verification email and confirm |
+| Verification email does not arrive | Wrong address, spam filter, or delivery delay | Check the address and spam, then resend |
+| **This is already your current email address** | The new address matches the current one | Enter a different address |
+| The image upload fails | File is over 4 MB or not an image | Use a smaller PNG or JPG |
+| The default workspace does not open | It was deleted, or a later workspace switch changed the last-active workspace | Choose another default workspace |
+| **Delete Account** is blocked | You still own a workspace | Transfer ownership or delete the workspace first |
+
+## Related
+
+- [Account experience](/workspace/account-experience): Theme, language, and time zone.
+- [Account security](/workspace/account-security): Password, 2FA, and passkeys.
+- [Organizations](/workspace/organizations): Switch or create workspaces.
+- [Danger zone](/workspace/danger-zone): Delete your account.

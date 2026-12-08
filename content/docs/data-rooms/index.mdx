@@ -1,0 +1,135 @@
+---
+title: Data rooms overview
+description: Stage documents for different audiences with structure, groups, links, and an audit record.
+---
+
+A data room is a structured space for sharing many files with external audiences. Give each audience its own link, expose only the folders and files you choose, and keep the structure, permissions, engagement, and audit record in one place.
+
+A data room requires **Business** or above.
+
+A folder stores files. A data room adds sections, groups, links, permissions, analytics, Q&A, tasks, and an audit record around a folder tree. A room can reference documents from **All Documents** or hold room-only uploads; it does not create a second copy of a library file.
+
+## Start with a task
+
+<Cards columns={3}>
+  <Card icon="data-room" title="Create a data room" description="Name the room and choose its purpose and type." href="/data-rooms/create" />
+  <Card icon="data-room" title="Bring content into a room" description="Add sections, folders, and documents to the room." href="/data-rooms/bring-content-into-a-room" />
+  <Card icon="collaborate" title="Scope access with groups" description="Add a group per audience and grant folder and file access." href="/data-rooms/groups" />
+  <Card icon="share" title="Share a room link" description="Create one link per audience, set its gates, and send it." href="/data-rooms/links" />
+  <Card icon="share" title="Review room engagement" description="See views, viewers, time spent, and document attention." href="/analytics/data-room-analytics" />
+  <Card icon="workspace" title="Control room members" description="Choose which team members can open the room." href="/data-rooms/members" />
+</Cards>
+
+## Who uses a room
+
+| Audience | How they reach the room | What they see |
+| --- | --- | --- |
+| **Team member** | Invited to the workspace; every member has room access unless an owner or admin excludes them in **Members**. Admins bypass room exclusions; see [Room members](/data-rooms/members). | The room's content, settings, and team tools according to their role |
+| **Viewer** | Opens a link | Only the folders and files the link and group allow |
+| **Group member** | Added to a room group, then opens a group link | The folders and files granted to that group |
+
+Viewers do not need a Hvelv account. A viewer follows a link; a team member signs in with a workspace account.
+
+## Room surfaces
+
+Open a room to work in these areas:
+
+| Surface | What it handles |
+| --- | --- |
+| **Content** | Sections, folders, documents, ordering, and the index viewers see — see [Sections, folders, and content](/data-rooms/structure). |
+| **Links & Permissions** | Link creation and per-folder or per-file access — see [Data room links](/data-rooms/links). |
+| **Groups** | Viewer audiences used to scope links and permissions — see [Groups and permissions](/data-rooms/groups). |
+| **Analytics** | Views, unique viewers, time spent, downloads, and document attention. See [Data room analytics](/analytics/data-room-analytics). |
+| **Audit Log** | The durable history of viewer, team, system, and API actions. The **Viewer** tab is available on every plan; the **All** tab requires **Advanced**. See [Audit logs](/analytics/audit-logs). |
+| **Downloads** | ZIP exports prepared for the room — see [Data room ZIP exports](/data-rooms/downloads). |
+| **Q&A** | Viewer questions, answers, and published FAQs — see [Q&A](/collaboration/q-and-a). |
+| **Tasks** | Due diligence tasks, assignees, and status — see [Tasks](/collaboration/tasks). |
+| **Settings** | Name, description, room-only uploads, tags, duplicate, archive, and delete — see [Data room settings](/data-rooms/settings). |
+| **Members** | Team-member access, including exclusions — see [Room members](/data-rooms/members). |
+
+## Find and filter rooms
+
+The room list has **Active** and **Archived** tabs. Search by name, filter by created date, owner, or tags, and switch between list and grid views. Pin a room to keep it in the sidebar; archiving a room unpins it. Open a room from the list to work in its surfaces.
+
+## Structure the room
+
+A room is built from:
+
+- **Sections** for the top-level story, such as Corporate, Financials, Legal, and Commercial.
+- **Folders** inside sections, nested as deeply as your plan allows.
+- **Documents** placed from **All Documents** or uploaded directly.
+- **Index numbers** that define the order viewers see.
+
+Use **Add section** or press `E` to create a section, then add folders and documents inside it. Drag to reorder. The room's structure sets the room order viewers see.
+
+See [Folders and structure](/documents/folders) for the mechanics of sections, folders, and ordering.
+
+## Scope access
+
+Access has two layers:
+
+1. **Who gets in.** A link controls the audience and the gates: email, password, expiry, agreement, watermark, allow and block lists, and download rules.
+2. **What they see after entry.** Group and per-folder or per-file permissions decide which content each link can expose.
+
+Use a separate link per audience so access and activity stay traceable. A per-link permission always beats a group permission.
+
+- [Document permissions](/documents/permissions)
+- [Link access and security](/sharing/access-control)
+- [Data room links](/data-rooms/links)
+
+## Run the common workflow
+
+Start with the room, then add structure and access before you share it. Each page owns the full procedure.
+
+1. [Create a data room](/data-rooms/create): Name the room and choose its purpose and purpose type.
+2. [Bring content into a room](/data-rooms/bring-content-into-a-room): Add sections, folders, and documents.
+3. [Groups and permissions](/data-rooms/groups): Add a group per audience and grant folder and file access.
+4. [Data room links](/data-rooms/links): Create one link per audience, set its gates, and share it.
+5. [Data room analytics](/analytics/data-room-analytics) and [Audit logs](/analytics/audit-logs): Review engagement and the full action history after recipients open the room.
+
+## Plans and limits
+
+| Capability | Minimum plan |
+| --- | --- |
+| Data rooms | **Business** |
+| Per-folder and per-file permissions | **Business** |
+| Groups and group links | **Business+** |
+| Viewer index file download | **Business+** |
+| Q&A and tasks | **Advanced** |
+| Duplicate data room | **Advanced** |
+| Viewer audit tab | All plans |
+| Full audit logs (All tab) | **Advanced** |
+| Automatic ZIP extraction | **Advanced** |
+
+The **Business** plan includes 50 data rooms. **Business+** and **Advanced** have no room limit. Rooms created by an S3 import count against the workspace limit.
+
+## Duplicate, archive, and delete
+
+- **Duplicate** creates a new room from the current one and lets you choose what to copy, such as structure, documents, links, Q&A, tasks, and settings. Duplicating uses a new room slot.
+- **Archive** hides the room from the active list, blocks viewer access, and makes the room read-only for the team. Unarchive to restore access. Archiving frees a room slot.
+- **Delete Dataroom** permanently removes the room's placements, links, groups, and settings. Library-visible documents remain in **All Documents**; room-only documents are removed, except agreement documents, which are retained without a room placement. This cannot be undone.
+- **Trash** holds individual documents and folders you remove from the room. It is separate from archiving the room.
+
+Archive, unarchive, and delete require an admin or owner.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| A group cannot see a folder | The group was not granted view on that folder | Grant **View** to the group on the folder |
+| A viewer sees the wrong files | The link targets the wrong group, or permissions grant too much | Check the link audience and the group's folder permissions |
+| Q&A or tasks are missing | Q&A is not enabled for the room, or the workspace plan does not include them | Open **Q&A** in the room and enable it; upgrade to **Advanced** for Q&A or tasks |
+| Cannot create another room | The plan's room limit is reached | Archive or delete unused rooms, or upgrade |
+| Cannot unarchive a room | The room limit is reached by active rooms | Archive another room, or upgrade |
+| Viewers cannot open an archived room | Archiving blocks viewer access | Unarchive the room |
+| Cannot delete a room | You are not an admin or owner | Ask an admin or owner |
+
+## Related
+
+- [Create your first data room](/getting-started/create-a-data-room): Build a structured data room, organize content, scope access with groups, and send controlled links.
+- [Data room links](/data-rooms/links): Create one link per audience, configure access, and maintain each link.
+- [New files on links](/data-rooms/new-content-policy): Choose whether files added after a link exists are hidden, included automatically, or approved per link.
+- [Downloads](/data-rooms/downloads): Run and monitor ZIP export jobs for folders and data rooms.
+- [Groups and permissions](/data-rooms/groups): Create room groups, add viewers, and scope their folder and file access.
+- [Room members](/data-rooms/members): Control which team members can open a data room.
+- [Document permissions](/documents/permissions): Control view and download through links, groups, folders, and per-file permissions, and see exactly what each viewer gets.

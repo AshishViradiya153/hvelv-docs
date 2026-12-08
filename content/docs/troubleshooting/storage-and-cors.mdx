@@ -1,0 +1,379 @@
+---
+title: Storage and CORS
+description: Diagnose bucket connection, permission, CORS, endpoint, and missing-file problems for managed and connected storage.
+---
+
+Storage failures appear at different stages: connecting, uploading, downloading or previewing, importing, and finding files after a change. Identify the storage type and the stage first. The connection test is one check, not proof that every operation works.
+
+<Callout type="warning" title="Fix the connection in place">
+  Changing the bucket, prefix, endpoint, region, or provider changes where Hvelv looks for objects. Export important files before any change. Reconnecting the original bucket and prefix is the reliable way to regain access to objects that are still there.
+</Callout>
+
+## Diagnose by storage type and failure stage
+
+| Storage type | What to check |
+| --- | --- |
+| Hvelv-managed storage | Region and service availability. Hvelv manages the bucket, endpoint, policy, and CORS for you. If every upload and download fails, contact support with the workspace, time, file name, and exact message. |
+| Connected S3-compatible storage | Bucket, full write prefix, endpoint, signing region, credentials, policy, CORS, and provider limits. |
+| Storage changed recently | Whether the current bucket and prefix match the original. Existing objects are not moved automatically. |
+
+| Failure stage | Start with |
+| --- | --- |
+| **Test connection** fails | [The connection test fails](#the-connection-test-fails) |
+| The test passes, but a new upload, download, preview, or large upload fails | [The test passes but real operations fail](#the-test-passes-but-real-operations-fail) |
+| Only browser requests fail | [Uploads or downloads fail in the browser](#uploads-or-downloads-fail-in-the-browser) |
+| Existing files are missing after a change | [Files are missing after a storage change](#files-are-missing-after-a-storage-change) |
+| An import stalls or misses files | [Import problems](#import-problems) |
+| Uploads fail right after a key change | [Credentials were rotated](#credentials-were-rotated) |
+
+Three questions narrow most cases:
+
+1. Does **Test connection** pass? If not, fix the connection before testing files.
+2. Does the failure affect new files, old files, or both? New files point to permissions, CORS, or the endpoint. Old files point to a storage change or missing objects.
+3. Does the browser Network tab show a request to the bucket? If yes, read its status and CORS headers. If no, check the preflight request, proxy, VPN, and browser extension.
+
+## The connection test fails
+
+**Test connection** checks four things in order: bucket access, listing under the full write prefix, writing a temporary empty probe object, and deleting it. It does not read an object, run a multipart upload, or use an explicit SSE-KMS header.
+
+A successful test shows **Connection successful**. Saving a new connection shows **Storage connected**; an update shows **Storage connection updated**. The status becomes **Connected**. A failed check does not save the connection.
+
+For a saved connection, select **Test connection** in the **Credentials** section.
+
+The full write prefix is `<organization-id>/<prefix>/`. Hvelv adds a trailing `/` to the prefix, so `hvelv/` becomes `<organization-id>/hvelv/`.
+
+The saved-connection test uses the same checks with different wording:
+
+- **We couldn't access this bucket with the stored credentials. Rotate credentials or verify permissions.**
+- **Bucket access works, but we couldn't list the configured prefix. Check your prefix-scoped ListObjects permissions.**
+- **Bucket listing works, but we couldn't write under the configured prefix. Check PutObject and DeleteObject on the Hvelv prefix.**
+
+### “We couldn't access this bucket with the provided credentials…”
+
+The full message is **We couldn't access this bucket with the provided credentials. Check bucket name, credentials, and permissions.** For a saved connection, the message says “stored credentials” instead. Check:
+
+| Check | What to confirm |
+| --- | --- |
+| Bucket | The name is exact, including case. Do not include a path. |
+| Signing region | The provider's value. For AWS, a real region such as `us-east-1`. |
+| Endpoint | The provider's host. For AWS, leave it empty. |
+| Key pair | The access key and secret key belong to the same user, role, or token. |
+| Key state | The key is active, not revoked, and allowed to reach the bucket. |
+| Bucket state | The bucket exists, is private, and is in the expected account. |
+| Host and TLS | The endpoint host resolves publicly and its certificate is valid. |
+
+If the endpoint is blocked or does not resolve, Hvelv may show **This storage endpoint is not allowed (private/internal addresses are blocked).** instead. See [Endpoint, TLS, and private-address rules](#endpoint-tls-and-private-address-rules).
+
+### “Bucket access works, but we couldn't list the configured prefix…”
+
+The full message is **Bucket access works, but we couldn't list the configured prefix. Make sure your policy allows ListObjectsV2 for the prefix.** The policy allows bucket access but not listing under the full write prefix.
+
+- Allow `s3:ListBucket` on the bucket.
+- Restrict it with an `s3:prefix` condition for `<organization-id>/<prefix>*`, for example `<organization-id>/hvelv/*`.
+- Include the organization ID and the trailing `/` in the prefix.
+- Confirm the prefix in Hvelv matches the policy exactly.
+- The check uses `ListObjectsV2`. Some providers call this **List Objects**.
+- If import is enabled, scan prefixes need their own `s3:ListBucket` and `s3:GetObject` access.
+
+### “Bucket listing works, but we couldn't write under the configured prefix…”
+
+The full message is **Bucket listing works, but we couldn't write under the configured prefix. Make sure your policy allows PutObject and DeleteObject on the Hvelv prefix.** The policy allows listing but not writing or deleting.
+
+- Grant `s3:PutObject` and `s3:DeleteObject` on `<organization-id>/<prefix>/*`.
+- The probe writes an empty object and then deletes it. A read-only policy fails here.
+- If the write succeeds but the delete fails, the same message appears. Check both actions.
+- On providers with token scopes, use a token with Read & Write or Delete, not Read only.
+
+### “This storage endpoint is not allowed (private/internal addresses are blocked).”
+
+This message covers more than one cause:
+
+- The endpoint uses a local or internal hostname.
+- The endpoint resolves to a private, loopback, link-local, or reserved address.
+- The host does not resolve at all.
+- A proxy or DNS layer returns an address Hvelv does not allow.
+
+Use the provider's public endpoint. On a self-hosted deployment, an operator can allow private-network storage with `ALLOW_PRIVATE_STORAGE_ENDPOINTS=true`. Loopback, link-local, and metadata addresses remain blocked. For local MinIO development, `http://localhost` is allowed only when Hvelv runs in development or test mode.
+
+### Endpoint validation messages
+
+| Message | What it means | Fix |
+| --- | --- | --- |
+| **Endpoint is required** | The selected provider needs a custom endpoint. | Enter the provider's endpoint. |
+| **Enter a valid endpoint URL** | The value is not a valid URL. | Include `https://` and a host. |
+| **Invalid object storage endpoint URL** | The endpoint cannot be parsed as a URL. | Use a full URL with `https://` and a host. |
+| **Object storage endpoint must not include a path** | The endpoint contains a path or bucket name. | Use the host only. |
+| **Object storage endpoint must not include credentials** | The URL contains a user name or password. | Remove them. |
+| **Object storage endpoint must not include query/hash** | The URL contains a query string or fragment. | Remove them. |
+| **Object storage endpoint must use https** | The endpoint uses HTTP. | Use HTTPS. |
+| **MinIO endpoint must use https (http allowed only for localhost)** | MinIO uses HTTP outside local development. | Use HTTPS. |
+| **Object storage endpoint must not use a local/internal hostname** | The host is localhost, internal, or a metadata host. | Use a public host. |
+| **Object storage endpoint must not target a private or reserved IP** | The host resolves to a blocked address. | Use a public host. |
+| **Amazon S3 endpoint must be an s3.amazonaws.com endpoint** | A custom AWS endpoint is not an AWS S3 host. | Leave **Endpoint** empty and set the region. |
+| **Endpoint must end with …** | The host does not match the selected provider. | Use the provider suffix, such as `.r2.cloudflarestorage.com`. |
+| **Enter a valid AWS region (e.g. us-east-1)** | The AWS signing region is not a real region identifier. | Enter a real AWS region. |
+| **Bucket is required** | The bucket field is empty. | Enter the bucket name. |
+| **Signing region is required** or **Region is required** | The region field is empty. | Enter the provider's signing region. |
+| **Prefix is required** or **Prefix is required (example: hvelv/)** | The prefix field is empty. | Enter a prefix such as `hvelv/`. |
+| **Prefix may only contain letters, numbers, _ - and /** | The prefix contains unsupported characters. | Use letters, numbers, `_`, `-`, and `/`. |
+| **Access key is required** or **Secret key is required** | A credential field is empty. | Enter both values. |
+| **Enter both Access key and Secret key to update credentials** | Only one key field is filled. | Enter both, or leave both empty to keep the stored keys. |
+| **Access key and Secret key are required to connect** | A new connection has no keys. | Enter both values. |
+
+### Credential and save messages
+
+| Message | Meaning | Fix |
+| --- | --- | --- |
+| **Credentials are too long. Check the access key and secret key.** | A key exceeds the encrypted credential size. | Check for a pasted extra value or the wrong key. |
+| **Could not encrypt credentials before sending. Check storage encryption configuration.** | The browser could not encrypt the keys before sending them. | Reload and retry. If it repeats, check the deployment's storage encryption configuration. |
+| **Could not verify storage credentials. Reload the page and try again.** | The server could not decrypt the submitted keys, often after a stale tab. | Reload the page and enter the keys again. |
+| **Connect storage before rotating credentials** | Rotation requires an existing connection. | Connect the bucket first. |
+| **Failed to connect storage** or **Failed to update connection** | A fallback when the server returns no specific message. | Retry and read the specific message. |
+| **Test failed** | The probe failed. | Read the description for the exact failed check. |
+| **Organization not found or access denied** | The session or workspace changed, or you no longer have access. | Reload and confirm you are an admin or owner of the workspace. |
+
+### Endpoint, TLS, and private-address rules
+
+| Rule | What to check |
+| --- | --- |
+| HTTPS | The endpoint must use `https://`. HTTP is only for a local MinIO endpoint during development. |
+| No path | Use the host only. Do not add a bucket name, `/bucket`, or a trailing path. |
+| No credentials or query | Do not embed keys, tokens, query parameters, or fragments in the URL. |
+| Provider host | AWS uses an empty endpoint. R2, DigitalOcean, Backblaze, Wasabi, Linode, Vultr, Scaleway, and Hetzner use their provider suffix. MinIO uses your public host. |
+| Signing region | It must match the provider: `auto` for R2, `us-east-1` for DigitalOcean, Linode, and Vultr, the endpoint region for Wasabi and Scaleway, `eu-central-1` for Hetzner, the configured region for MinIO, and a real AWS region for AWS. |
+| Path style | Hvelv uses path-style addressing for MinIO. Other providers use virtual-hosted addressing. |
+| DNS and TLS | The host must resolve publicly and present a certificate valid for that hostname. A TLS-intercepting proxy also causes a bucket access failure. |
+| Private and reserved addresses | Loopback, RFC1918 private, link-local, CGNAT, multicast, reserved, and internal hostnames are blocked. Use the provider's public endpoint. |
+| Trailing slash | Hvelv removes trailing slashes from the endpoint. Do not rely on them. |
+| Port | If you use a non-default port, include it in the endpoint and make sure the certificate covers the host. |
+
+The provider pages have the exact endpoint, region, and path-style values. See [Choose a provider](/connect-s3#choose-a-provider). For MinIO, a bucket-path error usually means path-style addressing is off. Turn it on and retest.
+
+## The test passes but real operations fail
+
+The probe validates bucket access, prefix listing, and write/delete. Complete a real download and a large upload to confirm read, multipart, and KMS behavior.
+
+| Operation | Permission or setting | What fails without it |
+| --- | --- | --- |
+| List objects | `s3:ListBucket` on the bucket with the `s3:prefix` condition for `<organization-id>/<prefix>*` | Prefix listing, import browsing |
+| Read, download, or preview | `s3:GetObject` on `<organization-id>/<prefix>/*` | Blank preview, failed download, **Storage access denied** |
+| Upload a single object | `s3:PutObject` on the write prefix | Browser upload returns 403 |
+| Delete an object | `s3:DeleteObject` on the write prefix | Delete fails; the probe write/delete check fails |
+| Multipart create, upload part, complete | `s3:PutObject` on the write prefix | Large upload fails at the start or at the final part |
+| Multipart abort or list parts | `s3:AbortMultipartUpload` and `s3:ListMultipartUploadParts` on the write prefix | Cancel, retry, or part listing fails |
+| AWS SSE-KMS with a customer-managed key | `kms:GenerateDataKey` and `kms:Decrypt` on the key | Upload or download fails even when `s3:PutObject` or `s3:GetObject` is allowed |
+
+The policy Hvelv generates includes `GetObject`, `PutObject`, `DeleteObject`, `AbortMultipartUpload`, and `ListMultipartUploadParts` on the write prefix. Import scan prefixes need separate `ListBucket` and `GetObject` access. Do not grant bucket-wide `s3:*`. See [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions) for the policy.
+
+Non-AWS providers do not use S3 SSE-KMS. Use the provider's native bucket encryption. The policy actions are still S3 API names; map them to the provider's token scopes or policy system.
+
+The probe writes without an explicit SSE-KMS header, so it may use the bucket default encryption. A normal document upload writes with SSE-KMS. If the bucket default is not SSE-KMS, the test can pass while the upload fails on KMS.
+
+After connecting, test the operations the probe does not cover:
+
+<Steps>
+  <Step title="Upload a small document">
+    Confirm the upload completes and the document appears in the destination.
+  </Step>
+  <Step title="Open and download it">
+    Open the viewer and download the file. This checks `s3:GetObject` and the browser download path.
+  </Step>
+  <Step title="Upload a large file">
+    Use a file large enough to exercise multipart. A failure here points to multipart or CORS.
+  </Step>
+  <Step title="Check AWS KMS">
+    On AWS with a customer-managed KMS key, confirm both upload and download. The key policy must allow `kms:GenerateDataKey` and `kms:Decrypt`.
+  </Step>
+  <Step title="Review Activity">
+    Confirm the connection or update event appears. See [Storage activity](/connect-s3/storage-activity).
+  </Step>
+</Steps>
+
+If a read fails after the test passes, look for these messages:
+
+| Message | Meaning |
+| --- | --- |
+| **Storage access denied. Check connected storage permissions.** | `s3:GetObject` or another read permission is missing. |
+| **File not found in storage** | The object is not at the key Hvelv expects. |
+| **Failed to read file from storage** | The read failed for another reason, such as a provider error or a network problem. |
+| **Connected storage credentials are missing. Reconnect storage in workspace settings.** | The stored credential record is missing. Reconnect or rotate credentials. |
+
+## Uploads or downloads fail in the browser
+
+Browser downloads and presigned uploads go directly to the bucket. Some preview paths also fetch a presigned URL in the browser. These requests are subject to CORS even when the server-side connection test passes. Dashboard uploads that stream through Hvelv do not use bucket CORS, but the download path still does.
+
+### Apply the CORS rule
+
+<Steps>
+  <Step title="Open Storage settings">
+    Open **Settings → Storage**.
+  </Step>
+  <Step title="Open the setup guide">
+    Select **Setup guide**.
+  </Step>
+  <Step title="Copy the CORS rule">
+    Select **Copy CORS**. The rule uses the app origin shown in the guide.
+  </Step>
+  <Step title="Paste it into the bucket">
+    Open the bucket's CORS editor at your provider, paste the rule, and save it.
+  </Step>
+  <Step title="Reload and retry">
+    Reload the Hvelv page and retry the upload or download. CORS changes can take a short time to apply.
+  </Step>
+</Steps>
+
+The rule must allow:
+
+- The exact app origin, including scheme, host, and port. The default is `https://app.hvelv.io`.
+- `GET`, `PUT`, `POST`, `DELETE`, and `HEAD`.
+- The headers Hvelv sends. The generated rule uses `*`. If your provider does not accept `*`, allow the headers shown in the browser's `Access-Control-Request-Headers`.
+- The `ETag` response header in `ExposeHeaders`. Hvelv's generated rule includes it. Keep it exposed for providers and custom flows that read part ETags in the browser.
+- An optional `MaxAgeSeconds`. The generated rule uses `3000`.
+
+If you use a custom app domain or a self-hosted instance, replace the origin with the domain you open. Do not include a path in the origin.
+
+### Read the browser evidence
+
+Open the browser developer tools, select **Network**, and reproduce the failure. Filter to the bucket host. The request URL should be the bucket endpoint, not `app.hvelv.io`.
+
+| Evidence | What it means |
+| --- | --- |
+| The `OPTIONS` preflight returns no `Access-Control-Allow-Origin` | The bucket has no CORS rule, or the origin does not match. |
+| `Access-Control-Allow-Origin` is present but does not equal your origin | The rule allows a different origin. Origins are exact. |
+| `Access-Control-Allow-Methods` does not include the request method | Add `PUT`, `GET`, `HEAD`, or the method shown in the preflight. |
+| `Access-Control-Allow-Headers` does not include a requested header | Allow the header, or use `*`. |
+| `Access-Control-Expose-Headers` does not include `ETag` | Add `ETag` if the browser flow reads part ETags. |
+| A 401 or 403 appears above the CORS error | Fix authentication or permissions first. CORS is secondary. |
+
+Provider-specific evidence:
+
+- **AWS S3:** a missing rule returns `403 Forbidden` with `CORS is not enabled for this bucket`. A rule mismatch returns `403 Forbidden` with `This CORS request is not allowed`. Check the origin, method, and requested headers.
+- **Cloudflare R2:** an expired presigned URL returns `403 ExpiredRequest`. R2 may omit CORS headers on that response, so the browser reports it as a CORS failure. Retry with a fresh URL. `SignatureDoesNotMatch` usually means the signing region, credentials, or signed `Content-Type` does not match.
+- **DigitalOcean Spaces:** if the control panel cannot set exposed headers, upload the CORS XML with `s3cmd`. If the Space uses the CDN, purge the cache after changing CORS so cached responses include the new headers.
+
+A request that works in `curl` does not prove CORS. `curl` does not send an `Origin` header or run a browser preflight. Test with the browser Network tab, or send an `OPTIONS` request with `Origin` and `Access-Control-Request-Method`.
+
+### CORS works for one domain but not another
+
+The allowed origin must match the browser's origin exactly. `https://app.example.com` and `https://www.app.example.com` are different origins. A different port is also a different origin. Add each domain you open, or standardize on one. If a proxy, VPN, or browser extension rewrites headers, retry in a private window without extensions.
+
+## Credentials were rotated
+
+Rotate credentials when the access key changes but the bucket, prefix, endpoint, region, and provider stay the same.
+
+<Steps>
+  <Step title="Generate the new key">
+    Create the new access key and secret key with the provider. Keep the old key active until the rotation succeeds.
+  </Step>
+  <Step title="Open Rotate credentials">
+    Open **Settings → Storage** and select **Rotate credentials** in the **Credentials** section.
+  </Step>
+  <Step title="Enter both keys">
+    Enter **New access key** and **New secret key**. Hvelv tests the new key before saving it.
+  </Step>
+  <Step title="Confirm and revoke">
+    On success, Hvelv shows **Credentials rotated**. Revoke the old key with the provider only after the new key works.
+  </Step>
+</Steps>
+
+If the test fails, Hvelv keeps the existing credentials active and shows the failure, or **Failed to rotate credentials** when no specific message is returned. Fix the key or policy and try again. Hvelv never shows a stored secret again; if the secret was lost or exposed, generate a new one and rotate again.
+
+Rotation does not move files, change the prefix, or clear the import scan grant. If the saved credential record cannot be loaded, Hvelv shows **Connected storage is configured, but credentials could not be loaded. Rotate credentials to fix.** A connect or update without new keys can show **Stored storage credentials could not be loaded. Rotate credentials to fix.** Re-enter the keys with **Rotate credentials**.
+
+## Files are missing after a storage change
+
+Changing the bucket, prefix, endpoint, region, provider, or path style changes where Hvelv looks for objects. Existing objects are not moved automatically. Changing the prefix moves where new uploads land; objects under the old prefix stay where they are.
+
+Switching from Hvelv-managed storage to a connected bucket does not make files uploaded on managed storage unreadable. The risk applies when you change or disconnect a customer bucket or prefix.
+
+Disconnecting removes the stored credentials, cancels active imports, and clears the import scan grant. Files already in the bucket stay there, but Hvelv may not be able to read them until you reconnect.
+
+<Steps>
+  <Step title="Note the current location">
+    Open **Settings → Storage** and record the bucket and prefix.
+  </Step>
+  <Step title="Compare with the original">
+    Check the bucket and prefix that were active when the file was uploaded.
+  </Step>
+  <Step title="Reconnect the original location">
+    Connect the original bucket and prefix again. This is the reliable way to read objects that are still there.
+  </Step>
+  <Step title="Confirm the object path">
+    Look for the object under `<organization-id>/<prefix>/<random-id>/<file-name>`. If the prefix changed, switch back or copy the objects to the new prefix.
+  </Step>
+  <Step title="Restore or re-upload">
+    If the objects are gone, restore them from the provider's backup or versioning, or re-upload them. Reconnecting does not restore import scan prefixes; enable import again.
+  </Step>
+</Steps>
+
+If only some files are missing, check whether they were uploaded before or after the change, whether a bucket lifecycle rule expired them, and whether versioning can restore them.
+
+If the workspace has no active connection, Hvelv shows **This workspace is not connected to external object storage.** Connect the bucket again.
+
+If the viewer shows **File not found in storage**, the object is not at the expected key. If it shows **Storage access denied**, the key cannot read the object.
+
+## Import problems
+
+Import is separate from the connection test. It scans only the prefixes you allow and copies selected objects into the Hvelv write prefix. Scan access adds `ListBucket` and `GetObject`; `PutObject` and `DeleteObject` remain limited to the Hvelv write prefix. The import setup shows an updated policy with the scan prefixes; copy it into your provider. The originals are never deleted or overwritten.
+
+Check the exact message first:
+
+| Message | Fix |
+| --- | --- |
+| **Connect your bucket first. Import works on the connected bucket.** | Connect storage before enabling import. |
+| **Enable import in Storage settings first.** | Select **Enable import** and choose scan prefixes. |
+| **We couldn't list “…”**. Add ListBucket + GetObject for that prefix, then try again. | Add `s3:ListBucket` and `s3:GetObject` for that scan prefix. |
+| **We couldn't list the bucket. Add ListBucket on the whole bucket (import policy), then try again.** | For a whole-bucket scan, allow `s3:ListBucket` on the bucket and `s3:GetObject` on its objects. |
+| **That folder is outside the prefixes you allowed us to scan.** | Add the prefix in Storage settings, or choose a folder inside an allowed prefix. |
+| **Prefixes may only contain letters, numbers, _ - . and /** | Use allowed characters in the scan prefix. |
+| **Confirm whole-bucket scan before enabling.** | Select the whole-bucket acknowledgement before enabling import. |
+| **The previous import is still stopping. Try again shortly.** | Wait for the cancelled import to stop, then start the new one. |
+| **This import already finished and cannot be cancelled.** | Start a new import if you need to copy more content. |
+| **This selection has more than 1,000 files. Narrow the folders and try again.** | Select fewer folders or files. |
+
+Then check the limits and state:
+
+| Limit or state | Value |
+| --- | --- |
+| Scan prefixes per workspace | 20 |
+| Items selected in the wizard | 500 |
+| Objects per import | 1,000 |
+| Total copied bytes per import | 40 GiB; unchanged ETag matches are excluded |
+| Object size | 40 GiB |
+| Folder depth | 50 |
+| Folder path length | 512 characters |
+| Active imports per workspace | 1 |
+| Stalled job | Marked failed after 2 hours without progress |
+
+Unsupported file types are skipped rather than failing the job. Objects over the size, depth, or path limits are skipped individually. If the listing contains more than 1,000 objects, the import fails as a whole before unsupported types are filtered.
+
+Use the import progress and summary to see failed items. The **Activity** section in **Settings → Storage** records job events such as **Import started** and **Import cancelled**, not every skipped object.
+
+If an import has no files, confirm the prefix contains objects and that read access covers the prefix. If an import fails after a long run, start a new import; completed objects are not copied again. Split very large imports so they finish within the idle limit.
+
+Changing or revoking scan prefixes cancels an active import. Changing the destination or disconnecting clears the import scan grant; enable import again after reconnecting.
+
+## Storage diagnostics checklist
+
+1. Confirm the storage type: Hvelv-managed or connected.
+2. Identify the stage: connection test, first upload, large upload, preview or download, import, or after a storage change.
+3. Run **Test connection** and record the exact message. For a saved connection, use **Test connection** in the **Credentials** section.
+4. Verify the bucket, the full write prefix `<organization-id>/<prefix>/`, the endpoint, the signing region, and path style.
+5. Verify the policy: `ListBucket` with the prefix condition; `GetObject`, `PutObject`, `DeleteObject`, `AbortMultipartUpload`, and `ListMultipartUploadParts` on the write prefix; KMS for AWS customer-managed keys.
+6. Verify CORS against the exact browser origin. Inspect the `OPTIONS` preflight and the actual request in the Network tab.
+7. Test a small upload, open it, download it, and upload a large multipart file.
+8. Check **Activity** in **Settings → Storage** for connection, update, rotation, scan, and import events.
+9. For missing files, compare the current bucket and prefix with the original, then reconnect the original location.
+10. For imports, check scan prefixes, read access, limits, and the import summary.
+
+If Hvelv-managed storage fails for every operation, contact support with the workspace, time, file name, and exact message.
+
+## Related
+
+- [Storage overview](/connect-s3): Choose managed storage or connect your own bucket.
+- [Bucket permissions and CORS](/connect-s3/permissions-and-cors): Exact policy and CORS rule.
+- [Import from S3](/connect-s3/import-from-s3): Scan and copy existing bucket objects into Hvelv.
+- [Rotate credentials](/connect-s3/rotate-credentials): Replace keys safely.
+- [Change or disconnect storage](/connect-s3/change-or-disconnect): Move or disconnect without losing access.
+- [Storage activity](/connect-s3/storage-activity): Review connection, credential, scan, and import events.
+- [Upload and processing](/troubleshooting/upload-and-processing): Separate file and processing failures from storage failures.

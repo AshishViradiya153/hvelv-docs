@@ -1,0 +1,23 @@
+{
+  "title": "Workspace",
+  "icon": "Settings",
+  "description": "Manage members, roles, account security, notifications, and plans.",
+  "pages": [
+    "index",
+    "general-settings",
+    "members-and-roles",
+    "invitations",
+    "seat-management",
+    "organizations",
+    "billing-and-plans",
+    "notifications",
+    "account-profile",
+    "account-experience",
+    "account-security",
+    "passkeys",
+    "two-factor-authentication",
+    "sign-in-and-sign-up",
+    "password-reset",
+    "danger-zone"
+  ]
+}

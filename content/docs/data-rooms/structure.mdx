@@ -1,0 +1,153 @@
+---
+title: Sections, folders, and content
+description: Organize the room tree, order the room, and manage the content viewers see.
+---
+
+A data room is built from sections, folders, and documents. Sections create the top-level story, folders add detail, and documents hold the files. The order you set becomes the room order viewers see.
+
+## The room tree
+
+| Element | What it does |
+| --- | --- |
+| **Section** | A heading that groups room content, such as Corporate, Financials, or Legal. A section can sit at the room root or inside a folder. |
+| **Folder** | Groups related documents inside a section or another folder. Nested folders are available in data rooms. |
+| **Document** | A file placed from **All Documents** or uploaded into the room. |
+| **Index number** | The viewer-facing order. Hvelv renumbers items when you reorder them. |
+
+Sections do not receive index numbers. Folders and documents do.
+
+## Create a section
+
+<Steps>
+  <Step title="Open the room">
+    Open the data room and stay on **Content**.
+  </Step>
+  <Step title="Add a section">
+    Select **Add Section** or press `E`.
+  </Step>
+  <Step title="Name it">
+    Hvelv adds the section and opens its name for editing. Enter a clear name and confirm.
+  </Step>
+</Steps>
+
+You can also add a section above or below an existing one from that section's actions menu.
+
+## Create a folder
+
+<Steps>
+  <Step title="Choose the parent">
+    Open the section or folder where the new folder should live.
+  </Step>
+  <Step title="Create the folder">
+    Select **Create Folder** or press `F`.
+  </Step>
+  <Step title="Name it">
+    Enter **Folder Name** and select **Create Folder**.
+  </Step>
+</Steps>
+
+To create several folders at once, use **Import from CSV** from the folder menu or press `I`. The CSV describes the folder structure.
+
+## Add content
+
+You can add documents in three ways:
+
+- Select **Upload** and choose files.
+- Drag files or folders from your computer into the room.
+- Add documents from **All Documents** and choose the room as the destination.
+
+A document added to a room keeps its versions, links, and engagement history. It does not become a second file. Tags are stored per placement, so a new room placement does not copy the library tags. If the room uses **Room-only uploads**, uploads made inside the room stay out of **All Documents**.
+
+For upload behavior, limits, and archive extraction, see [Upload documents](/documents/upload). For new files after a link exists, see [New files on links](/data-rooms/new-content-policy).
+
+## Order the room
+
+Drag the handle in the **#** column to reorder rows. Hvelv renumbers the room and saves the order.
+
+Drag reordering is available when:
+
+- You are in a data room, not **All Documents**.
+- The list uses its default sort and is not the trash view.
+- No content or tag filters are applied.
+- More than one item is visible.
+- The room is not archived or read-only.
+
+If reordering is unavailable, clear the sort and filters, or unarchive the room. Use the section actions menu to move a section, or drag within the same parent folder.
+
+## Section actions
+
+Open a section's actions menu to:
+
+- **Rename** the section.
+- **Upload** files into the section.
+- **Create folder** inside the section.
+- **Move to folder**.
+- **Add section above** or **Add section below**.
+- **Delete permanently**.
+
+<Callout type="warning" title="Sections are deleted permanently">
+  Only admins and owners can delete a section. Deleting a section does not move it to trash; it removes the section heading only. Folders and documents in the room stay where they are and become unsectioned or join the previous section. Nothing is deleted from the library.
+</Callout>
+
+## Folder and document actions
+
+Use the row actions menu to:
+
+- **Rename** the item.
+- **Move to folder** to change its place in the room.
+- **Add to another dataroom** or **Move to another dataroom**.
+- **Assign tags** for filtering across the workspace.
+- **Download** a folder as a ZIP, or a document as a file.
+- **Move to trash** for documents and folders.
+
+Documents and folders can be restored from trash when your plan includes trash recovery. Sections cannot.
+
+## Work with an empty room
+
+A new room shows **No content found** with **Add folders or documents to this dataroom to get started.** Use **Add Section**, **Create Folder**, or **Upload** to begin. You can also drag files or folders into the empty area.
+
+The room toolbar also includes **Download Zip** (`D`) and **Generate index** (`X`) once content exists.
+
+## Plans and limits
+
+- Data rooms require **Business** or above.
+- Per-folder and per-file permissions are available on data room links; data rooms require **Business**.
+- Viewer index file download requires **Business+**.
+- Each room has a document cap on **Business** and above; see [Bring content into a room](/data-rooms/bring-content-into-a-room#plans-and-limits).
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Cannot add a section | You are in **All Documents**, not a data room | Open the data room's **Content** view |
+| Cannot drag to reorder | A sort, filter, tag filter, trash view, or read-only state is active | Clear the sort and filters, or unarchive the room |
+| Section disappeared | The section was deleted permanently | Recreate the section and add the content again |
+| Document is missing from the room | The document was moved to another room or trashed | Add it back to the room, or restore it from trash |
+| Viewer sees a different order | The room index was reordered after the link was shared | Reorder the room and ask the viewer to refresh |
+
+## Example: an M&A room tree
+
+```text
+Corporate
+   Incorporation
+   Cap table
+Financials
+   Audited statements
+   Monthly reporting
+Legal
+   Material contracts
+   Litigation
+Commercial
+   Customer contracts
+   Pipeline
+```
+
+The four top-level sections tell the deal story, and folders keep related documents together. Sections are headings and receive no index numbers; folders and documents receive the viewer-facing numbers.
+
+## Related
+
+- [Data rooms overview](/data-rooms): Stage documents for different audiences with structure, groups, links, and an audit record.
+- [Create a data room](/data-rooms/create): Start a room from the room list or an existing folder, then add structure and access.
+- [Data room links](/data-rooms/links): Create one link per audience, configure access, and maintain each link.
+- [New files on links](/data-rooms/new-content-policy): Choose whether files added after a link exists are hidden, included automatically, or approved per link.
+- [Document permissions](/documents/permissions): Control view and download through links, groups, folders, and per-file permissions, and see exactly what each viewer gets.

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420" role="img" aria-labelledby="title desc">
+  <title id="title">Per-link new files policy placeholder</title>
+  <desc id="desc">Placeholder for the New files on this link panel inside link permissions.</desc>
+  <rect width="720" height="420" fill="#f4f4f5" />
+  <g>
+    <rect x="40" y="32" width="640" height="356" rx="16" fill="#ffffff" stroke="#e4e4e7" />
+    <text x="64" y="66" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="600" fill="#18181b">New files on this link</text>
+    <text x="64" y="88" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#71717a">Choose how new permission rows behave for this link.</text>
+
+    <rect x="64" y="108" width="592" height="54" rx="10" fill="#fafafa" stroke="#e4e4e7" />
+    <circle cx="84" cy="135" r="7" fill="#18181b" />
+    <text x="102" y="139" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="#18181b">Use my account default</text>
+
+    <rect x="64" y="172" width="592" height="54" rx="10" fill="#fafafa" stroke="#e4e4e7" />
+    <circle cx="84" cy="199" r="7" fill="#e4e4e7" stroke="#a1a1aa" />
+    <text x="102" y="203" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="#18181b">Don't include them</text>
+
+    <rect x="64" y="236" width="592" height="54" rx="10" fill="#fafafa" stroke="#e4e4e7" />
+    <circle cx="84" cy="263" r="7" fill="#e4e4e7" stroke="#a1a1aa" />
+    <text x="102" y="267" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="#18181b">Include automatically</text>
+
+    <rect x="64" y="300" width="592" height="54" rx="10" fill="#fafafa" stroke="#e4e4e7" />
+    <circle cx="84" cy="327" r="7" fill="#e4e4e7" stroke="#a1a1aa" />
+    <text x="102" y="331" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="#18181b">Let me approve each file</text>
+  </g>
+  <g opacity="0.55">
+    <rect x="252" y="378" width="216" height="24" rx="12" fill="#e4e4e7" />
+    <text x="360" y="394" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="600" letter-spacing="1.2" fill="#71717a" text-anchor="middle">SCREENSHOT PLACEHOLDER</text>
+  </g>
+</svg>

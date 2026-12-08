@@ -1,0 +1,70 @@
+---
+title: Document detail
+description: Rename a document, add versions, create links, and review its placements, tags, and activity.
+---
+
+Open a document from **All Documents** or a data room to manage it in one place. The header holds the document name, placements, tags, and actions. The tabs hold activity, analytics, versions, permissions, and agreement activity.
+
+## Manage the header
+
+| Control | What it does |
+| --- | --- |
+| Document name | Select it to rename inline |
+| **Add Version** | Upload a new version of the document |
+| **Create link** | Start a document link. Data room links are created from the room's **Links & Permissions** table. |
+| Options menu | Change view orientation, switch **Download only** and **Viewable**, or make an agreement. Agreement documents also show **Download** and **Delete**. |
+
+The options menu changes with the file:
+
+- **Vertical view** and **Horizontal view** appear for PDF, document, and slide previews.
+- **Download only** and **Viewable** switch the viewer mode when the file type supports preview. A spreadsheet over 20 MiB stays download-only by size and has no view toggle.
+- **Make agreement** appears for PDFs that can become agreements.
+- **Download** and **Delete** appear for agreement documents. **Delete** is disabled for any agreement; archive it first, then delete it from the **Archived** tab.
+
+## Read the badges and placements
+
+| Badge | Meaning |
+| --- | --- |
+| **Agreement** | The document is used as an agreement |
+| **Archived** | The agreement is archived |
+| **Download only** | The file is manual download-only, has no browser viewer, or is a spreadsheet over 20 MiB |
+
+The placement bar shows every data room that contains the document. Use it to open a room, or use **Visible in All Documents** / **Hidden from All Documents** to show or hide the library placement. On mobile the control shows **Library** or **Hidden**. A document can sit in several rooms at once; changing it here changes it everywhere.
+
+Tags sit beside the placement bar. Select a tag to open **All Documents** filtered by that tag, or use the tag control to assign tags.
+
+## Work through the tabs
+
+| Tab | What it shows |
+| --- | --- |
+| **Overview** | Recent visits and the document links table |
+| **Analytics** | Engagement for the document and each version |
+| **Versions** | Version history, with download and rename per version |
+| **Permissions** | Link and group access for the selected data room |
+| **Agreement activity** | Acceptance history for an agreement, or for a document whose links require an agreement |
+
+The links table lives on **Overview**, not on a separate Links tab. **Permissions** applies to a data room placement, so select a placement first when the document is in more than one room. **Agreement activity** appears when the document is an agreement, or when a link that shares this document requires an agreement.
+
+## What viewers see
+
+The document detail page is a team view. Viewers see the document through a link, with the link's permissions and gates applied. To confirm what a viewer gets, open the document's **Permissions** tab and read **Viewer access** in the **Dataroom links** table. See [Document permissions](/documents/permissions).
+
+A download-only document shows viewers a download-only card with a **Download** button. Hvelv marks a document download-only when the file type has no browser preview, when a spreadsheet exceeds 20 MiB, or when someone sets it manually.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Delete** is disabled | The document is an active agreement | Archive the agreement on the Agreements page. |
+| **Agreement activity** tab is missing | The document is not an agreement and no link that shares it requires an agreement | Convert a PDF with **Make agreement**, or attach an agreement to a link that shares this document. |
+| Links table is empty | The document has no links, or a filter hides them | Clear the filter or create a link with **Create link**. |
+| Viewer sees a download prompt | The document is download-only | Switch it to **Viewable** in the options menu when the file type supports preview. |
+| Could not load this document | The link is stale or access changed | Refresh the page; if it persists, confirm the document still exists in the workspace. |
+
+## Related
+
+- [Document permissions](/documents/permissions): Control view and download through links, groups, folders, and per-file permissions, and see exactly what each viewer gets.
+- [Versions](/documents/versions): Replace a document with a new version while keeping the history and engagement.
+- [Downloads and exports](/documents/downloads-and-exports): Download document copies as a team member or viewer, and understand download-only files.
+- [Processing and previews](/documents/processing-and-previews): Understand how Hvelv prepares files, renders previews, and handles files it cannot display.
+- [Share your first document](/getting-started/share-a-document): Upload a file, create a controlled link, share it with a recipient, and track engagement.

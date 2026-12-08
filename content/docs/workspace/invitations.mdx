@@ -1,0 +1,155 @@
+---
+title: Team invitations
+description: Invite teammates, manage pending invitations, and accept or decline invitations to other workspaces.
+---
+
+A team invitation adds someone to the workspace. Invite one person or several at once, choose their role, and track the invitation until it is accepted, cancelled, declined, or expires.
+
+Team invitations are separate from link invitations. A team invitation adds a workspace member. A link invitation shares content with an external viewer. See [Invitations](/sharing/invitations) for link invitations.
+
+## Before you start
+
+- You need the **owner** or **admin** role to invite or manage team invitations.
+- The workspace needs an available seat. Only pending, unexpired invitations count toward seats.
+- If seats are full, an owner or admin can add seats, or you can cancel an unexpired pending invitation.
+
+## Invite a teammate
+
+<Steps>
+  <Step title="Open members">
+    Open **Settings → Members**.
+  </Step>
+  <Step title="Select Add Member">
+    Select **Add Member**, or press `M`.
+  </Step>
+  <Step title="Enter the email">
+    Enter one email address per row.
+  </Step>
+  <Step title="Choose the role">
+    Select **Admin** or **Member** for each row.
+  </Step>
+  <Step title="Add more rows">
+    The dialog shows one row per available seat, so you can invite several people at once when seats are free. When Hvelv cannot load seat data, it shows a single row.
+  </Step>
+  <Step title="Send">
+    Select the invite button. Each successful invitation shows a confirmation.
+  </Step>
+</Steps>
+
+Hvelv validates each email, rejects duplicates in the same batch, and reports failures per row. You can correct a failed row and send it again without re-entering the successful ones.
+
+## Invitation roles
+
+| Role | What the invitee gets |
+| --- | --- |
+| **Admin** | Workspace administration within the role hierarchy, including members, settings, storage, content, and billing where the plan allows |
+| **Member** | Access to content they can create or are given; no workspace administration |
+
+The owner role is not available from an invitation. Transfer ownership after the person joins. See [Members and roles](/workspace/members-and-roles).
+
+## What the invitee sees
+
+The invitation appears in:
+
+- Their email inbox.
+- The **Incoming** tab under **Settings → Members**.
+
+The invitation email names the workspace and the role. The invitee creates an account or signs in, then accepts the invitation. If they do not have an account, the sign-up screen shows an invitation banner and creates the account before joining.
+
+## Pending invitations
+
+Owners and admins can open **Settings → Members → Pending**.
+
+| Column | What it shows |
+| --- | --- |
+| **Email** | The invited address |
+| **Role** | **Admin** or **Member**. You can change it before acceptance |
+| **Invited By** | The member who sent the invitation |
+| **Expires** | The expiration date and time, with an **Expired** label after it passes |
+| **Actions** | **Cancel invitation** |
+
+Expired rows remain in this table with an **Expired** label. They can be cancelled but do not consume a seat.
+
+### Change a pending role
+
+Open the **Role** control for the invitation and choose **Admin** or **Member**. The change applies when the invitation is accepted.
+
+### Cancel an invitation
+
+Select **Cancel invitation** and confirm. The invitation link stops working, and the seat is released.
+
+To cancel several invitations, select the rows and use the bulk cancel action. The confirmation dialog shows the selected count; the result toast reports cancelled and failed counts.
+
+### Expiration and reinvites
+
+- Invitations expire after 48 hours.
+- An expired invitation cannot be accepted or declined.
+- Expiry frees the seat automatically. The expired row remains under **Pending** with an **Expired** label.
+- Re-inviting an active address replaces the invitation with a new one that uses the role you select and starts a new 48-hour window. To change only the role without re-sending, use the **Role** control above.
+- Re-inviting an expired address creates a new pending invitation. The expired row remains visible but does not consume a seat.
+
+## Incoming invitations
+
+Open **Settings → Members → Incoming** to see invitations sent to you.
+
+| Action | Result |
+| --- | --- |
+| **Accept** | You join the workspace and Hvelv opens it |
+| **Decline** | The invitation is removed |
+| **Bulk accept** | Accept several invitations at once |
+| **Bulk decline** | Decline several invitations at once |
+
+The **Incoming** tab lists active invitations. Expired invitations are not returned there; they remain under **Pending** with an **Expired** label and do not consume a seat.
+
+## Seats and invitations
+
+Seats count current members plus pending, unexpired invitations. That means:
+
+- Sending an invitation uses a seat until the person accepts, cancels, or the invitation expires.
+- Cancelling a pending invitation frees the seat.
+- Expiry frees the seat automatically.
+- Accepting an invitation keeps the seat in use as a member seat.
+- Removing a member frees a seat, but a separate unexpired pending invitation still holds its own seat.
+
+See [Seat management](/workspace/seat-management) for the seat ledger and add-seat flow.
+
+## Email invitations in settings
+
+**Settings → Email invitations** configures the emails sent when you share a link. It does not control team invitations, and it requires **Advanced**.
+
+- **Defaults** set the invitation message defaults for link types.
+- **Templates** are reusable messages with a name, subject, and link type. You can set a default template for each context: Document, Data room, or File request.
+
+Email campaigns send a link to a recipient list and track each recipient through Sent, Clicked, and Viewed. See [Invitations](/sharing/invitations) for the send flow.
+
+## Example: invite a deal team
+
+1. Open **Settings → Members → Add Member**.
+2. Add `analyst@example.com` as **Member**.
+3. Add `counsel@example.com` as **Admin**.
+4. Send both invitations.
+5. Confirm both appear under **Pending**.
+6. If a seat is unavailable, add seats or cancel an older invitation.
+7. Ask the invitees to accept from the **Incoming** tab.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Add Member** is hidden | You are not an owner or admin | Ask an owner or admin to send the invitation |
+| **Add Member** opens the seat dialog | The workspace is at its seat limit | Ask an owner or admin to add seats, or cancel an unexpired pending invitation |
+| Invitation is not delivered | The email is wrong, the inbox filtered it, or delivery failed | Check the address, ask the invitee to check spam, then re-invite the address |
+| Invitation expired | More than 48 hours passed | Re-invite the address to start a new 48-hour window |
+| The invitee cannot accept | They are signed into a different email account | Sign in with the invited email, or re-invite the correct address |
+| A pending invitation is missing | It was cancelled | Send a new invitation |
+| An invitation shows **Expired** | More than 48 hours passed | Re-invite the address; the expired row remains visible but holds no seat |
+| A new invite fails at the seat limit | Unexpired pending invitations already consume the remaining seats | Cancel an invitation or ask an owner or admin to add seats |
+| The role is wrong after acceptance | The pending role was changed or the invite was sent with the wrong role | Change the member's role after they join |
+
+## Related
+
+- [Members and roles](/workspace/members-and-roles): Manage roles, ownership, and member removal.
+- [Seat management](/workspace/seat-management): Understand seats and add capacity.
+- [Organizations](/workspace/organizations): Switch between workspaces.
+- [Billing and plans](/workspace/billing-and-plans): Manage the plan and extra seats.
+- [Link invitations](/sharing/invitations): Invite external viewers to a link.

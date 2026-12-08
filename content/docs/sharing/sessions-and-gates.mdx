@@ -1,0 +1,76 @@
+---
+title: Sessions and access gates
+description: How a viewer session starts, how long it lasts, and how link gates combine.
+---
+
+A viewer session is the authenticated visit Hvelv creates after a recipient passes a link's gates. It keeps the viewer from repeating email, password, or agreement checks on every file, and it ends when the session expires or access changes.
+
+Sessions belong to links, not to accounts. A viewer never gets a Hvelv account, a workspace role, or access to anything outside the link.
+
+## Session model
+
+Document view sessions last up to 23 hours, data room sessions last 2 hours, and collect sessions last 1 hour.
+
+The viewer sees the gates together on one screen. The name field appears only when an agreement is attached. Hvelv checks allow and block lists on the server rather than showing them as a form field.
+
+A document view session is a signed cookie that records the link, view, organization, and a policy hash. It does not store the email or IP address. A personal child link is a separate link row under the parent and is bound to that child link. For storage, binding rules, and IP behavior, see [Viewer sessions and policy changes](/security/sessions-and-ip-binding).
+
+## Authentication limits
+
+| Limit | Value |
+| --- | --- |
+| One-time password lifetime | 10 minutes |
+| One-time password attempts | 5 |
+| Resend cooldown | 60 seconds |
+| Codes per recipient per hour | 5 |
+| Codes per link per hour | 60 |
+| Password failures before lockout | 20 in 15 minutes |
+
+These limits protect recipients from code spam and the link from password guessing.
+
+## When a session ends
+
+| Event | What happens |
+| --- | --- |
+| **Session expires** | The viewer passes the gates again |
+| **Link deactivated** | The link stops opening; activate it to restore access |
+| **Link archived** | Viewers cannot open it; unarchive the link |
+| **Link expired** | **Expires At** has passed; extend it or create a new link |
+| **Room, group, or domain archived** | Access is blocked until you restore it |
+| **Gate policy changed** | All sessions are invalidated; the viewer passes the gates again |
+| **Viewer authenticates again** | The new data room or collect session replaces the earlier one for that email |
+| **Cookies cleared** | The browser loses the session; reload the link |
+
+Hvelv folds the gate policy into each session: the password, email protection, the one-time-code requirement, the selected agreement, allow-list entries, and block-list entries. Changes to these values end existing data room and collect sessions and invalidate document view sessions. Changing folder or file permissions doesn't end a session; the viewer sees the new content on the next load.
+
+## Reuse across tabs and devices
+
+- The same browser and link reuse the session until it expires. Opening another tab does not repeat the gates.
+- A different link requires its own session, even if the viewer already opened another link from the same workspace.
+- A data room or collect session is tied to a browser cookie. When the link collects email, authenticating again with that email replaces the earlier session for the link.
+- When a data room link does not collect email, the session stays tied to the browser that passed the gates. For shared networks, add Email Protection so each viewer gets an individual session and a per-person record.
+- Document view sessions are cookies tied to one view. They do not replace each other across devices.
+- Hvelv records the IP with data room and collect sessions. Reading resumes after a network change, such as Wi-Fi to mobile; Hvelv logs the change for security review. Viewer file-management writes, such as replacing or deleting a submitted file, re-check the network identity before the write completes. See [Viewer sessions and policy changes](/security/sessions-and-ip-binding).
+
+## Common errors
+
+| Message | Meaning | Fix |
+| --- | --- | --- |
+| **View session not found. Please refresh the page.** | The view or session is missing or expired | Reload the link and pass the gates again |
+| **View session has expired** | The view is too old for this action | Reload the link and retry |
+| **Invalid password.** | The password does not match | Use the password from the sender |
+| **Invalid verification code. Please request a new code.** | The one-time password is wrong, expired, or reached 5 attempts and was deleted | Request a new code |
+| **Too many attempts. Try again later.** | Password attempts are rate-limited | Wait 15 minutes, then retry |
+| **You don't have permission to access this content.** | An allow or block list rejected the email | Ask the sender to update the list |
+| **Link inactive** | The sender deactivated the link | Ask the sender to activate it |
+| **Link archived** | The sender archived the link | Ask the sender for a new link |
+| **This link has expired and is no longer available.** | **Expires At** passed | Ask the sender to extend it or create a new link |
+
+## Related
+
+- [Viewer sessions and policy changes](/security/sessions-and-ip-binding): How viewer sessions are bound to a link and which changes end a session.
+- [Link access and security](/sharing/access-control): Control who can open a link with email, one-time codes, passwords, lists, expiry, watermark, and agreements.
+- [Viewer experience](/sharing/viewer-experience): What recipients see from the first gate to content, downloads, uploads, and tasks.
+- [Link types](/sharing/link-types): Choose between document, personal, data room, group, and collect links.
+- [Link permissions](/sharing/link-permissions): Choose what one data room link can view and download, and what happens to files added later.
+- [Create a link](/sharing/create-a-link): Set up a document, data room, group, or collect link and send it.

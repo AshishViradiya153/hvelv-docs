@@ -1,0 +1,13 @@
+{
+  "title": "Collaboration",
+  "icon": "MessagesSquare",
+  "description": "Use agreements, Q&A, tasks, and file requests to move work forward after you share a link.",
+  "pages": [
+    "index",
+    "agreements",
+    "agreement-signing",
+    "signature-register",
+    "q-and-a",
+    "tasks"
+  ]
+}

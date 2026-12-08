@@ -1,0 +1,12 @@
+{
+  "title": "Data rooms",
+  "icon": "FolderOpen",
+  "description": "Group documents, folders, and viewers into a shared room.",
+  "pages": [
+    "listDatarooms",
+    "createDataroom",
+    "getDataroom",
+    "updateDataroom",
+    "deleteDataroom"
+  ]
+}

@@ -1,0 +1,111 @@
+---
+title: Branding overview
+description: Choose between brand kits, watermarks, custom domains, viewer appearance, and custom slugs.
+---
+
+Use branding to control what a viewer sees before and around your content: the URL, brand mark, gate heading, room layout, theme, and watermark. Each surface solves a different problem, and most are assigned per link.
+
+## Start with a task
+
+<Cards columns={3}>
+  <Card icon="workspace" title="Build a brand kit" description="Set your logo, name, banner, theme, and room layout." href="/branding/brand-kits" />
+  <Card icon="data-room" title="Style the viewer" description="See how a kit renders on gates, documents, and rooms." href="/branding/viewer-appearance" />
+  <Card icon="share" title="Add a watermark" description="Mark viewed or downloaded pages with text or a logo." href="/branding/watermarking" />
+  <Card icon="share" title="Use a custom domain" description="Serve link URLs from your own verified domain." href="/branding/custom-domains" />
+  <Card icon="api" title="Create a custom slug" description="Make link paths readable and memorable." href="/branding/custom-slugs" />
+</Cards>
+
+## The five branding surfaces
+
+| Surface | What it controls | Scope | Plan |
+| --- | --- | --- | --- |
+| [Brand kits](/branding/brand-kits) | Logo, name, banner, auth title, layout, theme, folder tree, last updated | Reusable; assigned to a link | No brand-kit gate |
+| [Viewer appearance](/branding/viewer-appearance) | What the assigned kit looks like on the auth gate, document viewer, and data room | Per kit | No brand-kit gate |
+| [Watermarking](/branding/watermarking) | Text or logo over viewed or downloaded pages | Reusable configuration or manual per link | **Business** or above |
+| [Custom domains](/branding/custom-domains) | The host in the link URL | Workspace-level; selected per link | **Pro** or above for documents; **Business+** for data rooms |
+| [Custom slugs](/branding/custom-slugs) | The readable path in the link URL | Per link | **Pro** or above |
+
+## Choose the right surface
+
+| You need to... | Use |
+| --- | --- |
+| Match a client's logo, name, banner, and room layout | **Brand kits** |
+| Change what the gate and viewer look like | **Brand kits**, then check **Viewer appearance** |
+| Put your own domain in the URL | **Custom domains** |
+| Make a link readable or memorable | **Custom slugs** |
+| Mark pages as confidential or trace a viewer | **Watermarking** |
+
+Brand kits change the look. Watermarks change the content. Domains and slugs change the URL. You can combine all four on one link.
+
+## How they combine
+
+A link resolves branding in this order:
+
+1. **Domain:** the selected custom domain, or the default Hvelv domain.
+2. **Slug:** the readable path, or a generated link key.
+3. **Brand kit and its rendered viewer appearance:** the assigned kit, then the workspace default, then Hvelv branding.
+4. **Watermark:** the saved configuration or manual settings on the link.
+
+Access rules are separate. A branded link still uses the same email, password, allow-list, expiry, agreement, and download settings as an unbranded one.
+
+Open a surface above for its settings, limits, and plan gates.
+
+## Plan requirements by capability
+
+| Capability | Plan |
+| --- | --- |
+| Brand kits and viewer appearance | No brand-kit-specific gate |
+| Watermarking | **Business** or above |
+| Custom domain on a document link | **Pro** or above |
+| Custom domain on a data room link | **Business+** |
+| Custom slug | **Pro** or above |
+
+The **Secure by Hvelv** badge is always shown in the viewer; contact Hvelv for enterprise branding agreements.
+
+The in-product gate is the final check. If a control is locked, the link form or settings page shows the plan you need and the upgrade path.
+
+## Recommended setup
+
+<Steps>
+  <Step title="Create a brand kit">
+    Add your logo, banner, and theme.
+  </Step>
+  <Step title="Add a custom domain">
+    Add and verify a **custom domain** if the default Hvelv URL does not fit your brand.
+  </Step>
+  <Step title="Choose a custom slug">
+    Decide whether the link needs a **custom slug**.
+  </Step>
+  <Step title="Add a watermark">
+    Add a **watermark** if the content needs a visible confidentiality or identity mark.
+  </Step>
+  <Step title="Apply the settings">
+    Assign the kit, domain, slug, and watermark on the link.
+  </Step>
+  <Step title="Check the result">
+    Open the link as a viewer and check the gate, layout, theme, and download behavior.
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The link uses Hvelv branding | No kit is assigned and no default kit exists | Assign a kit or set a default |
+| The URL still uses the Hvelv domain | No custom domain is selected on the link, or the domain is unverified | Verify the domain and select it in **Link URL** |
+| The custom slug is locked | The plan is below **Pro** | Upgrade, or leave the slug blank |
+| The watermark is locked | The plan is below **Business** | Upgrade, or remove the watermark |
+| A control shows a power icon | The feature is outside the current plan | Open the upgrade dialog from that control |
+| The old URL stopped working after a slug change | The slug now points to the new path | Restore the old slug or update every published URL |
+| The viewer looks different from the preview | The link uses a different kit, or **System** followed the viewer's device | Check the assigned kit and choose **Light** or **Dark** for a locked theme |
+
+## Related
+
+- [Brand kits](/branding/brand-kits): Create reusable viewer branding and set a default.
+- [Viewer appearance](/branding/viewer-appearance): See how each kit setting changes the viewer's view.
+- [Watermarking](/branding/watermarking): Add identity and terms to viewed or downloaded pages.
+- [Custom domains](/branding/custom-domains): Serve links from your own domain and configure DNS.
+- [Custom slugs](/branding/custom-slugs): Use readable link paths and check availability.
+- [Plans and limits](/reference/plans-and-limits): Plan entitlements and feature gates.
+- [Meta tags](/sharing/meta-tags): Set the link title, preview image, and favicon.
+- [Create a link](/sharing/create-a-link): Assign branding while you configure access.

@@ -1,0 +1,185 @@
+---
+title: "Contacts"
+description: "See every viewer who received or opened a link, what they opened, and how often they came back."
+---
+
+Contacts shows every viewer who received or opened your content across all links. One contact is one viewer row, identified by email in your workspace.
+
+A **viewer** is the external recipient of a link. Viewers do not get a Hvelv account. A **team member** is someone invited to the workspace.
+
+Contacts lists viewer rows only. An internal viewer appears with a building-icon badge whose tooltip is **Internal visitor**.
+
+## Open contacts
+
+1. Open your workspace.
+2. Select `Contacts / Viewer` in the workspace navigation. The tooltip reads `Contacts / Viewers`.
+
+The page has two tabs: **Active** and **Archived**. The default sort is **Last Activity**, descending.
+
+Clearing filters clears the current filter state but does not switch tabs. On the **Archived** tab, clearing filters returns archived contacts, not active ones.
+
+## How contacts work
+
+A contact row is created when a viewer is identified by email, invitation, or per-recipient link. Invitations create the row immediately, so an invited contact can appear with **Never** before any view. Views that are never tied to an email are not de-duplicated into contacts.
+
+| Field | Meaning |
+| --- | --- |
+| **Name** | Last viewer name, or the part before `@` when no name was given. Search also matches older viewer names that are no longer displayed |
+| **Email** | The email entered at the gate, the invitation recipient, or the per-recipient link email |
+| **Verified** | Whether the viewer passed email authentication |
+| **Visits / Uploads** | View and file-upload counts. **Visits** increments for link sessions; in-room document opens can update **Last Activity** without adding to this count |
+| **Last Activity** | Most recent view time, or **Never** |
+| **Tags** | Workspace tags assigned to the viewer |
+
+Anonymous views cannot be de-duplicated into contacts. Enable **Email Protection** on a link or use per-recipient links when you need one contact per person.
+
+## Filter contacts
+
+| Filter | What it does |
+| --- | --- |
+| **Search by name or email** | Matches the **Name** column, the **Email** text, and historical viewer names |
+| **Verified viewer** | Show email-verified contacts only |
+| **Date** | Date range on last activity |
+| **Has downloaded** | Show contacts who downloaded content (non-archived views) |
+| **Invited** | **Invited** or **Not invited** |
+| **Internal** | Show contacts flagged **Internal** or **External** |
+| **Visited data room** | Show contacts who visited a specific data room (non-archived views) |
+
+An empty active result shows **No contacts match your filters**. The **Archived** tab shows **No archived contacts, Archived contacts will appear here.** for an empty archived result, even when filters caused the emptiness. A workspace with no contact rows at all shows **No contacts yet, Contacts appear when viewers access your documents or datarooms.**
+
+## Assign and filter by tags
+
+Tags group contacts for filtering and bulk actions.
+
+1. Open a contact row's actions → `Assign tags`.
+2. Choose existing tags, or create one in the dialog.
+3. Select `Save`.
+
+Bulk-assign: select rows → **Assign tags** in the action bar. To filter by tag, select tags in the **Tags** column.
+
+Assigning existing tags has no plan gate. Creating a new tag from the dialog is capped by plan; **Personal** allows 25 tags and shows an upgrade dialog at the limit. See [Tags](/documents/tags).
+
+## Email tagged contacts
+
+When tags are selected and you are on the **Active** tab, **Email tagged contacts** appears. It loads every active contact that has any selected tag and opens the invitation flow. Tag selection is the scope, so the other table filters (search, date, verified, downloaded, invited, internal, and room) do not narrow the recipient list.
+
+| Outcome | Result |
+| --- | --- |
+| Contacts with emails | Link picker opens with recipients pre-filled |
+| None with emails | **No contacts with email addresses match this tag** |
+
+For specific contacts, select rows → **Send invitation** in the selection action bar. Both flows open the same link picker and send flow. Sending requires **Advanced** (feature `emailInvites`).
+
+<Callout type="note" title="Plan gate for emailing">
+  **Email tagged contacts** and **Send invitation** require **Advanced**. On lower plans the button shows a power icon and opens the plan-limit dialog. Link-level invitations use the same gate, so they are not a workaround.
+</Callout>
+
+## Contact detail
+
+Select a contact's name to open the detail page. An **Archived** badge appears if the contact is archived.
+
+### Rename a contact
+
+The name in the detail header is inline-editable (**Rename contact**, up to 255 characters). Renaming updates the viewer's most recent view name, so the **Name** column and header update. It does not change the email. The API equivalent is [`PATCH /viewers/{id}`](/api-reference/viewers/updateViewer).
+
+<Callout type="warning" title="Rename needs a view">
+  **This contact has no views yet, so the name cannot be changed** when the contact has no views.
+</Callout>
+
+### Content tab
+
+Every document, room, and file-request link this contact visited, with **Last visited**, time spent, visits, and uploads.
+
+| Column | What it shows |
+| --- | --- |
+| **Content** | Document, room, or file-request name with **Last visited**. Select it to open the content analytics. |
+| **Spent** | Total measured time for the visit. Shows `-` when time was never measured and `0s` when measured time is zero. |
+| **Visits** | Views for this content. This can differ from the contact list's **Visits** because the list counter focuses on link sessions. |
+| **Files uploaded** | Files the contact uploaded through this content. Expand to see the file list. |
+
+Default sort is **Visits**, descending. Use **Export** in the table header to download this contact's visits.
+
+If the content tab has no rows, it shows **No visits yet. This contact hasn't viewed any content yet.** When duration is unavailable, the cell shows `-`.
+
+### Link invitations tab
+
+The tab covers document, data room, and file-request invitations. If there are no invitations, it shows **No link invitations sent to this contact yet** and explains that invitations sent from a document or data room link appear here. A filtered empty state reads **No invitations match your filters**.
+
+| Column | What it shows |
+| --- | --- |
+| **Content** | The document, room, or file request the invitation points to |
+| **Status** | **Pending**, **Sending**, **Sent**, **Clicked**, **Viewed**, **Uploaded**, **Revoked**, **Expired**, **Failed** |
+| **Last sent** | Most recent send time |
+| **Viewed** | First content view or upload, not the invitation-open time |
+| **Follow-ups** | Resends plus reminders |
+
+Row actions (icon buttons): **Send reminder** (only **Sent** or **Clicked**, not yet viewed), **Resend invitation** (only **Expired** or failed delivery, not yet viewed), **Revoke access** (any non-revoked recipient), **Delete record**. Remind and Resend require **Advanced**; Revoke and Delete do not. Reminders and resends are available 30 minutes after the last email was sent.
+
+Deleting an invitation record deactivates the recipient's child link. Archive a contact instead if you want to keep the invitation and access intact.
+
+## Archive and unarchive
+
+Archiving removes a contact from **Active** and search and moves it to **Archived**. It does not delete the viewer, its views, or its link access. Existing links and personal invitation links continue to work.
+
+1. Row actions → **Archive**, or select rows → **Archive selected contacts**.
+2. Confirm in the dialog. The bulk dialog title is **Archive Contacts**; the confirm button is **Archive N Contacts**.
+
+Unarchive to restore the contact to **Active** and search. Re-inviting an archived contact automatically sets the contact back to active and removes it from **Archived**. Archived contacts keep their rows and history. Via the API, [`DELETE /viewers/{id}`](/api-reference/viewers/deleteViewer) archives a viewer and returns `204`.
+
+## Export
+
+1. Select `Export` above the contacts table.
+
+| Option | Detail |
+| --- | --- |
+| **Date range** | **Today**, **Current month**, **Last 7 days**, **Last 14 days**, **Last 30 days**, **Last 4 weeks**, **Last month**, **All**, **Custom**. The dialog maps a matching table range back to its preset. |
+| **Columns** | **Default** (Name, Email, Verified, Visits, Uploads, Last Activity, Created At), **All columns** (14 columns), **Custom** pick from a 2-column grid. |
+| **Format** | **Excel (.xlsx)**, **CSV**, **JSON**. |
+| **Row cap** | Up to 5,000 rows; over-cap exports are truncated and the downloaded file includes a notice. |
+
+Ranges use your resolved time zone (preference, then browser time zone), not the workspace time zone.
+
+The dialog shows the date range, the time zone, **Up to 5000 rows**, a filter note, and a matching row count when the count is known.
+
+The export applies the archived tab and the verified, search, tag, date, **Has downloaded**, **Invited**, **Internal**, and **Visited data room** filters, plus the table's sort. The filter note in the dialog lists the filters in effect.
+
+You can also export per contact from the **Content** tab via **Export**. That export includes the contact's visits (content, view count, upload count, view duration, viewed-at). It does not include room or content history in the main contacts export.
+
+## Roles and plans
+
+| Capability | Role | Plan |
+| --- | --- | --- |
+| View, assign existing tags, archive, export | Any member with workspace access | No plan gate |
+| Create a new tag from the dialog | Member with workspace access | Tag creation limit applies; **Personal** allows 25 |
+| Email tagged contacts / Send invitation | Member with workspace access | **Advanced** (`emailInvites`) |
+| Remind / Resend | Member with link access | **Advanced** |
+| Revoke access / Delete record | Member with link access | No plan gate |
+
+## Example: build a buyer shortlist
+
+Filter contacts by the `Investor` tag and the **Last 4 weeks** date range. Sort by **Visits**, then open each contact's **Content** tab to see which rooms and documents they opened and how long they spent.
+
+Export the contacts you plan to follow up with. The contacts export includes contact fields, not the per-contact content history.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **No contacts yet** | No contact rows exist, neither invitations nor views | Share a link with Email Protection and confirm a view or invite a recipient |
+| **No archived contacts** | Nothing is archived, or the archived filter matches nothing | Switch to **Active**, or clear filters |
+| **No contacts match your filters** | Active filters exclude every row | Clear filters; this does not switch tabs |
+| Contact shows **Never** | The contact was invited but has no views yet | Expected |
+| **Visits could not be loaded.** | Transient load failure, and the table header is hidden | Reload the page |
+| **Email tagged contacts** is locked | Plan below **Advanced** | Upgrade; link-level invitations use the same gate |
+| **No contacts with email addresses match this tag** | Tagged contacts have no emailable addresses | Retag or select contacts with emails |
+| Export includes contacts the table hid | A filter or sort changed after the dialog opened | Check the filter note in the dialog, then export again |
+| Export is capped | Over 5,000 rows | Narrow filters, re-export |
+
+## Related
+
+- [Data room analytics](/analytics/data-room-analytics): The same viewers scoped to one room.
+- [Link analytics](/analytics/link-analytics): The same viewers scoped to one link.
+- [Invitations](/sharing/invitations): Send links to named recipients and track each invitation.
+- [Tags](/documents/tags): Label contacts and filter by tag.
+- [Privacy and IP handling](/analytics/privacy-and-ip): What is stored per view and which data is withheld.
+- [Notification kinds](/reference/notification-kinds): Email tagged contacts and invitation reminders.

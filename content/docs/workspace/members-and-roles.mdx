@@ -1,0 +1,149 @@
+---
+title: Members and roles
+description: Invite teammates, assign admin or member roles, transfer ownership, and remove access.
+---
+
+The **Members** page lists everyone who belongs to the workspace, their role, and when they joined. Owners and admins manage membership; members work with content they can access.
+
+The page has three tabs:
+
+- **Members**: current workspace members.
+- **Pending**: invitations awaiting a response, including expired ones. Visible to owners and admins.
+- **Incoming**: invitations sent to you by other workspaces.
+
+## Open members
+
+1. Open the workspace.
+2. Select **Settings**.
+3. Select **Members**.
+
+Select **Add Member**, or press `M`, to invite someone. See [Team invitations](/workspace/invitations) for the invitation workflow.
+
+## Roles and capabilities
+
+Three roles exist: **Owner**, **Admin**, and **Member**. Only **Admin** and **Member** can be assigned. Ownership is transferred, never assigned.
+
+| Capability | Owner | Admin | Member |
+| --- | --- | --- | --- |
+| Manage billing and plan¹ | Yes | Yes, where the plan allows | No |
+| Invite team members | Yes | Yes | No |
+| Change member roles | Yes, any non-owner | Yes, members only | No |
+| Remove members | Yes, any non-owner | Yes, members only | No |
+| Leave the workspace | After transferring ownership | Yes | Yes |
+| General settings and storage | Yes | Yes | No |
+| Groups, link presets, link permissions, invite templates | Yes | Yes | No |
+| Custom domains and developer settings | Yes | Yes, on Business+ | No |
+| Create and manage documents, data rooms, and links | Yes | Yes | Yes |
+| Manage room access | Yes | Yes, except the owner | No |
+| Delete the workspace | Yes | No | No |
+| Transfer ownership | Yes | No | No |
+
+¹ Owners and admins can open **Billing and invoice** and update the plan, trial, seats, or payment method, where the plan allows. Members cannot load the billing page.
+
+Admins manage members, invitations, general settings, groups, link presets, link permissions, and invite templates. Admins cannot change the role of another admin or the owner, and cannot remove them. Admin access to custom domains and developer settings requires **Business+**.
+
+Every workspace member can open every data room by default. To restrict a member, remove their access in the room's **Members** tab. Owners and admins bypass room exclusions; members are subject to them. See [Room members](/data-rooms/members) and [Plans and limits](/reference/plans-and-limits).
+
+### What members can do
+
+A member can create content, build rooms, create links, and manage the content they can access. A member does not manage billing, workspace settings, members, or roles.
+
+## Members table
+
+| Column | What it shows |
+| --- | --- |
+| **Member** | Name, email, and avatar |
+| **Role** | **Owner**, **Admin**, or **Member**. Owners show a fixed label; other roles can be changed by an owner or admin |
+| **Joined** | When the member joined the workspace |
+| **Actions** | **Transfer ownership** on the owner's row, **Remove member** on eligible rows, and **Leave organization** on your own row |
+
+Select rows to use bulk removal. The owner is not selectable.
+
+## Change a role
+
+1. Open **Members**.
+2. Find the member.
+3. Open the **Role** control.
+4. Choose **Admin** or **Member**.
+
+The new role applies immediately. A role change does not change the seat count and does not change room exclusion rows.
+
+- The owner role is transferred, not selected from the dropdown.
+- An admin can change the role of a member, but not of another admin or the owner.
+
+## Transfer ownership
+
+Only the current owner can transfer ownership.
+
+1. Open **Members**.
+2. Find the member who should become owner.
+3. Select **Transfer ownership**.
+4. Confirm the transfer.
+
+The target becomes the owner. The previous owner becomes an admin. The transfer also moves the previous owner's documents, library nodes, data rooms, and room nodes to the new owner. Transferring ownership is required before the current owner can delete their account while owning a workspace.
+
+## Remove a member
+
+1. Open **Members**.
+2. Open the member's row actions.
+3. Select **Remove member**.
+4. Review any content the member owns.
+5. Optionally choose a recipient and select **Transfer & Remove**, or remove without transferring.
+6. Confirm the removal.
+
+Removing a member removes their workspace access and frees their seat. Transferring owned content is optional; content that is not transferred remains in the workspace but can become unassigned. Choose a recipient when continuity of ownership matters.
+
+Only pending, unexpired invitations consume a seat. An expired invitation frees its seat automatically, and its row stays under **Pending** with an **Expired** label. See [Seat management](/workspace/seat-management).
+
+## Leave a workspace
+
+Any member can leave without an owner or admin approving it.
+
+1. Open **Settings → Members**.
+2. Open the actions for your own row.
+3. Select **Leave organization**.
+4. Confirm with **Leave**.
+
+Leaving removes your workspace membership and frees your seat. An owner transfers ownership before leaving. For the ownership rules, see [Transfer ownership](#transfer-ownership) and [Danger zone](/workspace/danger-zone).
+
+## Pending invitations
+
+Owners and admins can review, change the role of, and cancel pending invitations. Invitations expire after 48 hours, which frees the seat automatically. Expired rows stay visible with an **Expired** label. See [Team invitations](/workspace/invitations) for the full table and bulk actions.
+
+## Incoming invitations
+
+The **Incoming** tab lists invitations to other workspaces.
+
+- Select **Accept** to join the workspace and open it.
+- Select **Decline** to remove the invitation.
+- Expired invitations cannot be accepted or declined.
+- Select several invitations to accept or decline them in bulk.
+
+## Example: onboard a teammate
+
+1. Open **Settings → Members**.
+2. Select **Add Member**.
+3. Enter the teammate's email and choose **Member** or **Admin**.
+4. Send the invitation.
+5. Ask them to accept it from the **Incoming** tab or the email link.
+6. After they join, review room access. Workspace members can open every room by default; remove access in the room's **Members** tab where needed.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Add Member** is hidden | You are not an owner or admin | Ask an owner or admin to invite the person |
+| The owner cannot be removed | The owner must transfer ownership first | Use **Transfer ownership** |
+| A member's content needs a new owner | Removing a member does not block on owned content | Transfer the content before removal if continuity matters |
+| A removed member still opens a room | Room access may be managed separately | Check the room **Members** tab |
+| A role cannot be changed | You lack permission, or the target is an admin or the owner | Ask an owner |
+
+## Related
+
+- [Workspace overview](/workspace): How members fit into the workspace model.
+- [Team invitations](/workspace/invitations): Invite and manage pending invitations.
+- [Seat management](/workspace/seat-management): How members and invitations count against seats.
+- [Room members](/data-rooms/members): Control who can open a data room.
+- [Billing and plans](/workspace/billing-and-plans): Manage the plan and seats.
+- [Plans and limits](/reference/plans-and-limits): Plan entitlements and feature gates.
+- [Danger zone](/workspace/danger-zone): Transfer ownership or delete the workspace.

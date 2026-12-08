@@ -1,0 +1,141 @@
+---
+title: Custom fields
+description: Ask viewers up to three questions before they read a document.
+---
+
+Custom fields add questions to a document link. Viewers answer them in the viewer before the document content, and Hvelv stores the answers with that visit.
+
+Use them when you need context around a view, such as the viewer's company, role, or use case. Gates decide who gets in; custom fields collect information after the gates pass.
+
+## Where custom fields work
+
+Custom fields are available on **document links** to files Hvelv previews as pages: PDF, Word documents, and slides. Data rooms and other surfaces collect context through agreements, tasks, and Q&A.
+
+Custom fields are available on all plans. They are separate from [Link access and security](/sharing/access-control), which controls who gets in.
+
+## Add custom fields
+
+<Steps>
+  <Step title="Open the link settings">
+    Create a document link, or open an existing document link and select **Edit**.
+  </Step>
+  <Step title="Turn on Custom Fields">
+    In **Watermarking and Custom Fields**, turn on **Enable Custom Fields**.
+  </Step>
+  <Step title="Configure the fields">
+    Select **Create Custom Fields** to open the panel. When fields already exist, use the settings icon next to **Custom Fields (N/3)** instead.
+  </Step>
+  <Step title="Add a field">
+    Select **Add Field (0/3)**. Enter a **Label** and choose a **Field Type**.
+  </Step>
+  <Step title="Save the sidebar">
+    Select **Save** in the panel. This keeps the fields in the link form.
+  </Step>
+  <Step title="Save the link">
+    Select **Create link** or **Update link**. The fields are not live until the link is saved.
+  </Step>
+</Steps>
+
+A field appears in the link form with its label, type, and a red asterisk when it is required. Use the trash icon to remove a field.
+
+**Cancel** in the panel restores the fields as they were when you opened it. It does not change the saved link.
+
+## Field settings
+
+| Setting | What it does |
+| --- | --- |
+| **Field Type** | Sets the input the viewer gets |
+| **Label** | The question shown to the viewer |
+| **Placeholder** | Hint text inside the input |
+| **Options** | Choices for **Select** and **Multi-Select** |
+| **Required** | Blocks submission until the viewer answers |
+
+### Field types
+
+| Type | Viewer input |
+| --- | --- |
+| **Short Text** | Single-line text |
+| **Long Text** | Multi-line text |
+| **Number** | Numeric input |
+| **Phone Number** | Phone input |
+| **URL** | URL input |
+| **Checkbox** | Checkbox |
+| **Select** | One choice from your options |
+| **Multi-Select** | One or more choices from your options |
+
+**Select** and **Multi-Select** require at least one option. Other field types cannot have options.
+
+## Limits and validation
+
+- Up to **3** fields per link.
+- A label is required and can be up to 80 characters.
+- Hvelv creates an internal identifier from the label. Identifiers must be unique, up to 64 characters, and use letters, numbers, and underscores.
+- Enabling custom fields with no fields fails with **At least one custom field is required when custom fields are enabled**.
+- Adding a fourth field fails with **Maximum 3 custom fields allowed**.
+- Duplicate identifiers fail with **Identifiers must be unique**.
+- A select field with no options fails with **At least one option is required for select fields**.
+- Options on a non-select field fail with **Options are only supported for select fields**.
+
+## What viewers see
+
+After the gates, the viewer sees one card per field before the document content.
+
+1. The card shows **Question 1 of 3**, a progress bar, the label, and the input.
+2. **Next** moves forward. **Previous** goes back.
+3. The last card shows **Submit**.
+4. A required field blocks progress until the viewer answers. Hvelv shows `<label> is required`.
+5. After submission, Hvelv shows a confirmation card and loads the document.
+
+Optional fields can be left blank. A blank optional field is stored as **No response**.
+
+Each view can have one response. If the same viewer opens the link again and creates a new view, the new view has its own response.
+
+Custom fields render on live links. Open the link as a recipient to confirm the question flow before you send it.
+
+## Review responses
+
+Custom field responses appear in visit details, not in the public viewer.
+
+- Open the document's **Analytics** tab and select a visit.
+- Or open the link's **Analytics** tab and select a visit.
+- A **Custom Field Response** section shows the viewer, the view and submission times, and each label with its answer.
+- If a response is missing, the visit has no submitted response or the response is still loading.
+
+Hvelv returns **Failed to load custom field response. Please try again.** when the response request fails.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Enable Custom Fields** is missing | The link is not a document link to a PDF, Word, or slide file | Use a supported document link |
+| Custom fields are gone after reopening the link | The sidebar was saved but the link was not | Edit the link, add the fields, and select **Update link** |
+| Viewer does not see the questions | The viewer is in preview, or the link is not a supported document link | Open the real link and confirm the document type |
+| **At least one custom field is required** | Custom fields are on with no fields | Add a field or turn the setting off |
+| **At least one option is required for select fields** | A select field has no options | Add at least one option |
+| **Options are only supported for select fields** | A non-select field has options | Remove the options or change the type |
+| **Maximum 3 custom fields allowed** | You tried to add a fourth field | Remove a field or create a second link |
+| Viewer cannot submit | A required field is empty | Answer the required field |
+| **Unable to submit responses** | The viewer session or asset token is missing | Reload the link and answer again |
+| **Failed to save responses** | The submission request failed | Retry; if it persists, reload the link |
+
+## Example: qualify a pricing request
+
+Create a document link to the pricing PDF with three fields:
+
+| Label | Type | Required |
+| --- | --- | --- |
+| Company | **Short Text** | Yes |
+| Role | **Select** with Finance, Procurement, Legal, Other | Yes |
+| What would you like to evaluate? | **Long Text** | No |
+
+Save the fields in the panel, then select **Create link** (or **Update link** when editing an existing link). After the gates, the viewer answers each card and submits. Open the visit in **Analytics** to read the answers under **Custom Field Response**.
+
+For consent and identity, pair custom fields with an agreement or a gate on the link.
+
+## Related
+
+- [Create a link](/sharing/create-a-link): Set up a document, data room, group, or collect link and send it.
+- [Sessions and access gates](/sharing/sessions-and-gates): How a viewer session starts, how long it lasts, and how link gates combine.
+- [Link access and security](/sharing/access-control): Control who can open a link with email, one-time codes, passwords, lists, expiry, watermark, and agreements.
+- [Viewer experience](/sharing/viewer-experience): What recipients see from the first gate to content, downloads, uploads, and tasks.
+- [Document permissions](/documents/permissions): Control view and download through links, groups, folders, and per-file permissions, and see exactly what each viewer gets.

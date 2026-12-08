@@ -1,0 +1,88 @@
+---
+title: Linode Object Storage
+description: Connect an Akamai/Linode Object Storage bucket to Hvelv.
+---
+
+Connect an Akamai Cloud (Linode) Object Storage bucket. Use the cluster endpoint and the `us-east-1` signing region.
+
+## Before you start
+
+- An Akamai Cloud account with Object Storage enabled.
+- A bucket in a cluster.
+- An access key scoped to the bucket.
+
+## Create the bucket
+
+<Steps>
+  <Step title="Open Object Storage buckets">
+    Open **Akamai Cloud Manager → Object Storage → Buckets**.
+  </Step>
+  <Step title="Create the bucket">
+    Create a bucket in your chosen cluster.
+  </Step>
+  <Step title="Keep the bucket private">
+    Keep the bucket private.
+  </Step>
+</Steps>
+
+## Create access keys
+
+<Steps>
+  <Step title="Open access keys">
+    Open **Akamai Cloud Manager → Object Storage → Access Keys**.
+  </Step>
+  <Step title="Create a key">
+    Create a key scoped to the bucket.
+  </Step>
+  <Step title="Copy the keys">
+    Copy the access key and secret key.
+  </Step>
+</Steps>
+
+## Connect in Hvelv
+
+| Field | Value |
+| --- | --- |
+| Provider | Linode Object Storage |
+| Endpoint | `https://<cluster>.linodeobjects.com` |
+| Signing region | `us-east-1` |
+| Bucket | Your bucket name |
+| Prefix | `hvelv/` |
+
+For example, a bucket in the `us-east-1` cluster uses `https://us-east-1.linodeobjects.com`.
+
+## Permissions
+
+Use a per-bucket access key. If you use a policy, map it to [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions).
+
+The endpoint host selects the cluster, so keep the signing region at `us-east-1`.
+
+## CORS
+
+Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in **Akamai Cloud Manager → Object Storage → [bucket] → CORS**.
+
+## Verify the connection
+
+On Linode, use the cluster endpoint and keep the signing region at `us-east-1`, then follow [Connect a bucket](/connect-s3#connect-a-bucket). For credential-only changes, use [Rotate credentials](/connect-s3/rotate-credentials).
+
+## Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| Endpoint is rejected | Use `https://<cluster>.linodeobjects.com` |
+| Signing fails | Use `us-east-1`; the endpoint selects the cluster |
+| Bucket opens but writes fail | Check that the access key is scoped to this bucket |
+| Uploads fail in the browser | Check the bucket CORS rule |
+
+For endpoint, TLS, and browser failures, see [Storage and CORS troubleshooting](/troubleshooting/storage-and-cors).
+
+## Provider documentation
+
+- [Akamai Object Storage](https://techdocs.akamai.com/cloud-computing/docs/object-storage)
+- [Object Storage with AWS SDKs](https://techdocs.akamai.com/cloud-computing/docs/object-storage#amazon-s3-compatible)
+- [Manage Object Storage access keys](https://techdocs.akamai.com/cloud-computing/docs/manage-access-keys)
+
+## Related
+
+- [Rotate credentials](/connect-s3/rotate-credentials): Replace keys without changing the bucket, prefix, endpoint, or provider.
+- [Storage and CORS troubleshooting](/troubleshooting/storage-and-cors): Diagnose connection, permission, CORS, import, and missing-file failures.

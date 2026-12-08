@@ -1,0 +1,13 @@
+{
+  "title": "Analytics",
+  "icon": "ChartNoAxesCombined",
+  "description": "Engagement, visit, and audit analytics for data rooms.",
+  "pages": [
+    "getDataroomAnalyticsOverview",
+    "listDataroomAnalyticsViewers",
+    "listDataroomMostVisited",
+    "listDataroomVisits",
+    "listDataroomVisitDocuments",
+    "listDataroomAuditLogs"
+  ]
+}

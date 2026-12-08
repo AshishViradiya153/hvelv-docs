@@ -1,0 +1,5 @@
+export const appName = 'Hvelv Docs';
+export const siteUrl = 'https://docs.hvelv.io';
+export const appUrl = 'https://app.hvelv.io';
+export const githubUrl = 'https://github.com/AshishViradiya153/Hvelv';
+export const allowedProxyOrigins = [appUrl, 'http://localhost:3000'];

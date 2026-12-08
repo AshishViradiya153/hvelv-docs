@@ -1,0 +1,199 @@
+---
+title: Document permissions
+description: Control view and download through links, groups, folders, and per-file permissions, and see exactly what each viewer gets.
+---
+
+A document can be opened through several links and can be placed in more than one data room, but only once per room. Hvelv resolves permissions for each link separately, then applies the result to the viewer: the document is either listed or hidden, and **Download** is either available or hidden.
+
+## Scope and plan gates
+
+Team members are not restricted by link permissions. This page describes what a viewer gets through a link.
+
+Plan gates: data rooms require **Business**; group defaults and group links require **Business+**. Per-folder and per-file permissions are part of the data room link controls.
+
+## Where to manage permissions
+
+<Steps>
+  <Step title="Open the document">
+    Open **All Documents**, then open the document.
+  </Step>
+  <Step title="Open Permissions">
+    Select the **Permissions** tab.
+  </Step>
+  <Step title="Pick the data room">
+    If the document is in more than one data room, choose the data room you want to manage.
+  </Step>
+  <Step title="Set access">
+    Use the **Dataroom links** table for per-link access and the **Group defaults** table for group access.
+  </Step>
+</Steps>
+
+If the document is not in a data room, the tab shows **Not in a dataroom** and an **Add to dataroom** button. Add it first, then set permissions.
+
+<Figure
+  src="/docs/permissions/document-permissions-tab.svg"
+  alt="The document Permissions tab with a Dataroom links table, a Group defaults table, and View and Download toggles."
+  caption="Document → Permissions shows per-link and per-group access for the selected data room."
+  width={720}
+  height={420}
+/>
+
+<Callout type="note" title="Document links use one setting">
+  A document link does not use the Permissions tab. Its only permission control is the link-level **Allow Download** toggle.
+</Callout>
+
+## Permission layers
+
+| Layer | Scope | Where to set it |
+| --- | --- | --- |
+| **Allow Download** (link-level) | One link, for items without their own permission | Link settings when you create or edit the link, or a link preset |
+| **Per-link document permission** | One link and one document | Document → **Permissions → Dataroom links** |
+| **Per-link folder and file permissions** | One link and selected folders or files | Link actions → **File permissions** |
+| **Group permissions** | One group across group links | Document → **Permissions → Group defaults** |
+
+## How Hvelv resolves access
+
+Hvelv checks these layers in order:
+
+| Order | Rule | **Viewer access** source |
+| --- | --- | --- |
+| 1 | Per-link permission for the document. View off hides it. Download-only forces download when view is on. | Link permission for this document / Download-only document |
+| 2 | Group permission, only for group links with no per-link permission. | Group permission for this document |
+| 3 | Download-only document with no permission row: viewable and downloadable. | Download-only document |
+| 4 | No permission row: viewable, and download follows **Allow Download**. | Link allows download (no link or group permissions set) / Default (view only) |
+
+Only group links use group permissions. Links that are not group links ignore them.
+
+## Allow Download (link-level)
+
+**Allow Download** is a link-wide switch. It is the fallback for items that do not have their own permission.
+
+- **Document link:** on means viewers can download. Off means view only.
+- **Data room link:** this switch applies only to items without a per-link or group permission. Once an item has its own permission, that permission controls download.
+- **Preset:** documents follow the preset's on or off. A data room link uses the preset value as the link-level fallback.
+
+Turning on **Allow Download** does not enable download for an item that already has a view-only permission of its own. The item permission wins.
+
+## Per-link permission for a document
+
+The **Dataroom links** table lists the links for the selected data room. Each row shows the link name, audience, link permission, and the viewer access Hvelv resolved.
+
+- **Link permission** shows **View** and **Download** toggles when the link already has a per-link permission for this document. Changing a toggle saves immediately.
+- **Manage permissions** appears when the link has no per-link permission for this document yet. It opens the link's file permissions panel.
+- **Granular** means the link uses per-folder or per-file permissions.
+- **Viewer access** shows the final result. Hover it to see which rule decided.
+
+Turning view off for a link hides the document from that link. A document-level toggle applies to every placement of the document in that data room.
+
+## Per-link folder and file permissions
+
+Granular permissions let one link see some folders and files but not others.
+
+<Steps>
+  <Step title="Open the link">
+    Open the data room's **Links** table and select **File permissions** from the link's actions menu.
+  </Step>
+  <Step title="Review the default">
+    With no custom permissions, the panel shows **Default permissions active**: all items are viewable, and download stays off for each item. The link-level **Allow Download** toggle still applies until you customize an item.
+  </Step>
+  <Step title="Customize permissions">
+    Select **Customize permissions**. Set **view** and **download** for each folder and file.
+  </Step>
+  <Step title="Save changes">
+    Select **Save changes**. The link becomes granular, and the new-files policy starts applying to files added later.
+  </Step>
+</Steps>
+
+<Figure
+  src="/docs/permissions/link-granular-permissions.svg"
+  alt="The link permissions panel with a folder and file tree and view and download toggles for each item."
+  caption="Per-link folder and file permissions with view and download toggles."
+  width={720}
+  height={420}
+/>
+
+Toggling a folder applies that view and download state to everything inside the folder for that link. Parent folders adjust to show a partial state when children differ.
+
+The **New files on this link** panel controls what happens to files added later. See [New files on links](/data-rooms/new-content-policy). The panel appears in the default view, below the default permissions summary. If you are editing permissions, select **Back** to return to the default view.
+
+## Group permissions
+
+Group permissions are defaults for links that target a group. They are useful when several links point at the same audience. Create and manage groups in [Groups and permissions](/data-rooms/groups).
+
+- Set them in **Document → Permissions → Group defaults**.
+- Group permissions apply to data room links only. Links that are not group links ignore them.
+- A group permission applies only when the link audience is that group and no per-link permission exists.
+
+When a document's group permission changes, group links that use that group may gain or lose access. Check the **Viewer access** column after the change.
+
+## Download-only documents
+
+A document can be marked **Download only** from the document options. Some files are marked automatically because the viewer cannot render them. See [Choose a file format](/documents/file-types) for the full list.
+
+Download-only is a property of the document, so it applies to every link that can view it. For a download-only document:
+
+- A viewer who can view it can always download it.
+- The download toggle is disabled and does not restrict download.
+- Turning **view** off still blocks the document completely.
+
+For a download-only document, the Permissions tab shows this note:
+
+<Callout type="note" title="Download-only document">
+  This is a download-only document. Viewers can always download it; permission toggles below do not restrict download.
+</Callout>
+
+## What the viewer sees
+
+For a data room link, the viewer sees one of these states:
+
+| Effective access | What the viewer gets |
+| --- | --- |
+| **No view** | The document is left out of the room's file list. Opening it directly returns **You don't have permission to access this content.** |
+| **View, no download** | The document opens. The **Download** button is hidden. |
+| **View and download** | The document opens and the **Download** button is available. |
+
+When a team member previews a link, download is always off, even for a download-only document.
+
+<Figure
+  src="/docs/permissions/viewer-access.svg"
+  alt="Two viewer panels: view only with no Download button, and view and download with a Download button."
+  caption="The viewer only sees the resolved result of the permission layers."
+  width={720}
+  height={420}
+/>
+
+## A document in more than one data room
+
+A document can be placed in more than one data room, but only once in each room. Each room link resolves permissions independently.
+
+- A grant in one room does not change access in another room.
+- A folder toggle applies within that folder path for that link.
+- A document-level toggle applies to the document's placement in that data room.
+- To fully hide the document for a link, turn **view** off at the document level in that room.
+
+Adding the same document to the same room again returns **All selected documents are already in the destination dataroom**.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Viewer can open the document but cannot download | The item permission is view only, or **Allow Download** is off | Enable **Download** in the link or group permission, or turn on **Allow Download** when the item has no permission of its own |
+| Turning on Allow Download did not enable download | The item has its own view-only permission | Set download on that permission, or reset the link's custom permissions so **Allow Download** applies |
+| Viewer cannot open the document | View is off on the link or group permission, the link expired, or the document is not in that data room | Check the link status and the **Viewer access** source |
+| Group permission is ignored | The link is not a group link, or a per-link permission exists | Target the group with the link, or change the per-link permission |
+| Document is visible even though its folder has view off | The document is in another data room that grants view, or has a document-level grant | Turn view off for the document in that room |
+| Download-only document still downloads | Expected: download-only documents always allow download when viewable | Turn **view** off to block the document |
+| New file ignores the new-files policy | The link does not use per-folder or per-file permissions | See [New files on links](/data-rooms/new-content-policy) |
+| Viewer sees **Document is not in this dataroom** | The link points at a different data room, or the document was removed | Open the link's data room and confirm the document is still there |
+
+Use the **Viewer access** source in the **Dataroom links** table to confirm which rule won.
+
+## Related
+
+- [New files on links](/data-rooms/new-content-policy): Choose whether files added after a link exists are hidden, included automatically, or approved per link.
+- [Downloads and exports](/documents/downloads-and-exports): Download document copies as a team member or viewer, and understand download-only files.
+- [Data room downloads](/data-rooms/downloads): Run and monitor ZIP export jobs for folders and data rooms.
+- [Groups and permissions](/data-rooms/groups): Create room groups, add viewers, and scope their folder and file access.
+- [Link permissions](/sharing/link-permissions): Choose what one data room link can view and download, and what happens to files added later.
+- [Access control](/sharing/access-control): Control who can open a link with email, one-time codes, passwords, lists, expiry, watermark, and agreements.
+- [Viewer experience](/sharing/viewer-experience): What recipients see from the first gate to content, downloads, uploads, and tasks.

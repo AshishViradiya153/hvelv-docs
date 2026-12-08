@@ -1,0 +1,316 @@
+---
+title: Notifications
+description: Diagnose missing alerts, unexpected email, unread counts, filters, preferences, and delivery timing.
+---
+
+Most missing notifications come from a feed filter, a member preference, a link switch, or a kind that has no email channel. The notification center collects views, uploads, questions, tasks, agreements, sharing changes, billing events, and system alerts.
+
+Notifications are scoped to the active workspace. Switching workspaces changes the feed and the unread count.
+
+## Check the feed and preferences first
+
+1. Open **Notifications**.
+2. Select **All**.
+3. Open **Filter** and select **Clear**.
+4. Open **Preferences** and check the **Email notifications** switch, then **In-app** and **Email** for the exact kind.
+5. Check the link's **Enable Notifications** setting.
+6. Confirm the member's role and access.
+
+The bell menu uses the same feed, unread count, filters, and preferences as the **Notifications** page.
+
+| Feed state | What it means |
+| --- | --- |
+| **No notifications** | No rows match the current workspace and filters. |
+| **No unread notifications** | All rows are read or expired. Select **All** to see read rows. |
+| **No notifications in this category** | The selected categories have no rows. Select **Clear**. |
+| **Couldn't load notifications** | The feed request failed. Select **Retry**. |
+
+A filtered empty feed is not a delivery failure. Categories filter the feed; they do not mute a kind.
+
+## How Hvelv decides to deliver
+
+Delivery resolves in this order:
+
+1. The feature and plan allow the event.
+2. For view and upload kinds, the link switch allows it. Room exclusion applies to room broadcast kinds and to view and upload kinds on data room links.
+3. The recipient is in the resolved audience and is not the actor.
+4. The **In-app** preference allows the row.
+5. For notification email, the **Email** preference and the link switch allow the message.
+
+Separate email is evaluated outside this chain. It follows the action, not the per-kind preference.
+
+[Notification kinds](/reference/notification-kinds) lists every control, its scope, and its default when no preference row exists. Changing one channel does not change the other, and preferences apply to future events rather than existing rows.
+
+## Channels by event
+
+| Event | In-app | Notification email | Separate email |
+| --- | --- | --- | --- |
+| Document view, data room view | Yes | **Document views**, **Dataroom views** | None |
+| Download | Yes | No | None |
+| File upload (1 file) | Yes | **File uploads** | None |
+| Upload batch (2 or more files) | Yes | **Upload summaries** | None |
+| New question | Yes | **New questions** | None |
+| Answer, assignment, status, task, submission | Yes | No | Viewer answer email for a published answer |
+| Agreement accepted | Yes | No | None |
+| Link expiring, expired, or disabled | Yes | No | None |
+| Invitation, member, role, or room change | Yes | No | Invitation emails for a campaign (**Invitations sent**) |
+| Billing and trial | Yes | No | Owner billing email |
+| Export ready or failed | Yes | No | Requester export email |
+| Domain problem | Yes | No | Domain email |
+| Webhook disabled | Yes | No | Owner and admin email |
+| Security alert | Yes | No | None |
+| Setup tip | Yes | No | None |
+
+The five notification email kinds are **Document views**, **Dataroom views**, **File uploads**, **Upload summaries**, and **New questions** (`VIEW_DOCUMENT`, `VIEW_DATAROOM`, `FILE_UPLOADED`, `UPLOAD_BATCH_DONE`, `QUESTION_ASKED`). A missing **Email** toggle means the kind is in-app only.
+
+Agreement acceptance appears as an **Agreement accepted** row and is also recorded in the agreement document's **Agreement activity** tab and the audit record.
+
+## Who receives collaboration notifications
+
+| Event | Recipients |
+| --- | --- |
+| **New questions** | Workspace members not excluded from the room |
+| **New answers** | Workspace members not excluded from the room; the answering member is excluded; the viewer who asked gets the viewer answer email |
+| **Question assignments** | The assignee |
+| **Question status changes** | The assigned member; a question without an assignee is skipped |
+| **Task assignments** | The assignees |
+| **Task comments & mentions** | Assignees and the task creator; the commenter is excluded; a mentioned member gets a separate mention row |
+| **Task status changes** | Assignees and the creator; the actor is excluded |
+| **Tasks due** and **Overdue tasks** | Assignees and the creator |
+| **New submissions** | Workspace members not excluded from the room |
+| **Submissions approved** and **Submissions rejected** | Workspace members not excluded from the room; the reviewer is excluded |
+
+## Who receives sharing, billing, and system notifications
+
+| Event | Recipients |
+| --- | --- |
+| **Link expiry warnings**, **Links expired**, **Links disabled** | Link audience |
+| **Bounced invitations** | The inviter and workspace admins |
+| **New members** | Workspace owner and admins, excluding the new member |
+| **Role changes** | The affected member |
+| **Dataroom members added** and **Dataroom members removed** | Admins for a group change; the affected member and admins for an access change |
+| **Invitations sent** | The campaign sender and workspace admins |
+| **Datarooms archived** and **Datarooms restored** | Workspace members not excluded from the room; the actor is excluded |
+| **Trial ending**, **Trial ended**, **Subscription changes**, **Seat limits** | Workspace owner and admins |
+| **Security alerts** | The affected user and admins for sign-ins and passkeys; admins for API key events |
+| **Exports ready** and **Exports failed** | The team member who requested the export |
+| **Domain problems** | All workspace members |
+| **Webhook disabled** | Workspace owner and admins |
+| **Setup tips** | Workspace owner and admins |
+
+The link audience is the document or data room owner, up to 10 invitation senders for the link, and workspace owners and admins. Hvelv keeps only current workspace members from that list. When no recipient remains, the event produces no notification.
+
+## No notification appears
+
+| Symptom | Likely cause | Fix |
+| --- | --- | --- |
+| The feed is empty | A category filter or **Unread** is active | Select **All** and **Clear** the category filter |
+| A view or upload produced no row | **Enable Notifications** is off, the plan is below **Pro**, the member is outside the link audience, or the member is excluded from the room | Check the link, plan, audience, and room membership |
+| A Q&A or task action produced no row | The plan is below **Advanced**, the member is not in the recipient list for that kind (for example, not an assignee or creator), or the specific **In-app** toggle is off | Check the plan, recipient role, and the kind's **In-app** toggle |
+| Your own action produced no row | Hvelv removes the actor from most recipient lists | Ask another member to confirm delivery |
+| An agreement notification produced no row | The **Agreements** toggle is off, or the member is outside the link audience | Check the kind's **In-app** toggle and the link audience; acceptance is also in **Agreement activity** and the audit record |
+| A scheduled reminder is missing | The daily sweep has not run yet | Wait for the sweep; see the timing sections below |
+| A row disappeared before its expiry period | The 2,000-row cap removed the oldest row, or **Delete all** removed it | Check retention and capacity below |
+| The feed shows **Couldn't load notifications** | The feed request failed | Select **Retry** and check the connection |
+| A preference toggle snaps back | The save failed | Refresh and change the toggle again |
+
+## The link sends no view or upload notifications
+
+New links created in the dashboard start with **Enable Notifications** off. A preset configured with notifications on, or an API request, can start with it on. Open the link's access settings and turn **Enable Notifications** on.
+
+Turning **Enable Notifications** on also turns on **Email Protection** for the link when it was off. Hvelv needs a viewer identity to attribute a view. Turning **Email Protection** off turns **Enable Notifications** off.
+
+Check these causes in order:
+
+1. **Enable Notifications** is on for the link.
+2. The workspace is on **Pro** or higher.
+3. The member is in the link audience.
+4. The member is not excluded from the data room.
+5. The kind's **In-app** toggle is on.
+6. For uploads, the link is a data room link or a collect link. Ordinary document links do not produce upload notifications.
+
+The link switch is a suppression, not a force. Turning it on does not override a member who turned the kind off. Turning it off suppresses view and upload notifications for that link in both channels, even when the member has them on.
+
+A link switch does not suppress **Link expiry warnings**, **Links expired**, or **Links disabled**. Those follow the workspace plan and recipient rules.
+
+Upload notifications split by batch size. A single-file batch uses **File uploads**; a batch of 2 or more uses **Upload summaries**. On collect links, the batch can include new files, replacements, versions, and removals; the in-app row reports the batch count. The uploader is excluded when their email matches a team member.
+
+## Email does not arrive
+
+Only five kinds have a notification email toggle. If the kind has no **Email** toggle, no notification email is sent by design.
+
+1. Confirm the **Email notifications** switch is on and **Email** is on for the exact kind in **Preferences**.
+2. Confirm the feed contains a matching event.
+3. For a view or upload, confirm **Enable Notifications** is on for the link.
+4. Check spam, junk, quarantine, and the email security gateway.
+5. Confirm the member's email address is current.
+6. On a self-hosted deployment, confirm an email provider is configured.
+7. Wait for the next event; notification email is event-driven, and a repeat view by the same viewer on the same link and day can be deduplicated.
+
+Separate email has its own recipients:
+
+| Email | Sent to |
+| --- | --- |
+| Billing, payment failure, and trial lifecycle | Workspace owner |
+| Export ready or failed | The requester, and a viewer when the export was requested by email |
+| Domain problem | All workspace members |
+| Webhook disabled | Workspace owner and admins |
+| Viewer answer | The viewer who asked |
+
+Billing email is not controlled by notification preferences. If the owner has left the company, transfer ownership or update the billing contact.
+
+See [Email delivery](/troubleshooting/email-delivery).
+
+## Email arrives for an event you did not expect
+
+| Message | Why it was sent | What to change |
+| --- | --- | --- |
+| **New questions** email | A viewer submitted a question and **New questions** email is on | Turn off **Email** for **New questions** |
+| Upload email | A data room or collect link received a file and **File uploads** or **Upload summaries** email is on | Turn off the upload **Email** toggle, or turn off **Enable Notifications** for that link |
+| Billing or trial email | Billing email goes to the workspace owner outside the notification preference | Transfer ownership or update the owner's address |
+| Security or invitation email | Transactional email follows the action | No notification preference changes it |
+| Domain or webhook email | Separate system email follows the domain or endpoint event | Change the domain or endpoint, or update the recipient list |
+| Viewer answer email | A team member published an answer | No team notification preference changes the viewer's email |
+
+To reduce email without losing the feed, keep **In-app** on and turn off the specific **Email** toggle. Use the **Email notifications** switch to pause notification email entirely. Each email-capable kind has its own switch, so you can tune volume precisely.
+
+## View notifications are noisy
+
+Hvelv coalesces views and downloads per viewer, per link, per day. A repeat increments the row count, refreshes its time, and marks the row unread again.
+
+Viewer identity resolves in this order: viewer ID, lowercased email, lowercased name, then `anon`. The same viewer on the same link on the same day stays in one row.
+
+| Repeat | Result |
+| --- | --- |
+| Same viewer, same link, same day | One row with an event count |
+| Same viewer, same link, next day | A new row |
+| Download after a view | A separate download row; downloads are in-app only |
+| Same event on another link | A separate row |
+| Duplicate event with the same dedupe key | Dropped before a row is written |
+| Event without a dedupe key | Each event can add a row |
+
+Email is on by default for all five email-capable kinds until the member turns it off. To reduce noise:
+
+1. Open **Notifications → Preferences**.
+2. Open **Views**.
+3. Keep **In-app** on for **Document views** and **Dataroom views**.
+4. Turn **Email** off.
+5. Turn off **Enable Notifications** on a high-traffic link.
+
+Turning off the link switch also suppresses upload notifications for that link.
+
+## Unread count, retention, and capacity
+
+The unread count includes rows across older pages, not only the visible page. The bell badge probes up to 99 and shows **99+** at 99 or more. The badge also refreshes every 60 seconds, so a change made in another tab can take up to a minute to appear.
+
+A repeat view or download returns its coalesced row to unread. The count can rise again after you mark that row read.
+
+1. Select **Unread**.
+2. Open a row, or use **Mark as read**.
+3. Marking any row in a thread read marks the whole thread read.
+4. Repeat until the unread view is empty.
+
+Mark individual rows or whole threads as read. Use **Unread** to work through the queue. To remove a single notification, use **Delete**; to remove its whole thread, use **Delete related notifications**. **Delete all** clears the feed.
+
+Expiry, the retention cap, and the daily purge schedule are listed in [Notification kinds](/reference/notification-kinds).
+
+A row can disappear before its expiry period when the cap removes the oldest row or when **Delete all** removes it.
+
+## Task reminders are missing or late
+
+Task due and overdue notifications come from the daily task sweep at **08:00 UTC**. The sweep finds `OPEN` or `IN_PROGRESS` tasks due within the next 24 hours and tasks past their due date.
+
+- **Tasks due** fires once per task and due date.
+- **Overdue tasks** fires once per task per weekly bucket.
+- A completed, cancelled, or archived task stops reminders.
+- For due and overdue reminders, recipients are the task assignees and the task creator.
+- Assignees must be workspace members when the task is assigned.
+- The actor is excluded from their own action.
+
+Check the **In-app** toggle for the exact kind, such as **Tasks due**, **Overdue tasks**, **Task assignments**, **Task comments & mentions**, or **Task status changes**. Categories filter the feed; they do not mute a kind.
+
+If a task is due today and the sweep has not run, the notification can arrive later in the day.
+
+## Link expiry warnings are missing or late
+
+The link expiry sweep runs at **09:00 UTC** daily.
+
+- **Link expiry warnings** start when an active, non-archived link is within 3 days of expiry.
+- A warning fires once per link and expiry date. Extending the link re-arms the warning for the new date.
+- **Links expired** fires once per link, ever. A link missed during downtime still fires on the next sweep.
+- **Links disabled** fires when a link is deactivated or archived, or an invitation is revoked. Re-enabling stays silent.
+
+Recipients are the link audience. The link's **Enable Notifications** switch does not suppress these lifecycle notifications.
+
+If a warning is missing, check the link's expiry date and whether the link is archived or inactive. Check whether it is more than 3 days away, and whether Hvelv already warned for that expiry date. Also check the **Sharing** category filter and the **In-app** toggle for **Link expiry warnings**.
+
+## Billing and system exceptions
+
+| Event | In-app recipients | Separate email | Notes |
+| --- | --- | --- | --- |
+| **Trial ending** | Owner and admins | Owner billing email | The 6-hourly trial sweep starts in the final 30 hours. |
+| **Trial ended** | Owner and admins | Owner billing email | Fires when the trial reaches its end date. |
+| **Subscription changes** | Owner and admins | Owner billing email | Activation, plan change, cancellation scheduled, subscription ended, payment failed, and payment recovered each write a row. |
+| **Seat limits** | Owner and admins | None | The daily sweep warns when used seats plus pending invitations reach purchased seats. |
+| **Webhook disabled** | Owner and admins | Owner and admin email | Fires after 5 days of continuous failure. |
+| **Domain problems** | All workspace members | Domain email | Reminders at 14 and 28 days; removal at 30 days when no links use the domain. |
+| **Exports ready** and **Exports failed** | The team member who requested the export | Requester export email | A viewer export can send email without a team notification. |
+| **Security alerts** | Affected user and admins, or admins for API key events | None | New routable sign-in IP, passkey change, or API key change. |
+| **Setup tips** | Owner and admins | None | Only in workspaces younger than 14 days; tips have 1, 3, or 7 day age gates. |
+
+Billing in-app rows go to the workspace owner and admins. Billing email goes to the workspace owner and is not controlled by the notification preference. **Seat limits** has no separate email.
+
+## A notification opens the wrong item
+
+A row points to the content it referenced when the event was created. [Notification kinds](/reference/notification-kinds) lists the destination for each kind: a view opens the document or data room, a question opens the Q&A thread, and an agreement opens its **Agreement activity** tab.
+
+If the item moved, was archived, or was deleted:
+
+1. Confirm you are in the workspace where the event happened.
+2. Open the workspace list or the current data room.
+3. Search for the item by name.
+4. Check the trash.
+5. If the item is gone, the notification remains as history until it expires or you delete it.
+
+Source content stays in the workspace. A notification records where that content was at the time of the event.
+
+## Delete compared with mark read
+
+| Action | Result |
+| --- | --- |
+| Open an unread row | Marks its thread read when the row has a thread key; otherwise marks that row read |
+| **Mark as read** | Applies the same thread rule |
+| **Mark as unread** | Restores only that row |
+| **Delete** | Deletes only that row |
+| **Delete related notifications** | Deletes the whole thread when the row has a thread key |
+| **Delete all** | Removes every notification for you in the workspace, ignoring active filters |
+
+**Delete all** asks for confirmation and permanently deletes every notification for you in the workspace. It does not delete documents, links, questions, tasks, or audit records. It cannot be undone.
+
+## Before you escalate
+
+<Checklist label="Collect this evidence">
+  <ChecklistItem state="todo">Record the workspace name and slug, the member's email, and the member's role.</ChecklistItem>
+  <ChecklistItem state="todo">Record the notification kind, the exact title and subtext, and the time it appeared.</ChecklistItem>
+  <ChecklistItem state="todo">Capture the **In-app** and **Email** preference state for that kind.</ChecklistItem>
+  <ChecklistItem state="todo">For a view or upload, capture the link name and ID, **Enable Notifications**, the viewer name and email, and whether the viewer matches a team member.</ChecklistItem>
+  <ChecklistItem state="todo">Record the workspace plan and any plan-gated feature, such as **Pro** for link notifications or **Advanced** for Q&A and tasks.</ChecklistItem>
+  <ChecklistItem state="todo">For a task, capture the task title, assignees, creator, status, due date, and whether the room or task is archived.</ChecklistItem>
+  <ChecklistItem state="todo">For a link warning, capture the expiry date, whether the link is active and non-archived, and any extension history.</ChecklistItem>
+  <ChecklistItem state="todo">For email, capture the recipient address, the spam or quarantine result, the message headers, and the send time.</ChecklistItem>
+  <ChecklistItem state="todo">For billing, export, domain, webhook, or security events, capture the owner and admin list, the job or endpoint ID, the domain, or the event time.</ChecklistItem>
+</Checklist>
+
+## Related
+
+- [Notifications](/workspace/notifications): Feed, filters, and preferences.
+- [Notification kinds](/reference/notification-kinds): Every kind, channel, dedupe rule, and retention value.
+- [Email delivery](/troubleshooting/email-delivery): Messages that never arrive.
+- [Link access and security](/sharing/access-control): **Enable Notifications** and link gates.
+- [Workspace members and roles](/workspace/members-and-roles): Roles and access.
+- [Q&A](/collaboration/q-and-a): Ask, answer, assign, and publish questions.
+- [Tasks and document requests](/collaboration/tasks): Assign tasks, set due dates, and review submissions.
+- [Q&A and tasks](/troubleshooting/qa-and-tasks): Fix collaboration problems.
+- [Billing and plans](/troubleshooting/billing-and-plans): Fix billing and plan problems.
+- [Domains and DNS](/troubleshooting/domains-and-dns): Fix domain verification problems.
+- [API and webhooks](/troubleshooting/api-and-webhooks): Fix webhook delivery and endpoint problems.

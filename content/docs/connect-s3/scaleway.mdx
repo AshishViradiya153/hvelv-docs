@@ -1,0 +1,93 @@
+---
+title: Scaleway Object Storage
+description: Connect a Scaleway Object Storage bucket to Hvelv.
+---
+
+Connect a Scaleway Object Storage bucket. The signing region must match the endpoint region.
+
+## Before you start
+
+- A Scaleway account with Object Storage enabled.
+- A bucket in a region.
+- An API key with access to the bucket.
+
+## Create the bucket
+
+<Steps>
+  <Step title="Open Object Storage buckets">
+    Open the **Scaleway Console → Object Storage → Buckets**.
+  </Step>
+  <Step title="Create the bucket">
+    Create a bucket in your chosen region.
+  </Step>
+  <Step title="Keep the bucket private">
+    Keep the bucket private.
+  </Step>
+</Steps>
+
+## Create access keys
+
+<Steps>
+  <Step title="Open API keys">
+    Open **Scaleway Console → IAM → API keys**.
+  </Step>
+  <Step title="Create a key">
+    Create an API key for Hvelv.
+  </Step>
+  <Step title="Attach a policy">
+    Attach a policy that allows the bucket and the Hvelv prefix.
+  </Step>
+  <Step title="Copy the keys">
+    Copy the access key and secret key.
+  </Step>
+</Steps>
+
+## Connect in Hvelv
+
+| Field | Value |
+| --- | --- |
+| Provider | Scaleway Object Storage |
+| Endpoint | `https://s3.<region>.scw.cloud` |
+| Signing region | The region that matches the endpoint, for example `fr-par` |
+| Bucket | Your bucket name |
+| Prefix | `hvelv/` |
+
+For example, a bucket in `fr-par` uses `https://s3.fr-par.scw.cloud`.
+
+<Callout type="important" title="Match the signing region to the endpoint">
+  Hvelv prefills `fr-par` in **Signing region**. Use the same region in the endpoint and in **Signing region**.
+</Callout>
+
+## Permissions
+
+Attach a policy that maps to [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions), scoped to the bucket and the Hvelv prefix.
+
+## CORS
+
+Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in **Scaleway Console → Object Storage → [bucket] → CORS**.
+
+## Verify the connection
+
+On Scaleway, use the same region in the endpoint and in **Signing region**, then follow [Connect a bucket](/connect-s3#connect-a-bucket). For credential-only changes, use [Rotate credentials](/connect-s3/rotate-credentials).
+
+## Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| Signing fails | Use the region that matches the endpoint, for example `fr-par` |
+| Endpoint is rejected | Use `https://s3.<region>.scw.cloud` |
+| Bucket opens but writes fail | Check the IAM policy attached to the API key |
+| Uploads fail in the browser | Check the bucket CORS rule |
+
+For endpoint, TLS, and browser failures, see [Storage and CORS troubleshooting](/troubleshooting/storage-and-cors).
+
+## Provider documentation
+
+- [Scaleway Object Storage](https://www.scaleway.com/en/docs/object-storage/)
+- [Create and manage API keys](https://www.scaleway.com/en/docs/iam/how-to/create-api-keys/)
+- [Use the Object Storage API](https://www.scaleway.com/en/docs/object-storage/api-cli/using-object-storage-api/)
+
+## Related
+
+- [Rotate credentials](/connect-s3/rotate-credentials): Replace keys without changing the bucket, prefix, endpoint, or provider.
+- [Storage and CORS troubleshooting](/troubleshooting/storage-and-cors): Diagnose connection, permission, CORS, import, and missing-file failures.

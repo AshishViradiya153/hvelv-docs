@@ -1,0 +1,254 @@
+---
+title: API scopes
+description: Every v1 scope, its exact endpoint coverage, and the role, plan, and narrowing rules that still apply.
+---
+
+Scopes limit what an API key can do. Every scoped v1 operation requires exactly one scope. A key that lacks it receives `403 invalid_scope`, and that check runs before membership, plan, role, and narrowing checks.
+
+A scope is necessary but not sufficient. A key must also pass its role ceiling, the organization plan, the endpoint role requirement, and any data room or link narrowing. `*` bypasses the scope check only.
+
+## Scope catalogue
+
+| Resource | Read scope | Write scope | Read covers | Write covers |
+| --- | --- | --- | --- | --- |
+| Organization | `organizations:read` | — | The current organization | — |
+| Links | `links:read` | `links:write` | Links and link permissions | Create, update, and archive links; change permissions; send invitations |
+| Documents | `documents:read` | `documents:write` | Documents, downloads, and versions | Create uploads and documents; update metadata; add versions |
+| Data rooms | `datarooms:read` | `datarooms:write` | Data rooms | Create and update data rooms |
+| Folders | `folders:read` | `folders:write` | Folders | Create, update, trash, and restore folders |
+| Groups | `groups:read` | `groups:write` | Groups and group members | Create, update, and delete groups; add and remove members |
+| Viewers | `viewers:read` | `viewers:write` | Viewers | Update and archive viewers |
+| Webhooks | `webhooks:read` | `webhooks:write` | Webhook endpoints and deliveries | Create, update, delete, rotate, retry, test, and clear deliveries |
+| Analytics | `analytics:read` | — | Room, link, and document engagement | — |
+| Audit | `audit:read` | — | The room audit log | — |
+
+There is no `audit:write`, `groups:delete`, or API-key scope. API-key management is session-only and outside scoped access.
+
+## Presets and wildcard access
+
+| Preset | Scopes |
+| --- | --- |
+| **Full** | `["*"]` |
+| **Read-only** | All 10 scopes ending in `:read` |
+| **Custom** | The scopes you select |
+
+`*` satisfies every scope check. It does not bypass the effective role, data room or link narrowing, plan gates, or session-only routes. A `*` key cannot manage API keys, and a link-narrowed `*` key still cannot list collections or create documents.
+
+## Endpoint matrix
+
+All paths omit the shared `/api/v1` prefix. The current contract has 65 bearer-scoped operations, 5 session-only API-key operations, and 1 public error catalogue operation.
+
+### Organization
+
+| Operation | Scope | Extra gate | Narrowing |
+| --- | --- | --- | --- |
+| `GET /organizations/current` | `organizations:read` | — | None |
+
+### Links
+
+| Operation | Scope | Extra gate | Narrowing |
+| --- | --- | --- | --- |
+| `GET /links` | `links:read` | — | Room-narrowed keys must pass `?dataroomId=`; a missing filter is `400 bad_request`. Link-narrowed keys receive `404 not_found` |
+| `POST /links` | `links:write` | — | Link-narrowed keys receive `404`. Room-narrowed keys must target an allowed `dataroomId`; document links receive `404` |
+| `GET /links/{id}` | `links:read` | — | Link-narrowed keys reach only allowed link IDs. Room-narrowed keys reach only room links in allowed data rooms; document links receive `404` |
+| `PATCH /links/{id}` | `links:write` | — | Same as `GET /links/{id}` |
+| `DELETE /links/{id}` | `links:write` | — | Archives the link. Same narrowing as `GET /links/{id}` |
+| `GET /links/{id}/permissions` | `links:read` | Data room links only | Document links receive `404`. Room and link narrowing still apply |
+| `PATCH /links/{id}/permissions` | `links:write` | `owner` or `admin` | Data room links only. Room and link narrowing still apply |
+| `POST /links/{id}/invitations` | `links:write` | Advanced (`emailInvites`) | Link-narrowed keys reach allowed links. Room-narrowed keys reach only room links in allowed data rooms |
+| `GET /links/{id}/visits` | `analytics:read` | — | Link-narrowed keys reach allowed links. Room-narrowed keys reach only room links in allowed data rooms; document links receive `404` |
+
+### Documents
+
+| Operation | Scope | Extra gate | Narrowing |
+| --- | --- | --- | --- |
+| `GET /documents` | `documents:read` | — | Room-narrowed keys must pass `?dataroomId=`; a missing filter is `400 bad_request`. Link-narrowed keys receive `404` |
+| `POST /documents` | `documents:write` | — | Room-narrowed keys receive `403 forbidden`. Link-narrowed keys receive `404`. Finalizes an `uploadId` from `POST /uploads` |
+| `GET /documents/{id}` | `documents:read` | — | Room-narrowed keys reach documents placed in an allowed data room. Link-narrowed keys reach only documents directly targeted by an allowed link |
+| `PATCH /documents/{id}` | `documents:write` | — | Link-narrowed keys receive `404`. Room-narrowed keys reach documents placed in an allowed data room |
+| `DELETE /documents/{id}` | `documents:write` | — | Archives a library document to trash; narrowed keys receive `404` |
+| `POST /documents/{id}/restore` | `documents:write` | Requires `Idempotency-Key` | Restores a trashed library document; narrowed keys receive `404` |
+| `POST /uploads` | `documents:write` | Upload size and file-type limits | Link-narrowed keys receive `404`; room-narrowed keys receive `403 forbidden`. Finalize the upload with `POST /documents` or `POST /documents/{id}/versions` |
+| `GET /documents/{id}/download` | `documents:read` | — | Same as `GET /documents/{id}` |
+| `GET /documents/{id}/versions` | `documents:read` | — | Same as `GET /documents/{id}` |
+| `POST /documents/{id}/versions` | `documents:write` | — | Link-narrowed keys receive `404`. Room-narrowed keys reach documents placed in an allowed data room. Finalizes an `uploadId` from `POST /uploads` |
+| `GET /documents/{id}/versions/{versionId}` | `documents:read` | — | Same as `GET /documents/{id}` |
+| `GET /documents/{id}/versions/{versionId}/download` | `documents:read` | — | Same as `GET /documents/{id}` |
+| `POST /documents/{id}/versions/{versionId}/restore` | `documents:write` | Business plan, `Idempotency-Key`, `If-Match` | Makes a processed version primary; narrowed keys receive `404` |
+| `GET /documents/{id}/visits` | `analytics:read` | — | Link-narrowed keys always receive `404`. Room-narrowed keys reach documents placed in an allowed data room |
+
+### Data rooms
+
+| Operation | Scope | Extra gate | Narrowing |
+| --- | --- | --- | --- |
+| `GET /datarooms` | `datarooms:read` | — | Link-narrowed keys receive `404`. Room-narrowed keys receive only allowed data rooms |
+| `POST /datarooms` | `datarooms:write` | — | Link-narrowed keys receive `404`. Room-narrowed keys also receive `404` |
+| `GET /datarooms/{id}` | `datarooms:read` | — | Link-narrowed keys reach only the data room tied to an allowed link. Room-narrowed keys reach only allowed data rooms |
+| `PATCH /datarooms/{id}` | `datarooms:write` | — | Link-narrowed keys receive `404`. Room-narrowed keys reach only allowed data rooms |
+| `DELETE /datarooms/{id}` | `datarooms:write` | `owner` or `admin` | Archives the data room; narrowed keys receive `404` |
+| `GET /datarooms/{id}/analytics/overview` | `analytics:read` | — | Link-narrowed keys receive `404`. Room-narrowed keys reach only allowed data rooms |
+| `GET /datarooms/{id}/analytics/viewers` | `analytics:read` | — | Same as the overview endpoint |
+| `GET /datarooms/{id}/analytics/most-visited` | `analytics:read` | — | Same as the overview endpoint |
+| `GET /datarooms/{id}/visits` | `analytics:read` | — | Same as the overview endpoint |
+| `GET /datarooms/{id}/visits/{viewId}/documents` | `analytics:read` | — | Same as the overview endpoint |
+| `GET /datarooms/{id}/audit-logs` | `audit:read` | Advanced (`fullAuditLogs`) when `actorType=all` | Link-narrowed keys receive `404`. Room-narrowed keys reach only allowed data rooms |
+
+### Folders
+
+| Operation | Scope | Extra gate | Narrowing |
+| --- | --- | --- | --- |
+| `GET /folders` | `folders:read` | — | Without a filter, lists library folders. Room-narrowed keys must pass `?dataroomId=`; a missing filter is `400 bad_request`. Link-narrowed keys receive `404` |
+| `POST /folders` | `folders:write` | — | Link-narrowed keys receive `404`. Room-narrowed keys must pass an allowed `dataroomId`; they cannot create library folders |
+| `GET /folders/{id}` | `folders:read` | — | Link-narrowed keys receive `404`. Room-narrowed keys reach room folders in allowed data rooms; library folders receive `404` |
+| `PATCH /folders/{id}` | `folders:write` | — | Same as `GET /folders/{id}` |
+| `DELETE /folders/{id}` | `folders:write` | — | Trashes the folder. Same as `GET /folders/{id}` |
+| `POST /folders/{id}/restore` | `folders:write` | Pro (`trashRecovery`) | Same as `GET /folders/{id}` |
+
+### Groups
+
+| Operation | Scope | Extra gate | Narrowing |
+| --- | --- | --- | --- |
+| `GET /groups` | `groups:read` | — | Room-narrowed keys must pass `?dataroomId=`; a missing filter is `400 bad_request`. Link-narrowed keys receive `404` |
+| `POST /groups` | `groups:write` | `owner` or `admin` | Link-narrowed keys receive `404`. Room-narrowed keys must pass an allowed `dataroomId` |
+| `GET /groups/{id}` | `groups:read` | — | Link-narrowed keys receive `404`. Room-narrowed keys reach groups in allowed data rooms |
+| `PATCH /groups/{id}` | `groups:write` | `owner` or `admin` | Same as `GET /groups/{id}` |
+| `DELETE /groups/{id}` | `groups:write` | `owner` or `admin` | Same as `GET /groups/{id}` |
+| `GET /groups/{id}/members` | `groups:read` | — | Same as `GET /groups/{id}` |
+| `POST /groups/{id}/members` | `groups:write` | `owner` or `admin` | Same as `GET /groups/{id}` |
+| `DELETE /groups/{id}/members/{viewerId}` | `groups:write` | `owner` or `admin` | Same as `GET /groups/{id}` |
+
+Group reads do not add a role requirement. Only group writes require `owner` or `admin`.
+
+### Viewers
+
+| Operation | Scope | Extra gate | Narrowing |
+| --- | --- | --- | --- |
+| `GET /viewers` | `viewers:read` | — | Room-narrowed keys must pass `?dataroomId=`; a missing filter is `400 bad_request`. Link-narrowed keys receive `404` |
+| `GET /viewers/{id}` | `viewers:read` | — | Link-narrowed keys receive `404`. Room-narrowed keys reach only viewers with a view in an allowed data room |
+| `PATCH /viewers/{id}` | `viewers:write` | — | Link- and room-narrowed keys receive `404` |
+| `DELETE /viewers/{id}` | `viewers:write` | — | Archives the viewer; narrowed keys receive `404` |
+
+### Webhooks
+
+| Operation | Scope | Extra gate | Narrowing |
+| --- | --- | --- | --- |
+| `GET /webhooks` | `webhooks:read` | `owner` or `admin` | Any narrowing receives `404 not_found` |
+| `POST /webhooks` | `webhooks:write` | `owner` or `admin` | Any narrowing receives `404 not_found` |
+| `GET /webhooks/events` | `webhooks:read` | `owner` or `admin` | Any narrowing receives `404 not_found` |
+| `GET /webhooks/{id}` | `webhooks:read` | `owner` or `admin` | Any narrowing receives `404 not_found` |
+| `PATCH /webhooks/{id}` | `webhooks:write` | `owner` or `admin` | Any narrowing receives `404 not_found` |
+| `DELETE /webhooks/{id}` | `webhooks:write` | `owner` or `admin` | Any narrowing receives `404 not_found` |
+| `POST /webhooks/{id}/rotate-secret` | `webhooks:write` | `owner` or `admin` | Any narrowing receives `404 not_found` |
+| `GET /webhooks/{id}/deliveries` | `webhooks:read` | `owner` or `admin` | Any narrowing receives `404 not_found` |
+| `DELETE /webhooks/{id}/deliveries` | `webhooks:write` | `owner` or `admin` | Any narrowing receives `404 not_found` |
+| `GET /webhooks/{id}/deliveries/{deliveryId}` | `webhooks:read` | `owner` or `admin` | Any narrowing receives `404 not_found` |
+| `POST /webhooks/{id}/deliveries/{deliveryId}/retry` | `webhooks:write` | `owner` or `admin` | Any narrowing receives `404 not_found` |
+| `POST /webhooks/{id}/test` | `webhooks:write` | `owner` or `admin` | Any narrowing receives `404 not_found` |
+
+Every webhook operation requires an effective `owner` or `admin` role. A data-room-scoped or link-scoped key cannot use webhooks.
+
+### Session-only API keys
+
+These routes have no scope. A Bearer key cannot call them and receives `401 unauthorized`.
+
+| Operation | Scope | Session role |
+| --- | --- | --- |
+| `GET /api-keys` | None | `owner` or `admin` |
+| `POST /api-keys` | None | `owner` or `admin` |
+| `GET /api-keys/{id}` | None | `owner` or `admin` |
+| `PATCH /api-keys/{id}` | None | `owner` or `admin` |
+| `DELETE /api-keys/{id}` | None | `owner` or `admin` |
+
+`GET /api/v1/openapi.json` is unauthenticated discovery and has no scope.
+
+## Narrowed keys
+
+A key is unnarrowed, room-narrowed with `dataroomIds`, or link-narrowed with `linkIds`. The two lists cannot be set together; sending both returns `422 unprocessable_entity`. An empty narrowing array means no resources, not all resources.
+
+| Key type | Collection lists | Reads | Writes |
+| --- | --- | --- | --- |
+| **Unnarrowed** | Normal list responses | Any resource the organization, role, and scope allow | Any resource the organization, role, and scope allow |
+| **Room-narrowed** | Link, document, folder, group, and viewer lists require `?dataroomId=`; a missing filter is `400 bad_request`. The data room list returns allowed rooms only. Webhook lists receive `404` | Only resources in allowed data rooms. Document links, library-only documents, library folders, and other rooms receive `404` | Create links only with an allowed `dataroomId`; update and archive room links in allowed data rooms. Folders and groups only in allowed data rooms; documents and versions only for documents in allowed data rooms. Cannot create library documents or data rooms. `POST /uploads` and `POST /documents` return `403 forbidden`; a version can still be added to a document in an allowed room with an `uploadId` created by an unrestricted key |
+| **Link-narrowed** | Lists for links, documents, folders, groups, viewers, and data rooms receive `404` | Only allowed link IDs; documents directly targeted by an allowed document link; and the data room tied to an allowed link. Link visits for allowed links remain available. Group, folder, and viewer reads receive `404`. Document visits, room analytics, and room audit logs receive `404` | Can read, update, archive, and invite on allowed links, and can change permissions on an allowed data room link when the effective role is `owner` or `admin`. Cannot create links, documents, data rooms, folders, or groups; upload files; add versions; or update documents. Webhooks receive `404` |
+
+Resources outside the allowed data rooms or links return `404 not_found`, the same response as a missing resource.
+
+## Role gates
+
+The effective role is the lower of the key's stored role and the creator's current workspace role. A demotion applies immediately; a promotion never raises an existing key.
+
+| Operations | Required effective role | Failure |
+| --- | --- | --- |
+| `POST /groups`, `PATCH /groups/{id}`, `DELETE /groups/{id}` | `owner` or `admin` | `403 forbidden` |
+| `POST /groups/{id}/members`, `DELETE /groups/{id}/members/{viewerId}` | `owner` or `admin` | `403 forbidden` |
+| Group reads (`GET /groups`, `GET /groups/{id}`, `GET /groups/{id}/members`) | No extra role | Scope and narrowing only |
+| `PATCH /links/{id}/permissions` | `owner` or `admin` | `403 forbidden` |
+| All webhook operations | `owner` or `admin` | `403 forbidden` |
+
+`*` does not bypass a role gate. A role-gated request still needs the scope and must still pass narrowing.
+
+## Plan gates
+
+| Operation | Plan requirement | Failure |
+| --- | --- | --- |
+| Every scoped operation | Business+ API access | `403 exceeded_limit` |
+| `POST /groups` | Business+ (`dataroomGroups`) | `403 forbidden` |
+| `POST /webhooks`, `PATCH /webhooks/{id}`, `POST /webhooks/{id}/rotate-secret`, `POST /webhooks/{id}/deliveries/{deliveryId}/retry`, `POST /webhooks/{id}/test` | Business+ (`webhooks`) | `403 forbidden` |
+| `POST /links/{id}/invitations` | Advanced (`emailInvites`) | `403 forbidden` |
+| `GET /datarooms/{id}/audit-logs` with `actorType=all` | Advanced (`fullAuditLogs`) | `403 forbidden` |
+| `POST /folders/{id}/restore` | Pro (`trashRecovery`) | `403 exceeded_limit` |
+| `POST /documents/{id}/versions/{versionId}/restore` | Business (`versionRestore`) | `403 exceeded_limit` |
+| `POST /uploads`, `POST /documents`, `POST /documents/{id}/versions` | Upload size, file-type, storage, and document limits | `403 exceeded_limit` |
+
+The default audit-log `actorType` is `VIEWER`, so the Advanced gate applies only when you request `actorType=all`.
+
+## Errors
+
+| Condition | Response |
+| --- | --- |
+| Key lacks the required scope | `403 invalid_scope` |
+| Effective role cannot perform the operation | `403 forbidden` |
+| Plan feature or API access is not included | `403 exceeded_limit` or `403 forbidden`, as listed above |
+| Resource is outside the key's narrowing | `404 not_found` |
+| Room-narrowed list is missing `?dataroomId=` | `400 bad_request` |
+| `dataroomIds` and `linkIds` are both set | `422 unprocessable_entity` |
+| Bearer key calls a session-only API-key route | `401 unauthorized` |
+
+Branch on `error.code`, not the message. `invalid_scope` means the key is valid but cannot perform this operation with its current scopes.
+
+## Minimum scope by task
+
+| Task | Minimum scope | Also required |
+| --- | --- | --- |
+| Read the current organization | `organizations:read` | — |
+| Read links and link permissions | `links:read` | Narrowing for scoped keys |
+| Create, update, or archive a link | `links:write` | Room-narrowed keys need an allowed `dataroomId`; link-narrowed keys cannot create links |
+| Change a link's permissions | `links:write` | Effective `owner` or `admin` |
+| Send link invitations | `links:write` | Advanced plan |
+| Read link analytics | `analytics:read` | — |
+| List, read, or download documents and versions | `documents:read` | Narrowing for scoped keys |
+| Upload a file | `documents:write` | Call `POST /uploads`, then finalize |
+| Create a document or add a version | `documents:write` | A finalized `uploadId` from `POST /uploads` |
+| Read document analytics | `analytics:read` | Not available to link-narrowed keys |
+| Read data rooms | `datarooms:read` | Narrowing for scoped keys |
+| Create a data room | `datarooms:write` | Not available to room-narrowed or link-narrowed keys |
+| Update a data room | `datarooms:write` | Room-narrowed keys reach allowed data rooms; link-narrowed keys cannot |
+| Read folders | `folders:read` | Narrowing for scoped keys |
+| Create, update, trash, or restore folders | `folders:write` | Narrowing for scoped keys |
+| Read groups and members | `groups:read` | Narrowing for scoped keys |
+| Manage groups and members | `groups:write` | Effective `owner` or `admin` |
+| Read viewers | `viewers:read` | Narrowing for scoped keys |
+| Read webhooks and deliveries | `webhooks:read` | Effective `owner` or `admin` |
+| Manage webhooks and deliveries | `webhooks:write` | Effective `owner` or `admin` |
+| Read room analytics | `analytics:read` | Not available to link-narrowed keys |
+| Read a room audit log | `audit:read` | Advanced plan for `actorType=all` |
+
+Use separate keys for separate workloads. Grant the smallest scope list, narrow the key to the data rooms or links it needs, and add an expiry or IP allowlist where the workload allows it.
+
+## Related
+
+- [API keys](/api-reference/guides/api-keys): Create, narrow, expire, and revoke keys.
+- [API authentication](/api-reference/guides/authentication): Bearer auth, check order, and session-only routes.
+- [API errors](/api-reference/guides/errors): Error envelope, codes, and statuses.
+- [API rate limits](/api-reference/guides/rate-limits): Per-key budgets and failed-auth throttling.
+- [Uploads and versions](/api-reference/guides/uploads-and-versions): Upload targets, finalization, and version reads.

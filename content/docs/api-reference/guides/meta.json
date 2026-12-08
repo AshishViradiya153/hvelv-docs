@@ -1,0 +1,17 @@
+{
+  "title": "API guides",
+  "icon": "BookOpen",
+  "description": "Authentication, scopes, rate limits, idempotency, pagination, errors, versioning, uploads, and audit logs.",
+  "pages": [
+    "authentication",
+    "api-keys",
+    "scopes",
+    "pagination",
+    "idempotency",
+    "rate-limits",
+    "errors",
+    "versioning",
+    "uploads-and-versions",
+    "audit-logs"
+  ]
+}

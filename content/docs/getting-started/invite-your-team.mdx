@@ -1,0 +1,134 @@
+---
+title: Invite your team
+description: Invite team members, assign roles, manage seats, and transfer ownership.
+---
+
+Team members are the people you invite to your workspace. They sign in to Hvelv and work with documents, data rooms, and settings according to their role. Viewers are different: they receive a link and don't need an account.
+
+## Roles
+
+Hvelv has three roles.
+
+| Role | What they can do |
+| --- | --- |
+| **Owner** | Everything, including deleting the workspace, transferring ownership, and elevating roles. There is one owner per workspace. |
+| **Admin** | Manage members and invitations, general settings, groups, link presets, link permissions, and invite templates. Admins can change roles and remove members, but not other admins or the owner. Owners and admins can open **Settings → Billing and invoice**, manage trials, payment details, and seats. Developer features such as webhooks and API keys require **Business+**. |
+| **Member** | Standard workspace participation: work with documents and data rooms. |
+
+Only **admin** and **member** are assignable. You can't assign the owner role. Ownership is transferred, never assigned.
+
+## Invite a team member
+
+Open **Settings → Members**, then select **Add Member** (or press `M`).
+
+1. Enter the email address in the first field.
+2. Choose a role: **Admin** or **Member**.
+3. Select the **+** button to add another row, up to the number of seats remaining on your plan.
+4. Select **Send Invitation** (or **Send Invitations** when more than one row is filled).
+
+   If every seat is already taken, **Add Member** opens the seat flow. When extra seats can be purchased, Hvelv opens **Add seats**; when they cannot, it shows **All seats are in use**. Buy more seats or remove pending invitations, then retry.
+
+<Figure
+  src="/docs/dialogs/add-member.svg"
+  alt="The Add Member dialog with email and role fields and a Send Invitation button."
+  caption="The Add Member dialog."
+  width={640}
+  height={360}
+/>
+
+Hvelv sends an invitation email. The recipient accepts it to join the workspace. Invitations expire after 48 hours.
+
+If you need more rows than your seats allow, select **Add seats** or **Add Member** at capacity. Extra seats can be purchased for any workspace with an active subscription, and on trials with a card.
+
+## Seats
+
+Each plan includes a number of seats.
+
+| Plan | Seats included |
+| --- | --- |
+| Personal | 1 |
+| Pro | 2 |
+| Business | 2 |
+| Business+ | 3 |
+| Advanced | 5 |
+
+The owner occupies one seat. The invite dialog shows how many seats remain, and the number of rows you can add matches the seats left. Hvelv enforces the seat cap server-side: members plus non-expired pending invitations count against the subscription seats. Expired invitations do not hold a seat.
+
+Extra seats can be purchased for any workspace with an active subscription, and on trials with a card. The plan determines the included seats shown above.
+
+## Change a role
+
+In **Settings → Members**, use the role dropdown in a member's row. You can switch between **Admin** and **Member**.
+
+- You must be an owner or admin to change roles.
+- You cannot change the owner's role.
+- Admins can change the role of members, but not of other admins or the owner.
+
+## Remove a member
+
+Select the remove icon in a member's row. A confirmation dialog appears: **Remove Member**, or **Leave Organization** when you remove yourself. The member loses access to all workspace resources, and the action cannot be undone. If the member owns content, Hvelv offers to transfer that content to another member before removing them.
+
+<Figure
+  src="/docs/dialogs/remove-member.svg"
+  alt="The Remove Member dialog with Cancel and Remove buttons."
+  caption="The Remove Member dialog."
+  width={640}
+  height={360}
+/>
+
+- Owners cannot be removed.
+- You must be an owner or admin to remove members.
+- Removing yourself leaves the workspace. Hvelv ends your membership, but does not delete your Hvelv account.
+- Admins and owners can select multiple members and remove them together.
+
+## Transfer ownership
+
+Only the owner can transfer ownership. Select the crown icon next to a member. A **Transfer ownership** confirmation dialog appears: the selected member becomes the owner and you become an admin. Select **Transfer ownership** to confirm, or **Cancel** to keep your role.
+
+Hvelv refreshes the session so you see the new role immediately.
+
+## Pending and incoming invitations
+
+Owners and admins see three tabs: **Members**, **Pending**, and **Incoming**. Other members see **Members** and **Incoming**.
+
+- **Members**: current members.
+- **Pending**: invitations you sent that have not been accepted. Shows a count badge when invitations are pending. Owners and admins can cancel a pending invitation.
+- **Incoming**: invitations sent to you by other workspaces. Shows a count badge when invitations are waiting.
+
+Invitation emails can bounce or expire. A bounced invitation raises a notification so you can follow up, and expired invitations show **Expired** based on their expiry time.
+
+## Invitation templates
+
+In **Settings → Email invitations**, admins can create reusable invitation templates with a name, subject, and message. Templates resolve per link type: document, data room, or file request. Each context can have a default template and default subject. Invitation templates and campaigns require **Advanced**.
+
+## Permissions
+
+| Action | Owner | Admin | Member |
+| --- | --- | --- | --- |
+| Invite members | Yes | Yes | No |
+| Change member roles | Yes | Yes, members only | No |
+| Remove members | Yes | Yes, members only | No |
+| Transfer ownership | Yes | No | No |
+| Manage invitations | Yes | Yes | No |
+
+Admins cannot change or remove the owner.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Add Member** does nothing or opens the seat dialog | Seats are full | Buy more seats, remove pending invitations, or upgrade |
+| **All seats are in use** | Members plus pending invitations reach the seat cap | Buy more seats or remove pending invitations |
+| Cannot change a role | The target is the owner | Transfer ownership first, or ask the owner |
+| Invitation not received | Email bounced or expired after 48 hours | Resend the invitation or check the email address |
+| Cannot create a workspace | You own a workspace on a trial or without a plan | Finish or subscribe on that workspace first |
+| No eligible member can receive removed content | No other member has the required role or access | Promote a member first, then remove the member |
+
+## Next steps
+
+- [Share your first document](/getting-started/share-a-document): Upload a file, create a controlled link, share it with a recipient, and track engagement.
+- [Create your first data room](/getting-started/create-a-data-room): Build a structured data room, organize content, scope access with groups, and send controlled links.
+
+## Related
+
+- [Create a workspace](/getting-started/create-a-workspace): Create an organization, choose its URL and storage region, and finish onboarding.

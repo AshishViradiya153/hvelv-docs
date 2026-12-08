@@ -1,0 +1,120 @@
+---
+title: Storage overview
+description: Choose Hvelv-managed storage or connect your own S3-compatible bucket.
+---
+
+Hvelv stores workspace files in managed storage by default. You can connect an S3-compatible bucket instead, keep object storage in your own cloud account, and import objects that already exist there.
+
+## Choose a storage task
+
+<Cards columns={3}>
+  <Card icon="workspace" title="Use managed storage" description="Keep the default storage and choose a region when you create the workspace." href="/connect-s3/managed-storage" />
+  <Card icon="share" title="Connect Amazon S3" description="Add a bucket, endpoint, signing region, and credentials for AWS." href="/connect-s3/aws-s3" />
+  <Card icon="data-room" title="Import existing objects" description="Bring objects already in your bucket into Hvelv." href="/connect-s3/import-from-s3" />
+  <Card icon="collect" title="Set permissions and CORS" description="Scope bucket access and add browser CORS rules." href="/connect-s3/permissions-and-cors" />
+  <Card icon="collaborate" title="Rotate access keys" description="Replace credentials without changing the connection." href="/connect-s3/rotate-credentials" />
+  <Card icon="api" title="Change or disconnect storage" description="Switch provider, bucket, or prefix, or remove the connection." href="/connect-s3/change-or-disconnect" />
+</Cards>
+
+## Two ways to store files
+
+| | Hvelv-managed storage | Connected storage |
+| --- | --- | --- |
+| Setup | None | Bucket, credentials, policy, CORS |
+| Bucket | No bucket to configure | Bucket in your cloud account |
+| Region | Chosen at workspace creation | Provider's required signing region, which may differ from the bucket location |
+| Encryption keys | Managed by Hvelv | AWS: SSE-KMS; other providers: only if you enable bucket encryption |
+
+The **Storage** page shows the provider, bucket, prefix, region, and the last 4 characters of the access key. Connecting, updating, rotating, disconnecting, and importing require an admin or owner role.
+
+See [Hvelv-managed storage](/connect-s3/managed-storage) for the default and its region rules.
+
+## How objects are stored
+
+The two storage types use different layouts.
+
+**Connected storage** writes under your bucket and prefix:
+
+```text
+<organization-id>/<prefix>/
+```
+
+The default prefix is `hvelv/`, so a typical object path looks like:
+
+```text
+org_01J.../hvelv/<random-id>/<file-name>
+```
+
+Bulk downloads use temporary ZIP archives under `<organization-id>/<prefix>/exports/bulk-download/`.
+
+**Hvelv-managed storage** uses an internal key layout under the workspace region and organization ID. Managed objects are not exposed as a customer bucket, so there is no prefix to configure.
+
+Only new uploads go to a connected bucket. Existing objects are not scanned or imported until you opt in.
+
+### Shared bucket isolation
+
+Use a dedicated bucket, or a dedicated prefix when a bucket is shared. If multiple workspaces share one bucket, give each workspace its own prefix. Hvelv writes under `<organization-id>/<prefix>/`, so the organization ID and prefix keep each workspace's objects separate. Point each workspace at a different prefix.
+
+## Choose a provider
+
+| Provider | Endpoint style | Signing region |
+| --- | --- | --- |
+| [Amazon S3](/connect-s3/aws-s3) | Leave empty | Your AWS region |
+| [Cloudflare R2](/connect-s3/cloudflare-r2) | `<account-id>.r2.cloudflarestorage.com` | `auto` |
+| [DigitalOcean Spaces](/connect-s3/digitalocean-spaces) | `<region>.digitaloceanspaces.com` | `us-east-1` |
+| [MinIO](/connect-s3/minio) | Your MinIO host | Configured in MinIO |
+| [Backblaze B2](/connect-s3/backblaze-b2) | `s3.<region>.backblazeb2.com` | Bucket region |
+| [Wasabi](/connect-s3/wasabi) | `s3.<region>.wasabisys.com` | Region matching endpoint |
+| [Linode Object Storage](/connect-s3/linode) | `<cluster>.linodeobjects.com` | `us-east-1` |
+| [Vultr Object Storage](/connect-s3/vultr) | `<location>.vultrobjects.com` | `us-east-1` |
+| [Scaleway Object Storage](/connect-s3/scaleway) | `s3.<region>.scw.cloud` | Region matching endpoint |
+| [Hetzner Object Storage](/connect-s3/hetzner) | `<location>.your-objectstorage.com` | `eu-central-1` |
+
+Hvelv fills a default signing region for every provider: `auto` for R2, `eu-central-1` for Hetzner, `fr-par` for Scaleway, and `us-east-1` for the others. Confirm the region against the table above before you test or connect. The R2 field is fixed to `auto`.
+
+Only MinIO exposes a path-style toggle; Hvelv uses virtual-hosted addressing for every other provider. Each provider page has the exact endpoint, region, bucket, credential steps, CORS location, and provider-specific troubleshooting.
+
+## Connect a bucket
+
+<Steps>
+  <Step title="Open Storage settings">
+    Open **Settings → Storage**.
+  </Step>
+  <Step title="Choose the provider">
+    Select the provider and enter the bucket, prefix, endpoint, and signing region.
+  </Step>
+  <Step title="Add credentials">
+    Enter the access key and secret key.
+  </Step>
+  <Step title="Test and connect">
+    Select **Test connection**, fix any failed check, then select **Connect**.
+  </Step>
+</Steps>
+
+When you connect or change a connection, Hvelv checks bucket access, prefix listing, and write and delete access before it saves. If a check fails, the saved connection is unchanged.
+
+- Keep the bucket private. Hvelv does not need public access.
+- Hvelv normalizes the prefix and adds a trailing `/`; `hvelv/` is the default.
+- Decide the signing region before you connect. The endpoint and region must match the provider.
+
+## Set up permissions and CORS
+
+Every connected bucket needs a scoped access policy. Add a browser CORS rule when the browser uploads or downloads directly from the bucket. See [Bucket permissions and CORS](/connect-s3/permissions-and-cors) for the exact policy, CORS JSON, and common failures.
+
+## Security and limits
+
+- Endpoints must use HTTPS. The only exception is a local MinIO endpoint during development.
+- Hvelv validates the endpoint against the provider's expected host pattern and blocks private, reserved, and internal addresses.
+- Credentials are encrypted before they leave the browser and are stored encrypted at rest. Only the last four characters of the access key are shown.
+- Bucket encryption keys stay under your control. Configure the bucket's default encryption and key policy; on AWS, Hvelv writes with SSE-KMS.
+- For non-AWS providers, use the provider's native encryption controls.
+- Capacity is metered by document count and maximum file size. Provider quotas also apply to connected buckets. See [Plans and limits](/reference/plans-and-limits).
+- Connected buckets follow your provider's region and lifecycle rules. See [Data regions](/security/data-regions) and [Privacy and retention](/security/privacy-and-retention).
+
+## Related
+
+- [Storage activity](/connect-s3/storage-activity): Review connection and import events for your bucket.
+- [Storage and CORS troubleshooting](/troubleshooting/storage-and-cors): Diagnose connection, CORS, import, and missing-file failures.
+- [Create your first data room](/getting-started/create-a-data-room): Build a structured data room, organize content, scope access with groups, and send controlled links.
+- [Security and trust](/security): How Hvelv protects documents, controls access, and keeps a record you can audit.
+- [API reference](/api-reference): Generated REST API reference for Hvelv, including authentication, endpoints, and schemas.

@@ -1,0 +1,93 @@
+---
+title: Accept an agreement
+description: What a viewer does to accept an agreement before content loads.
+---
+
+When a link requires an agreement, the viewer accepts it on the gate screen. Hvelv records the viewer's name, email, link, view, and acceptance time.
+
+Agreements use one-click acceptance. The viewer reads the agreement, selects the acceptance checkbox, and continues.
+
+## What the viewer sees
+
+The gate adds three things before content:
+
+1. **Name**, which is required for an agreement.
+2. The link's usual email and password fields.
+3. The agreement checkbox and a link to read the agreement.
+
+The checkbox reads:
+
+> I have read and agree to the Terms of Service and the terms of **&lt;agreement name&gt;**. Check this box, then choose Accept and Continue.
+
+The primary button is **Accept and Continue**.
+
+## Accept the agreement
+
+<Steps>
+  <Step title="Open the link">
+    Open the link as the viewer.
+  </Step>
+  <Step title="Enter name and email">
+    Enter **Name** and the email address. Agreement acceptance needs both.
+  </Step>
+  <Step title="Read the agreement">
+    Select the agreement name to open the agreement pages. You can read them before accepting.
+  </Step>
+  <Step title="Accept">
+    Select the checkbox. Hvelv captures your name, email, link, and agreement version. **Accept and Continue** stays disabled until the checkbox is selected.
+  </Step>
+  <Step title="Accept and Continue">
+    Select **Accept and Continue**. The content loads, and Hvelv stores the acceptance with the view.
+  </Step>
+</Steps>
+
+The agreement pages load once an email address is entered. Accepting also requires your name. If either value is missing, Hvelv shows **Please enter your name and a valid email address to accept the agreement.**
+
+## What acceptance records
+
+Hvelv stores one acceptance per view and agreement:
+
+- Viewer name
+- Viewer email
+- Agreement document
+- Agreement document version
+- Link
+- View
+- Acceptance time
+
+The same person can create another acceptance by opening the link again in a new view. The register shows every acceptance, not one row per person.
+
+The link audience receives an agreement-accepted notification when a viewer accepts. See [Notification kinds](/reference/notification-kinds).
+
+## Repeated visits and sessions
+
+- A valid viewer session does not ask for the agreement again.
+- Opening a new view can create a new acceptance record.
+- Changing the link's agreement, password, email requirements, or allow and block lists ends the session and requires the gates again.
+- Archiving the agreement affects the links as chosen in the archive dialog. See [Agreements and NDAs](/collaboration/agreements).
+
+## What the team sees
+
+Open the agreement document and select **Agreement activity**. The register shows the viewer, accepted time, link, and agreement. See [Agreement acceptance register](/collaboration/signature-register).
+
+## Troubleshooting
+
+For disabled buttons, validation messages, and missing acceptance records, see [Troubleshooting agreements and signing](/troubleshooting/agreements-and-signing).
+
+## Example acceptance
+
+Northwind Capital opens the **Project Atlas** room link. Jordan Lee enters `Jordan Lee` and `jordan@northwind.example`, opens the NDA pages, selects the checkbox, and selects **Accept and Continue**.
+
+The agreement document's **Agreement activity** tab then shows:
+
+| Viewer | Accepted at | Link | Agreement |
+| --- | --- | --- | --- |
+| Jordan Lee · jordan@northwind.example | the acceptance time | Project Atlas room | Mutual NDA |
+
+## Related
+
+- [Agreements and NDAs](/collaboration/agreements): Upload an agreement document, attach it to a link, and require acceptance.
+- [Agreement acceptance register](/collaboration/signature-register): Review who accepted an agreement, when, and through which link.
+- [Sessions and access gates](/sharing/sessions-and-gates): How a viewer session starts, how long it lasts, and how link gates combine.
+- [Link access and security](/sharing/access-control): Control who can open a link with email, one-time codes, passwords, lists, expiry, watermark, and agreements.
+- [Viewer experience](/sharing/viewer-experience): What recipients see from the first gate to content, downloads, uploads, and tasks.

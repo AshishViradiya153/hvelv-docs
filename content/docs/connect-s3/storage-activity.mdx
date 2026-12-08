@@ -1,0 +1,59 @@
+---
+title: Storage activity
+description: Review storage connection, credential, scan, and import events.
+---
+
+The **Activity** section in **Settings → Storage** records storage connection and import events. Use it to confirm who connected a bucket, rotated keys, enabled a scan, or started an import.
+
+A connection change that reuses the same keys records **Storage settings updated**; replacing keys records **Credentials rotated**.
+
+## Event types
+
+Activity records 8 event types.
+
+| Event | When it appears |
+| --- | --- |
+| **Storage connected** | A bucket is connected for the first time |
+| **Storage settings updated** | A connection's bucket, prefix, endpoint, region, or provider changes without new credentials |
+| **Credentials rotated** | Access keys are replaced |
+| **Storage disconnected** | The connection is removed |
+| **Scan enabled** | Import scanning is enabled for prefixes |
+| **Scan revoked** | Import scanning is revoked |
+| **Import started** | An import job starts |
+| **Import cancelled** | An import job is cancelled |
+
+Each entry shows the timestamp and the actor. When the event records them, it also shows the region, the bucket/prefix path, and the last four characters of the access key. **Import cancelled** events record no bucket or region details, so those entries show only the timestamp and actor.
+
+## Review activity
+
+<Steps>
+  <Step title="Open Storage settings">
+    Open **Settings → Storage**.
+  </Step>
+  <Step title="Open Activity">
+    Scroll to **Activity**.
+  </Step>
+  <Step title="Refresh or page">
+    Select **Refresh** for the latest events. Use the pagination controls to move through older events.
+  </Step>
+</Steps>
+
+If there are no events, Hvelv shows **No storage activity yet.** If the list cannot load, it shows **Could not load storage activity.** A failed refresh shows **Could not refresh activity.**
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **No storage activity yet** | No connection, key, scan, or import event has occurred | Connect storage or rotate a key, then refresh |
+| **Could not load storage activity** | The request failed | Select **Refresh**; if it keeps failing, reload the page |
+| **Could not refresh activity** | The refresh request failed | Select **Refresh** again, then reload the page |
+| An expected event is missing | The action did not complete, or the list has not refreshed | Refresh, then retry the action |
+| The actor is blank | A system action or unavailable actor name | Use the timestamp and bucket path to identify the change |
+
+## Related
+
+- [Storage overview](/connect-s3): Choose Hvelv-managed storage or connect your own S3-compatible bucket.
+- [Import from S3](/connect-s3/import-from-s3): Scan and copy existing bucket objects into Hvelv.
+- [Rotate credentials](/connect-s3/rotate-credentials): Replace bucket keys without changing the bucket, prefix, endpoint, or provider.
+- [Change or disconnect storage](/connect-s3/change-or-disconnect): Move or disconnect a bucket safely without losing access to files.
+- [Storage and CORS troubleshooting](/troubleshooting/storage-and-cors): Diagnose connection, permission, CORS, import, and missing-file failures.

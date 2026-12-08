@@ -1,0 +1,114 @@
+---
+title: Create a data room
+description: Start a room from the room list or an existing folder, then add structure and access.
+---
+
+Create a data room when several files or audiences need structure and separate views. You choose a name, a purpose, and a purpose type; Hvelv creates the room and shows it in the room list.
+
+## Before you start
+
+- Data rooms require **Business** or above.
+- Any workspace member can create a room once the plan allows it.
+- Have the room's purpose ready. **Create Data Room** requires **Purpose** and **Purpose Type**.
+- If you want to build the room from an existing folder, prepare that folder in **All Documents** first.
+
+## Create from the room list
+
+<Steps>
+  <Step title="Open the room list">
+    Open **Data rooms** in the workspace.
+  </Step>
+  <Step title="Start a new room">
+    Select **Create New** or press `D`.
+  </Step>
+  <Step title="Name the room">
+    In **Create Data Room**, enter **Data Room Name**. The name can be up to 255 characters.
+  </Step>
+  <Step title="Choose the purpose">
+    Select **Purpose**, then choose a **Purpose Type**. For example, **Mergers & Acquisitions → Sell-Side M&A**, **Fundraising & Capital Raising → Series A / B / C+**, or **Due Diligence → Legal Due Diligence**.
+  </Step>
+  <Step title="Create the room">
+    Select **Create**.
+  </Step>
+</Steps>
+
+Hvelv creates the room and shows **Data room created** with an **Open** action. The room appears in the room list.
+
+If you choose a type labeled **Other**, such as **Other Fundraising** or **Other Due Diligence**, enter a **Custom Purpose** between 2 and 255 characters.
+
+**Purpose** and **Purpose Type** are set in this dialog. Rooms created from onboarding, **Create dataroom from folder**, or **Create New** in the add/move dialog do not record a purpose; to apply one later, create or duplicate the room.
+
+## What the fields mean
+
+| Field | Required | What it does |
+| --- | --- | --- |
+| **Data Room Name** | Yes | The name shown in the room list, room header, and exports. You can rename it later in room settings. |
+| **Purpose** | Yes | The top-level category for the room, such as Mergers & Acquisitions or Fundraising & Capital Raising. |
+| **Purpose Type** | Yes | The specific type under the purpose. The picker shows the pair as **Purpose > Type**. |
+| **Custom Purpose** | Only for an **Other** type | A free-text description, 2 to 255 characters. |
+
+## Create from a folder
+
+Use **Create dataroom from folder** when the library folder already matches the structure you want to share.
+
+<Steps>
+  <Step title="Select the folder">
+    In **All Documents**, open the actions menu for exactly one folder and select **Create dataroom from folder**.
+  </Step>
+  <Step title="Name the room">
+    Hvelv pre-fills a name based on the folder. Change **Dataroom Name** if you want a different name.
+  </Step>
+  <Step title="Create">
+    Select **Create Dataroom**. Hvelv creates the room, adds the folder and its contents, and opens the new room.
+  </Step>
+</Steps>
+
+The new room counts against the workspace's room limit. It does not move the original folder out of **All Documents**.
+
+## Create during onboarding
+
+When you choose **Create Dataroom** during onboarding, Hvelv asks for a name and creates the room. You can add a description later in room settings. See [Create a workspace](/getting-started/create-a-workspace).
+
+## After the room exists
+
+1. Add **Sections** and folders for the room's structure. Their order is the room order viewers see.
+2. Add documents from **All Documents**, or upload them into the room.
+3. Create **Groups** for each audience and grant view and download on the folders they need. See [Groups and permissions](/data-rooms/groups).
+4. Create a **Link** per audience, configure its gates, and share it.
+5. Review **Analytics** and the **Audit Log** after recipients open the room.
+
+For the full surface map, see [Data rooms overview](/data-rooms). For links and permissions, see [Data room links](/data-rooms/links) and [Document permissions](/documents/permissions).
+
+## Plans and limits
+
+| Plan | Data rooms |
+| --- | --- |
+| **Personal** | Not included |
+| **Pro** | Not included |
+| **Business** | 50 |
+| **Business+** | Unlimited |
+| **Advanced** | Unlimited |
+
+When the limit is reached, creating another room returns **Dataroom limit reached (50). Upgrade to create more.** Archive or delete unused rooms, or upgrade.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Name is required** | The name field is empty | Enter a name and select **Create** again |
+| **Name is too long** | The name exceeds 255 characters | Shorten the name |
+| **Purpose is required** | No purpose is selected | Choose a purpose |
+| **Purpose type is required** | No purpose type is selected | Choose a type, or choose **Other** and enter a custom purpose |
+| **Custom purpose is required when 'Other' is selected** | The selected type is an **Other** type and the custom purpose is empty or too short | Enter 2 to 255 characters |
+| **Create** is not disabled | The button stays enabled while fields are invalid | Select **Create**; Hvelv shows the field errors and does not create the room |
+| **A data room with this name already exists** | Another room has the same name, ignoring case | Choose a different name |
+| **Dataroom limit reached** | The plan's room limit is reached | Archive or delete unused rooms, or upgrade |
+| **Create dataroom from folder** does nothing | The selection is not exactly one folder | Select exactly one folder; a non-folder selection shows a toast |
+
+## Related
+
+- [Data rooms overview](/data-rooms): Stage documents for different audiences with structure, groups, links, and an audit record.
+- [Create your first data room](/getting-started/create-a-data-room): Build a structured data room, organize content, scope access with groups, and send controlled links.
+- [Data room links](/data-rooms/links): Create one link per audience, configure access, and maintain each link.
+- [Document permissions](/documents/permissions): Control view and download through links, groups, folders, and per-file permissions, and see exactly what each viewer gets.
+- [Folders and structure](/documents/folders): Organize documents with folders, nest them, and move content between places.

@@ -1,0 +1,144 @@
+---
+title: "Metric glossary"
+description: "What counts as a view, a viewer, time spent, and completion in Hvelv analytics."
+---
+
+Every number in Hvelv analytics comes from a **view**. One view is one visit to a document or data room through a link after the viewer has passed that link's gates. A view may be verified or unverified depending on the gates. This page defines each metric, when it is counted, and what it does not count.
+
+A view is not a page load. Preview embeds and link previews with a staff token never create analytics rows, and viewers who fail a gate create no view.
+
+Internal team visits are recorded and marked internal. **Exclude internal visitors** appears on the document analytics chart and filters that chart's core metrics and device breakdown; it does not filter every table.
+
+## Views and visitors
+
+| Metric | Definition | Counted when |
+| --- | --- | --- |
+| **View** | One visit to a document, room, or file-request destination through a link | The viewer passes the link gates and the view record is created with `viewedAt`. Verification is tracked on the view or contact |
+| **Total views** | All views in scope, named `totalViews`. The unit depends on the surface: room KPIs count room or document-view events, while version analytics count distinct `viewId`s | Same as the surface; return visits count again, replays may not |
+| **Unique viewers** | Distinct identified viewers in scope, named `uniqueViewers` | A viewer is identified by the email entered at the gate, an invitation recipient, or a per-recipient link; anonymous visits cannot be deduplicated. See [Attribution](/analytics/link-analytics#attribution) |
+| **Documents viewed** | Document-view events recorded in scope, named `documentsViewed` | A viewer opens a document; repeated opens can add to the count |
+| **Visitors** (most visited table) | Distinct viewers per document | Same identity rule as unique viewers |
+| **New visitors** (views over time) | Distinct visitors whose first view of the document falls in that interval | A visitor is keyed by viewer ID, or by view ID for anonymous visits. First view means the earliest page event for the document across all versions and sessions |
+| **Returning visitors** (views over time) | Distinct visitors whose first view of the document falls in a different interval | The first view is computed before version, date, view, and data room filters; a first view in an unselected version or an excluded session still makes later views returning |
+| **Sessions** (recent visits) | Distinct visits in the recent visits list | Counts visits, not viewers; one viewer can have many sessions |
+
+In **Views over time**, new visitors plus returning visitors equal visitors for the interval. Named viewers and anonymous visits use separate keys, so they never merge. See [Document insights](/analytics/document-insights).
+
+### Why a view can exceed unique viewers
+
+Ten views from three distinct emails gives **10 total views** and **3 unique viewers**. The 10 is engagement volume. The 3 is reach. Use the first to judge interest, the second to judge coverage.
+
+A viewer behind a shared mailbox or a NAT gateway still counts as one identity. Use per-recipient links when you need one attributable identity per person. See [Data room links](/data-rooms/links#invitations-and-per-recipient-links).
+
+### Room KPI units
+
+The two room tabs do not use one shared counter. Read each label with its own unit.
+
+| Card | Unit |
+| --- | --- |
+| **Most Visited → Document Views** | Count of document-view events, not distinct documents |
+| **Most Visited → Unique Viewers** | Distinct viewers who opened the room or a file request, not only viewers who opened a document |
+| **Recent Visits → Total Visits** | Number of view sessions |
+| **Recent Visits → Documents Visited** | Sum over sessions of distinct documents; opening the same document twice in one session counts once |
+
+## Verification
+
+| State | Meaning |
+| --- | --- |
+| **Verified view** | The view is marked verified (`View.verified`), or its contact is verified (`Viewer.verified`). The contact flag is persistent, so a contact who verifies later can match older visits. **Recent Visits** and the audit **Viewer** tab expose the filter; **Most Visited** does not. |
+| **Unverified view** | A view exists without a view or contact verification flag. It may still have passed password, allow-list, or agreement gates. It stays in the audit record and is excluded only when a surface applies the **Verified viewer** filter. |
+
+Gate failures create **no** view. A viewer who cannot pass email, password, allow-list, or agreement gates still sees the gate screen and is not counted anywhere.
+
+## Time and completion
+
+Time metrics come from dwell events, not from session length. Hvelv measures how long each page, sheet, or playback segment stayed in view. Link documents carry no dwell or completion data; they report **Link clicks** and **Unique visitors** instead. See [Add a link as a document](/documents/link-documents).
+
+| Metric | Definition | Counted when |
+| --- | --- | --- |
+| **Duration** (`sumDuration`) | Total measured time in a view, in milliseconds | The viewer has the document open and the player reports dwell. Stored as `totalDurationMs` for version rollups |
+| **Average duration** (`avgDurationMinutes`, `avgDurationSeconds`) | Total duration divided by total views | Averages over views with measured dwell time |
+| **Page duration** | Time spent per page for a document version, shown as a per-page chart | Each page or sheet reports its own dwell |
+| **Average page duration** | Page duration divided by the views that reached that page | Pages nobody opened show zero and do not pull the average down |
+| **Unique pages viewed** (`uniquePagesCount`) | Distinct pages or sheets opened in one view | Populated for non-media documents, including PDFs, spreadsheets, images, and Notion pages |
+| **Completion** | Average per-view share of the document or media file consumed, capped at 100% | See the formulas below |
+| **Unique playback time** (`uniqueDuration`) | Distinct video or audio segments watched, excluding replays | Replays count toward duration but only once toward unique playback time |
+| **Playback dropoff** | Distinct views reaching each playback bucket versus total hits per bucket | The gap between distinct views and total hits shows replay volume |
+
+### Completion formulas
+
+```text
+page view completion = uniquePagesViewed / totalPages * 100, capped at 100
+document completion = average(page view completion across views)
+media view completion = uniqueDurationMs / 1000 / versionLengthSeconds * 100, capped at 100
+```
+
+`uniqueDuration` is in milliseconds; version length is in seconds.
+
+The document card shows the mean of per-view completion, not one global ratio. A view that reads 2 of 10 pages and a view that reads 10 of 10 average to 60%, not 100%.
+
+| Document type | Total pages |
+| --- | --- |
+| PDF or paginated document | Version page count, falling back to document page count |
+| Spreadsheet | Number of sheets, or 1 when sheet names are unknown |
+| Image or Notion page | 1 |
+| Link document | Not applicable; opens are reported as clicks |
+
+### Not measured is not zero
+
+A duration that was never loaded uses the `-1` sentinel in view data and API responses, not a zero-second watch. Visit tables show `-` and exports show `N/A` for that value. Zero means the viewer opened the document and spent no time. The two stay separate so averages and charts reflect measured time.
+
+<Callout type="note" title="Replays count toward duration">
+  Watching the same video segment twice adds time to duration. It adds once to unique playback time and once to completion. Use duration for effort, unique playback time for coverage.
+</Callout>
+
+## Downloads and reach
+
+| Metric | Definition | Counted when |
+| --- | --- | --- |
+| **Download** | One row in `downloads__v1` per downloaded document per download action | The viewer download completes on a document, room file, or bulk export the viewer is allowed to take. The same document downloaded twice creates two rows. Team downloads are recorded in the audit log only |
+| **Downloads** | `count()` of download event rows, named `downloads` | Same rule; gated downloads that never start are not counted |
+| **Downloaded** (`downloadedAt`) | A first-download marker on the view row | Set once per view, so visit tables can show a download badge. It is not the download count |
+| **Download-only view** (`isDownloadOnly`) | A view whose only action is downloading | Appears in view-based visit tables, not in version-analytics totals or completion |
+| **Download links generated** (downloads over time) | Download rows for external viewers in a data room, including bulk downloads whose version is unknown | Counted from viewer download events scoped to the document and data room; verified applies to room sessions |
+| **Download actions** (downloads over time) | Distinct download actions in the interval; rows without an action ID count separately | Counted from the same download events; the `Viewer` filter applies to the views chart only |
+
+A viewer without download permission sees a preview and no **Download** action. No download row is created. Because `downloadedAt` is set once per view, a view table can show a download badge while the download count is greater than one.
+
+## Most visited and recent visits
+
+**Most visited** ranks documents by `views` and `visitors` (distinct viewers). `lastViewed` is the most recent document-view event for the document. Downloads are reported in their own column. Use it to find which asset carries a room.
+
+**Recent visits** lists sessions with first and last visit times, documents visited, downloads, and uploads. Time spent is not a session rollup; it appears per document inside the expanded row.
+
+The rollup gives total sessions, unique viewers, total documents visited, total downloads, and total uploads. It answers "who was here recently", while most visited answers "what did they open". File-request link opens are included as sessions.
+
+## Device and location
+
+The view record stores identity and timing. Browser, OS, and device are parsed from the user agent on page and playback events; city and country are derived from the request IP when the event is ingested.
+
+| Field | Source |
+| --- | --- |
+| **Browser, OS, device** | Browser user-agent string parsed on page and playback events |
+| **City, country, region** | IP geolocation at ingest. Shows `Unknown` when geolocation is unavailable |
+| **Referer** | Domain of the `Referer` header, or `(direct)` |
+
+The per-visit device and location drilldown is gated on **Pro** and above and shows a locked placeholder below that. The document-level **Devices · OS · Browsers** breakdown is separate and is not plan-gated. See [Privacy and IP handling](/analytics/privacy-and-ip) for what is stored and what is withheld by country.
+
+## Which page shows which metric
+
+| Page | Metrics |
+| --- | --- |
+| **Most Visited KPI row** | Total views, unique viewers, total downloads, total time spent. The overview API returns views, unique viewers, documents viewed, and downloads; total time spent comes from the most-visited endpoint |
+| **Data room analytics → Most visited** | Views and visitors per document, average time, last viewed |
+| **Data room analytics → Recent visits** | Sessions, documents visited, downloads, uploads, rollup totals |
+| **Document version analytics** | Views, average completion, average duration, total duration, page duration, playback dropoff, device breakdown |
+| **Link analytics** | A link-scoped **Visits** table plus document charts that are not link-scoped. Invitations are a separate tab |
+| **Group analytics** | The room tables scoped to one group |
+
+## Related
+
+- [Privacy and IP handling](/analytics/privacy-and-ip): what Hvelv stores about each view and which data it withholds.
+- [Data room links](/data-rooms/links): one link per audience so metrics stay attributable.
+- [Sessions and access gates](/sharing/sessions-and-gates): how gates create the view that analytics count.
+- [Audit records](/security/audit-records): the durable, per-action record behind the aggregates.

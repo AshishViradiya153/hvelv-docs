@@ -1,0 +1,384 @@
+---
+title: Viewer access
+description: Diagnose link state, gates, sessions, permissions, and domain problems for viewers.
+---
+
+Viewer access failures come from one of five layers: link resolution, identity gates, the viewer session, content permissions, or asset delivery. Match the exact screen or message first, then change only the setting that controls that layer.
+
+## Diagnose the layer
+
+| Layer | Question | Where to check |
+| --- | --- | --- |
+| Link resolution | Does the URL resolve to a live link? | Link state, room, group, custom domain |
+| Identity | Did the viewer pass every required gate? | Email, password, lists, invitation, agreement, code |
+| Session | Is the earlier proof still valid? | Cookie, policy hash, session lifetime, another device |
+| Content | Does the link permit this item? | Link, group, folder, and document permissions |
+| Delivery | Can the browser load the content bytes? | Storage, CORS, domain, proxy |
+
+Hvelv uses different messages for a link that does not resolve, a gate that fails, and a permission that hides an item. Use the message to identify the layer before you change a setting.
+
+## Match the screen to the cause
+
+### Link state and session messages
+
+| What the viewer may see | What it means | Fix |
+| --- | --- | --- |
+| **This link doesn’t exist or has expired** | The URL is incomplete, the link was deleted, a room or domain is unavailable, or a custom domain is unverified. | Use the exact current URL. Confirm the link, room, group, and domain states. |
+| **Link Expired** with **This link has expired and is no longer available.** | The link passed **Expires At** while the page was open. | Extend **Expires At**, or create a new link. Activating the link does not clear a past date. |
+| **Link inactive** with **This link is currently inactive and cannot be accessed. contact sender to reactivate it.** | The link is deactivated. | Activate the link. |
+| **Link archived** with **This link has been archived and is no longer available.** | The link is archived. | Unarchive the link. |
+| **Link is no longer available.** | A room, group, domain, or other parent resource is archived, or the link is inactive at the API layer. | Restore the parent resource, then retry. |
+| **Group not found.** | The link targets a group that is archived or deleted. | Restore the group, or point the link at an active group. |
+| **You must be authenticated to access this content.** | The group check ran without a viewer session. | Reload the link and complete the gates. |
+| **View session not found. Please refresh the page.** | The view or session is missing or expired. | Reload the link and complete the gates again. |
+| **View session has expired** | The view is too old for this action. | Reload the link. For a document download, start within 30 minutes of the view. |
+
+A domain **404 (not found) redirect** replaces the built-in inactive and archived screens. A domain **Expired link redirect** replaces the expired screen. If the viewer lands on a different site, check the domain redirect settings before changing the link.
+
+### Gate and permission messages
+
+| What the viewer may see | What it means | Fix |
+| --- | --- | --- |
+| **Email is required.** | Email Protection, a list, notifications, an invitation, or an agreement needs an email. | Enter the address, or turn off the gate. |
+| **Please enter a valid email address.** or **Invalid email address.** | The address failed format validation. | Correct the address. |
+| **Password is required.** or **Please complete this required field.** | The password field was empty. | Enter the link password. |
+| **Invalid password.** | The password did not match. | Use the current password. Outer spaces are ignored; case matters. |
+| **Too many attempts. Try again later.** | The link reached 20 password failures in 15 minutes. | Wait 15 minutes, or ask the owner to reset the password. |
+| **You don't have permission to access this content.** | A list or group rule denied the address, or the content permission is off. | Check the link lists, group access, and **Viewer access** in permissions. |
+| `Invalid verification code. Please request a new code.`, `Verification code has expired. Please request a new code.`, or `Too many attempts. Please request a new code.` | The code was wrong, expired, or exhausted, so Hvelv reset the code step. The link itself can still be valid. | Request a new code. The viewer does not need a Hvelv account. |
+| **Please enter a 6-digit code.** | The code field did not contain 6 digits. | Enter the newest 6-digit code. |
+| **Too many codes requested. Please try again shortly.** | The address or the link reached an email code rate limit. | Wait for the cooldown. If the link limit is reached, other viewers wait too. |
+| **Downloads are not allowed for this document.** | The item or link does not permit download. | Enable download for the item or link, or turn on **Allow Download** when the item has no permission of its own. |
+| **Document is not in this dataroom** | The link points at another room, or the document moved or was removed. | Use the link for the room that contains the document. |
+| **This file couldn't be loaded** | The browser could not load the source file. | Retry, check the network, and confirm storage settings. |
+| **Preparing document** | Hvelv is still converting the file for viewing. | Wait for the page to update, then retry. |
+| **This document couldn't be prepared** | Processing failed for the current version. | Retry, upload a new version, or allow download. |
+
+## Gate order
+
+Hvelv evaluates a request in a fixed order. The form may show several fields together, but the order decides which message the viewer gets.
+
+| Order | Check | Result when it fails |
+| --- | --- | --- |
+| 1 | Link state and parent resources | Inactive, archived, expired, or unavailable screen or redirect |
+| 2 | Email present and valid | **Email is required.** or **Invalid email address.** |
+| 3 | Invitation or existing email proof | The view keeps the proven identity. A valid invitation can skip the code only when Email Authentication is off |
+| 4 | Password | **Password is required.**, **Invalid password.**, or **Too many attempts. Try again later.** |
+| 5 | Allow and block lists | **You don't have permission to access this content.** |
+| 6 | Agreement acceptance | **Please accept the agreement to continue.** |
+| 7 | Email code | The code step resets; the viewer requests a new code |
+| 8 | Content permissions | Missing items or **You don't have permission to access this content.** |
+
+Hvelv checks the password before the lists so an anonymous visitor cannot use the list message to test whether an address is allowed. That is why a wrong password and a blocked address produce different messages.
+
+An invitation or a valid email verification token is resolved before the password. A valid invitation can skip the code when Email Authentication is off, and a valid email token can skip a repeated code. Neither changes the link's content permissions.
+
+The code is issued only after the earlier checks pass. A viewer who cannot receive or use a code should first confirm the email, password, lists, and agreement.
+
+## Link state, room, group, and domain
+
+### Link states
+
+| State | What the viewer gets | Recovery |
+| --- | --- | --- |
+| **Active** | The link resolves, subject to its gates | None |
+| **Inactive** | **Link inactive** screen, or the domain 404 redirect when set | Activate the link |
+| **Expired** | The domain expired redirect, then the 404 redirect, otherwise the not-found page. The **Link Expired** screen can appear if the page was already open | Extend **Expires At**, or create a new link |
+| **Archived** | **Link archived** screen, or the domain 404 redirect when set | Unarchive the link |
+| **Deleted, or wrong key** | **This link doesn’t exist or has expired** | Create and send a new link |
+
+Activating a link does not clear an **Expires At** value in the past. Expiry is exclusive: the link works while the current time is before **Expires At**.
+
+### Room and group state
+
+- **Room archived:** the room's links stop resolving, the links table is read-only, and viewers see the not-found page or the domain 404 redirect. Downloads and asset requests report **Link is no longer available.** Restore the room.
+- **Group archived:** group links fail closed until you restore the group. The viewer may see **Group not found.** or **Link is no longer available.**
+- **Room or group deleted:** its links are deleted with it, and there is no link-level restore. Create a new link.
+
+### Custom domains
+
+Custom-domain links are resolved by domain and key. They do not fall back to the default Hvelv domain, and a key created for the default domain does not resolve on a custom domain. Test the exact host and key before changing gate settings.
+
+- An unverified or archived domain returns the not-found page. Verify or unarchive the domain.
+- A verified domain's **404 (not found) redirect** handles an unknown key.
+- A verified domain's **Expired link redirect** handles an expired link. Without it, the 404 redirect applies, then the not-found page.
+- A certificate or DNS failure appears as a browser warning or the not-found page. See [Domains and DNS](/troubleshooting/domains-and-dns).
+
+If every link on one domain fails while default-domain links work, treat it as a domain problem. If one link fails on a verified domain, treat it as a link or gate problem.
+
+## Email verification codes
+
+### Why a link asks for an email
+
+**Email Protection** is on by default for new links. **Email Authentication**, **Enable Notifications**, an active allow or block list, and **Require Agreement** turn it on. Group links keep **Email Protection** on in the link form. Collect links, viewer uploads, and tasks force both **Email Protection** and **Email Authentication**.
+
+Turn off the controls the link does not need. Forced combinations stay on, and a locked control opens the upgrade dialog.
+
+### Code rules
+
+Code limits, lifetime, and resend messages are listed in [Email delivery](/troubleshooting/email-delivery#viewer-verification-codes).
+
+The page shows **We've sent a verification code to …** with the obfuscated address. A new code invalidates the previous one. A code is scoped to one link and one address, so a code from another link or a forwarded code sent to a different address does not work.
+
+### The code does not arrive
+
+1. Confirm the viewer entered the exact address that the link allows.
+2. Check spam, junk, quarantine, and the email security gateway.
+3. Select **Resend code** after the countdown. The button shows **Resend code in** and a countdown until the cooldown ends.
+4. Ask the viewer to add the sender to the safe-sender list.
+5. If an email security scanner rewrites or pre-fetches the link, open the URL directly in a browser and send a fresh code.
+6. If the code still does not arrive, see [Email delivery](/troubleshooting/email-delivery).
+
+### The code is rejected
+
+- Use the newest code. Requesting a new code invalidates the older ones.
+- Enter all six digits without spaces or other characters.
+- A wrong, expired, or exhausted code resets the code step. The page may show `Invalid verification code. Please request a new code.`, `Verification code has expired. Please request a new code.`, or `Too many attempts. Please request a new code.` even though the link is valid.
+- Request a new code. The previous code cannot be reused.
+- A forwarded code works only for the original link and address.
+
+### The resend button is limited
+
+Hvelv limits code requests to protect recipients from code spam:
+
+| Limit | Value |
+| --- | --- |
+| Wait between requests | 60 seconds |
+| Codes per recipient per link per hour | 5 |
+| Codes per link per hour | 60 |
+
+When a limit is reached, the viewer sees:
+
+> Too many codes requested. Please try again shortly.
+
+Wait for the time shown. Resending again does not shorten the window. If the link has reached its hourly limit, other viewers on the same link must wait or use a different link.
+
+### The address is not allowed
+
+An active allow list requires an email, and a block list entry always wins over an allow list entry. Entries can be full addresses or domains such as `@example.com`. Addresses are normalized to lowercase before matching.
+
+The viewer sees the general message:
+
+> You don't have permission to access this content.
+
+The workspace owner or an admin receives an access policy alert email with the attempted address and the reason. The alert subject is **Access denied (allow list)** or **Access denied (block list)**. The viewer does not see which list matched.
+
+If the link uses invitations that restrict access to recipients, the viewer must use the exact invited address. Forwarding the link to another address does not grant access. Remove a matching block entry as well as adding the allow entry.
+
+## Passwords
+
+- Passwords are case-sensitive. Leading and trailing spaces are ignored before the password is hashed and checked.
+- Hvelv cannot show the password again after you save it. Reset the password and send the new one through a separate channel.
+- A password-only link does not create the 10-minute password proof. A link that also uses Email Authentication does, so a code resend does not ask for the password again.
+- A correct password clears the link's password failure counter.
+
+| Message | Cause | Fix |
+| --- | --- | --- |
+| **Password is required.** or **Please complete this required field.** | The field was empty | Enter the password |
+| **Invalid password.** | The password does not match | Use the current password; reset it if needed |
+| **Too many attempts. Try again later.** | 20 failures in 15 minutes on the link | Wait 15 minutes, or reset the password |
+
+Changing the link password invalidates room and collect sessions through the policy hash and clears outstanding codes and email verification tokens. Document viewers must pass the password gate again.
+
+Do not send the password in the same message as the link. Use a separate channel when possible.
+
+## Invitations and group identity
+
+An invitation can restrict access to named recipients, and a personal invitation link belongs to one recipient.
+
+- **Unique link per recipient:** creates a private child link locked to that recipient's email.
+- **Restrict to recipients only:** keeps one URL but replaces the link's allow-list email entries with the recipient emails. Existing allowed domains remain.
+- **Data room and file request invitations:** always restrict access to the recipients and enable Email Protection and Email Authentication.
+- **Forwarding:** a personal link or a restricted invitation does not admit another address. Send a new invitation to the new recipient.
+- **Revoking:** revoking a unique invitation deactivates its child link. On a shared link, **Revoke access** blocks the email; **Delete record** removes the invitation history without blocking the address.
+
+A group link also checks the group's own allow list and membership after the link gates. Links that are not group links ignore group permissions entirely. See [Invitations](/sharing/invitations) and [Groups and permissions](/data-rooms/groups).
+
+## Agreements
+
+An agreement is one gate in the sequence. The viewer reads the agreement document, selects the acceptance checkbox, and selects **Accept and Continue**. Hvelv records the acceptance against the view. The checkbox hint reads `Check this box, then choose Accept and Continue.`
+
+- Email Protection and a name and email are required for the agreement.
+- **Please complete this required field.** appears when the required name is missing.
+- **Please accept the agreement to continue.** is the server's agreement gate message when no valid acceptance proof reaches the gate. It applies to any attached agreement, not only an NDA.
+- **Please enter your name and a valid email address to accept the agreement.** appears when the name or email is missing or invalid at acceptance.
+- **Name and a valid email are required to accept the agreement.** appears when the acceptance request fails validation.
+- **Couldn't record your agreement. Please try again.** appears when the acceptance request fails.
+
+The acceptance proof lasts 30 minutes. If the viewer waits longer before continuing, reload and accept again. Accepting an agreement does not skip a later password or code after the link policy changes. If the agreement was replaced or archived, attach an active agreement and ask the viewer to reload. See [Agreements and signing](/troubleshooting/agreements-and-signing).
+
+## Sessions and re-verification
+
+Sessions belong to links, not accounts. A viewer never gets a Hvelv account or workspace access.
+
+| Item | Lifetime | Scope | Notes |
+| --- | --- | --- | --- |
+| **Document view session** | Up to 23 hours | Link, view, organization | Signed cookie; does not store email or IP |
+| **Email verification token** | Up to 23 hours | Link, organization, email | Cleared by a policy change |
+| **Viewer room session** | 2 hours | Link, organization, room; client IP recorded for review | Fixed from first authentication; one per email when the link collects email, otherwise tied to the browser |
+| **Viewer collect session** | 1 hour | Link, organization, and viewer email; client IP recorded for review | Fixed from first authentication; an IP change is logged and does not end it |
+| **Password proof** | 10 minutes | Link, and email when known | Only when Email Authentication is also on |
+| **Email code** | 10 minutes | Link and email | Stored hashed; a new code replaces it |
+| **Agreement acceptance** | 30 minutes | Link and agreement document | Required with the checkbox proof |
+| **View asset token** | 15 minutes | Link, view, document | Reminted while the page stays open |
+| **Analytics proof** | 12 hours | View | Attributes engagement events |
+
+### Idle auto-pause
+
+After 60 seconds without activity, the viewer hides the content behind a pause poster and stops view-time accounting. Media playback counts as activity. Any interaction dismisses the poster and resumes the view. If a viewer reports that the page went blank, ask them to move the pointer or press a key before treating it as a session error.
+
+### What ends a session early
+
+- **Policy change:** changing the password, Email Protection, Email Authentication, agreement enabled or document, allow list, or block list ends room and collect sessions through the policy hash. The change also clears outstanding codes and email verification tokens.
+- **New authentication:** a new room or collect session for the same email on the same link replaces the previous session. Opening on another device can replace the first session.
+- **Cookies cleared or another browser:** the session cannot be reused. Use the same browser and profile for the visit.
+- **Link state change:** deactivating, archiving, or expiring a link blocks content even if a session remains. The link state check is the hard stop.
+- **Redis unavailable:** on a self-hosted deployment, room and collect sessions need Redis. Configure Redis before you enable those link types; without it, gates still pass but the viewer sees repeated prompts.
+- **IP change:** room and collect sessions record the client IP for security review. An IP change is logged but does not by itself end the session. When a link collects email, a new verification for that email replaces the earlier session; when it does not, each browser keeps its own session.
+
+### Download and export windows
+
+- A **document link** single-file download must start within 30 minutes of the view.
+- A **data room link** single-file download, folder export, bulk export, or index export can use a view recorded up to 23 hours earlier.
+- The view asset token lasts 15 minutes. Reload the viewer to mint a new one.
+- Analytics proof lasts 12 hours. Reload the viewer to mint a new one.
+
+### If the viewer is asked to verify again
+
+1. Identify the link type. Document links use a 23-hour view session, data room links use a 2-hour session, and collect links use a 1-hour session.
+2. Check whether the link policy changed. A password, list, email, or agreement change ends room and collect sessions and clears outstanding codes and email verification tokens.
+3. Check whether the viewer authenticated on another device or browser. A new session can replace the earlier one.
+4. Check whether the viewer cleared cookies or opened a different link.
+5. For a download problem, compare the 30-minute document window and the 23-hour room window.
+6. On a self-hosted deployment, check Redis and the deployment logs.
+
+## Content permissions after the gates
+
+A gate is not a permission. The gates decide whether the viewer reaches the content. Permissions decide what appears and what can be downloaded.
+
+| What the viewer gets | Likely cause | Fix |
+| --- | --- | --- |
+| Some folders or files are missing | View is off on a link row, group row, or ancestor; the document is in another room; a new file is hidden by the link policy | Set view on the right layer, or approve the new file |
+| The download action is missing | Download is off for the item, group, or link; the preview disables download | Enable download on the item or link, and test the public link, not preview |
+| **Downloads are not allowed for this document.** | The item or link does not allow download | Set download on the item, or turn on **Allow Download** when the item has no permission of its own |
+| **Document is not in this dataroom** | The link points at another room, or the document was removed | Use the link for the room that contains the document |
+| A file is visible but cannot open | The file is processing, failed processing, or has no usable preview | Wait, retry, or upload a new version |
+| **You don't have permission to access this content.** | View is off, a group rule denied access, or a list rejected the address | Check the permission layer and the lists |
+
+Hvelv resolves permissions in this order, and the first rule that applies decides:
+
+1. Per-link permission for the document or folder.
+2. Group permission, for group links only and only when no link row exists.
+3. Download-only document behavior.
+4. Link-level **Allow Download**.
+5. View only.
+
+An ancestor view-off hides the whole subtree. A per-item download-off beats **Allow Download**. A link row with download on can override a group row with download off.
+
+- A document link uses only **Allow Download**; it has no per-folder or per-file permissions.
+- A collect link has no content permissions; it only accepts uploads.
+- A group link uses group rows only when the link has no row for that item. Links that are not group links ignore group rows.
+- A file added after the link was created can be hidden by [**New files on this link**](/data-rooms/new-content-policy). Check the link's new-file policy before you change permissions.
+
+Open the document's **Permissions** tab and read **Viewer access** in the **Dataroom links** table to confirm the rule that decided. See [Document permissions](/documents/permissions) and [Link permissions](/sharing/link-permissions).
+
+## When the page loads but content does not
+
+The gate and permission checks passed, but the browser could not load the asset.
+
+| What the viewer sees | What to check |
+| --- | --- |
+| **This file couldn't be loaded** | Retry, check the network, and confirm storage and CORS settings |
+| **Preparing document** | Wait for conversion to finish; the page updates on its own |
+| **This document couldn't be prepared** | Retry, upload a new version, or allow download |
+| **This PDF couldn't be loaded** | Try another browser, or download the file if allowed |
+| **This Notion page couldn't be loaded** | Check the Notion source and the viewer's access to it |
+| **No sheet data available** | Check the sheet contents and format |
+| **View session not found. Please refresh the page.** | Reload the link and complete the gates |
+
+The file load message usually points to storage or network behavior, not a viewer mistake:
+
+> It may be temporarily unavailable, blocked by your network, or the owner changed storage settings. Please try again, or contact the owner who shared this link.
+
+1. Hard-refresh the page.
+2. Try a private window with extensions disabled.
+3. Try another browser and another network.
+4. Disable a VPN, proxy, or script blocker for the link domain.
+5. If the page loads but the document does not, check whether the file opens elsewhere.
+6. If only video or audio fails, check the media preview limits and try another browser.
+
+See [Storage and CORS](/troubleshooting/storage-and-cors) and [Upload and processing](/troubleshooting/upload-and-processing).
+
+## Collect upload links
+
+A collect session starts after the uploader verifies their email. It lasts 1 hour from that first authentication and does not extend with activity.
+
+- **Verify your email on this page before uploading.** means there is no valid session.
+- **Your upload session expired. Refresh the page and verify your email again.** means the 1-hour session ended.
+- Completed uploads remain in **Your uploads**. The list belongs to the viewer email, not the session.
+- The quota follows the viewer email and link and does not reset when the session expires.
+- A second device can replace the session. Collect links always require email, so sessions are keyed by the viewer email; an IP change is logged and does not by itself end the session. A policy change ends the session and asks for verification again.
+
+See [Quotas and sessions](/collect-documents/quotas-and-sessions).
+
+## Owner checklist
+
+Use this order before contacting support:
+
+<Steps>
+  <Step title="Open the exact link yourself">
+    Use a private window and the full URL from the invitation or share message. A preview disables download and does not record a visit, so test the public link for a download problem.
+  </Step>
+  <Step title="Check link and parent state">
+    Confirm the link is active, not archived, and not expired. Confirm the room, group, and custom domain are available.
+  </Step>
+  <Step title="Check every gate">
+    Confirm the invitation identity, email, password, allow and block lists, agreement, and code. A single failing gate stops the content. If a control is locked, confirm the plan includes it.
+  </Step>
+  <Step title="Check the session">
+    Confirm the link type and its session window. Check for a policy change, a second device, cleared cookies, and, on a self-hosted deployment, Redis.
+  </Step>
+  <Step title="Check content permissions">
+    Open the document's **Permissions** tab and read **Viewer access**. Confirm the link, group, folder, and document layers, and check the link's new-file policy.
+  </Step>
+  <Step title="Check the domain and delivery">
+    If the link uses a custom domain, confirm the domain is verified, unarchived, and serving HTTPS. If the page loads but files do not, check storage and CORS.
+  </Step>
+  <Step title="Send a fresh link">
+    Create a new link or copy the current URL again. This rules out an old, truncated, or forwarded URL. For a personal invitation, send a new invitation rather than editing the original.
+  </Step>
+  <Step title="Collect evidence before escalating">
+    Record the link name and ID, the exact host and path, the address the viewer used, the exact message, the time and timezone, and the browser and network.
+  </Step>
+</Steps>
+
+## Evidence for support
+
+| Collect | Why it helps |
+| --- | --- |
+| Link name and link ID | Matches the link in the audit record and webhook events |
+| Exact host and path | Separates a custom-domain problem from a link problem |
+| Viewer email attempted | Matches the allow list, block list, invitation, and group membership |
+| Exact screen title and message | Identifies the layer that stopped the viewer |
+| Time and timezone | Matches audit records and session expiry |
+| Browser, OS, device, network, VPN or proxy | Explains session replacement and asset failures |
+| Whether the viewer used the invitation or a forwarded link | Explains an identity mismatch |
+| Screenshot with personal data minimized | Confirms the screen without exposing unrelated content |
+
+Do not ask the viewer for their password, a one-time code, or access to their inbox. Ask them to paste the exact message instead. The owner can reproduce most gate problems with a test address without collecting credentials.
+
+## Related
+
+- [Link gates](/security/link-gates): The checks a viewer passes, their order, and recovery paths.
+- [Viewer sessions and policy changes](/security/sessions-and-ip-binding): Session lifetime, policy hashes, and IP behavior.
+- [Link access and security](/sharing/access-control): Configure email, codes, passwords, lists, expiry, and agreements.
+- [Link lifecycle](/sharing/link-lifecycle): Activate, deactivate, expire, archive, and restore a link.
+- [Sessions and access gates](/sharing/sessions-and-gates): How a viewer session starts and ends.
+- [Viewer experience](/sharing/viewer-experience): What recipients see from the first gate to content.
+- [Invitations](/sharing/invitations): Send personal links and track each recipient.
+- [Document permissions](/documents/permissions): How link, group, folder, and document permissions combine.
+- [Link permissions](/sharing/link-permissions): Choose what one data room link can view and download.
+- [Custom domains](/branding/custom-domains): Verify and manage a branded domain.
+- [Email delivery](/troubleshooting/email-delivery): Fix missing verification codes and invitations.
+- [Agreements and signing](/troubleshooting/agreements-and-signing): Fix agreement gates that do not clear.
+- [Storage and CORS](/troubleshooting/storage-and-cors): Fix browser failures after the page loads.

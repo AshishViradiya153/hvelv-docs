@@ -1,0 +1,12 @@
+{
+  "title": "API keys",
+  "icon": "Key",
+  "description": "Create and revoke organization API keys. Session-admin only.",
+  "pages": [
+    "listApiKeys",
+    "createApiKey",
+    "getApiKey",
+    "updateApiKey",
+    "revokeApiKey"
+  ]
+}

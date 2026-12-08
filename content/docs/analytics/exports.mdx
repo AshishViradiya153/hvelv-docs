@@ -1,0 +1,147 @@
+---
+title: "Exports"
+description: "Export engagement data, contacts, and viewer activity as Excel, CSV, or JSON."
+---
+
+Exports download engagement, contacts, and viewer data for reporting, CRM enrichment, and offline review. Most exports respect the filters in the table they came from, but not every filter is carried through. Check the surface section before relying on a filtered export.
+
+## Before you start
+
+| Requirement | Detail |
+| --- | --- |
+| **Plan** | Analytics and contacts exports are included with the access you already have. The audit **All** tab requires **Advanced**; API keys require **Business+**. |
+| **Access** | You need access to the source: room, link, document, contacts, or audit tab. |
+| **Time zone** | The dialog uses your resolved time zone (preference, then browser). Exports use the `timezone` query param, then the organization time zone. The API rejects a request only when neither is set. `… (ISO)` columns are always UTC. |
+
+## How exports work
+
+1. Apply the filters the export supports in the source table.
+2. Select `Export`.
+3. Choose a `Date range`, `Columns`, and `Format`.
+4. Select `Export`.
+
+The dialog shows the date range, the time zone, **Up to 5000 rows**, and a filter note. It shows a matching row count when the count is known. When a result exceeds 5,000 rows, the downloaded file includes a truncation notice.
+
+<Callout type="note" title="No IP column in analytics or audit exports">
+  Analytics and audit exports do not include an IP column. Restricted-country visits store an empty IP internally, but the export omits the field entirely. For acceptance evidence, use the agreement activity register.
+</Callout>
+
+## Date ranges
+
+| Preset | What it covers |
+| --- | --- |
+| **Today** | Start of today to now |
+| **Current month** | Start of the current month to now |
+| **Last 7 days** | Last 7 full days to now |
+| **Last 14 days** | Last 14 full days to now |
+| **Last 30 days** | Last 30 full days to now |
+| **Last 4 weeks** | Last 4 weeks to now |
+| **Last month** | The previous calendar month |
+| **All** | All matching rows |
+| **Custom** | A date range you pick in the calendar |
+
+When a table already has a date filter that matches a preset, such as **Last 14 days** or **Last 30 days**, the export dialog opens on that preset. Otherwise it opens on **Custom** with the exact range.
+
+## Columns
+
+Exports offer three modes. **Default** covers the common reporting columns. **All columns** adds every available column, including ISO timestamps and IDs. **Custom** shows a 2-column grid and keeps **Export** disabled until you select at least one column.
+
+## Formats
+
+| Format | What it is | When to use it |
+| --- | --- | --- |
+| **Excel (.xlsx)** | Excel workbook | Stakeholder reporting and offline review |
+| **CSV** | Comma-separated values | CRM imports, spreadsheets, and pipelines |
+| **JSON** | Structured data | Automated ingestion and data warehousing |
+
+JSON is usually an array of objects. Contact-visit JSON is an object wrapper with `contact`, `timezone`, and `visits`.
+
+## What you can export from each surface
+
+| Surface | Button | What it includes |
+| --- | --- | --- |
+| **Data room → Analytics → Most Visited Documents** | **Export** in the table header | Document rows with views, visitors, downloads, time, and last viewed |
+| **Data room → Analytics → Recent Visits** | **Export** in the table header | Visit sessions with viewers, documents, downloads, uploads, first and last visited |
+| **Link → Analytics** | No export button; the embedded table hides it | Export from the room **Analytics** page instead. The room export is room-wide and has no link filter |
+| **Document → Overview → Visits** | **Export** in the table header | Visit rows with view duration, completion, downloads, and custom-field answers |
+| **Contacts** | **Export** above the table | Viewer rows with visits, uploads, and last activity |
+| **Contact detail → Content** | **Export** in the table header | The contact's visits across content |
+| **Audit log → Viewer** | **Export** on the **Viewer** tab | Viewer sessions with visit and target data; no IP |
+| **Collect documents / Collect visits** | **Export** | Collect-link visits and uploads |
+| **Audit API** | `GET /api/v1/datarooms/{id}/audit-logs` | JSON only. See [Audit logs](/analytics/audit-logs) |
+
+### Most Visited export columns
+
+| Column | What it shows |
+| --- | --- |
+| **Document ID** | The document identifier |
+| **Document Name** | The document name |
+| **Document Type** | The file type |
+| **Document Content Type** | The content type (for Notion, media, and other special types) |
+| **Views** | Total views |
+| **Visitors** | Distinct viewers per document |
+| **Downloads** | Download count |
+| **Time Spent (Avg ms)** / **Time Spent (Total ms)** | Average and total measured time in milliseconds |
+| **Last Viewed** | Formatted timestamp of the most recent document-view event. |
+| **Last Viewed (ISO)** | ISO timestamp |
+
+### Contacts export columns
+
+| Column | What it shows |
+| --- | --- |
+| **Viewer ID** | The viewer identifier |
+| **Name** | Last viewer name |
+| **Email** | Viewer email |
+| **Verified** | Whether the viewer is email-verified |
+| **Is Internal** | Whether the viewer is a team member |
+| **Is Archived** | Whether the contact is archived |
+| **Visits** | Number of views |
+| **Uploads** | Files uploaded |
+| **Last Activity** / **Last Activity (ISO)** | Most recent view |
+| **Created At** / **Created At (ISO)** | Contact creation |
+| **Updated At** / **Updated At (ISO)** | Last update |
+
+## Which filters actually apply
+
+| Surface | Filters applied | Filters not applied |
+| --- | --- | --- |
+| **Most Visited** | Document-name search, date range, sort | — |
+| **Recent Visits** | Viewer, verified, date range, sort | Internal is not a table filter here |
+| **Document Visits** | Date, viewer, verified, downloaded, agreement, internal | Sort is not sent |
+| **Contacts** | Archived tab, verified, search, tags, date range, downloaded, invitation, internal, room, sort | — |
+| **Contact detail Content** | Date range where offered | — |
+| **Audit Viewer export** | Viewer, target, verified, date range | IP is never included |
+
+Contacts export applies the table's **Last activity** and **Views** sorts. Filter support varies by surface, as the table shows.
+
+## Where exports download
+
+Exports download immediately as a dated file, e.g. `contacts-all-2026-11-04.csv`. Downloads start immediately; keep the file in your reporting system.
+
+## Roles and plans
+
+| Capability | Required role | Plan |
+| --- | --- | --- |
+| Export analytics | Member with room, link, or document access | No export-specific gate |
+| Export contacts | Member with workspace access | No export-specific gate |
+| Export audit viewer activity | Member with room access | No export-specific gate; the **All** tab still requires **Advanced** |
+| Call the audit API | API key with `audit:read` | API keys require **Business+**; `actorType=all` requires **Advanced**, JSON only |
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **No data to export** | No rows match the filters | Widen the date range or clear filters |
+| Export is capped at 5,000 rows | The result set is larger than the cap | Narrow filters, or export in smaller ranges |
+| An export stops at 5,000 rows | The 5,000-row cap applies to every analytics export | Narrow the date range or filters, then export again |
+| The export includes contacts the table hid | A filter changed after the dialog opened, or the table and export use different date ranges | Check the filter note in the dialog, then export again |
+| The dialog opens on a named preset | The table's date range matches a preset such as **Last 14 days** or **Last 30 days** | Expected; edit the range if needed |
+| No IP in the export | Analytics and audit exports omit IP | Use the agreement activity register for acceptance evidence |
+
+## Related
+
+- [Data room analytics](/analytics/data-room-analytics): Export from Most Visited and Recent Visits.
+- [Contacts](/analytics/contacts): Export the viewer list.
+- [Audit logs](/analytics/audit-logs): The per-action record behind the aggregates.
+- [Privacy and IP handling](/analytics/privacy-and-ip): Why some fields are empty by design.
+- [Analytics API reference](/api-reference/analytics/listDataroomAuditLogs): Export-equivalent JSON queries.

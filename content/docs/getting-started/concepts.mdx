@@ -1,0 +1,232 @@
+---
+title: Concepts
+description: The objects Hvelv uses to organize documents, access, engagement, and records.
+---
+
+Hvelv organizes sharing around a small set of objects: a workspace holds your documents and data rooms, a link grants viewers access, and activity records what happens after you share.
+
+## The core objects
+
+| Object | What it is |
+| --- | --- |
+| **Workspace** | The top-level container for members, documents, data rooms, storage, billing, and the audit record |
+| **Document** | A file in All Documents, with versions, an uploader, and engagement data |
+| **Data room** | An external workspace with sections, folders, groups, links, analytics, and an audit record |
+| **Link** | The access grant for a document, room, or upload destination, with its own gates and rules |
+| **Viewer** | The recipient on the other side of a link. Viewers do not need a Hvelv account |
+| **Group** | An audience inside a room, used to scope folders and permissions |
+| **Agreement** | An NDA or terms a viewer accepts before content loads |
+| **Activity** | Views, unique viewers, time spent, downloads, and link-level engagement |
+| **Audit record** | The durable history of viewer, team, system, and API actions |
+| **Storage** | Hvelv-managed storage or an S3-compatible bucket you control |
+
+<Callout type="note" title="A data room is not a folder">
+A folder stores files. A data room wraps a folder tree with audience groups, permissions, links, agreements, analytics, and an audit record. That's why you can share the same files in different ways without making copies.
+</Callout>
+
+## The three jobs
+
+Hvelv supports three sharing workflows. Each grants access through a link, but the destination and entry point differ.
+
+<Cards columns={3}>
+  <Card icon="share" title="Share a file" description="Send a deck, proposal, contract, or board pack as a controlled link. Track views, downloads, and return visits." href="/sharing" />
+  <Card icon="data-room" title="Run a room" description="Give each audience its own view of the same structured room. Add groups, Q&A, tasks, and an audit record." href="/data-rooms" />
+  <Card icon="collect" title="Collect documents" description="Send one upload link. Recipients verify their email and send files into the folder you choose." href="/collect-documents" />
+</Cards>
+
+## How a document moves through Hvelv
+
+<Steps>
+  <Step title="Add the document">
+    Upload the file to All Documents. The document keeps its versions, uploader, timestamp, and engagement history.
+  </Step>
+  <Step title="Organize the room">
+    Create a data room and add sections, nested folders, and an index. Place the document where the recipient expects to find it.
+  </Step>
+  <Step title="Scope the audience">
+    Create groups for each audience. Set View and Download permissions by group, folder, or file. Internal work stays out of the external view.
+  </Step>
+  <Step title="Send the link">
+    Send a link to a viewer. Add an email gate, password, expiry date, watermark, download rule, or agreement before it goes out.
+  </Step>
+  <Step title="Read the activity">
+    Watch views, unique viewers, time spent, downloads, and the documents that get repeat attention. Use the record to follow up.
+  </Step>
+</Steps>
+
+## Choose the right surface
+
+<Tabs label="Sharing surfaces">
+  <Tab title="Single file">
+    Use a document link when one file is the whole conversation: a proposal, a deck, a contract, or a board pack.
+
+    The recipient opens a branded viewer. You control downloads, expiry, watermarks, and agreements. You see who opened the file and how long they spent.
+
+    Use a document link when there is no folder structure to explain and no second audience to separate.
+  </Tab>
+  <Tab title="Data room">
+    Use a data room when several files, folders, or audiences need structure. Diligence, fundraising, audits, board cycles, procurement, and client work usually start here.
+
+    Each group sees only its folders. The room keeps the index, versions, Q&A, tasks, and the record in one place.
+
+    Use a data room when the same files need different views for different parties.
+  </Tab>
+  <Tab title="Upload link">
+    Use an upload link when you need documents from someone else: client tax files, borrower statements, vendor compliance documents, or seller diligence materials.
+
+    The recipient verifies their email and uploads into the folder you choose. Files arrive with the sender, timestamp, and link attached.
+
+    Use an upload link when the direction is inbound and you don't want files scattered across email.
+  </Tab>
+</Tabs>
+
+## Workspace
+
+A workspace is the top-level container for members, documents, data rooms, storage, billing, and the audit record. The product UI calls a workspace an **organization**; the two terms refer to the same container.
+
+Most teams use one workspace. Use separate workspaces when the data, members, or billing need to be separate.
+
+Team members are invited to the workspace. Viewers are not: they receive a link to a document or room.
+
+## Documents and versions
+
+A document is a file in All Documents. It has versions, an uploader, a timestamp, and engagement data.
+
+Replacing a file creates a new version instead of overwriting the previous one. Prior versions keep their uploader, timestamp, and engagement, so you can tell what a recipient saw and when.
+
+## Data rooms and folders
+
+A data room is an external workspace. It has sections, nested folders, audience groups, links, analytics, and an audit record.
+
+A typical room index looks like this:
+
+<Files>
+  <Folder name="01 Corporate" open>
+    <File name="Certificate of incorporation.pdf" meta="12 pages" />
+    <File name="Cap table.xlsx" meta="Updated Oct 12" />
+  </Folder>
+  <Folder name="02 Financials">
+    <File name="Q3 statements.pdf" />
+    <File name="Revenue model.xlsx" />
+  </Folder>
+  <Folder name="03 Commercial">
+    <File name="Customer contracts.zip" />
+    <File name="Pipeline.xlsx" />
+  </Folder>
+  <Folder name="04 Legal &amp; tax">
+    <File name="Material contracts.pdf" />
+    <File name="Tax returns.pdf" />
+  </Folder>
+</Files>
+
+Use sections for the top-level story and nested folders for the detail. Keep internal notes, drafts, and clean-team material in a separate folder or room with its own permissions.
+
+## Links and access
+
+A link is how someone gets access. A link can point at a single document or a whole room. It carries its own rules:
+
+- Email verification, password, or one-time code
+- Expiry date and instant revoke
+- Download allowed or disabled
+- Watermark and screenshot deterrence
+- An agreement or NDA before content loads
+- Approved or blocked email lists
+
+Download-only is a document setting, not a link setting. A download-only document always downloads when the viewer can view it; see [Document permissions](/documents/permissions).
+
+Plan gates apply: expiry requires **Pro**; allow and block lists, watermarks, and screenshot deterrence require **Business**; screen fencing requires **Business+**.
+
+You can share one link with many people, or give each recipient a personal link so access and activity stay per person.
+
+<Callout type="tip" title="Use a personal link when accountability matters">
+A shared link is faster. A personal link tells you exactly who opened the file, which pages they read, and whether they came back. For a live deal or a sensitive board pack, the per-person record is usually worth the extra step.
+</Callout>
+
+## Before you send a link
+
+<Checklist label="Link readiness">
+  <ChecklistItem state="todo">Choose the document or room the link should open.</ChecklistItem>
+  <ChecklistItem state="todo">Decide whether the link needs a password, expiry date, or agreement.</ChecklistItem>
+  <ChecklistItem state="todo">Decide whether viewers can download, and mark the document download-only if it has no browser preview.</ChecklistItem>
+  <ChecklistItem state="todo">Confirm the audience. Use a personal link when you need a per-person record.</ChecklistItem>
+  <ChecklistItem state="todo">Open the link as a recipient before you send it.</ChecklistItem>
+</Checklist>
+
+## Viewers and groups
+
+A viewer is the recipient on the other side of a link. Viewers don't need a Hvelv account. They open the link in a browser, verify their email when required, and read, download, ask questions, or upload depending on the link.
+
+A group is an audience inside a data room. Groups let you give one set of folders to buyers, another to counsel, and another to the board without duplicating the room.
+
+| Audience | How they get access | What they can do |
+| --- | --- | --- |
+| Team member | Invited to the workspace | Work with documents and rooms according to their role |
+| Viewer | Receives a link | Read, download, ask, or upload as the link allows |
+| Group member | Added to a room group | See the folders the group can access |
+
+## Agreements
+
+An agreement is an NDA or other terms a viewer accepts before access. Hvelv records the name, email, time, link, and acceptance event.
+
+Use an agreement when the terms are part of the deal, not a separate email thread. Every acceptance stays beside the views and downloads it precedes.
+
+## Engagement and audit
+
+Engagement is the activity record for a document or room: views, unique viewers, time spent, downloads, device, location, and link-level activity. Use it to decide who to follow up with, what to fix, and when a process is stalling.
+
+The audit record is the durable history of what happened. It includes viewer activity, team actions, system events, and API events. Full audit history requires **Advanced**.
+
+## Storage
+
+Storage is where object bytes live. A workspace can use Hvelv-managed storage in one of 10 regions, or a connected S3-compatible bucket that you control.
+
+For region and bucket setup, see [Storage overview](/connect-s3). Connecting a bucket changes where new uploads land; Hvelv scans or copies existing objects only when you enable import.
+
+## How the pieces fit
+
+```text
+Workspace
+  └─ All Documents
+       └─ Document versions
+  └─ Data room
+       ├─ Sections and folders
+       ├─ Groups and permissions
+       ├─ Links
+       └─ Viewers, activity, and audit
+  └─ Storage (managed or connected S3)
+```
+
+Start with a document, put it in a room, scope the room with groups, send a link, then read the activity. The same objects support sharing a single file and running a full diligence process.
+
+## FAQ
+
+<Accordion label="Concepts FAQ">
+  <AccordionItem title="When should I use a data room instead of a link?" open>
+    Use a link when one file is the whole conversation. Use a data room when several files, folders, or audiences need structure and separate views.
+  </AccordionItem>
+  <AccordionItem title="Do viewers need a Hvelv account?">
+    No. A viewer opens the link in a browser and verifies their email when the link requires it. They do not create an account.
+  </AccordionItem>
+  <AccordionItem title="What is the difference between a viewer and a team member?">
+    Team members are invited to the workspace and work inside Hvelv. Viewers receive a link to a document or room and only see what that link exposes.
+  </AccordionItem>
+  <AccordionItem title="What happens when I replace a document?">
+    Hvelv creates a new version. The previous versions keep their uploader, timestamp, and engagement, so the record shows what a recipient saw.
+  </AccordionItem>
+  <AccordionItem title="Can one person be in more than one group?">
+    Yes. A viewer can belong to several groups. A general room link is not tied to a group; a group link targets one group, and that group's folders appear through the link sent for it. To show another group's folders, send that group its own group link.
+  </AccordionItem>
+  <AccordionItem title="Does connecting S3 move existing files?">
+    No. Connecting a bucket changes where new uploads land. Hvelv copies existing objects only if you enable import and choose the prefixes to scan.
+  </AccordionItem>
+  <AccordionItem title="What does download-only mean?">
+    The file can be downloaded but not read in the viewer. Use it when the recipient needs a copy and you do not want a readable page in the browser.
+  </AccordionItem>
+</Accordion>
+
+## Related
+
+- [Create a workspace](/getting-started/create-a-workspace): Create an organization, choose its URL and storage region, and finish onboarding.
+- [Invite your team](/getting-started/invite-your-team): Invite team members, assign roles, manage seats, and transfer ownership.
+- [Security and trust](/security): How Hvelv protects documents, controls access, and keeps a record you can audit.
+- [Connect S3 storage](/connect-s3): Choose Hvelv-managed storage or connect your own S3-compatible bucket.

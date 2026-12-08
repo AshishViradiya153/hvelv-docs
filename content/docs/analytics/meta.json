@@ -1,0 +1,17 @@
+{
+  "title": "Analytics",
+  "icon": "ChartColumn",
+  "description": "Track views, viewers, time spent, downloads, and audit history.",
+  "pages": [
+    "index",
+    "document-analytics",
+    "document-insights",
+    "link-analytics",
+    "data-room-analytics",
+    "contacts",
+    "audit-logs",
+    "exports",
+    "metric-glossary",
+    "privacy-and-ip"
+  ]
+}

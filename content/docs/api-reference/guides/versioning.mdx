@@ -1,0 +1,133 @@
+---
+title: API versioning
+description: Path-based v1 versioning, contract headers, OpenAPI discovery, and webhook payload versions.
+---
+
+The Hvelv API is versioned by URL path. Every versioned operation is under `/api/v1`, and successful responses carry a contract version header. Pin integrations to that path and discover the live contract from `/api/v1/openapi.json`.
+
+## Current version
+
+| Item | Value |
+| --- | --- |
+| API path | `/api/v1` |
+| Hvelv Cloud base URL | `https://app.hvelv.io/api/v1` |
+| Self-hosted base URL | `https://your-domain/api/v1` |
+| Contract version | `2026-11-01` |
+| Spec URL | `/api/v1/openapi.json` |
+| Spec format | OpenAPI 3.1.0 |
+| Spec `info.version` | `1.1.0` |
+| Spec caching and limit | `Cache-Control: public, max-age=300`; 60 requests per minute per IP |
+
+Fetch the live spec instead of assuming fields, required headers, or error shapes:
+
+```bash
+curl https://app.hvelv.io/api/v1/openapi.json
+```
+
+`info.version` is metadata for the OpenAPI document. It is not a request selector and does not pin response behavior.
+
+## Contract version header
+
+Every response under `/api/v1`, including errors, carries `Hvelv-Version` with the current contract version, `2026-11-01`. Error responses from the public discovery routes omit it. Clients can pin a version by sending the same header on a request:
+
+```bash
+curl https://app.hvelv.io/api/v1/organizations/current \
+  -H "Authorization: Bearer $HVELV_API_KEY" \
+  -H "Hvelv-Version: 2026-11-01"
+```
+
+An unrecognized value returns `400 bad_request` with a message naming the supported version. Omit the header to follow the current contract. Pin it when you need a stable contract across spec republishes inside v1.
+
+## What each version identifies
+
+| Version | What it identifies | Where it appears | When it changes |
+| --- | --- | --- | --- |
+| API version | The REST contract and route namespace | The `/api/v1` path | A new path version is introduced |
+| Contract version | The response schema for v1 operations | `Hvelv-Version` response header and optional request header | A contract revision ships |
+| OpenAPI document version | Metadata for the published spec, not request behavior | `info.version`, currently `1.1.0` | The spec is republished; the API path can remain v1 |
+| Document version | A file revision of a document | `versionId`, `versionNumber`, and `versionName` under `/documents/{id}/versions` | You finalize an upload as a new version |
+| Row version | Concurrency state for one API resource | Encoded in the `ETag` of a single-resource `GET`; never sent as its own public header | A real update changes the row |
+
+These values are independent. Do not use a document version, row version, or `info.version` as an API version.
+
+Session routes under `/api` outside `/api/v1` and document content are not part of the v1 contract. Outbound webhook payloads carry their own version field; see [Webhook payload version](#webhook-payload-version).
+
+## Compatible changes inside v1
+
+Hvelv can add endpoints, optional request parameters, response fields, and response headers inside v1.
+
+- Ignore unknown response fields and response headers. Do not require a closed response shape.
+- Send only the query and body fields defined in the spec. Request schemas are strict; an unknown field returns `422 unprocessable_entity`.
+- Pin the path, or the `Hvelv-Version` header when you need a fixed contract. An updated spec inside v1 can carry new metadata and additive fields.
+- Keep a saved copy of the spec you built against. Diff it before regenerating a client, and review changed operation IDs, schemas, required fields, and scopes.
+
+## Breaking changes
+
+A change that would break an existing v1 client requires a new path version. This includes removing or renaming an endpoint, parameter, field, or enum value; changing a field type; making an optional parameter or field required; and changing authentication or scope requirements.
+
+A new path version is a new base URL, so the path keeps each integration stable and lets you migrate on your own schedule.
+
+Plan migrations from the published OpenAPI spec: diff the live contract against your saved copy, and treat a new path version as the version boundary. Hvelv publishes the current spec at `/api/v1/openapi.json`.
+
+## Conditional reads and writes
+
+An `ETag` identifies the current representation. It is a cache validator and a concurrency token, not an API version.
+
+For reads, send the stored `ETag` as `If-None-Match`. An unchanged representation returns `304 Not Modified` with no body. API-key `GET` responses are conditional; session-only reads and download grants carry no `ETag`.
+
+For writes, send the `ETag` from a single-resource `GET` as `If-Match`. Hvelv honors `If-Match` on:
+
+- `PATCH` and `DELETE` for links, folders, groups, and webhooks.
+- `PATCH` and `DELETE` for documents and data rooms.
+- `POST /documents/{id}/restore`.
+- `POST /documents/{id}/versions/{versionId}/restore`.
+
+Only the operations that list `If-Match` in the spec enforce it. Do not take an `ETag` from a list response for a write.
+
+A versioned tag has the form `"<rowVersion>.<hash>"`. Treat the whole tag as opaque and send it back unchanged. The row version is per resource and changes on a real update. It is not an API version or a document version.
+
+- Without `If-Match`, the last write wins.
+- `If-Match: *` skips the version comparison. The route still returns `404` when the resource is missing.
+- A stale or malformed single tag returns `412 precondition_failed`. Read the resource again, reapply your change, and retry.
+- More than one `If-Match` tag returns `400 bad_request`.
+
+```bash
+curl -sS -D headers.txt \
+  https://app.hvelv.io/api/v1/links/lnk_123 \
+  -H "Authorization: Bearer $HVELV_API_KEY"
+
+curl -X PATCH https://app.hvelv.io/api/v1/links/lnk_123 \
+  -H "Authorization: Bearer $HVELV_API_KEY" \
+  -H 'Idempotency-Key: rename-link-1' \
+  -H 'If-Match: "42.4f3c1a2b3c4d5e6f"' \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"Series B data room"}'
+```
+
+## Webhook payload version
+
+Every webhook delivery carries a top-level `apiVersion` equal to the current contract version, `2026-11-01`. It is distinct from the `Hvelv-Version` response header on API calls. Deduplicate deliveries on the `webhook-id` header, which stays the same across retries.
+
+- Check `apiVersion` before parsing fields that may change.
+- Log unrecognized values instead of assuming the current schema.
+- Branch on `type` and ignore unknown fields in `data`.
+
+See [Event catalog](/webhooks/events) for the full payload envelope.
+
+## Migration guidance
+
+1. Build every request from a base URL ending in `/api/v1`. Do not rely on an unversioned alias or on `info.version`.
+2. Save the current OpenAPI JSON and diff it before regenerating a client or changing your parser.
+3. Handle both directions of schema strictness: ignore unknown response fields, and never send request fields the spec does not define.
+4. Treat `ETag` as opaque. On `412`, read the resource again, reapply the edit, and retry with a fresh tag.
+5. Verify webhook signatures against the raw body, check `apiVersion`, and deduplicate on `webhook-id` before processing.
+6. When Hvelv introduces a new path version, change the base path and adapt to the new contract.
+
+## Related
+
+- [API reference](/api-reference): Endpoint index and base URLs.
+- [API authentication](/api-reference/guides/authentication): API keys, scopes, and request flow.
+- [API errors](/api-reference/guides/errors): Error codes, conditional writes, and idempotency.
+- [Uploads and versions](/api-reference/guides/uploads-and-versions): Document version reads and download grants.
+- [API status codes](/reference/status-codes): `ETag`, `If-None-Match`, and `If-Match` behavior.
+- [Webhooks](/webhooks): Delivery headers, signatures, and retries.

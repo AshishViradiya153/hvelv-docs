@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420" role="img" aria-labelledby="title desc">
+  <title id="title">Viewer access result placeholder</title>
+  <desc id="desc">Placeholder showing a viewer with view-only access compared with download access.</desc>
+  <rect width="720" height="420" fill="#f4f4f5" />
+  <g>
+    <rect x="32" y="32" width="316" height="300" rx="16" fill="#ffffff" stroke="#e4e4e7" />
+    <text x="56" y="62" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="#18181b">View only</text>
+    <rect x="56" y="78" width="268" height="170" rx="10" fill="#fafafa" stroke="#e4e4e7" />
+    <rect x="76" y="100" width="150" height="10" rx="5" fill="#e4e4e7" />
+    <rect x="76" y="120" width="220" height="8" rx="4" fill="#e4e4e7" />
+    <rect x="76" y="136" width="200" height="8" rx="4" fill="#e4e4e7" />
+    <rect x="76" y="152" width="212" height="8" rx="4" fill="#e4e4e7" />
+    <rect x="56" y="262" width="112" height="34" rx="8" fill="#f4f4f5" stroke="#e4e4e7" />
+    <text x="112" y="284" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#a1a1aa" text-anchor="middle">Download off</text>
+    <text x="56" y="316" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#71717a">The document opens, but the Download button is hidden.</text>
+
+    <rect x="372" y="32" width="316" height="300" rx="16" fill="#ffffff" stroke="#e4e4e7" />
+    <text x="396" y="62" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="#18181b">View and download</text>
+    <rect x="396" y="78" width="268" height="170" rx="10" fill="#fafafa" stroke="#e4e4e7" />
+    <rect x="416" y="100" width="150" height="10" rx="5" fill="#e4e4e7" />
+    <rect x="416" y="120" width="220" height="8" rx="4" fill="#e4e4e7" />
+    <rect x="416" y="136" width="200" height="8" rx="4" fill="#e4e4e7" />
+    <rect x="416" y="152" width="212" height="8" rx="4" fill="#e4e4e7" />
+    <rect x="396" y="262" width="128" height="34" rx="8" fill="#18181b" />
+    <text x="460" y="284" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">Download</text>
+    <text x="396" y="316" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#71717a">The document opens and the Download button is available.</text>
+  </g>
+  <g opacity="0.55">
+    <rect x="252" y="378" width="216" height="24" rx="12" fill="#e4e4e7" />
+    <text x="360" y="394" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="600" letter-spacing="1.2" fill="#71717a" text-anchor="middle">SCREENSHOT PLACEHOLDER</text>
+  </g>
+</svg>

@@ -1,0 +1,157 @@
+---
+title: Viewer sessions and policy changes
+description: How viewer sessions are bound to a link, and which changes end a session or block access.
+---
+
+Viewer sessions are bound to the link, organization, and room. The session cookie is the credential. When a viewer changes network, the IP change is recorded for security review and the session continues; gate policy changes and link state are the hard stops that end a session.
+
+Hvelv runs two session models. Team members sign in to the workspace and receive a workspace session. Viewers pass the link gates and receive a viewer session. The two models have different lifetimes and different binding rules.
+
+For a short, viewer-facing summary of how a session starts and the limits that apply, see [Sessions and access gates](/sharing/sessions-and-gates). The sections below cover the binding rules, policy hash, tokens, and revocation behavior behind those sessions.
+
+## Workspace sessions
+
+Team members sign in through Better Auth. A workspace session identifies a team member, not a viewer. It does not grant access to a room; room membership does. It also does not bypass link gates for external viewers.
+
+| Setting | Value |
+| --- | --- |
+| Session lifetime | 7 days |
+| Fresh session window | 15 minutes |
+| Session update interval | 1 day |
+| Cookie cache | 5 minutes |
+| Session storage | Database |
+| Cookie prefix | `hvelv` |
+| Secure cookies | Enabled in production |
+
+Signing out ends the current session. Changing a password or revoking a session through account security ends the affected sessions.
+
+## Viewer room sessions
+
+A data room viewer session is created after the viewer passes the room link gates.
+
+| Property | Behavior |
+| --- | --- |
+| **Lifetime** | 2 hours (120 minutes) |
+| **Storage** | Redis |
+| **Cookie** | `hvelv_dataroom_session`, `HttpOnly`, `SameSite=Lax`, `Secure` in production |
+| **Credential** | The session cookie; the session ID is resolved in Redis |
+| **Bound to** | Link, organization, and room |
+| **Replacement** | One session per email per link; a new session replaces the previous one |
+| **IP handling** | IP changes are logged for security review; reading sessions resume, while file-management writes re-check the network |
+| **Policy hash** | Stores a hash of the link's gates; a change invalidates the session |
+
+The session stores the session ID, link, room, organization, email, viewer ID, view ID, IP address, policy hash, creation time, and expiry. Hvelv keeps one active room session per email per link. Opening the room again replaces the older session.
+
+### Network changes
+
+Viewer sessions resume across network changes for reading and downloading. For viewer file-management actions such as replacing or deleting an uploaded file, Hvelv re-checks the network identity before the write completes. Network changes such as Wi-Fi to mobile data, a VPN, a rotating corporate proxy, or IPv4 to IPv6 are recorded for security review.
+
+When a link collects email, viewers behind a shared IP keep separate sessions because Hvelv keys sessions by email. Enable Email Protection so every viewer has an email identity. Without email, the session stays tied to the browser that passed the gates.
+
+## Viewer collect sessions
+
+Upload links use the same model with a different cookie and scope.
+
+| Property | Behavior |
+| --- | --- |
+| **Lifetime** | 1 hour (60 minutes) |
+| **Storage** | Redis |
+| **Cookie** | `hvelv_collect_session`, `HttpOnly`, `SameSite=Lax`, `Secure` in production |
+| **Bound to** | Link and organization |
+| **Replacement** | One session per email per link |
+| **Policy hash** | Invalidates the session when the link's gates change |
+
+A collect session also carries the view and viewer IDs used by the upload flow.
+
+## Policy hashes
+
+A room or collect session stores a hash of the link's access policy. The hash covers:
+
+- Password
+- Email Protection
+- Email Authentication
+- Agreement enabled and agreement document
+- Allow list
+- Block list
+
+When any of those values changes, the stored hash no longer matches. Hvelv rejects the session and the viewer passes the gates again. Changing a watermark, theme, download permission, or name does not invalidate a session.
+
+## Password proofs and email codes
+
+### Password proof
+
+A correct link password admits the request. When the link also uses Email Authentication, Hvelv sets a signed proof cookie for up to 10 minutes. The proof is scoped to the link and, when supplied, the email, and lets the viewer resend or complete an email code without sending the password again. A password-only link does not mint this proof.
+
+### Email code
+
+A one-time code has 6 digits, lasts 10 minutes, and is stored hashed. A new code replaces the old one. Resends are limited to 1 per 60 seconds and 5 per hour per recipient, with 60 codes per hour per link.
+
+| Message | Cause | Status |
+| --- | --- | --- |
+| **Invalid verification code. Code must contain only numbers.** | The code includes non-numeric characters | 400 |
+| **Incorrect verification code. Please try again.** | The code is wrong on attempts 1–4 (`OTP_INVALID`) | 401 |
+| **Too many attempts. Please request a new code.** | The fifth wrong attempt | 429 |
+| **Verification code has expired. Please request a new code.** | The code is older than 10 minutes | 401 |
+| **Invalid verification code. Please request a new code.** | No active code exists for the link and email | 401 |
+
+## View and asset tokens
+
+After a view is created, Hvelv issues signed tokens for the viewer's content requests.
+
+| Token | Lifetime | Purpose |
+| --- | --- | --- |
+| **View asset token** | 15 minutes | Authorizes page, image, and file requests for a view |
+| **Analytics proof** | 12 hours | Attributes engagement events to the view |
+
+Asset tokens are scoped to the link and view. Document and version claims are included when the token is minted for a document request. They are reminted before they expire. An expired asset token returns an authentication error and the viewer reloads the page.
+
+These tokens are separate from the 2-hour room session. A viewer can have a valid session but an expired asset token, or the reverse. A document-link download request uses the view's asset token; reload the link when that token expires.
+
+## Expiry and revocation
+
+| Event | Effect |
+| --- | --- |
+| **Link deactivated** | New gate requests stop; the link state check blocks content |
+| **Link archived** | The link stops resolving; an existing session is not a bypass |
+| **Link expired** | The link state check blocks access |
+| **Room archived** | The room link stops resolving |
+| **Domain archived** | The link stops resolving |
+| **Password changed** | Policy hash changes; room and collect sessions end |
+| **Allow or block list changed** | Policy hash changes; room and collect sessions end |
+| **Email or agreement setting changed** | Policy hash changes; room and collect sessions end |
+| **Viewer removed from a group** | The next permission check uses the new group access |
+| **Workspace member session revoked** | The team member must sign in again |
+
+Link state and the policy hash take precedence over an active session. Deactivating or archiving a link blocks requests immediately while its Redis session expires on its own schedule.
+
+## Self-hosting requirements
+
+Room and collect sessions require Redis. If Redis is not configured:
+
+- Hvelv logs a warning and skips session creation.
+- The viewer can still pass gates, but the session cannot be reused.
+- Expect repeated prompts and no session-based re-entry.
+
+<Callout type="note" title="Proxy configuration">
+  If you self-host behind a proxy, set one trusted client-IP header and configure Hvelv to read it. Do not trust a header that end users can set. Analytics and audit IP storage use a separate resolution path; see [Privacy and IP handling](/analytics/privacy-and-ip).
+</Callout>
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Viewer passes the gate, then sees it again immediately | Redis is unavailable, or the session cannot be created | Check Redis and the deployment logs |
+| Viewer passes a gate again after a gate setting changes | The policy hash changed | Expected; pass the gate again |
+| Session lasts longer than expected | Link state, not the session, is the hard stop | Deactivate, archive, or expire the link |
+| Asset requests fail after 15 minutes | The view asset token expired | Reload the viewer; Hvelv remints the token |
+| Analytics events stop after 12 hours | The analytics proof expired | Reload the viewer to mint a new proof |
+| A password-only link asks for the password again sooner than expected | Password-only links do not mint a 10-minute proof cookie | The room session or link state controls re-entry |
+
+## Related
+
+- [Link gates](/security/link-gates): The checks that create a viewer session.
+- [Access controls](/security/access-controls): Roles, room access, and permission precedence.
+- [Content protection](/security/content-protection): What the viewer can do after admission.
+- [Privacy and retention](/security/privacy-and-retention): What the session stores and how long it lives.
+- [Audit records](/security/audit-records): Where viewer activity is recorded.
+- [Account security](/workspace/account-security): Change your password, two-factor authentication, and passkeys.

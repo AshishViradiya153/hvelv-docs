@@ -1,0 +1,190 @@
+---
+title: API authentication
+description: Authenticate v1 requests with an organization API key, understand key lifecycle, and handle auth errors.
+---
+
+The Hvelv v1 API uses organization API keys over HTTPS. Send the key in the `Authorization` header with the `Bearer` scheme. Keys belong to one organization and can be scoped, narrowed, restricted by IP, and given an expiry.
+
+## Send the key
+
+Use the `Authorization` header with the `Bearer` scheme:
+
+```bash
+export HVELV_API_KEY="hv_live_..."
+
+curl -sS https://app.hvelv.io/api/v1/organizations/current \
+  -H "Authorization: Bearer $HVELV_API_KEY"
+```
+
+The response identifies the organization bound to the key:
+
+```json
+{
+  "data": {
+    "id": "org_01J...",
+    "name": "Acme",
+    "slug": "acme",
+    "timezone": "Europe/Berlin"
+  }
+}
+```
+
+The scheme is matched case-insensitively, and extra whitespace is ignored. Any other scheme is rejected. Do not send the key in a query string, a custom header, or a URL.
+
+## Key format and lifecycle
+
+| Property | Behavior |
+| --- | --- |
+| Prefix | `hv_live_` |
+| Secret display | Shown once in the `201` create response |
+| Stored in the key record | A short `keyPrefix` and a hash; the full secret is never stored |
+| Lifetime | Set `expiresInDays` from 1 to 365 at creation; omit it or pass `null` for no expiry |
+| Rotation | Create a replacement key, switch the client, then revoke the old key |
+| Revocation | Immediate; the next request with the revoked key fails |
+
+Hvelv issues one live key type. There are no test-mode keys.
+
+If the create response is lost, the full secret cannot be recovered. Revoke the key and create another.
+
+## What the key identifies
+
+A key belongs to one organization. The organization comes from the key record, not from an `organizationId`, `orgId`, or `slug` query parameter.
+
+A key also carries:
+
+- **Owner type**: `organization` (default) uses the key's own role and outlives the creator; `personal` is capped by the creator's live role.
+- **Role**: copied from the creator at creation (`owner`, `admin`, or `member`). It is a ceiling and cannot be changed through the API.
+- **Scopes**: the granted scopes, including `*`.
+- **Narrowing**: an optional `dataroomIds` or `linkIds` list of up to 100 IDs.
+- **Expiry**: an optional `expiresAt`.
+- **IP allowlist**: up to 20 IPv4 or IPv6 addresses and CIDR ranges.
+
+### Role and membership changes
+
+For a `personal` key, the effective role is the lower of the key's role and the creator's current workspace role. A demotion takes effect immediately: the key role becomes `member` and its scopes become read-only. Removing the member deletes their personal keys.
+
+An `organization` key uses its own role and is unaffected by those membership changes; admins are alerted when its creator leaves. A promotion never raises an existing key.
+
+Some endpoints add a role requirement on top of the scope, such as group management and link permission changes. A key whose effective role does not meet it returns `403 forbidden`.
+
+### Scopes and narrowing
+
+A `*` key bypasses scope checks only. It still obeys role requirements, narrowing, plan gates, and session-only rules.
+
+- **Data room-scoped key**: link, document, folder, group, and viewer lists require `?dataroomId=`; missing it returns `400 bad_request`. The data-room list returns only allowed rooms.
+- **Link-scoped key**: cannot list resource collections, create links or data rooms, or upload. It can fetch or patch only its own link IDs. Link visits for allowed links remain available through `GET /links/{id}/visits`; room analytics and document visits return `404`.
+- `dataroomIds` and `linkIds` cannot both be set.
+- Resources outside the allowed rooms or links return the same `404` as missing resources.
+
+See [Scopes](/api-reference/guides/scopes) for the endpoint-to-scope mapping.
+
+## Authentication check order
+
+Hvelv checks the request in this order. The first failing check decides the response:
+
+1. `Hvelv-Version` pin. An unknown value returns `400 bad_request`.
+2. Declared body size. An oversized request is rejected before authentication.
+3. Pre-authentication rate limits, including the per-IP auth budget.
+4. Bearer header and secret format.
+5. Key lookup.
+6. Organization bound to the key.
+7. Key expiry.
+8. IP allowlist.
+9. Required scope.
+10. Creator membership in the organization.
+11. Organization plan gate.
+12. Endpoint role requirement.
+
+The endpoint handler then applies data room or link narrowing. Repeated authentication failures are throttled separately; see [Rate limits](/api-reference/guides/rate-limits).
+
+### Plan requirement
+
+Every bearer request checks the organization's plan. API access requires **Business+**. If the organization drops below it, existing keys fail with `403 exceeded_limit` until the plan is restored. The dashboard API-key page also requires **Business+**.
+
+## Error responses
+
+Authentication failures use the standard error envelope. Branch on `error.code`, not the message.
+
+| Condition | Status | Code |
+| --- | --- | --- |
+| Missing or malformed `Authorization` header | `401` | `unauthorized` |
+| Unknown key, key with no organization, or creator no longer a member | `401` | `unauthorized` |
+| Expired key | `401` | `key_expired` |
+| Client IP outside the key's allowlist | `403` | `forbidden` |
+| Key lacks the endpoint scope | `403` | `invalid_scope` |
+| Effective role cannot perform the operation | `403` | `forbidden` |
+| Organization plan does not include API access | `403` | `exceeded_limit` |
+| Resource outside the key's data room or link narrowing | `404` | `not_found` |
+| Data room-scoped list without `dataroomId` | `400` | `bad_request` |
+| Too many failed authentication attempts | `429` | `rate_limit_exceeded` |
+
+`401` means the credential is missing, unknown, expired, or no longer valid. `403` means the credential is valid but is not permitted to do this.
+
+```json
+{
+  "error": {
+    "code": "invalid_scope",
+    "message": "API key lacks the required scope",
+    "requestId": "req_01JXYZ..."
+  }
+}
+```
+
+See [Errors](/api-reference/guides/errors) for the full envelope and status list.
+
+## Request IDs
+
+Every authenticated response includes `X-Request-Id`. Error responses also include the same value in `error.requestId`.
+
+| Header | Meaning |
+| --- | --- |
+| `X-Request-Id` | Request correlation ID, echoed from the request or generated |
+| `Cache-Control` | `private, no-store` on authenticated responses |
+
+Send `X-Request-Id` from your client to correlate your logs with Hvelv logs. Accepted characters are `A-Z`, `a-z`, `0-9`, `.`, `_`, `:`, and `-`, up to 128 characters. An invalid value is replaced with the platform request ID or a generated UUID.
+
+Include the request ID when you report a server error.
+
+## Session-only endpoints
+
+API-key management is session-admin-only:
+
+- `GET /api/v1/api-keys`
+- `POST /api/v1/api-keys`
+- `GET /api/v1/api-keys/{id}`
+- `PATCH /api/v1/api-keys/{id}`
+- `DELETE /api/v1/api-keys/{id}`
+
+A Bearer key cannot call these routes and receives `401 unauthorized`. Use the dashboard with a signed-in owner or admin. A signed-in member without one of those roles receives `403 forbidden`.
+
+`POST /api/v1/api-keys` requires `Idempotency-Key`. The other methods accept it optionally.
+
+## Public discovery
+
+`GET /api/v1/openapi.json`, `GET /api/v1/docs`, and `GET /api/v1/errors` are unauthenticated. The spec route is limited to 60 requests per minute per IP and cached for 300 seconds.
+
+## Safe key handling
+
+Treat the secret like a password:
+
+- Store it in a secret manager or environment variable, never in source control or client-side code.
+- Use HTTPS in production. Local development can use HTTP.
+- Use a separate key for each workload so rate limits and revocation stay isolated.
+- Grant the smallest scope list and narrow the key to the data rooms or links it needs.
+- Set an expiry with `expiresInDays` and an IP allowlist when the workload has a stable network.
+- Never log the full secret. Use `keyPrefix` or the key ID to identify a key in records.
+- Review `lastUsedAt` in the key list. It updates at most once per hour, so it is a usage signal, not a per-request log.
+- Revoke a compromised key immediately, then create a replacement.
+
+To rotate without downtime, create the new key, deploy it, confirm the workload works, and then revoke the old key.
+
+On self-hosted deployments with an IP allowlist, configure the trusted proxy header so Hvelv resolves the real client IP. If the IP cannot be resolved, the allowlist denies the request.
+
+## Related
+
+- [API keys](/api-reference/guides/api-keys): Create, scope, narrow, expire, and revoke keys.
+- [Scopes](/api-reference/guides/scopes): Scope names and endpoint coverage.
+- [Errors](/api-reference/guides/errors): Error envelope, statuses, and request IDs.
+- [Rate limits](/api-reference/guides/rate-limits): Per-key budgets and failed-auth throttling.
+- [Idempotency](/api-reference/guides/idempotency): Replay behavior for retried writes.
+- [API reference](/api-reference): Endpoint index.

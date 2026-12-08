@@ -1,0 +1,223 @@
+---
+title: Link gates
+description: The checks a viewer passes before content loads, their order, and how to recover from a failed gate.
+---
+
+A link gate is a check between the recipient and the content. It can confirm an email, require a password, check an allow or block list, enforce an expiry, or require an agreement. Gates are independent of file permissions: a viewer must pass the gates first, then Hvelv decides which files that viewer can open.
+
+This page describes the gate sequence and behavior. For the exact settings, see [Link access and security](/sharing/access-control). For session lifetime, see [Viewer sessions and policy changes](/security/sessions-and-ip-binding).
+
+## Before you start
+
+- You need permission to create or edit links.
+- Each gate has its own plan requirement. See the plan table below.
+- **Allow & Block Lists** and **Require Agreement** need an email address, so they need **Email Protection**.
+- Email Protection is on by default for new links. Enabling an agreement forces it on.
+
+## The gate sequence
+
+Hvelv checks link state before the viewer gates. Expired, inactive, archived, or unavailable links stop there. Hvelv evaluates the remaining gates on the server in this order. Test the link before sending it.
+
+<Steps>
+  <Step title="Email format">
+    If the link needs an identity, Hvelv requires a valid email address. An empty value returns **Email is required.**; a malformed value returns **Invalid email address.**
+  </Step>
+  <Step title="Invitation or soft token">
+    A valid invitation or soft token can attach a recipient's email to the view and mark it verified. Email Authentication still applies when it is on.
+  </Step>
+  <Step title="Password">
+    If the link has a password, the viewer must supply it. When Email Authentication is also on, Hvelv sets a short-lived password proof.
+  </Step>
+  <Step title="Allow and block lists">
+    Hvelv evaluates the lists on the server after the password, so an email cannot be probed against them. The deny list is checked first. This is a server-side decision, not a form step.
+  </Step>
+  <Step title="Agreement">
+    The viewer accepts the agreement before content loads. One-click agreements are the configured path; acceptance is recorded against the view.
+  </Step>
+  <Step title="Email authentication">
+    If enabled, Hvelv issues a six-digit code and verifies the code the viewer enters.
+  </Step>
+  <Step title="Content permissions">
+    After the gates, Hvelv applies the link's per-file and per-folder permissions.
+  </Step>
+</Steps>
+
+## Gate-by-gate behavior
+
+### Link state
+
+Hvelv checks the link before any viewer gate.
+
+| State | Result |
+| --- | --- |
+| **Expired** | The link is outside its **Expires At** window. Hvelv uses the domain's **Expired link redirect** if set, then the **404 (not found) redirect** |
+| **Inactive** | The link was deactivated. Hvelv uses the **404 (not found) redirect** if set |
+| **Archived** | The link was archived. Hvelv uses the **404 (not found) redirect** if set |
+| **Room archived** | A data room link stops resolving while the room is archived |
+| **Domain archived** | A custom-domain link stops resolving while the domain is archived |
+| **Valid** | Hvelv continues to the viewer gates |
+
+Expiry is exclusive: the link is valid while the current time is before **Expires At**. Reactivating an expired link does not clear the date; extend it or create a new link.
+
+### Email Protection
+
+**Email Protection** asks for an email before the link opens. It is the base identity gate and is on by default for new links.
+
+- An empty email returns **Email is required.**
+- An invalid email returns **Invalid email address.**
+- The email is normalized to lowercase before it is stored or matched.
+- Enabling an agreement forces Email Protection on.
+
+### Invitations
+
+An invitation can carry a recipient identity and a personal link.
+
+- A valid invitation proof can attach the recipient's email to the view.
+- If **Email Authentication** is off, a valid invitation can skip the one-time code because possession of the emailed token proves inbox access.
+- If **Email Authentication** is on, the invitation does **not** downgrade the requirement. The recipient still enters a code.
+- A personal invitation link belongs to one recipient. Do not forward it.
+
+### Password Protection
+
+**Password Protection** requires a password before access.
+
+- Hvelv cannot show the password again after you save it.
+- A correct password admits the request.
+- When the link also uses **Email Authentication**, Hvelv sets a password proof cookie for up to 10 minutes so a code resend does not require the password again.
+- A password-only link does not mint that proof.
+- Changing the link password changes the policy hash and ends room and collect sessions.
+
+A link can require a password and email authentication together. The viewer must pass both.
+
+### Allow and block lists
+
+**Allow & Block Lists** compare the viewer's email or domain against the entries on the link. Hvelv evaluates them on the server after the password.
+
+- **Deny first.** A blocked email or domain is denied even if it also matches the allow list.
+- An allow list requires an email. A viewer with no email is denied.
+- Entries can be full addresses or domains such as `@example.com`.
+- A denial returns **You don't have permission to access this content.** with code `AUTH_FORBIDDEN` and alerts the workspace owner.
+
+Lists need **Email Protection** because the check uses the viewer's email.
+
+### Require Agreement
+
+**Require Agreement** shows the selected agreement before content loads.
+
+- The viewer accepts the agreement before content loads. One-click agreements are the configured path; acceptance is recorded against the view.
+- The agreement forces **Email Protection** on because acceptance is tied to an identity.
+- Turning the agreement off releases the email dependency.
+- An orphaned agreement link with no agreement document stays viewable; Hvelv does not block on a challenge that can never be completed.
+
+### Email Authentication
+
+**Email Authentication** sends a six-digit one-time code to the email address.
+
+| Behavior | Detail |
+| --- | --- |
+| Code length | 6 digits |
+| Code lifetime | 10 minutes |
+| Attempt limit | 5 wrong attempts; the code is then deleted |
+| Resend cooldown | 60 seconds between codes |
+| Recipient budget | 5 codes per hour per recipient |
+| Per-link budget | 60 codes per hour per link |
+| Success | Hvelv marks the view as email-verified and sets a signed authentication token |
+| Storage | The code is hashed at rest |
+
+| Message | Cause | Status |
+| --- | --- | --- |
+| **Invalid verification code. Code must contain only numbers.** | The code includes non-numeric characters | 400 |
+| **Incorrect verification code. Please try again.** | Wrong code on attempts 1–4 (`OTP_INVALID`) | 401 |
+| **Too many attempts. Please request a new code.** | Fifth wrong attempt | 429 |
+| **Verification code has expired. Please request a new code.** | The code is older than 10 minutes | 401 |
+| **Invalid verification code. Please request a new code.** | No active code exists for the link and email | 401 |
+
+A new code replaces the previous code. Resends beyond the recipient budget return **Too many codes requested. Please try again shortly.** with 429.
+
+### Expiry
+
+**Expires At** stops the link at an exact date and time.
+
+- The link is valid while the current time is before **Expires At**.
+- An expired link cannot be revived by deactivating and reactivating it.
+- Use the domain's **Expired link redirect** to send viewers somewhere useful.
+
+### Content permissions
+
+The gates decide whether the viewer reaches the content. File permissions decide which files the viewer can see.
+
+After the gates, Hvelv resolves permissions in this order:
+
+1. Per-link document or folder permission.
+2. Group permission, when the link audience is a group.
+3. Download-only behavior.
+4. Link-level **Allow Download**.
+
+See [Document permissions](/documents/permissions) for the full table and examples.
+
+## Gate combinations
+
+| Combination | Behavior |
+| --- | --- |
+| Email Protection + Email Authentication | Viewer supplies an email, then enters a code sent to it |
+| Email Protection + Password | Viewer supplies an email, then the password |
+| Email Protection + Allow list | Viewer's email must match the allow list |
+| Email Protection + Block list | A blocked email is denied before content |
+| Email Authentication + Agreement | Email is required, the agreement is accepted, then the code is verified |
+| Invitation + Email Authentication off | Invitation proof can skip the code |
+| Invitation + Email Authentication on | Code is still required |
+
+## Sessions and re-entry
+
+Passing a gate does not mean passing it on every request.
+
+- Room sessions last **2 hours (120 minutes)** and are bound to the link, organization, and room.
+- Collect sessions last **1 hour (60 minutes)** and are bound to the link and organization.
+- A password proof lasts up to **10 minutes**.
+- A one-time code lasts **10 minutes** and is deleted after 5 wrong attempts.
+- Changing a password, allow or block list, email setting, or agreement changes the session policy hash and ends room and collect sessions.
+- A new session for the same email on the same link replaces the previous one.
+
+See [Viewer sessions and policy changes](/security/sessions-and-ip-binding) for the complete model.
+
+## Plans
+
+| Gate | Minimum plan |
+| --- | --- |
+| Email Protection | All plans |
+| Email Authentication | Pro and higher |
+| Password Protection | All plans |
+| Allow & Block Lists | **Business** |
+| Expires At | **Pro** |
+| Require Agreement | **Business** |
+| Screen Fencing | **Business+** |
+| Watermark | **Business** |
+
+Screenshot deterrence is a post-admission client-side control, not an access gate. See [Content protection](/security/content-protection) for its plan requirement. A locked gate shows a power icon and opens the upgrade dialog. The in-product lock is the final check.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Viewer sees **Email is required.** | Email Protection, Email Authentication, a list, or an agreement needs an email | Enter an email, or turn off the gate |
+| Viewer sees **Invalid email address.** | The email failed format validation | Use a valid address |
+| Viewer sees **You don't have permission to access this content.** | The email or domain hit the deny list, or missed the allow list | Update the lists, or use an allowed email |
+| Code never arrives | Email delivery failed, or the address is wrong | Check spam, resend, and confirm the email |
+| Viewer sees **Invalid verification code. Code must contain only numbers.** | The entry is not a 6-digit numeric code | Enter the code from the email |
+| Viewer sees **Incorrect verification code. Please try again.** | Wrong code on an attempt from 1 to 4 | Re-enter the code from the email |
+| Viewer sees **Too many attempts. Please request a new code.** | The fifth wrong attempt deleted the code | Request a new code |
+| Viewer sees **Verification code has expired. Please request a new code.** | The code is older than 10 minutes | Request a new code |
+| Password is rejected | Wrong password, or the link password changed | Use the current password; ask the link owner if needed |
+| Agreement keeps returning | The acceptance was not recorded, or the link has no agreement document | Accept the agreement again, or attach an agreement document |
+| Viewer passes the gate again after a short time | The session expired, or a gate policy changed | Expected; pass the gate again |
+| Expired link still says expired after reactivation | Reactivating does not clear **Expires At** | Extend the date or create a new link |
+| Invitation link asks for a code | Email Authentication remains in force for invitations | Enter the code, or turn off Email Authentication |
+
+## Related
+
+- [Access controls](/security/access-controls): Workspace roles, room access, and permission precedence.
+- [Viewer sessions and policy changes](/security/sessions-and-ip-binding): Session lifetime and policy invalidation.
+- [Content protection](/security/content-protection): Watermarks, screenshot deterrence, screen fencing, and download controls.
+- [Link access and security](/sharing/access-control): Configure the gates on a link.
+- [Invitations](/sharing/invitations): Send personal links and track recipient status.
+- [Document permissions](/documents/permissions): What an admitted viewer can open and download.

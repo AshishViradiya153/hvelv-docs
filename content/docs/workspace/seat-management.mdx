@@ -1,0 +1,120 @@
+---
+title: Seat management
+description: Understand included seats, pending invitations, extra seats, and prorated billing.
+---
+
+A seat is a workspace membership slot for a team member. Seats are not viewer access, data room access, or link access. External viewers never consume a seat.
+
+Each plan includes a number of seats. You can add extra seats when the team grows, and remove members or cancel pending invitations to free capacity.
+
+## Where seats appear
+
+| Surface | What it shows |
+| --- | --- |
+| **Settings → Members** | **Add Member** and the invitation limit |
+| **Settings → Billing and invoice → Add-ons** | Total seats (included + extra), extra seats, and the extra-seat rate |
+| **Add seats** dialog | How many extra seats to add and the prorated effect |
+| **Seat limit** dialog | What to do when no seat is available |
+
+## Included seats
+
+Each plan includes a set number of seats and a trial length that depends on whether a card is on file. See [Plans and trials](/workspace/billing-and-plans#plans-and-trials) for the per-plan table.
+
+Extra seats are available as an add-on. The billing page shows the current extra-seat rate for the plan, currency, and billing interval.
+
+<Callout type="note" title="Self-hosted deployments">
+When billing is disabled, member seats are unlimited. The seat caps used for hosted subscriptions do not apply.
+</Callout>
+
+## What consumes a seat
+
+| Item | Consumes a seat |
+| --- | --- |
+| **Active workspace member** | Yes |
+| **Pending team invitation** | Yes, until it is accepted, cancelled, or expires |
+| **Incoming invitation you have not accepted** | No |
+| **Viewer or contact** | No |
+| **Data room member access** | No, if the person is already a workspace member |
+| **Link invitation recipient** | No |
+
+Only pending, unexpired invitations consume a seat. When an invitation expires, it frees its seat automatically. The row stays under **Pending** with an **Expired** label.
+
+Seats are per workspace. A person in two workspaces can consume a seat in each one.
+
+## Check available seats
+
+The **Add Member** dialog limits the number of rows to the seats left. If the limit is reached:
+
+- An owner or admin can add seats from **Billing and invoice**, where the plan allows.
+- Otherwise, Hvelv opens the seat capacity dialog with a link to billing.
+- Cancelling a pending invitation frees a seat immediately; expiry frees it automatically.
+
+## Add extra seats
+
+<Steps>
+  <Step title="Open billing">
+    Open **Settings → Billing and invoice**.
+  </Step>
+  <Step title="Find Add-ons">
+    Select **Add seats** in the **Add-ons** card.
+  </Step>
+  <Step title="Choose the count">
+    Use the stepper or a quick-add button. The dialog shows the total users and the extra seats.
+  </Step>
+  <Step title="Review the charge">
+    Outside a trial, the dialog explains that the charge is prorated for the current billing period. During a trial, billing starts when the trial ends.
+  </Step>
+  <Step title="Confirm">
+    Select **Add seats**. The new capacity applies immediately.
+  </Step>
+</Steps>
+
+You can also start from **Add Member** when the workspace is at capacity and the account can buy seats. Hvelv opens the same seat dialog, then returns to the invitation form.
+
+## Remove seats
+
+Remove a member, cancel a pending invitation, or let an invitation expire to free a seat. The next invitation can use the freed capacity.
+
+Removing a member frees capacity immediately for a new teammate within your current seats. Adjust the paid seat count through billing when you want to reduce it.
+
+## Trials
+
+During a trial:
+
+- A card must be on file before you can add seats.
+- Adding seats does not charge immediately.
+- The seat dialog states that billing starts when the trial ends.
+- The trial length depends on the plan and whether a card is on file.
+- Adding a card can extend the trial. The billing page shows the current end date.
+- If the trial ends without a plan, the workspace is retained for 14 days for reactivation, then permanently deleted.
+
+## Example: add two analysts
+
+The workspace is on **Business** with 2 included seats and 2 members. You need 2 more people.
+
+1. Open **Settings → Billing and invoice → Add-ons**.
+2. Select **Add seats**.
+3. Add 2 extra seats.
+4. Confirm the prorated amount.
+5. Return to **Members** and invite both analysts.
+
+The workspace now has 4 seats. The two pending invitations occupy the two new seats until they are accepted, cancelled, or expire.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Add Member** shows the seat limit | Members and unexpired pending invitations fill every seat | Ask an owner or admin to add seats, or cancel a pending invitation |
+| Adding seats is locked | Your role or plan cannot manage billing | Ask an owner or admin with billing access |
+| The invite still fails after adding seats | The seat change has not refreshed or another pending invite took the seat | Refresh the page and retry |
+| **Add seats** is locked during a trial | The trial has no card on file | Have an owner or admin add a card in **Billing and invoice**, then add seats |
+| Removing a member did not free capacity | An unexpired pending invitation still holds a seat | Cancel that invitation; expired rows do not count |
+| A viewer appears to need a seat | Viewers do not consume seats | Keep the person as a link recipient, not a workspace member |
+| Trial seat charge appears | The trial ended or billing started | Check the trial end date on **Billing and invoice** |
+
+## Related
+
+- [Members and roles](/workspace/members-and-roles): Manage members and roles.
+- [Team invitations](/workspace/invitations): Invite, cancel, and accept invitations.
+- [Billing and plans](/workspace/billing-and-plans): Plan, payment, invoices, and plan limits.
+- [Organizations](/workspace/organizations): How seats work across workspaces.

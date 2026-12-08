@@ -1,0 +1,274 @@
+---
+title: Notification kinds
+description: Every in-app and email notification kind, its trigger, recipients, dedupe rule, retention, and preference behavior.
+---
+
+Hvelv defines 39 notification kinds in seven categories. Every kind has an in-app preference; five kinds also have a per-member email preference. This reference lists each kind, its trigger, who receives it, how repeats are coalesced, and when it expires.
+
+<Callout type="note" title="The feed is shared">
+The bell menu and the **Notifications** page use the same feed, unread count, threads, and preferences. Categories filter the feed; they do not mute a kind.
+</Callout>
+
+## Channels
+
+| Channel | What it covers |
+| --- | --- |
+| **In-app** | The bell menu and the **Notifications** page. Every kind has an in-app toggle. |
+| **Notification email** | A per-member email toggle for `VIEW_DOCUMENT`, `VIEW_DATAROOM`, `FILE_UPLOADED`, `UPLOAD_BATCH_DONE`, and `QUESTION_ASKED`. |
+| **Separate email** | Transactional or system email that runs outside notification preferences, such as billing, invitations, exports, domains, and webhooks. |
+
+Five notification kinds support a per-member email toggle. Every kind has an in-app toggle. A separate transactional email can still exist for the same event; the catalog below marks those cases.
+
+## Categories
+
+Categories appear in this order in the feed filters and the **Preferences** panel.
+
+| Category | Kinds | What it covers |
+| --- | --- | --- |
+| **Questions & tasks** | 12 | Questions, answers, assignments, task comments, due dates, status changes, and submissions. |
+| **Agreements** | 1 | Agreement acceptance activity. |
+| **Views** | 3 | Document views, data room views, and downloads. |
+| **Uploads** | 2 | Uploads to data room links and collect links. |
+| **Sharing** | 11 | Link expiry and disablement, invitations, member changes, room membership, and room archive state. |
+| **Billing** | 4 | Trials, subscription changes, and seat capacity. |
+| **System** | 6 | Security, exports, domains, webhooks, and setup tips. |
+
+## Catalog
+
+Each row lists the stored kind, its channel availability, its trigger and recipients, and the key that prevents a duplicate row. `In-app` means a notification row can appear in the feed. `Email toggle` means the kind has a per-member email preference.
+
+### Views
+
+| Kind | In-app | Email toggle | Separate email | Trigger | Recipients | Dedupe and thread |
+| --- | --- | --- | --- | --- | --- | --- |
+| Document views (`VIEW_DOCUMENT`) | Yes | Yes | None | A viewer opens a document link or a document inside a data room. | Link audience. For a document inside a data room, limited to members not excluded from the room. The viewer is excluded when their email matches a team member. | One row per viewer, per link, per day. Repeats increment the row count and refresh its time. Thread: `link:<linkId>`. |
+| Dataroom views (`VIEW_DATAROOM`) | Yes | Yes | None | A viewer opens a data room link. | Link audience, limited to members not excluded from the room. The viewer is excluded when their email matches a team member. | One row per viewer, per link, per day. Repeats increment the row count and refresh its time. Thread: `link:<linkId>`. |
+| Downloads (`DOWNLOAD`) | Yes | No | None | A viewer downloads a document through a link. | Same audience as document and data room views. | One row per viewer, per link, per day, separate from views. Thread: `link:<linkId>`. |
+
+View and download rows use an upsert. A repeat increments `count`, refreshes `createdAt`, updates the title and body, and clears `readAt`. The row returns to unread and shows the accumulated event count.
+
+### Questions and tasks
+
+| Kind | In-app | Email toggle | Separate email | Trigger | Recipients | Dedupe and thread |
+| --- | --- | --- | --- | --- | --- | --- |
+| New question (`QUESTION_ASKED`) | Yes | Yes | None | A viewer submits a question in a data room. | Workspace members not excluded from the room. | Once per question. Thread: `question:<questionId>`. |
+| New answer (`QUESTION_ANSWERED`) | Yes | No | Viewer answer email | A team member publishes an answer. | Workspace members not excluded from the room. The answering member is excluded. | Once per answer. Thread: `question:<questionId>`. |
+| Question assigned (`QUESTION_ASSIGNED`) | Yes | No | None | A question is assigned to a team member. | The assignee. | Once per question and assignee. Thread: `question:<questionId>`. |
+| Question updated (`QUESTION_STATUS`) | Yes | No | None | An assigned question changes status. Questions without an assignee are skipped. | The assigned team member. | Once per question, status, and day. Thread: `question:<questionId>`. |
+| Task assigned (`TASK_ASSIGNED`) | Yes | No | None | A task is created or its assignees change. | The assignees. | Once per task and assignee set. Thread: `task:<itemId>`. |
+| New comment (`TASK_COMMENTED`) | Yes | No | None | A comment is added to a task. | Task assignees and the task creator. The commenter is excluded. A mentioned member gets a separate mention row when they were not already notified. | Once per comment; mentions use their own once-per-comment key. Thread: `task:<itemId>`. |
+| Task updated (`TASK_STATUS`) | Yes | No | None | A task changes status. | Task assignees and the task creator. The actor is excluded. | Once per task, status, and day. Thread: `task:<itemId>`. |
+| Task due (`TASK_DUE`) | Yes | No | None | The daily sweep finds an `OPEN` or `IN_PROGRESS` task due within the next 24 hours. | Task assignees and the task creator. | Once per task and due date. Thread: `task:<itemId>`. |
+| Task overdue (`TASK_OVERDUE`) | Yes | No | None | The daily sweep finds an `OPEN` or `IN_PROGRESS` task past its due date. | Task assignees and the task creator. | Once per task per weekly bucket. Thread: `task:<itemId>`. |
+| New submission (`SUBMISSION_RECEIVED`) | Yes | No | None | A viewer submits files to a task or document request. | Workspace members not excluded from the room. | Once per submission. Thread: `submission:<itemId>`. |
+| Submission approved (`SUBMISSION_APPROVED`) | Yes | No | None | A reviewer approves a submission. | Workspace members not excluded from the room. The reviewer is excluded. | Once per submission and decision. Thread: `submission:<itemId>`. |
+| Submission rejected (`SUBMISSION_REJECTED`) | Yes | No | None | A reviewer rejects a submission. | Workspace members not excluded from the room. The reviewer is excluded. | Once per submission and decision. Thread: `submission:<itemId>`. |
+
+Task due and overdue notifications run from the daily task sweep at **08:00 UTC**. Overdue reminders repeat weekly while the task stays `OPEN` or `IN_PROGRESS`. A completed, cancelled, or archived task stops reminders.
+
+### Agreements
+
+| Kind | In-app | Email toggle | Separate email | Trigger | Recipients | Dedupe and thread |
+| --- | --- | --- | --- | --- | --- | --- |
+| Agreement accepted (`AGREEMENT_ACCEPTED`) | Yes | No | None | A viewer accepts a required agreement. | Link audience. For a data room link, limited to members not excluded from the room. The viewer is excluded when their email matches a team member. | Once per accepted view. Thread: `link:<linkId>`. |
+
+This row opens the agreement's **Agreement activity** tab. Acceptance is recorded in **Agreement activity** and the [audit record](/security/audit-records). This row does not use the link's **Enable Notifications** switch; the link audience and member preferences still apply.
+
+### Sharing
+
+| Kind | In-app | Email toggle | Separate email | Trigger | Recipients | Dedupe and thread |
+| --- | --- | --- | --- | --- | --- | --- |
+| Link expiring (`LINK_EXPIRING`) | Yes | No | None | The daily sweep finds an active, non-archived link expiring within 3 days. | Link audience. | Once per link and expiry date. Extending the link re-arms the warning for the new date. Thread: `link:<linkId>`. |
+| Link expired (`LINK_EXPIRED`) | Yes | No | None | The daily sweep finds a non-archived link whose expiry passed. | Link audience. | Once per link, ever. Thread: `link:<linkId>`. |
+| Link disabled (`LINK_DISABLED`) | Yes | No | None | A link is deactivated or archived, or an invitation is revoked. Re-enabling stays silent. | Link audience. | Once per link, action, and day. Revokes coalesce per link and day. Thread: `link:<linkId>`. |
+| Invitation bounced (`INVITE_BOUNCED`) | Yes | No | None | An invitation email bounces. | The inviter and workspace admins. | Once per invitation reference. Thread: `invite:<referenceId>`. |
+| New member (`MEMBER_JOINED`) | Yes | No | None | A team member accepts an invitation. | Workspace owner and admins, excluding the new member. | Once per workspace and user. No thread. |
+| Role changed (`MEMBER_ROLE_CHANGED`) | Yes | No | None | A team member's role changes. | The affected member. | Once per workspace, user, and role. No thread. |
+| Dataroom member added (`ROOM_MEMBER_ADDED`) | Yes | No | None | A viewer is added to a room group, or a member regains access to a room. | Admins for a group add. The affected member and admins for restored access. | Once per membership; access changes key per room, user, action, and day. Thread: `room:<dataRoomId>:members`. |
+| Dataroom member removed (`ROOM_MEMBER_REMOVED`) | Yes | No | None | A viewer is removed from a room group, or a member loses access to a room. | Admins for a group removal. The affected member and admins for lost access. | Once per membership; access changes key per room, user, action, and day. Thread: `room:<dataRoomId>:members`. |
+| Invitations sent (`CAMPAIGN_DONE`) | Yes | No | Invitation emails | A link invitation campaign finishes. | The campaign sender and workspace admins. | Once per campaign. No thread. |
+| Dataroom archived (`ROOM_ARCHIVED`) | Yes | No | None | A data room is archived. | Workspace members not excluded from the room. The actor is excluded. | Once per room, action, and day. Thread: `room:<dataRoomId>`. |
+| Dataroom restored (`ROOM_UNARCHIVED`) | Yes | No | None | A data room is restored. | Workspace members not excluded from the room. The actor is excluded. | Once per room, action, and day. Thread: `room:<dataRoomId>`. |
+
+A link expiry warning starts when the link is within 3 days of expiry. The expiry sweep runs at **09:00 UTC**. A link-expired row is sent once per link.
+
+### Uploads
+
+| Kind | In-app | Email toggle | Separate email | Trigger | Recipients | Dedupe and thread |
+| --- | --- | --- | --- | --- | --- | --- |
+| File uploaded (`FILE_UPLOADED`) | Yes | Yes | None | An upload batch of one file finishes on a data room link or a collect link. | Link audience. For a data room link, limited to members not excluded from the room. The uploader is excluded when their email matches a team member. | Once per link and batch. Thread: `link:<linkId>`. |
+| Upload finished (`UPLOAD_BATCH_DONE`) | Yes | Yes | None | An upload batch of 2 or more files finishes on a data room link or a collect link. | Link audience. For a data room link, limited to members not excluded from the room. The uploader is excluded when their email matches a team member. | Once per link and batch. Thread: `link:<linkId>`. |
+
+Upload kinds apply to data room links and collect links. Ordinary document links do not produce upload notifications. A single-file batch uses **File uploaded**; a batch of 2 or more uses **Upload finished**. On collect links, the batch can include new files, replacements, versions, and removals; the in-app row reports the batch count.
+
+### Billing
+
+| Kind | In-app | Email toggle | Separate email | Trigger | Recipients | Dedupe and thread |
+| --- | --- | --- | --- | --- | --- | --- |
+| Trial ending (`TRIAL_ENDING`) | Yes | No | Owner billing email | The 6-hourly trial sweep reaches the final 30 hours of a trial. | Workspace owner and admins. | Once per workspace and days-remaining value. No thread. |
+| Trial ended (`TRIAL_ENDED`) | Yes | No | Owner billing email | A trial reaches its end date. | Workspace owner and admins. | Once per workspace. No thread. |
+| Subscription changed (`SUBSCRIPTION_CHANGED`) | Yes | No | Owner billing email | Subscription activated, plan changed, cancellation scheduled, subscription ended, payment failed, or payment recovered. | Workspace owner and admins. | Every live transition writes a row. Retried dunning events use an idempotency key. No thread. |
+| Seat limit reached (`SEAT_LIMIT`) | Yes | No | None | The daily sweep finds used seats plus pending, unexpired invitations equal to or above purchased seats. | Workspace owner and admins. | Once per workspace and day. No thread. |
+
+Billing in-app rows go to the owner and admins. Billing email goes to the workspace owner and is not controlled by the notification preference. Seat limit has no separate email.
+
+### System
+
+| Kind | In-app | Email toggle | Separate email | Trigger | Recipients | Dedupe and thread |
+| --- | --- | --- | --- | --- | --- | --- |
+| Security alert (`SECURITY_ALERT`) | Yes | No | None | A new routable sign-in IP, a passkey add or remove, or an API key create, widen, or revoke. | The affected user and admins for sign-ins and passkeys. Admins for API key events. | Keyed by the security event, user and IP, passkey key, or API key event. Thread: `security:<userId>` or `apikeys:<organizationId>`. |
+| Export failed (`BULK_FAILED`) | Yes | No | Requester export email | A team member's export job fails. | The team member who requested the export. | Once per export job. No thread. |
+| Domain problem (`DOMAIN_INVALID`) | Yes | No | Domain email | A custom domain stays invalid for 14 or 28 days, or is removed at 30 days when no links use it. | All workspace members. | Once per domain and stage. No thread. |
+| Webhook disabled (`WEBHOOK_DISABLED`) | Yes | No | Owner and admin email | An endpoint is auto-disabled after 5 days of continuous failure. | Workspace owner and admins. | Once per endpoint. No thread. |
+| Export ready (`BULK_READY`) | Yes | No | Requester export email | A team member's export job is ready. | The team member who requested the export. | Once per export job. No thread. |
+| Setup tip (`ONBOARDING_NUDGE`) | Yes | No | None | A daily sweep finds an unmet activation step in a workspace younger than 14 days. | Workspace owner and admins. | Once per workspace and tip. No thread. |
+
+Export in-app rows go only to a signed-in team member who requested the export. A viewer export can send the separate export email and does not create a team notification. Setup tips cover the first link, inviting a teammate, and sharing a link for the first view; each tip has a 1, 3, or 7 day age gate.
+
+## Preference scope and precedence
+
+Preferences are stored per team member, per workspace, and per kind. When no preference row exists, in-app is on, and email is on for the five email-capable kinds.
+
+| Control | Scope | Behavior |
+| --- | --- | --- |
+| **In-app** | Member, workspace, kind | Every kind has this toggle. Turning it off stops future in-app rows for that kind in that workspace. |
+| **Email** | Member, workspace, kind | Only the five email-capable kinds have this toggle. Turning it off stops future notification email for that kind. |
+| **Email notifications** | Member, workspace | Turns notification email on or off for all five email-capable kinds at once. Turning it back on enables all five. |
+| **Workspace default** | Workspace | Email is controlled per member and kind. Workspace plan and membership decide which events can reach a member. |
+| **Link switch** | Link | **Enable Notifications** off suppresses view and upload kinds for that link. Turning it on does not force delivery; the member preference still applies. |
+| **Plan** | Workspace | Link activity notifications require **Pro** or higher. A notification kind also requires the feature that produces it, such as Q&A or tasks on **Advanced**. |
+| **Actor** | Event | When an event carries an actor, that member is removed from the recipient list. Views and uploads use the viewer's matching member email as the actor. |
+| **Room exclusion** | Data room | A member excluded from a room is removed from room broadcast notifications and from the view and upload audiences of data room links, even when they own the link. |
+
+Delivery resolves in this order:
+
+1. The feature and plan allow the event.
+2. For link view and upload kinds, the link switch allows it. Room exclusion applies to room broadcast kinds and to view and upload kinds on data room links.
+3. The recipient is in the resolved audience and is not the actor.
+4. The in-app preference allows the row.
+5. For notification email, the email preference and the link switch allow the message.
+
+Separate email is evaluated outside this chain and does not use the per-kind preference.
+
+Changing one channel does not change the other. A member can receive in-app rows with notification email off, or email with in-app off. Preferences apply to future events and do not delete existing rows.
+
+The link switch is a suppression, not an override that turns notifications on. If a link has **Enable Notifications** off, enabling email in **Preferences** does not restore delivery for that link.
+
+Use the **Email notifications** switch to pause every notification email kind at once in this workspace. Each email-capable kind also has its own **Email** toggle. Categories filter the feed; they do not mute a kind. Notification email sends per event after its own dedupe.
+
+### Link audience
+
+View, download, upload, and link lifecycle notifications use the link audience:
+
+1. The document or data room owner.
+2. Up to 10 invitation senders for the link.
+3. Workspace owners and admins.
+
+Hvelv keeps only current workspace members from that list. When no recipient remains, the event produces no notification. For view, upload, and agreement kinds on a data room link, room-excluded members are removed after the audience resolves.
+
+### Email outside notification preferences
+
+These messages are transactional or system email. They follow the action that triggered them and do not use the per-kind notification email toggle.
+
+| Email | Sent to | In-app counterpart |
+| --- | --- | --- |
+| Workspace, room, and link invitations | The invitee | None |
+| Email verification, password reset, and sign-in codes | The account owner or viewer | None |
+| Billing, payment failure, and trial lifecycle | The workspace owner | Billing rows go to the owner and admins |
+| Access denied by an allow list or block list | The owner or first admin | None |
+| Collect link created or opened | Workspace members | None |
+| Domain invalid or domain deleted | Workspace members | **Domain problem** |
+| Viewer question answered | The viewer who asked | **New answer** goes to the team |
+| Ownership transfer, workspace deletion, and account deletion | The affected person | None |
+| Webhook auto-disable | The owner and admins | **Webhook disabled** |
+| Export ready or export failed | The requester, and a viewer when the export was requested by email | **Export ready** or **Export failed** for a team requester |
+
+## Deduplication and coalescing
+
+Hvelv deduplicates at write time on the combination of organization, user, and `dedupeKey`. A repeated key is dropped before it can add a row. A row without a `dedupeKey` is not deduplicated.
+
+Views and downloads are different. They upsert instead of dropping:
+
+- One row per viewer, per link, per day.
+- A repeat increments `count` and refreshes the row time and copy.
+- A repeat clears `readAt`, so the row returns to unread.
+- Views and downloads use separate keys, so a download does not merge into a view.
+
+Threads group rows that share a `subscriptionKey`:
+
+| Thread key | Groups |
+| --- | --- |
+| `link:<linkId>` | Views, downloads, uploads, agreements, and link lifecycle for one link. |
+| `room:<dataRoomId>` | Archive and restore rows for one data room. |
+| `room:<dataRoomId>:members` | Membership changes for one data room. |
+| `question:<questionId>` | Asked, answered, assigned, and status rows for one question. |
+| `task:<itemId>` | Assignment, comment, status, due, and overdue rows for one task. |
+| `submission:<itemId>` | Received, approved, and rejected rows for one submission. |
+| `security:<userId>` | Security alerts for one user. |
+| `apikeys:<organizationId>` | API key security alerts for one workspace. |
+| `invite:<referenceId>` | Bounce activity for one invitation. |
+
+## Retention, capacity, and delivery
+
+| Rule | Value |
+| --- | --- |
+| View and download expiry | 90 days |
+| All other notification expiry | 180 days |
+| Retained rows per team member per workspace | 2,000 |
+| Purge time | 04:00 UTC daily |
+| Feed page size | 30 |
+| API page size | 20 default, 50 maximum |
+| Unread badge | Probes up to 99 and renders `99+` at 99 or more |
+| Unread refresh | Every 60 seconds |
+| In-app delivery attempts | Up to 3, with 250 ms then 500 ms backoff |
+| Email delivery | One message per recipient |
+
+Expiry is set when the row is created. Expired rows are hidden from the feed and the unread count immediately, then removed by the daily purge. The purge also keeps the newest 2,000 retained rows per member and workspace. The cap counts read and unread rows. When the cap is exceeded, the oldest rows are removed first.
+
+| Scheduled trigger | Time | Kinds |
+| --- | --- | --- |
+| Task sweep | 08:00 UTC daily | Task due, task overdue |
+| Link expiry sweep | 09:00 UTC daily | Link expiring, link expired |
+| Seat capacity sweep | 09:00 UTC daily | Seat limit reached |
+| Trial lifecycle | Every 6 hours | Trial ending, trial ended |
+| Setup tips | 10:00 UTC daily | Setup tip |
+| Notification purge | 04:00 UTC daily | Expired rows and the 2,000-row cap |
+
+## Reading, deleting, and deep links
+
+- Opening an unread row marks its thread read when the row has a `subscriptionKey`; otherwise it marks that row read.
+- **Mark as read** applies the same thread rule. **Mark as unread** restores only that row.
+- Deleting a row with a `subscriptionKey` deletes the whole thread. Deleting a row without one deletes only that row.
+- **Delete all** removes every notification for you in the workspace, ignoring active filters. It cannot be undone.
+- Use **Unread** and mark rows or threads read, or delete them.
+- The feed shows **All** or **Unread**, with optional category filters. The bell menu shows the same feed and filters.
+
+| Kind | Destination |
+| --- | --- |
+| Document viewed, data room viewed, or downloaded | The document or data room in the workspace. |
+| File uploaded or upload finished | The data room or the Collect documents page. |
+| Agreement accepted | The agreement's **Agreement activity** tab. |
+| New question, answer, assignment, or status | The room Q&A thread. |
+| Task, comment, due, overdue, or submission | The room Tasks page. |
+| Link expiring, link expired, or link disabled | The workspace Links page. |
+| Invitation bounced or invitations sent | Workspace invitations. |
+| New member or role changed | Workspace members. |
+| Data room member or room archive change | The data room. |
+| Trial, subscription, or seat limit | Workspace billing settings. |
+| Export ready or export failed | Downloads, with the export job selected. |
+| Domain problem | Domain settings. |
+| Webhook disabled | The webhook endpoint. |
+| Security alert | Account security, passkeys, or API keys, depending on the event. |
+| Setup tip | The links page or workspace members, depending on the tip. |
+
+## Related
+
+- [Notifications](/workspace/notifications): Review the feed, filter activity, and change preferences.
+- [Fix notification problems](/troubleshooting/notifications): Diagnose a missing, delayed, or noisy alert.
+- [Email delivery](/troubleshooting/email-delivery): Trace a message that never arrived.
+- [Link access and security](/sharing/access-control): Configure **Enable Notifications** and link gates.
+- [Q&A](/collaboration/q-and-a): Ask, answer, assign, and publish questions.
+- [Tasks and document requests](/collaboration/tasks): Assign tasks, set due dates, and review submissions.
+- [Billing and plans](/workspace/billing-and-plans): Manage trials, subscriptions, and seats.
+- [Deliveries and retries](/webhooks/deliveries-and-retries): Understand endpoint disablement.
+- [Audit records](/security/audit-records): Review durable activity history.

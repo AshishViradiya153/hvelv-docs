@@ -1,0 +1,107 @@
+---
+title: Create your first data room
+description: Build a structured data room, organize content, scope access with groups, and send controlled links.
+---
+
+A data room helps you share multiple files with different audiences, each seeing only what they need. Create the room, add structure, scope access with groups, and send one link per audience.
+
+## Before you start
+
+- Data rooms require **Business** or above.
+- You need access to the workspace to create a room. Changing folder and file permissions requires an owner or admin.
+- Groups and group links require **Business+**. Per-folder and per-file permissions are available on data room links; data rooms require **Business**.
+- Q&A and tasks require **Advanced**. Agreements require **Business**.
+- Have the documents you want to share ready in **All Documents**, or upload them when adding to the room.
+
+## Create the data room
+
+1. Open your workspace and select **Create New** (or press `D`).
+2. In **Create Data Room**, enter **Data Room Name**, **Purpose**, and **Purpose Type**, then select **Create**.
+3. Hvelv creates the room and shows **Data room created** with an **Open** action. Add structure and content next.
+
+## Structure the room
+
+Add sections and folders to guide recipients through the content.
+
+1. In the room, select **Add Section** or **Create Folder**.
+2. Create a logical structure (for example, Corporate, Financials, Legal, Commercial).
+3. Add documents from **All Documents** with **Add to room**, upload files directly into a folder, or use **Move to folder** for content already in the room. Room uploads stay in the room by default; turn off **Room-only uploads** in room settings when you want them in All Documents too. See [Room-only uploads](/data-rooms/room-only-uploads).
+4. Reorder sections and folders as needed.
+
+## Verify the index
+
+Preview a link as a viewer to confirm exactly what one audience sees. The team-generated index lists all room content and is intended for internal use.
+
+## Create groups and set permissions
+
+Groups let you give different audiences different views of the same room.
+
+1. Open **Groups** in the data room and select **Create Group**.
+2. Name the group (for example, "Buyers", "Counsel", "Board").
+3. Add viewers, or turn on **Allow all members** so anyone with the group link can join. An empty group with **Allow all members** off admits nobody.
+4. Open a folder or file's permissions and grant **View** and/or **Download** to the group.
+5. Hvelv scopes permissions per folder and file. If a group can't see a folder, it can't see files inside it.
+
+<Callout type="tip" title="View vs Download">
+  **View** and **Download** are independent toggles. **View** allows reading in the browser; **Download** allows saving a copy. Download-only is a document-level state, not a third permission option.
+</Callout>
+
+## Create links for each audience
+
+Create a separate link per audience so access and activity stay traceable.
+
+1. Open **Links & Permissions** in the room and select **Create link** for a general link. To create a group link, open the group and use **Create group link** there.
+2. Configure gates: email verification, password, allowlist, expiration, agreement, watermark, or download rules.
+3. Select **Create link**. Hvelv creates the link and shows it in the **Dataroom and Groups Links** table with its audience and status.
+4. Copy the link and share it with its intended audience.
+
+For high-stakes deals, send a separate link per recipient to track activity per person.
+
+## Add collaboration (optional)
+
+Depending on your plan, you can add:
+
+- **Agreements/NDA** (**Business**): Require acceptance before the room opens. Hvelv records acceptance events.
+- **Q&A** (**Advanced**): Enable Q&A in the room so recipients can ask questions. Your team assigns an owner, drafts an answer, and publishes it to the FAQ.
+- **Tasks** (**Advanced**): Create tasks tied to documents or questions and track them to completion.
+
+## Monitor activity
+
+Open the room's **Analytics** tab. It has two views:
+
+| View | What it shows |
+| --- | --- |
+| **Most Visited Documents** | Views, visitors, downloads, average time spent, and last viewed |
+| **Recent Visits** | Viewer, documents visited, downloads, uploads, and first and last visit |
+
+The **Audit Log** tab has a **Viewer** view on every plan and an **All** view on **Advanced**. See [Data room analytics](/analytics/data-room-analytics) and [Audit logs](/analytics/audit-logs).
+
+## Prepare a room before sharing
+
+- **Start with a clean index**: Put only what the audience needs at the top level.
+- **Use groups early**: Separate audiences before sharing to avoid accidental exposure.
+- **Test as a viewer**: Open the link in a private window to verify the gates and permissions.
+- **Keep internal material separate**: Put drafts or clean-team docs in a different room or folder with no group access.
+- **Revoke when needed**: Deactivate or archive links when deals change or access should end.
+- **Version control**: Replace files to create new versions; old versions remain in history.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| A group can't see a folder | Permissions not granted to the group | Grant View permission to that group on the folder. |
+| Recipient sees the wrong files | Link points to the room but group permissions are wrong | Check the link's audience/group and folder permissions. |
+| Agreement won't load | Agreement not attached or archived | Attach an active agreement to the link or room. |
+| Q&A/tasks missing | Feature not available on plan | Check your plan or upgrade if needed. |
+| Can't see audit logs | The **Viewer** tab is available with room access; the **All** tab requires **Advanced** | Open **Audit Log → Viewer**, or upgrade for the **All** tab |
+
+## Next steps
+
+- [Invite your team](/getting-started/invite-your-team): Invite team members, assign roles, manage seats, and transfer ownership.
+- [Share your first document](/getting-started/share-a-document): Upload a file, create a controlled link, share it with a recipient, and track engagement.
+
+## Related
+
+- [Concepts](/getting-started/concepts): The objects Hvelv uses to organize documents, access, engagement, and records.
+- [Custom domains](/branding/custom-domains): Serve links from your own domain, configure DNS, and manage domains for your workspace.
+- [Security and trust](/security): How Hvelv protects documents, controls access, and keeps a record you can audit.

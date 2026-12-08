@@ -1,0 +1,117 @@
+---
+title: Versions
+description: Replace a document with a new version while keeping the history and engagement.
+---
+
+A document keeps every version you upload. Adding a version changes the copy viewers see without losing earlier files, their timestamps, or their engagement data.
+
+## Before you start
+
+- You need permission to upload to the document's location.
+- The new file must be the same category as the document. A PDF document accepts PDF files; a spreadsheet does not accept a PDF.
+- The new file must fit the workspace's upload size limit and your plan's file types.
+- The document must have room for another version on your plan.
+
+## Add a version
+
+<Steps>
+  <Step title="Open the document">
+    Open the document in **All Documents** or in its data room.
+  </Step>
+  <Step title="Select Add Version">
+    Select **Add Version**. For an agreement, the same action opens the replacement flow.
+  </Step>
+  <Step title="Upload the file">
+    Choose the new file. Hvelv accepts files in the same category as the document.
+  </Step>
+  <Step title="Wait for processing">
+    Hvelv uploads the file, adds the version, and processes the new preview.
+  </Step>
+</Steps>
+
+When the upload finishes, Hvelv shows **New version added successfully** with the version number.
+
+For a link document, **Add Version** opens the **Add Link Version** dialog. Enter the new public URL instead of choosing a file. The newest version becomes **Primary**, and the earlier destinations stay in **Versions**. See [Add a link as a document](/documents/link-documents).
+
+## How versions work
+
+- The newest version is the **Primary** version. Viewers see it when they open the document.
+- Earlier versions stay in **Versions** with their own file, date, creator, and page count.
+- Version numbers count up: `v1`, `v2`, `v3`. They never renumber after a rename.
+- Each version has a file name. Renaming a version changes that file name only; it does not change the version number or the file contents.
+- Links keep working after a new version. The link opens the document, and the document serves its primary version.
+- Analytics can break down engagement by version, so you can compare attention across drafts.
+
+## Use the Versions tab
+
+Open the **Versions** tab on the document detail page. The table shows **Version**, **File Name**, **Size**, **Pages**, **Created At**, **Created By**, and **Status**.
+
+| Action | What it does |
+| --- | --- |
+| **Rename** | Changes the version's file name while keeping its extension; it does not change the version number or the file contents |
+| **Download** | Downloads that version's file, not necessarily the primary |
+| **Restore** | Makes an earlier version the primary version (Business and above) |
+
+- Filter **Status** by **Primary** or **Not Primary**.
+- Filter **File Name** to find a specific draft.
+- Sort by version, size, pages, date, or creator.
+
+### Restore an earlier version
+
+Select an earlier version and choose **Restore** to make it the primary version. The previous primary stays in **Versions**, and links keep working. This action requires **Business** or above.
+
+Restore uses only fully processed versions and applies to standard documents. Agreement documents, documents tied to an agreement, and viewer-submitted documents under review keep their current primary version.
+
+## Version limits
+
+| Plan | Versions per file |
+| --- | --- |
+| **Personal** | 5 |
+| **Pro** | 25 |
+| **Business** | 50 |
+| **Business+** and **Advanced** | Unlimited |
+
+When you reach the limit, **Add Version** is locked and opens the upgrade dialog. The server also returns **Version limit reached (N). Upgrade to add more versions.** for API and race paths. Delete the document and upload a new one, or upgrade.
+
+Versions count per file, not per workspace. A document with five versions uses five of the document's version slots.
+
+## Versions and access
+
+Versions follow the document's access rules. A viewer who can view the document sees the primary version. Downloading an earlier version is a team action.
+
+A manual **Download only** setting carries over to the new primary version. When you add a version to a viewable document, it stays viewable; when the document is already download-only, the new version is download-only too. A file whose profile has no browser viewer, or a spreadsheet larger than 20 MiB, is download-only automatically. Check the **Download only** badge after processing if the setting matters for your workflow.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Add Version** is locked | Version limit reached | Delete the document and upload a new one, or upgrade |
+| **New version must match the original file type** | The new file category does not match the document | Upload the same category, such as a PDF for a PDF document |
+| New version did not replace the old one | Upload failed or processing has not finished | Refresh and check **Versions**; retry if the upload failed |
+| Viewer still sees the old file | Processing has not finished, or the viewer has an old preview open | Wait for processing, then ask the viewer to refresh |
+| Downloaded file has the wrong name | You downloaded an earlier version | Download the **Primary** version instead |
+| Version preview is blank | The file type has no browser viewer | Download it, or upload a previewable format |
+| **Add Version** asks for a URL | The document is a link document | Enter a new public URL; no file is uploaded |
+
+## Examples
+
+### Replace a board deck before the meeting
+
+Upload `Board Deck.pdf` as a new version. The newest file becomes **Primary**, existing links keep working, and viewers see the new deck on their next open. Earlier versions remain in **Versions**, and analytics can compare engagement by version.
+
+### Keep a contract download-only after a version
+
+The document is manually set to **Download only**. That setting carries over when you add a version, so the new primary version stays download-only. A file that the new version's profile marks download-only also stays download-only.
+
+### Reach the version limit
+
+A **Business** document already has 50 versions. **Add Version** is locked and shows the upgrade dialog. Upgrade, or download the versions you need and upload a new document to start a new history.
+
+## Related
+
+- [Document detail](/documents/document-detail): Rename a document, add versions, create links, and review its placements, tags, and activity.
+- [Upload documents](/documents/upload): Add files to All Documents or a data room, retry failures, and control room-only placement.
+- [Add a link as a document](/documents/link-documents): Replace a link document's destination with a new version.
+- [Processing and previews](/documents/processing-and-previews): Understand how Hvelv prepares files, renders previews, and handles files it cannot display.
+- [Choose a file format](/documents/file-types): Pick a format that previews, converts, or downloads as expected.
+- [Documents overview](/documents): Use All Documents as the workspace library for uploads, versions, permissions, and sharing.

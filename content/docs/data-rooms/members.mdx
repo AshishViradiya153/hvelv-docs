@@ -1,0 +1,102 @@
+---
+title: Room members
+description: Control which team members can open a data room.
+---
+
+Room members are **team members** in your workspace, not viewers. Every workspace member can open a data room by default. The **Members** tab lets an owner or admin remove access for one person without changing their workspace role.
+
+## Before you start
+
+- Every workspace member can open a data room by default, regardless of workspace role.
+- Only an owner or admin can change room access.
+- The room owner always has access and cannot be excluded.
+- Changing room access does not change the member's workspace role or seat.
+
+## Open members
+
+1. Open the data room.
+2. Select **Settings**.
+3. Select **Members**.
+
+The table lists every workspace member, including people with **No access**.
+
+| Column | Values |
+| --- | --- |
+| **Member** | Name and email |
+| **Role** | Owner, Admin, or Member |
+| **Access** | **Always has access**, **Has access**, or **No access** |
+| **Actions** | Remove or restore access |
+
+The owner always has access and cannot be removed. Admins and owners can change access for other members.
+
+## Remove access
+
+<Steps>
+  <Step title="Find the member">
+    Search by name or email, or filter by role and access.
+  </Step>
+  <Step title="Remove access">
+    In the member's row, select **Remove access** (the crossed-eye icon).
+  </Step>
+  <Step title="Confirm the result">
+    Hvelv shows **Access removed - they will no longer see this dataroom** and the row changes to **No access**.
+  </Step>
+</Steps>
+
+Removing access affects only this room. The person keeps their workspace role, other rooms, and any seats they occupy.
+
+## Restore access
+
+In the member's row, select **Restore access** (the eye icon). Hvelv shows **Access restored** and the row changes to **Has access**.
+
+## Filters and empty states
+
+- Search by name or email.
+- Filter by role: **Owner**, **Admin**, **Member**.
+- Filter by access: **Has access**, **No access**.
+- With no matching rows, Hvelv shows **No members match your filters.**
+
+## Room members and group members
+
+Viewers reach the room through a link and never appear in this table. Group membership is also separate; see [Groups and permissions](/data-rooms/groups).
+
+| | Room members | Group members |
+| --- | --- | --- |
+| Who | Workspace team members | External viewers |
+| Scope | Whole room | One audience inside the room |
+| Managed in | **Settings → Members** | Group → **Members** |
+| Grants workspace access | Yes, by workspace role | No |
+| Uses a link | No | Yes, through a group link |
+
+Inviting new team members happens in workspace **Settings → Members**, not in the room. See [Invite your team](/getting-started/invite-your-team).
+
+## Lifecycle and edge cases
+
+- **Pending invitations** do not appear in the room table until the person accepts and becomes a workspace member.
+- **Removing a workspace member** removes their row. Room exclusions are tied to the member's user account. Check the **Access** column after re-inviting.
+- **Excluding a member does not free a seat.** Seats count workspace members plus pending, unexpired invitations, not room access.
+- **Archived rooms** show the archived banner and hide access actions. Unarchive the room before changing access.
+- **Deleting a room** removes its access exclusions with the room.
+
+## Audit and notifications
+
+Changing access writes an audit event and notifies the affected member and room admins. The room audit entry is **Access changed**, with **Excluded** or **Restored** in the details.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The owner has no remove action | The owner always has access | Transfer workspace ownership first, if needed |
+| **Owners always have access and cannot be removed** | You tried to exclude the room owner | Transfer workspace ownership first, if needed |
+| A member still opens the room after removal | An admin exemption or another access path applies | Check the member's workspace role. Admins bypass room exclusions; confirm the member is not the owner |
+| A re-invited member shows **No access** | The earlier room exclusion still exists | Restore access in the Members table |
+| A pending invite is missing from the table | The invitation has not been accepted | Check workspace **Settings → Members** |
+| No access actions are visible | You are not an owner or admin, or the room is archived | Ask an owner or admin, or unarchive the room |
+| **No members match your filters** | Search or filters exclude every row | Clear the search and filters |
+
+## Related
+
+- [Groups and permissions](/data-rooms/groups): Create room groups, add viewers, and scope their folder and file access.
+- [Invite your team](/getting-started/invite-your-team): Invite team members, assign roles, manage seats, and transfer ownership.
+- [Duplicate, archive, and delete](/data-rooms/duplicate-archive-delete): Reuse a room as a template, retire it safely, or remove it permanently.
+- [Data rooms overview](/data-rooms): Stage documents for different audiences with structure, groups, links, and an audit record.

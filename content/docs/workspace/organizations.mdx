@@ -1,0 +1,119 @@
+---
+title: Organizations
+description: Create, find, and switch between workspaces from one account.
+---
+
+An organization is a workspace. Use separate organizations when teams, clients, or environments need their own members, content, plan, storage region, domains, and billing.
+
+One Hvelv account can belong to several organizations. Your role and plan can differ in each one.
+
+## Open organizations
+
+Open the workspace switcher, or go to `/organizations`.
+
+The page lists every organization you belong to.
+
+| Element | Meaning |
+| --- | --- |
+| **Name and icon** | The organization identity |
+| **Slug** | The URL identifier |
+| **Plan** | The current plan or trial label |
+| **Role** | **Owner**, **Admin**, or **Member** |
+| **Check mark** | The organization you are currently using |
+| **Search** | Appears when you belong to more than four organizations |
+| **New** | Creates an organization |
+
+Select an organization to switch to it.
+
+## Create an organization
+
+1. Select **New**.
+2. Enter **Organization Name**.
+3. Enter **Organization URL**. Hvelv generates a slug from the name until you edit it.
+4. Choose **Industry Type**, or choose **Other** and enter a custom type.
+5. Choose **Document Storage Region**.
+6. Select **Create Organization**.
+
+| Field | Detail |
+| --- | --- |
+| **Organization Name** | The display name |
+| **Organization URL** | Must be available and not reserved; fixed after creation |
+| **Industry Type** | Used for workspace context and onboarding |
+| **Document Storage Region** | Suggested from your location; fixed after creation |
+
+Hvelv checks URL availability as you type. The create button stays disabled while the slug is taken or the form is submitting; other validation runs on submit.
+
+### Creation limits
+
+An account can have several organizations, with one setup constraint:
+
+- If you own an organization that is still in setup or on a free trial, Hvelv asks you to finish that setup or billing before creating another.
+- The dialog offers **Continue setup** or **View billing** for the blocking organization.
+
+This keeps trials and incomplete workspaces from multiplying.
+
+## What is separate
+
+| Area | Scope |
+| --- | --- |
+| **Members and roles** | Per organization |
+| **Documents and data rooms** | Per organization |
+| **Links** | Per organization |
+| **Storage** | Per organization; managed or connected |
+| **Billing and plan** | Per organization |
+| **Custom domains** | Per organization |
+| **Tags, brand kits, presets, watermarks** | Per organization |
+| **Notifications** | Per organization |
+| **Audit records** | Per organization |
+| **Account profile, password, 2FA, passkeys** | Across your account |
+
+Creating a new organization does not move or copy content from another organization. Each organization starts with its own members, plan, and storage.
+
+## Switch organizations
+
+Select an organization from **Organizations** or the workspace switcher.
+
+- Hvelv opens the organization's dashboard.
+- Your role and plan come from that organization.
+- Pending invitations appear under **Members → Incoming**.
+- The most recent organization is remembered for your next sign-in. **Default Workspace** in [Account profile](/workspace/account-profile) writes the same last-active field, so switching organizations later updates it.
+
+## Manage an organization
+
+| Task | Page |
+| --- | --- |
+| Rename, describe, and set the reporting time zone | [General settings](/workspace/general-settings) |
+| Invite, remove, and change roles | [Members and roles](/workspace/members-and-roles) |
+| Manage the plan, seats, and invoices | [Billing and plans](/workspace/billing-and-plans) |
+| Transfer ownership or delete | [Danger zone](/workspace/danger-zone) |
+
+Owners and admins manage membership changes. Any member can leave with **Leave organization**; an owner transfers ownership first. See [Members and roles](/workspace/members-and-roles).
+
+## Example: separate two clients
+
+You consult for two clients and need separate branding and billing.
+
+1. Create **Acme Fundraise** with the EU storage region.
+2. Create **Northwind Board** with the US storage region.
+3. Invite the Acme team to the first organization and the Northwind team to the second.
+4. Connect each client's domain and storage.
+5. Switch between organizations from **Organizations**; content and billing stay separate.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Create Organization** is disabled | The URL is taken, or the form is submitting | Change **Organization URL** and wait for the availability check |
+| New organization creation is blocked | You own an organization in setup or on a trial | Finish setup or billing for that organization |
+| Content is missing in the new organization | Organizations do not share content | Copy or re-upload the content |
+| The wrong plan appears | Plans are per organization | Check the plan on **Billing and invoice** for the active organization |
+| You cannot leave an organization | You are the owner | Transfer ownership first, then leave |
+| A domain is not available | Another organization or account uses it | Use a different domain or remove it there |
+
+## Related
+
+- [Workspace overview](/workspace): The workspace settings map.
+- [General settings](/workspace/general-settings): Update the organization identity.
+- [Members and roles](/workspace/members-and-roles): Manage access.
+- [Billing and plans](/workspace/billing-and-plans): Manage the plan per organization.
+- [Danger zone](/workspace/danger-zone): Transfer ownership or delete an organization.

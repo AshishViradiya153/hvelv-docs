@@ -1,0 +1,296 @@
+---
+title: Email delivery
+description: Trace missing verification codes, invitations, notifications, billing, domain, and export email.
+---
+
+Hvelv sends two kinds of email: transactional messages that follow an action, and notification email controlled by each member's preferences. Most missing messages are filtered, delayed, or sent to a different address than the one you expected. Identify the message type first, then check the recipient side before you resend.
+
+## First checks
+
+1. Find the message in [Which emails Hvelv sends](#which-emails-hvelv-sends) and confirm its recipient rule.
+2. Confirm the address the action used, not the address you expected it to use.
+3. Check spam, junk, quarantine, and the recipient's email security gateway.
+4. Check the send window. Upload notification email waits for the batch to go idle (about 45 seconds); invitation resends and reminders have a 30-minute cooldown.
+5. Resend once after the cooldown. For a code, use only the newest message.
+6. If the message still does not arrive, collect the details in [What to collect for support](#what-to-collect-for-support).
+
+## Which emails Hvelv sends
+
+In the default configuration, the sender local part identifies the mail class. Messages use the sender address configured for the deployment and show **Hvelv** as the display name unless the deployment sets another name.
+
+| Sender | Mail class |
+| --- | --- |
+| `noreply@` | Account links and codes, viewer codes, team and link invitations, exports |
+| `notifications@` | Notification email, domain alerts, access alerts, collect activity, ownership transfer |
+| `support@` | Billing, trial, webhook pause, workspace and account deletion |
+| `no-reply@` | Viewer answer notices |
+
+### Account and sign-in email
+
+These messages are transactional. They go to the account email and do not use notification preferences.
+
+| Email | Trigger | Recipient | Lifetime |
+| --- | --- | --- | --- |
+| Email verification | Sign-up, or confirmation of a new email address | The address being verified | 1 hour |
+| Sign-in code | Passwordless sign-in | The account email | 5 minutes, 3 attempts |
+| Password reset | Reset request | The account email | 1 hour |
+| Existing-account notice | A sign-up attempt uses an address that already has an account | The existing account email | Not time-limited |
+
+A sign-in code is single-use. Request a new code if the current one expires.
+
+### Viewer and link email
+
+| Email | Trigger | Recipient | Override rule |
+| --- | --- | --- | --- |
+| Viewer verification code | A viewer requests a code at a link gate | The address entered on the link | Transactional; 10 minutes and 5 attempts |
+| Link invitation | **Send via email** on a document, data room, or file request link | Each invited address | Requires **Advanced**; Reply-To is the sender, not Hvelv support |
+| Viewer answer notice | A team member answers a viewer's question | The viewer who asked | Transactional |
+| Export ready or failed (viewer) | A viewer export finishes or fails | The email given when the export was requested | Only when the viewer provides an email and keeps the reminder on |
+
+### Workspace and operations email
+
+| Email | Trigger | Recipient | Override rule |
+| --- | --- | --- | --- |
+| Team invitation | A teammate is invited to the workspace | The invited address | Transactional; expires after 48 hours |
+| Access denied alert | A link allow list or block list denies an address | The workspace owner, or the first admin when the owner has no email | Transactional; subject is **Access denied (allow list)** or **Access denied (block list)** |
+| Collect link created or opened | A collect link is created or opened | Workspace members | Requires link notifications on; no per-kind email toggle |
+| Ownership transferred | Workspace ownership changes | The new owner | Transactional |
+| Workspace or account deleted | A workspace or account is deleted | The affected person | Transactional |
+| Export ready or failed (team) | A team export finishes or fails | The requester's account email when the export request keeps the email reminder on | Transactional; the in-app row is separate |
+| Domain configuration or removal | A custom domain stays invalid for 14 or 28 days, or is removed at 30 days | All workspace members | Transactional; no notification preference |
+| Webhook endpoint paused | An endpoint fails continuously for 5 days | The owner and admins | Transactional; subject is **Webhook endpoint paused on Hvelv** |
+
+Security alerts, link expiry warnings, seat limits, and invitation bounces are in-app only. They do not send a separate email.
+
+### Billing and trial email
+
+Billing and trial notices go to the workspace owner only. The owner and admins can see billing in-app rows, but the email does not go to admins.
+
+| Email | Trigger |
+| --- | --- |
+| Subscription activated, plan changed, cancellation scheduled, subscription ended | A subscription transition |
+| Payment failed, payment recovered | A payment attempt or recovery |
+| Trial started, ending soon, ended | A trial lifecycle stage |
+| Retention warning, retention deleted | A trial ended without a subscription and the retention window is closing or has ended |
+
+Billing email is not controlled by the per-kind notification email toggle. Payment receipts are handled by Stripe, not by Hvelv.
+
+### Notification email
+
+Only five notification kinds send email. No other notification kind has a per-member email channel.
+
+| Notification kind | Trigger | Recipients | Repeat rule |
+| --- | --- | --- | --- |
+| Document viewed | A viewer opens a document link or a document in a data room | Link audience, minus the viewer when their email matches a team member | One email per viewer, per link, per day |
+| Data room viewed | A viewer opens a data room link | Link audience, minus the viewer when their email matches a team member | One email per viewer, per link, per day |
+| File uploaded | A one-file upload batch finishes on a data room or collect link | Link audience, minus the uploader | One email per batch, after the batch is idle |
+| Upload finished | A batch of 2 or more files finishes on a data room or collect link | Link audience, minus the uploader | One email per batch, after the batch is idle |
+| New question | A viewer submits a data room question | Workspace members not excluded from the room | One email per question |
+
+The link audience is the document or data room owner, up to 10 invitation senders, and workspace owners and admins, limited to current members. Room-excluded members are removed from data room audiences.
+
+Notification email default is on for these five kinds. Preferences are stored per member, per workspace, and per kind.
+
+Dashboard-created links start with view and upload notifications off, so turn **Enable Notifications** on for a link that should email activity. A link with **Enable Notifications** off suppresses its view and upload email even when the member preference is on.
+
+Link activity notifications require **Pro** or above, and a kind also requires the feature that produces it, such as Q&A on **Advanced**.
+
+Email is controlled per kind. To stop one kind, turn off its **Email** toggle and leave **In-app** on.
+
+In-app notification rows expire after 90 days for views and downloads and after 180 days for other kinds. Each member keeps at most 2,000 rows per workspace, and the oldest rows are removed first. The purge does not remove email that was already delivered; the recipient's mailbox retention applies.
+
+## Viewer verification codes
+
+A viewer code is scoped to one link and one address. It is typed into the page; it is not a link, so opening or previewing the email does not redeem it.
+
+1. Confirm the viewer entered the exact address the link allows.
+2. Search the mailbox for **Your verification code for Hvelv**.
+3. Check spam, junk, quarantine, and the recipient gateway.
+4. Wait for the countdown, then select **Resend code**. The button shows **Resend code in** until the cooldown ends.
+5. Use the newest code. Requesting a new code invalidates the previous one and resets the attempt count.
+6. If the code arrived after it expired, request a new code.
+
+| Rule | Value |
+| --- | --- |
+| Format | 6 numeric digits |
+| Lifetime | 10 minutes |
+| Wrong entries | 5; the next request is refused and the code is deleted |
+| New code | Replaces the previous code and resets attempts |
+| Wait between requests | 60 seconds |
+| Codes per recipient per link | 5 per hour |
+| Codes per link | 60 per hour |
+
+The rate-limit windows are fixed. The retry time is the remaining window and does not grow with each request. If the link reaches its 60-per-hour limit, every viewer on that link waits until the window resets.
+
+| What the viewer sees | What it means | What to do |
+| --- | --- | --- |
+| **Too many codes requested. Please try again shortly.** | The address or link reached a rate limit | Wait for the retry time, then request one new code |
+| **Too many attempts. Please request a new code.** | The code used all 5 attempts | Request a new code |
+| **Verification code has expired. Please request a new code.** | The 10-minute lifetime ended | Request a new code |
+| **Invalid verification code. Please request a new code.** | The code is wrong or no longer current | Use the newest code, then request a new one if needed |
+
+A forwarded code works only for the original link and address. A code from another link or workspace does not work.
+
+## Account sign-in codes
+
+Account sign-in codes are shorter-lived than viewer codes.
+
+| Rule | Value |
+| --- | --- |
+| Format | 6 numeric digits |
+| Lifetime | 5 minutes |
+| Attempts | 3 |
+| Resend cooldown | 60 seconds |
+| Send endpoint limit | 3 requests per 60 seconds |
+
+Request a new code after the cooldown and use the newest message. If the page shows **That code is incorrect or expired. Check the latest email and try again.**, request a fresh code.
+
+## Verification and reset links
+
+Email verification, email-change confirmation, and password reset links last 1 hour. They open a confirmation page and complete only after the recipient confirms, so a simple link preview does not finish the action.
+
+If a link fails:
+
+1. Open it in a browser rather than an in-app preview.
+2. Ask the recipient's IT team to release the message and allow the sender domain.
+3. Request a new link. The old link may stop working after a new request.
+4. If the reset page shows **This link is invalid or has expired. Request a new reset link from log in.**, start a new reset from the sign-in page.
+
+## Invitations
+
+Team invitations and link invitations have different lifetimes and different resend rules.
+
+| Type | Lifetime | What expires |
+| --- | --- | --- |
+| Team invitation | 48 hours | The pending invitation and its acceptance window |
+| Link invitation | 30 days from recipient creation | The invitation token that proves the recipient's identity |
+
+A link invitation does not extend the link's own **Expires At**. If the link expires, is deactivated, or is archived first, the invitation cannot open it even while the token is valid.
+
+### A link invitation does not arrive
+
+1. Open the link's **Invitations** tab and check the recipient **Status**.
+2. A **Pending** row in a sending campaign may still be in progress. A **Failed** row means the delivery failed.
+3. Check **Pending campaigns** for a scheduled send that has not run yet.
+4. Ask the recipient to check spam, quarantine, and address-routing rules.
+5. Use **Resend invitation** for an expired or failed invitation, or **Send reminder** for a sent invitation the recipient has not viewed.
+6. If the recipient's domain blocks the sender, ask their IT team to allow the sender domain.
+
+When you retry failed deliveries for a campaign, the prompt reads:
+
+> Resend invitations to # recipients whose emails failed to deliver?
+
+Resend only the failed recipients. Hvelv disables **Resend invitation** for sent, clicked, viewed, and uploaded invitations, so a delivered invitation does not produce a second message from that action.
+
+### Resend compared with reminder
+
+| Action | When it is available | What happens |
+| --- | --- | --- |
+| **Resend invitation** | Expired invitation, or a failed pending delivery | Rotates the invitation token and sends a new link. The previous invitation token stops working. |
+| **Send reminder** | Sent or clicked invitation that has not been viewed | Sends the same link with reminder copy. The token does not rotate. |
+
+Resend and reminder are limited to one email every 30 minutes per recipient. Resending a live invitation keeps its original 30-day expiry; resending an expired invitation starts a new 30-day window.
+
+A link scanner or preview bot can open an invitation URL and mark the recipient as **Clicked** before the person reads the message. Treat **Clicked** as a delivery signal, not proof that the recipient opened the content. **Viewed** and **Uploaded** are the stronger signals.
+
+### A team invitation does not arrive
+
+1. Open **Settings → Members → Pending Invitations** and confirm the address and role.
+2. Check the **Expires** column. Invitations expire after 48 hours.
+3. Send a new invitation to the same address. A re-invite replaces the pending invitation and starts a new 48-hour window. Use the newest email.
+4. Ask the recipient to check spam, quarantine, and their sign-in email. The invite must be accepted with the invited address.
+5. If the person is already a member, do not resend. Check **Members** and use password reset if they cannot sign in.
+
+### The invitation is marked as bounced
+
+A bounce means the receiving server rejected the message. Hvelv creates an **Invitation bounced** in-app notification for the inviter and workspace admins. The bounce does not rewrite the recipient's delivery status, so check the notification as well as the **Status** column.
+
+The notification body reads:
+
+> Invitation to &#123;email&#125; bounced. The address looks invalid — fix it and resend.
+
+1. Confirm the address exists and can receive external mail.
+2. Ask the recipient's mail administrator to release the message or allow the sender.
+3. Correct a wrong address, then resend after the cooldown.
+4. If a valid address bounces repeatedly, collect the full bounce message and headers for support.
+
+## Spam, quarantine, and gateway diagnosis
+
+Start with the scope. A problem that affects one person is usually a mailbox rule. A problem that affects one domain is usually a gateway policy.
+
+| Pattern | Likely cause | First action |
+| --- | --- | --- |
+| Only one person is affected | Typo, personal block, full mailbox, or forwarding rule | Confirm the address, check spam, resend once |
+| Everyone at one domain is affected | The domain quarantines or blocks the sender | Ask IT to release the message and allow the sender domain |
+| Messages arrive hours late | Greylisting or a slow security gateway | Wait, then request a new code if the old one expired |
+| The sender sees no bounce | The message was accepted and then quarantined | Ask the recipient's IT team to check quarantine |
+| Invitation links open a warning page | A link scanner rewrote or wrapped the URL | Ask IT to allow the link host, or open the link after release |
+| An invitation shows **Clicked** but the person has not opened it | A scanner prefetched the link | Confirm with the recipient; use **Viewed** as the stronger signal |
+| A code arrives after it expired | The gateway held the message | Release the message, then request one new code |
+
+<Callout type="note" title="Quarantine is invisible to the sender">
+A receiving server can accept a message and still place it in quarantine. That produces no bounce, so neither Hvelv nor the sender sees a delivery failure. The recipient's IT team has to release the message.
+</Callout>
+
+Viewer codes are typed and are not redeemed by a link fetch. Account verification and reset links open a confirmation page, so a prefetch does not complete them. Link rewriting is still worth fixing because it can delay the message, break the visible URL, or mark an invitation as clicked.
+
+For enterprise mail, ask IT to allow both the sender domain shown in the message and the host used by the link. A custom link domain does not authorize the sender domain, and allowing the sender does not authorize a custom link domain.
+
+## Bounce handling
+
+A bounce is a rejection from the receiving server. A delayed message or a quarantined message is not a bounce.
+
+- Hvelv creates a bounce notification for workspace and link invitations. Other message types do not show a bounce in Hvelv.
+- Fix the address or the recipient's allow list before resending.
+- Wait for the resend cooldown, then resend once.
+- Do not resend repeatedly. A resend of a link invitation rotates its token, and repeated attempts do not improve a blocked domain's decision.
+- If a valid address bounces again, send support the full bounce text and message headers.
+
+## Billing email goes to the owner
+
+Billing and trial email goes to the workspace owner, not every admin. It is outside the notification preference and cannot be redirected with an **Email** toggle.
+
+If the owner has left the company:
+
+1. Ask the current owner to transfer ownership before they lose access to the mailbox.
+2. Confirm the owner's sign-in email is current.
+3. Update the payment method in Stripe if payment is failing.
+4. If no one can access the owner mailbox, contact support before the trial retention window ends.
+
+A trial that ends without a subscription keeps the workspace for **14 days**. Retention warning and deletion email also go to the owner.
+
+## Domain and sender reputation
+
+Domain email covers configuration problems and removal. Hvelv sends reminders at the 14-day and 28-day invalid checks, then a removal notice at 30 days when no links use the domain. These messages go to all workspace members.
+
+Hvelv does not send a success email when a domain verifies. A successful verification appears in domain settings. If every link on one domain fails while default-domain links work, see [Domains and DNS](/troubleshooting/domains-and-dns).
+
+Recipient gateways apply their own scoring rules. Ask IT to allow the sender domain and the link host, and check quarantine when a message is accepted but not delivered. On a self-hosted deployment, confirm that the email provider and sender address are configured. Without them, Hvelv skips sending. The sender domain also needs SPF, DKIM, and DMARC configured for reliable delivery.
+
+## What to collect for support
+
+| Collect | Why it helps |
+| --- | --- |
+| Message type and exact subject | Identifies the sender and the expected recipient rule |
+| Recipient address used | Matches the invitation, account, or notification audience |
+| Exact time with timezone | Matches provider and workspace records |
+| From, Reply-To, and Message-ID | Lets support find the send and the delivery path |
+| Full headers and bounce text | Shows gateway rejection, quarantine, or rewrite behavior |
+| Whether other recipients or domains received it | Separates a mailbox problem from a domain problem |
+| Link name or ID, or invitation recipient | Finds the link or invitation without sharing its token |
+| Resend attempts and results | Shows whether the resend cooldown or token rotation applies |
+| Deployment type and sender domain | Distinguishes hosted and self-hosted email configuration |
+
+Do not ask a viewer or team member for their password, a one-time code, or access to their inbox. Ask them to paste the exact message or screenshot with personal data minimized.
+
+## Related
+
+- [Notification kinds](/reference/notification-kinds): Every in-app and email kind, dedupe rule, and retention.
+- [Notifications](/workspace/notifications): Review the feed and change per-kind preferences.
+- [Fix notification problems](/troubleshooting/notifications): Diagnose missing or noisy alerts.
+- [Link invitations](/sharing/invitations): Send, resend, and remind recipients.
+- [Team invitations](/workspace/invitations): Invite teammates and manage pending invitations.
+- [Viewer access](/troubleshooting/viewer-access): Fix verification-code and link gates.
+- [Sign in and sign up](/workspace/sign-in-and-sign-up): Account codes, verification, and reset flows.
+- [Billing and plans](/workspace/billing-and-plans): Owner-scoped billing and trials.
+- [Domains and DNS](/troubleshooting/domains-and-dns): Fix custom-domain verification and DNS.

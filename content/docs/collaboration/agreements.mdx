@@ -1,0 +1,153 @@
+---
+title: Agreements and NDAs
+description: Upload an agreement document, attach it to a link, and require one-click acceptance.
+---
+
+An agreement is a document that a viewer must accept before a link opens. Use it for NDAs, terms, engagement letters, or any document where you need a recorded acceptance before sharing content.
+
+Agreements use one-click acceptance: upload the document, attach it to a link, and viewers accept with a checkbox. The acceptance register is the durable record.
+
+## Before you start
+
+- Agreements require **Business** or higher.
+- Upload one PDF, Word (`.doc` or `.docx`), or PowerPoint (`.ppt` or `.pptx`) file.
+- **Make agreement** is available for PDFs in **All Documents**.
+- The link must enable **Email Protection**, because Hvelv records who accepted.
+- Decide whether to upload a new agreement or convert an existing PDF.
+
+## Create an agreement
+
+### Upload a new agreement
+
+<Steps>
+  <Step title="Open Agreements">
+    Open **Agreements** in the workspace. The page has **Active** and **Archived** tabs.
+  </Step>
+  <Step title="Upload">
+    Select **Upload**, or press `U`.
+  </Step>
+  <Step title="Choose where it is saved">
+    Select **All Documents** or **Data room**, then a folder. The file is saved as a document.
+  </Step>
+  <Step title="Upload the file">
+    Choose one file and upload it. Hvelv creates the agreement document.
+  </Step>
+  <Step title="Confirm">
+    Hvelv shows **Agreement added**. The agreement is ready for one-click acceptance.
+  </Step>
+</Steps>
+
+### Convert an existing PDF
+
+<Steps>
+  <Step title="Open the PDF">
+    Open the PDF in **All Documents**.
+  </Step>
+  <Step title="Make agreement">
+    Open the options menu and select **Make agreement**.
+  </Step>
+  <Step title="Confirm">
+    The document becomes an agreement and appears on **Agreements**.
+  </Step>
+</Steps>
+
+## Attach an agreement to a link
+
+<Steps>
+  <Step title="Edit the link">
+    Create or edit the link that should require acceptance.
+  </Step>
+  <Step title="Open Agreement">
+    In the link form, open **Agreement**.
+  </Step>
+  <Step title="Require acceptance">
+    Turn on **Require Agreement**, then select the agreement.
+  </Step>
+  <Step title="Save">
+    Save the link. Viewers must accept the agreement before content loads.
+  </Step>
+</Steps>
+
+**Require Agreement** forces **Email Protection** on. Removing the agreement does not delete it.
+
+## The viewer gate
+
+The viewer sees:
+
+- A **Name** field.
+- An email field, because Email Protection is required.
+- A link that opens the agreement in a side panel. The pages load after you enter the link's email field; accepting also requires your name.
+- A checkbox confirming you have read and agree to the Terms of Service and the agreement.
+- **Accept and Continue**.
+
+If the viewer does not accept, they cannot continue. See [Accept an agreement](/collaboration/agreement-signing).
+
+## Manage agreements
+
+| Action | What it does |
+| --- | --- |
+| **Rename** | Changes the agreement name |
+| **Replace with new upload** | Adds a new version to the same agreement. Every link that uses the agreement switches to the new version immediately. |
+| **Archive** | Moves the agreement to **Archived** and asks what to do with affected links |
+| **Unarchive** | Returns the agreement to **Active**. It does not restore or reattach links. |
+| **Delete** | Permanently deletes an archived agreement |
+
+Archiving asks you to choose one of three outcomes for affected links:
+
+- **Choose a replacement Agreement**, links switch to the selected agreement.
+- **Disable access to the links**, the affected links are archived.
+- **Leave the links without Agreement requirement**, agreement protection is removed.
+
+The dialog defaults to **Leave the links without Agreement requirement**. Confirm only after choosing the outcome you want. The dialog shows how many links will be affected.
+
+An active agreement cannot be deleted. Archive it first, then delete it from **Archived**. Hvelv retains an agreement with acceptance history in **Archived** as the record.
+
+## What is recorded
+
+Each acceptance records:
+
+- The viewer's name and email
+- The agreement document
+- The agreement document version
+- The link and view
+- The acceptance time
+
+The link audience receives an agreement-accepted notification when a viewer accepts. See [Notification kinds](/reference/notification-kinds).
+
+Open the agreement document and select **Agreement activity** to review the register. See [Agreement acceptance register](/collaboration/signature-register).
+
+## Troubleshooting
+
+For locked controls, archive behavior, gate errors, and missing acceptance records, see [Troubleshooting agreements and signing](/troubleshooting/agreements-and-signing).
+
+## Examples
+
+### Gate a data room with an NDA
+
+1. Upload `Mutual NDA.pdf` from **Agreements**.
+2. Open the room link and turn on **Require Agreement**.
+3. Select the NDA and save.
+
+A viewer enters their name and email, opens the NDA pages, selects the acceptance checkbox, and selects **Accept and Continue** before the room opens.
+
+### Replace an NDA with a new version
+
+Select **Replace with new upload** and add the revised PDF. Hvelv adds a new version, and existing links use it right away.
+
+### Archive an NDA that is no longer used
+
+Select **Archive** and choose what happens to affected links:
+
+- Select a replacement agreement to keep the links protected.
+- Disable the links to archive them.
+- Leave the links without an agreement requirement.
+
+The dialog defaults to removing the requirement. Choose the outcome you want before confirming.
+
+## Related
+
+- [Accept an agreement](/collaboration/agreement-signing): What a viewer does to accept an agreement before content loads.
+- [Agreement acceptance register](/collaboration/signature-register): Review who accepted an agreement, when, and through which link.
+- [Link access and security](/sharing/access-control): Control who can open a link with email, one-time codes, passwords, lists, expiry, watermark, and agreements.
+- [Create a link](/sharing/create-a-link): Set up a document, data room, group, or collect link and send it.
+- [Document permissions](/documents/permissions): Control view and download through links, groups, folders, and per-file permissions, and see exactly what each viewer gets.

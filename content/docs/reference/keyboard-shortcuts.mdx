@@ -1,0 +1,306 @@
+---
+title: Keyboard shortcuts
+description: Every Hvelv shortcut by surface, with platform differences, context rules, and where to find shortcut hints in the UI.
+---
+
+Shortcuts are scoped to the screen you are on. A single key can create a folder in the library, add a section inside a data room, or open Q&A in the viewer. Hvelv shows the key beside many actions, so you can learn shortcuts in place without opening a separate help panel.
+
+## Find shortcuts in the interface
+
+- Action buttons show their shortcut in a key chip on medium and larger screens.
+- Viewer toolbar tooltips show the key for icon-only actions that have one.
+- Menus show keys beside matching items, such as `N` for **Add Notion Page**, `L` for **Add Link**, `Z` for **Upload auto-unzip**, and the CSV import keys.
+- Search boxes show a `⌘K` chip. The chip means the search box has a focus shortcut, not that it opens a command menu.
+- The viewer zoom and links actions show their keys in the toolbar or tooltip. The Q&A action shows a chip, but its active key is `K`; see **Q&A and tasks** below.
+
+<Callout type="note" title="No global command palette">
+Hvelv uses direct, page-scoped shortcuts. `Cmd+K` and `/` focus a search box on pages that have one. They do not open a workspace-wide search or command palette.
+</Callout>
+
+## Quick reference
+
+| Surface | Action | macOS | Windows/Linux |
+| --- | --- | --- | --- |
+| Global | Toggle the sidebar | `Cmd+B` | `Ctrl+B` |
+| Global | Focus the page search box on list pages | `/` or `Cmd+K` | `/` or `Ctrl+K` |
+| Global | Clear search focus or close an overlay | `Escape` | `Escape` |
+| Organizations | Create an organization | `O` | `O` |
+| Library | Upload documents | `U` | `U` |
+| Library | Add a Notion page | `N` | `N` |
+| Library | Add a link as a document | `L` | `L` |
+| Library | Upload and auto-extract an archive | `Z` | `Z` |
+| Library | Import from S3 | `S` | `S` |
+| Library | Create a folder | `F` | `F` |
+| Library | Import a folder structure from CSV | `I` | `I` |
+| Library | Create a tag | `T` | `T` |
+| Links and collect | Create a link or collect link | `C` | `C` |
+| Library | Create a group link | `G` | `G` |
+| Library | Import links or file requests from CSV | `Ctrl+C` | `Shift+C` |
+| Library | Import group links from CSV | `Ctrl+G` | `Shift+G` |
+| Library | Open trash | `Cmd+Backspace` or `Cmd+Delete` | `Delete` |
+| Library | Close trash | `Escape` | `Escape` |
+| Library | Toggle the sort popover | `Cmd+Shift+S` | `Ctrl+Shift+S` |
+| Library | Reset sorting from the sort control | `Backspace` or `Delete` | `Backspace` or `Delete` |
+| Library | Clear selected rows | `Escape` | `Escape` |
+| Link Presets | Create a link preset | `P` | `P` |
+| Watermark | Create a watermark configuration | `S` | `S` |
+| Brand Kits | Create a brand kit | `B` | `B` |
+| Domains | Add a domain | `D` | `D` |
+| Email invitations | Create a template | `I` | `I` |
+| Members | Add a member | `M` | `M` |
+| Agreements | Upload an agreement | `U` | `U` |
+| Data rooms | Create a data room from the rooms list | `D` | `D` |
+| Data rooms | Create a group on the Groups page | `G` | `G` |
+| Data rooms | Create a room link | `C` | `C` |
+| Data rooms | Add a section | `E` | `E` |
+| Data rooms | Generate the room index | `X` | `X` |
+| Data rooms | Download the room ZIP | `D` | `D` |
+| Q&A | Add a question | `N` | `N` |
+| Tasks | Create a task | `N` | `N` |
+| Collect documents | Create a collect link | `C` | `C` |
+| Collect documents | Import collect links from CSV | `Ctrl+C` | `Shift+C` |
+| Viewer | Open Q&A or ask a question | `K` | `K` |
+| Viewer | Open uploads | `U` | `U` |
+| Viewer | Open the PDF search dialog | `Cmd+K` | `Ctrl+K` |
+| Viewer | Select a PDF search match | `Enter` | `Enter` |
+| Viewer | Close find or PDF search | `Escape` | `Escape` |
+| Viewer | Move through PDF search matches | `ArrowDown` / `ArrowUp` | `ArrowDown` / `ArrowUp` |
+| Viewer | Zoom in | `+` or `=` | `+` or `=` |
+| Viewer | Zoom out | `-` | `-` |
+| Viewer | Reset zoom | `0` | `0` |
+| Viewer | Fit a CAD drawing | `0` | `0` |
+| Viewer | Previous page | `ArrowLeft` or `ArrowUp` | `ArrowLeft` or `ArrowUp` |
+| Viewer | Next page | `ArrowRight` or `ArrowDown` | `ArrowRight` or `ArrowDown` |
+| Viewer | Toggle the PDF links sheet | `Cmd+L` | `Ctrl+L` |
+| Media | Play or pause | `Space` | `Space` |
+| Media | Seek back 10 seconds | `ArrowLeft` or `J` | `ArrowLeft` or `J` |
+| Media | Seek forward 10 seconds | `ArrowRight` or `L` | `ArrowRight` or `L` |
+| Media | Seek to the start or end | `Home` / `End` | `Home` / `End` |
+| Media | Change volume by 0.1 | `ArrowUp` / `ArrowDown` | `ArrowUp` / `ArrowDown` |
+| Media | Mute or unmute | `M` | `M` |
+| Media | Toggle fullscreen in the video viewer | `F` | `F` |
+| Forms | Submit a comment or rich-text form | `Cmd+Enter` | `Ctrl+Enter` |
+| Forms | Commit a pending reference | `Enter` | `Enter` |
+| Forms | Submit the custom-fields form from the last field | `Ctrl+Enter` | `Ctrl+Enter` |
+| Forms | Cancel the custom-fields form | `Escape` | `Escape` |
+| Forms | Save an inline name | `Enter` | `Enter` |
+| Forms | Cancel an inline name | `Escape` | `Escape` |
+| Screen Fencing | Move the reading band | `ArrowUp` / `ArrowDown` | `ArrowUp` / `ArrowDown` |
+
+## Global and navigation
+
+| Keys | Action | When it works |
+| --- | --- | --- |
+| `Cmd+B` / `Ctrl+B` | Toggle the sidebar | On desktop the sidebar collapses; on mobile it opens the sidebar sheet |
+| `/` or `Cmd+K` / `Ctrl+K` | Focus the page search box | On pages with a search box, including Organizations, Rooms, and Groups |
+| `Escape` | Blur the search box | It does not clear the search query |
+| `Escape` | Close trash, a sheet, a dialog, or the away poster | While that overlay is open |
+| `O` | Create an organization | On the Organizations page, while the create dialog is closed and organization data is available |
+
+Search is local to the current page. `Cmd+K` focuses the search box on a list page; inside a PDF viewer, the same keys open the document search dialog instead.
+
+## Library and content
+
+Single-letter shortcuts are page-local. For example, `S` imports from S3 in the upload menu and creates a watermark configuration on the Watermark page. `D` creates a data room on the Rooms page and starts a ZIP download inside a data room.
+
+### Upload and import
+
+| Keys | Action | Availability |
+| --- | --- | --- |
+| `U` | Upload documents | When you can upload in the current library or folder |
+| `N` | Add a Notion page | When Notion upload is available |
+| `L` | Add a link as a document | When you can add documents in the current location |
+| `Z` | Upload and auto-extract an archive | When auto-unzip is available |
+| `S` | Import from S3 | For workspace admins. If storage is not connected, Hvelv opens the storage settings |
+| `F` | Create a folder | When you can create a folder in the current location |
+| `I` | Import a folder structure from CSV | When CSV folder import is available |
+| `T` | Create a tag | When you can create tags |
+
+### Links and bulk import
+
+| Keys | Action | Notes |
+| --- | --- | --- |
+| `C` | Create a link | Also creates a collect link on the Collect documents page |
+| `G` | Create a group link | When the current context is a group |
+| `Ctrl+C` (macOS) / `Shift+C` (Windows/Linux) | Import links or file requests from CSV | Uses Control on macOS, not Command |
+| `Ctrl+G` (macOS) / `Shift+G` (Windows/Linux) | Import group links from CSV | Uses Control on macOS, not Command |
+
+### Trash and tables
+
+| Keys | Action | Notes |
+| --- | --- | --- |
+| `Cmd+Backspace` or `Cmd+Delete` (macOS) | Open trash | Opens trash, or the upgrade prompt when trash recovery is locked |
+| `Delete` (Windows/Linux) | Open trash | Backspace does not open trash |
+| `Escape` | Close trash | While trash is open |
+| `Cmd+Shift+S` / `Ctrl+Shift+S` | Toggle the sort popover | While focus is outside a text field |
+| `Backspace` or `Delete` | Reset sorting | While the sort control has focus and sorting is active |
+| `Escape` | Clear the selected rows | While a bulk action bar is visible |
+
+### Settings and administration
+
+| Page | Keys | Action |
+| --- | --- | --- |
+| Link Presets | `P` | Create a link preset |
+| Watermark | `S` | Create a watermark configuration |
+| Brand Kits | `B` | Create a brand kit |
+| Domains | `D` | Add a domain |
+| Email invitations | `I` | Create a template |
+| Members | `M` | Add a member |
+| Agreements | `U` | Upload an agreement |
+
+These shortcuts navigate to the same create flow as the page button. They do not change the current page's other shortcuts.
+
+## Data rooms
+
+| Keys | Action | Notes |
+| --- | --- | --- |
+| `D` | Create a data room | On the rooms list |
+| `G` | Create a group | On the room Groups page |
+| `C` | Create a room link | On the room links page |
+| `E` | Add a section | In room content |
+| `X` | Generate the room index | When the room has content |
+| `D` | Download the room ZIP | In room content, when the room has content and no ZIP is already running |
+| `U` | Open the uploads panel | In the room viewer when uploads are enabled |
+
+`X` and `D` only run inside a data room with content. On the rooms list, `D` creates a data room instead. On a Domains settings page, `D` adds a domain.
+
+## Q&A and tasks
+
+| Keys | Action | Notes |
+| --- | --- | --- |
+| `N` | Add a question | On the Q&A page |
+| `N` | Create a task | On the Tasks page |
+| `K` | Open Q&A or ask a question | In room content, or in the sheet, Notion, and media viewers when Q&A is enabled |
+
+Q&A and tasks follow the plan and room settings described in [Q&A](/collaboration/q-and-a) and [Tasks and document requests](/collaboration/tasks).
+
+The room Q&A action shows a `⌘K` chip on some surfaces. The active shortcut is `K`. Use `K` to open Q&A.
+
+In the room viewer, `K` opens published Q&A when it exists, otherwise it opens the ask form when Q&A is enabled. A preview can read published Q&A but cannot ask a question. In the sheet, Notion, and media viewers, `K` opens the ask form when Q&A is enabled and the viewer identity is present.
+
+## Viewer search and page navigation
+
+### PDF search
+
+| Keys | Action | Notes |
+| --- | --- | --- |
+| `Cmd+K` / `Ctrl+K` | Open **Search Document** | When the link enables in-document text search and the PDF has searchable text |
+| `ArrowDown` / `ArrowUp` | Move through grouped matches | While the dialog is open |
+| `Enter` | Select the current match | While the dialog is open |
+| `Escape` | Close the dialog | While the dialog is open |
+| `ArrowDown` / `ArrowUp` | Move to the next or previous PDF search match | While the PDF search dialog is open |
+| `Enter` | Select the current PDF search match | While the PDF search dialog is open |
+
+The PDF search dialog searches page text. It is a document-scoped command dialog, not a workspace-wide command palette. `Cmd+K` focuses document search inside a PDF viewer and focuses the page search box outside a PDF viewer when the page has one.
+
+### Spreadsheet and CSV search
+
+| Keys | Action | Notes |
+| --- | --- | --- |
+| `Cmd+F` / `Ctrl+F` | Open or close the grid find bar | In spreadsheet and CSV viewers |
+| `Enter` | Run the search, or go to the next match after results are active | While the find input has focus |
+| `Shift+Enter` | Go to the previous match | While results are active |
+
+### Page navigation and zoom
+
+| Keys | Action | Notes |
+| --- | --- | --- |
+| `ArrowLeft` or `ArrowUp` | Previous page | In PDF page viewers and the PDF fallback viewer |
+| `ArrowRight` or `ArrowDown` | Next page | In PDF page viewers and the PDF fallback viewer |
+| `Cmd+L` / `Ctrl+L` | Toggle the links sheet | In the single-page PDF viewer when the PDF has external links |
+| `+` or `=` | Zoom in | In page and image viewers |
+| `-` | Zoom out | In page and image viewers |
+| `0` | Reset zoom | In page and image viewers |
+| `Cmd`/`Ctrl` with `+`, `-`, or `0` | Same zoom actions | Use these when the plain key is reserved by the browser or operating system |
+| `+` or `=` | Zoom in a CAD drawing | In the DXF viewer |
+| `-` or `_` | Zoom out of a CAD drawing | In the DXF viewer |
+| `0` | Fit the CAD drawing | In the DXF viewer |
+
+## Media playback
+
+| Keys | Action | Notes |
+| --- | --- | --- |
+| `Space` | Play or pause | Full media viewer and preview sheet |
+| `ArrowLeft` or `J` | Seek back 10 seconds | Full media viewer and preview sheet |
+| `ArrowRight` or `L` | Seek forward 10 seconds | Full media viewer and preview sheet |
+| `Home` | Seek to the start | Full media viewer and preview sheet |
+| `End` | Seek to the end | Full media viewer and preview sheet |
+| `ArrowUp` / `ArrowDown` | Raise or lower volume by 0.1 | Full media viewer and preview sheet |
+| `M` | Mute or unmute | Full media viewer and preview sheet |
+| `F` | Toggle fullscreen | Video in the full media viewer only |
+
+In the full media viewer, fast-forward follows the link setting. When fast-forward is disabled, `ArrowRight` and `L` leave playback where it is. Media inside a preview sheet supports the same playback keys except fullscreen, and the preview ignores playback keys while a select, slider, listbox, menu, or option has focus.
+
+## Forms, dialogs, and inline editing
+
+| Keys | Action | Notes |
+| --- | --- | --- |
+| `Cmd+Enter` / `Ctrl+Enter` | Submit a comment or rich-text form | When the form can be submitted |
+| `Enter` | Commit a pending reference in the pill editor | While the pill editor has focus |
+| `Ctrl+Enter` | Submit the custom-fields form from the last field | Uses Control on every platform, including macOS |
+| `Escape` | Cancel the custom-fields form | When the form offers a cancel action |
+| `Enter` | Save an inline name | While an inline name field has focus and the value is valid |
+| `Escape` | Cancel an inline name | While an inline name field has focus |
+| `Escape` | Close a dialog or sheet | While the overlay is open |
+| `Enter` | Confirm a typed delete | In a delete dialog when the confirmation text matches |
+
+The custom-fields form uses `Ctrl+Enter` on macOS, Windows, and Linux. `Cmd+Enter` submits comments and rich-text forms, but it does not submit the custom-fields form.
+
+## Platform differences
+
+| Action | macOS | Windows/Linux |
+| --- | --- | --- |
+| Toggle the sidebar | `Cmd+B` | `Ctrl+B` |
+| Focus search | `Cmd+K` or `/` | `Ctrl+K` or `/` |
+| Open trash | `Cmd+Backspace` or `Cmd+Delete` | `Delete` |
+| Import links or file requests from CSV | `Ctrl+C` | `Shift+C` |
+| Import group links from CSV | `Ctrl+G` | `Shift+G` |
+| Toggle sorting | `Cmd+Shift+S` | `Ctrl+Shift+S` |
+| Toggle the PDF links sheet | `Cmd+L` | `Ctrl+L` |
+| Submit the custom-fields form | `Ctrl+Enter` | `Ctrl+Enter` |
+
+Bulk import is the main exception to the Command-to-Control pattern. On macOS it uses Control so Command+C and Command+G stay available for copy and other actions. Some chips display `⌘` on every platform; use this table when the label differs.
+
+## Context, focus, and conflicts
+
+A shortcut runs only when its action is available on the current surface. The same letter can do different things on different pages, and a letter can be inactive while a dialog or sheet is open.
+
+- **Focus in an editable field.** The shared shortcut handler ignores keys while focus is in an input, textarea, or contenteditable element. Single-key shortcuts do not interrupt names, search queries, comments, or form answers.
+- **Dialog or sheet open.** Shortcuts that use the shared page handler are inactive while a dialog or sheet is open. The open dialog keeps its own keys, such as `Cmd+Enter` in a comment box.
+- **Action not on the page.** A shortcut is registered only when the matching control is available. If a link shortcut is absent, the current view does not offer link creation.
+- **Plan, role, or storage gate.** The action follows the same gate as its button. A locked control stays locked for the shortcut, and `S` opens storage settings when S3 is not connected for a workspace admin.
+- **Wrong platform key.** Use the platform table. On macOS, bulk import uses Control; on Windows and Linux, trash uses Delete.
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| A single-key shortcut does nothing | Focus is in a text field or editable element | Select a non-editable area, then press the key |
+| A page shortcut does nothing | A dialog or sheet is open | Close the overlay or use its own controls |
+| `D` creates a data room instead of downloading | You are on the rooms list, not inside a data room | Open the data room first |
+| CSV import does not start | The import control is not available, or the command uses a different platform key | Confirm the import action is visible, then use the platform key |
+| `K` does not open Q&A | Q&A is disabled, the preview has no published Q&A, or the surface has no Q&A action | Check the room Q&A setting and the link |
+| Zoom does nothing | The viewer has no zoom control, or the key is reserved by the browser | Use the viewer zoom controls or the modifier combination |
+
+## Accessibility
+
+- Actions with a button or menu entry also keep that control, so you can complete the same task without a keyboard shortcut. Media playback controls mirror the playback keys.
+- Shortcut chips are hidden in buttons on small screens, but the keys still work with a connected hardware keyboard.
+- Single-key shortcuts are suppressed in editable fields, so typing a document name, comment, or search query does not trigger an action.
+- Search fields, tables, dialogs, and sheets keep their standard focus behavior. `Escape` closes the active overlay.
+- Screen Fencing responds to `ArrowUp` and `ArrowDown` when the reading band is active, with the same movement available from the pointer.
+
+## Protected views
+
+When a link uses screenshot deterrence, the viewer intercepts shortcuts for screenshots, printing, saving, copying, and developer tools. This includes platform screenshot keys, PrintScreen variants, and common developer-tools combinations. Copy, cut, and paste shortcuts are also blocked on protected content, while editable fields keep normal text editing.
+
+Screen Fencing is separate. It masks the page except for a reading band, and `ArrowUp` or `ArrowDown` moves that band when the fenced surface is active.
+
+See [Content protection](/security/content-protection) for the full set of controls and when each one applies.
+
+## Related
+
+- [Workbench and shortcuts](/documents/workbench-and-shortcuts): Library tabs, filters, sorting, and the full library action set.
+- [Viewer experience](/sharing/viewer-experience): What viewers see, including search, downloads, uploads, tasks, and Q&A.
+- [Viewer media types](/sharing/viewer-media-types): Controls and limits by file type.
+- [Q&A](/collaboration/q-and-a): Add, answer, and publish questions, including what viewers can do.
+- [Tasks and document requests](/collaboration/tasks): Create tasks and request files from viewers.
+- [Content protection](/security/content-protection): Watermarking, screenshot deterrence, Screen Fencing, and download controls.

@@ -1,0 +1,149 @@
+---
+title: Uploader experience
+description: What recipients see and can do when they open a collect link.
+---
+
+A collect link opens an upload page, not your documents. The uploader verifies their email, sends files or folders, and sees only the uploads made with that email on that link.
+
+Collect links require **Business+**. Use a clear description to tell recipients exactly what to send.
+
+## Before uploading
+
+Collect links always require **Email Protection** and **Email Authentication**. The uploader:
+
+1. Opens the link.
+2. Enters their email address.
+3. Enters the one-time password sent to that address.
+4. Passes any other gates you enabled, such as a password or agreement.
+5. Reaches the upload page.
+
+If you require an agreement, it is accepted during the same gate flow. Invite links can lock the email field to the invited address.
+
+If the uploader does not verify, the page shows **Verify your email on this page before uploading.**
+
+## The upload page
+
+The authenticated upload page centers on **Your uploads**. An empty authenticated page shows **No uploads yet**. **Upload documents** is the disabled/pre-auth state, such as before verification or in preview. The page shows:
+
+- Your organization's branding.
+- Your link **Description**.
+- **Your uploads** with a note that only the requesting organization can access the files.
+- **Upload**, **Refresh**, and, when folder uploads are on, **New folder**.
+
+If folder uploads are on, the page also shows a folder breadcrumb and a **New folder** action.
+
+### Upload files
+
+<Steps>
+  <Step title="Open the uploader">
+    Select **Upload** or press `U`. The **Upload content** dialog opens.
+  </Step>
+  <Step title="Choose files">
+    Drag files into the dialog, or select them from the device.
+  </Step>
+  <Step title="Choose folders">
+    When **Allow folder uploads** is on, the uploader can drop a folder tree. Hvelv creates the folders.
+  </Step>
+  <Step title="Start the upload">
+    Start the upload and keep the tab open. The dialog shows progress and the used-of-limit quota.
+  </Step>
+  <Step title="Confirm">
+    Hvelv shows **Uploaded 1 file** or **Uploaded N files**. Partial uploads show how many were saved and how many failed.
+  </Step>
+</Steps>
+
+The uploader can also drop files anywhere on the page. A drop overlay shows **Drop your files here** or **Drop your files or folders here**.
+
+While uploading, Hvelv shows **Do not close this tab while uploading.** Closing or refreshing can interrupt the upload.
+
+### If folder uploads are off
+
+The uploader can send individual files only. Dropping a folder shows **Folder uploads aren't enabled for this link.**
+
+## Your uploads
+
+The **Your uploads** table lists the files and folders uploaded with that email on that link.
+
+| Column | Meaning |
+| --- | --- |
+| **Name** | File or folder name |
+| **Type** | Folder or file type |
+| **Contents** | Folder counts, when the row is a folder |
+| **Uploaded** | Upload date |
+| **Actions** | The actions the link allows |
+
+- The uploader can search by name. With no match, the page shows **No results for “query”** and **Try a different search or clear it to see all uploads.**
+- With no uploads yet, it shows **No uploads yet** and **Files you upload with this email will show up here.**
+- Inside a folder, it shows **This folder is empty**.
+- **Refresh** reloads the list.
+
+Other uploaders do not see these files. The requesting team can access them in the destination.
+
+## Manage your own uploads
+
+The uploader can manage only files and folders uploaded with their email.
+
+| Action | When it appears |
+| --- | --- |
+| **Edit name** | Always, for that uploader's files |
+| **Move to folder** | When folder uploads are enabled |
+| **Replace** | The link's **Update files** setting is **Replace** and the plan includes it |
+| **Add version** | The link's **Update files** setting is **Version update** and the plan includes it |
+| **Delete** | **Allow deleting uploads** is on |
+| **Rename folder** | The uploader owns the folder |
+| **Delete folder** | Appears for a folder the uploader owns; succeeds only when the folder is empty |
+
+Replace overwrites the file. Version update adds a new version and keeps the name.
+
+A deleted file or folder moves to the destination's trash so the requesting team can recover it. A deleted submission keeps using the allowance until purge. See [Quotas and sessions](/collect-documents/quotas-and-sessions) for limits and [Manage submissions](/collect-documents/manage-submissions) for the owner-side settings.
+
+Confirming a delete shows **Remove this file?** or **Remove this folder?**. A folder must be empty; otherwise Hvelv shows **Folder is not empty. Move or delete its files first.** The action cannot be undone from the uploader's page.
+
+## Sessions and quotas
+
+- A collect session lasts **1 hour**. After it expires, Hvelv shows **Your upload session expired. Refresh the page and verify your email again.**
+- Each uploader can send up to **500 files** and **5 GiB** per collect link.
+- The quota appears in the upload dialog as **X of Y files · A of B**.
+- File types and maximum file size follow the workspace plan.
+
+When the file-count or storage quota is full, the upload fails with a quota message. The uploader must remove files or use another link. See [Quotas and sessions](/collect-documents/quotas-and-sessions).
+
+## Upload restrictions
+
+Hvelv rejects files that the workspace plan does not allow.
+
+| Message | Cause |
+| --- | --- |
+| **This file type is not allowed** | The file type is not supported |
+| **N files were removed - file type not allowed** | Some files in a batch were blocked |
+| **This file type or size is not supported.** | The file exceeds the plan or viewer limit |
+
+The rest of a batch can still upload when some files are removed.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Verify your email on this page before uploading** | Verification is incomplete | Complete the email gate |
+| Upload is disabled | The page is in preview | Open the real active link |
+| **Folder uploads aren't enabled for this link** | **Allow folder uploads** is off | Ask the sender to enable it |
+| **Replace** is missing | **Update files** is **Not allowed**, or the plan is below **Advanced** | Ask the sender to enable it |
+| **Delete** is missing | **Allow deleting uploads** is off | Ask the sender to enable it |
+| Uploads are missing from the team's library | The destination is a data room | Check the data room |
+
+For session expiry and upload failures, see [Quotas and sessions](/collect-documents/quotas-and-sessions).
+
+## Example: a vendor sends three invoices
+
+The vendor opens the link and verifies their email. On **Your uploads**, they select **Upload**, choose three PDFs, and start the upload. The dialog shows the file count and storage used against the 500-file and 5 GiB limits.
+
+They notice one file is the wrong month. Because the link allows **Replace**, they select **Replace** on that file and upload the correct PDF. They delete a duplicate file because **Allow deleting uploads** is on. **Your uploads** now lists the two correct invoices, and the team sees them in the destination.
+
+## Related
+
+- [Collect documents overview](/collect-documents): Request files with a controlled upload link and review what recipients submit.
+- [Create a collect link](/collect-documents/create-a-collect-link): Choose a destination, set upload rules, and share a controlled file request.
+- [Sessions and access gates](/sharing/sessions-and-gates): How a viewer session starts, how long it lasts, and how link gates combine.
+- [Invitations](/sharing/invitations): Email a link to named recipients and track each invitation.
+- [Choose a file format](/documents/file-types): Pick a format that previews, converts, or downloads as expected.
+- [Link lifecycle](/sharing/link-lifecycle): Activate, deactivate, expire, and archive a link without deleting its history.

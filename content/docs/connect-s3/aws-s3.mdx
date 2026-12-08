@@ -1,0 +1,108 @@
+---
+title: Amazon S3
+description: Connect an AWS S3 bucket to Hvelv with a prefix-scoped IAM policy.
+---
+
+Connect an Amazon S3 bucket to Hvelv. Create the bucket, create an IAM access key, attach the Hvelv policy, and connect the bucket.
+
+## Before you start
+
+- An AWS account with permission to create an S3 bucket and an IAM user.
+- A bucket in the AWS region you want to use.
+- Keep the bucket private. Hvelv does not need public access.
+
+## Create the bucket
+
+<Steps>
+  <Step title="Open S3 buckets">
+    Open **AWS Console → S3 → Buckets**.
+  </Step>
+  <Step title="Create the bucket">
+    Create a bucket in your chosen region.
+  </Step>
+  <Step title="Block public access">
+    Keep **Block all public access** enabled.
+  </Step>
+  <Step title="Choose default encryption">
+    Choose default encryption. Hvelv writes with SSE-KMS and sends no key id, so AWS uses the bucket default. For a customer-managed key, configure the bucket default and key policy and grant Hvelv `kms:GenerateDataKey` and `kms:Decrypt`.
+  </Step>
+</Steps>
+
+## Create access keys
+
+<Steps>
+  <Step title="Open IAM users">
+    Open **AWS Console → IAM → Users**.
+  </Step>
+  <Step title="Create a user">
+    Create a user for Hvelv, or use an existing service user.
+  </Step>
+  <Step title="Create an access key">
+    Open **Security credentials → Access keys** and create an access key.
+  </Step>
+  <Step title="Store the secret key">
+    AWS shows the secret access key once. Store it before leaving the AWS page; Hvelv does not return stored secrets.
+  </Step>
+</Steps>
+
+## Connect in Hvelv
+
+| Field | Value |
+| --- | --- |
+| Provider | Amazon S3 |
+| Endpoint | Leave empty |
+| Signing region | Your AWS region, for example `us-east-1` |
+| Bucket | Your bucket name |
+| Prefix | `hvelv/` |
+
+Leave **Endpoint** empty. Hvelv uses the standard regional S3 endpoint.
+
+<Callout type="important" title="Replace the default region">
+  Hvelv fills `us-east-1` in **Signing region**. Replace it with the region of your bucket before you select **Test connection**. A region mismatch sends the request to the wrong S3 endpoint.
+</Callout>
+
+## Permissions
+
+Attach the policy from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions) to the IAM user or role. Replace the bucket and organization ID with the values shown in Hvelv.
+
+The important parts:
+
+- `s3:ListBucket` must be restricted with an `s3:prefix` condition. Do not grant bucket-wide listing.
+- `GetObject`, `PutObject`, `DeleteObject`, `AbortMultipartUpload`, and `ListMultipartUploadParts` must be limited to the Hvelv prefix.
+- If you enable import, add `ListBucket` and `GetObject` for the scan prefixes only. When you enable whole-bucket scanning, the generated policy grants `ListBucket` and `GetObject` on the whole bucket instead of on individual scan prefixes.
+- Hvelv writes with SSE-KMS and sends no key id. A customer-managed KMS key also needs `kms:GenerateDataKey` and `kms:Decrypt`.
+- **Test connection** does not verify `GetObject`, multipart, or KMS permissions. Test a real download and a large upload after connecting.
+
+Do not grant `s3:*` on the bucket.
+
+## CORS
+
+Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in **S3 → [bucket] → Permissions → Cross-origin resource sharing (CORS)**.
+
+## Verify the connection
+
+On AWS, confirm a real download and a large upload to exercise `GetObject`, multipart, and SSE-KMS, then follow [Connect a bucket](/connect-s3#connect-a-bucket). For credential-only changes, use [Rotate credentials](/connect-s3/rotate-credentials).
+
+## Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| Connection fails with an access error | Check the bucket name, region, access key, and secret key |
+| Bucket opens but the prefix cannot be listed | Add `s3:ListBucket` with the `s3:prefix` condition |
+| Listing works but writes fail | Grant `PutObject` and `DeleteObject` on the Hvelv prefix |
+| Uploads fail in the browser | Check the bucket CORS rule and the allowed origin |
+| Access denied after rotating keys | Revoke the old key only after the new key tests successfully |
+
+For endpoint, TLS, and browser failures, see [Storage and CORS troubleshooting](/troubleshooting/storage-and-cors).
+
+## Provider documentation
+
+- [Create an S3 bucket](https://docs.aws.amazon.com/AmazonS3/latest/userguide/creating-bucket.html)
+- [Create IAM access keys](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html)
+- [S3 example bucket policies](https://docs.aws.amazon.com/AmazonS3/latest/userguide/example-bucket-policies.html)
+- [S3 condition keys](https://docs.aws.amazon.com/AmazonS3/latest/userguide/amazon-s3-policy-keys.html)
+
+## Related
+
+- [Rotate credentials](/connect-s3/rotate-credentials): Replace keys without changing the bucket, prefix, endpoint, or provider.
+- [Storage and CORS troubleshooting](/troubleshooting/storage-and-cors): Diagnose connection, permission, CORS, import, and missing-file failures.

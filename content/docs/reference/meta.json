@@ -1,0 +1,16 @@
+{
+  "title": "Reference",
+  "icon": "BookOpen",
+  "description": "Glossary, plans, limits, formats, shortcuts, notifications, and API status codes.",
+  "pages": [
+    "index",
+    "glossary",
+    "plans-and-limits",
+    "supported-file-types",
+    "limits",
+    "keyboard-shortcuts",
+    "notification-kinds",
+    "status-codes",
+    "compatibility"
+  ]
+}

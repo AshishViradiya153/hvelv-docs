@@ -1,0 +1,82 @@
+---
+title: Custom meta tags
+description: Control the title, description, image, and favicon shown when a link is shared.
+---
+
+By default, a link uses Hvelv's title and branding in shared previews. Custom meta tags override those values for one link, so the preview matches your campaign, client, or document.
+
+Meta tags affect how the link appears when you paste it into a chat, email, or social platform. They do not change the document content or who can open the link.
+
+## Before you start
+
+- Custom meta tags require **Pro** and higher.
+- You need an image for the preview and, optionally, a favicon.
+- Social platforms cache previews. After you change tags, they may keep the old preview until they re-scrape the URL.
+
+## Enable meta tags
+
+<Steps>
+  <Step title="Open the link settings">
+    Create a link, or open an existing link and select **Edit**.
+  </Step>
+  <Step title="Find Custom Meta Tags">
+    Open **Custom Meta Tags** in the link form.
+  </Step>
+  <Step title="Turn it on">
+    Turn on **Enable Custom Meta Tags**.
+  </Step>
+  <Step title="Fill the fields">
+    Enter **Meta Title**, **Meta Description**, and upload **Meta Image** and **Favicon**.
+  </Step>
+  <Step title="Save the link">
+    Select **Create link** or **Update link**.
+  </Step>
+</Steps>
+
+**Reset Meta Tags** clears the four values but leaves the toggle on.
+
+## Fields
+
+| Field | What it controls | Recommended |
+| --- | --- | --- |
+| **Meta Title** | The title in the shared preview and browser tab | 50 to 60 characters |
+| **Meta Description** | The description under the title | 150 to 160 characters |
+| **Meta Image** | The preview image | JPG, PNG, or WebP; 4 MB max; 1200 × 630 (1.91:1) |
+| **Favicon** | The small icon next to the link | ICO, PNG, or SVG; 2 MB max; 32 × 32 |
+
+Meta titles and descriptions have no hard character limit, but platforms truncate long values. Images must be uploaded; Hvelv does not accept an external image URL here.
+
+## What Hvelv uses
+
+| State | Result |
+| --- | --- |
+| Custom meta tags off | Hvelv's product title, description, image, and favicon |
+| On with at least one value | Your values; any field you leave blank falls back to Hvelv's default |
+| On with every field blank | Hvelv's product title, description, image, and favicon |
+
+Blank fields do not fall back to the document or room name. If you want the document name in the preview, enter it in **Meta Title**.
+
+Hvelv writes Open Graph and Twitter card tags, so the preview works on common social and messaging platforms. Custom favicons also set the page icon in supporting browsers.
+
+## Search engines
+
+Shared links stay private from search engines with `noindex` and `nofollow`. Custom meta tags control how the link preview looks when you share it in chat, email, or social.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Preview still shows Hvelv branding | Custom meta tags are off, all fields are blank, or the platform cached the old preview | Enable the tags, add at least one value, then re-scrape the URL |
+| **Meta Image** upload fails | The file is not JPG, PNG, or WebP, or it exceeds 4 MB | Convert the image and keep it under 4 MB |
+| **Favicon** upload fails | The file is not ICO, PNG, or SVG, or it exceeds 2 MB | Convert the icon and keep it under 2 MB |
+| Image looks cropped | The image does not match 1.91:1 | Use a 1200 × 630 image with the important content centered |
+| Tags do not affect search results | Shared links are `noindex` | Use the tags for sharing previews only |
+| Reset did not turn the feature off | Reset clears values but leaves the toggle on | Turn off **Enable Custom Meta Tags** and save |
+
+## Related
+
+- [Create a link](/sharing/create-a-link): Set up a document, data room, group, or collect link and send it.
+- [Link types](/sharing/link-types): Choose between document, personal, data room, group, and collect links.
+- [Link access and security](/sharing/access-control): Control who can open a link with email, one-time codes, passwords, lists, expiry, watermark, and agreements.
+- [Viewer experience](/sharing/viewer-experience): What recipients see from the first gate to content, downloads, uploads, and tasks.
+- [Custom domains](/branding/custom-domains): Serve links from your own domain, configure DNS, and manage domains for your workspace.

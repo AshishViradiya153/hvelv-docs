@@ -1,0 +1,134 @@
+---
+title: Q&A
+description: Collect questions, answer them as a team, and publish a shared FAQ.
+---
+
+Q&A gives a data room a question queue and a published FAQ. Viewers ask questions from the room header; your team tracks, assigns, answers, and publishes them.
+
+Q&A requires **Advanced**. It is enabled per data room.
+
+## Enable Q&A
+
+<Steps>
+  <Step title="Open the room">
+    Open the data room.
+  </Step>
+  <Step title="Open Q&A">
+    Open **Q&A** in the room.
+  </Step>
+  <Step title="Enable Q&A">
+    Use the **Enabled Q&A** / **Disabled Q&A** control to turn it on.
+  </Step>
+</Steps>
+
+Published questions appear to viewers even when asking is disabled. Disabling Q&A stops new questions; it does not remove the published FAQ.
+
+## Ask a question as the team
+
+Select **Add Q&A**, or press `N`.
+
+| Field | Notes |
+| --- | --- |
+| **Question** | Required, up to 2,000 characters |
+| **Answer** | Required to save or publish; optional for **Save as Draft**. The answer editor accepts up to 5,000 characters. |
+
+| Action | Result |
+| --- | --- |
+| **Save as Draft** | Creates an In Progress question; a question or answer is required |
+| **Save** | Creates a published answer and marks the question Answered. In this create dialog, it does not add the question to the FAQ |
+| **Save & Publish** | Creates a published answer and adds the question to the viewer FAQ |
+
+A question cannot be published without a published answer. A draft answer blocks publishing. Once any answer is published, **Status**, **Priority**, and **Assigned To** are locked.
+
+The create dialog's **Save** keeps the question out of the FAQ. Adding or editing an answer in the thread with **Save** can publish it, so use **Save as Draft** when the answer must stay private.
+
+## Table or chat view
+
+Your team can view Q&A as a table or a chat. This is a personal preference set under **Account → Experience → Data room Q&A → View** (Table or Chat). It does not change what viewers see.
+
+## The question queue
+
+| Column | Meaning |
+| --- | --- |
+| **Asked By** | The viewer or team member who asked |
+| **Question** | The question text, with a draft-response action when one exists |
+| **Status** | Open, In Progress, Answered, or Closed |
+| **Published** | Whether the question appears in the FAQ |
+| **Priority** | Low, Normal, High, or Urgent |
+| **Assigned To** | The team member responsible |
+| **Created** | When the question was added |
+| **Actions** | Open the thread or delete the question |
+
+Filter by **Asked By**, **Status**, **Published**, **Priority**, **Assigned To**, **Document**, and **Folder**. Once any answer is published, status, priority, and assignment are locked so the published record stays consistent.
+
+With no questions, the page shows **No questions yet** and an **Ask a question** action.
+
+## Answer a question
+
+Open **View thread** to see the conversation and all answers.
+
+- **Send Response** opens the answer editor.
+- **Save as Draft** keeps the answer private.
+- **Save & Publish** publishes the answer and the question.
+- **Save** publishes the answer. On an existing question it can also publish the question; use **Save as Draft** to keep it out of the FAQ.
+- You can add more than one answer over time.
+- The last published answer on a published question cannot be deleted.
+
+If you try to publish without a published answer, Hvelv shows **Cannot publish question without a published answer** or **Cannot publish question. Question status must be ANSWERED to publish**.
+
+## Notifications
+
+Hvelv notifies the team when a viewer asks a question. Hvelv emails the viewer when their question is answered. See [Notification kinds](/reference/notification-kinds).
+
+## What viewers see
+
+The room header shows **Q&A** when the room has published questions or asking is enabled.
+
+Viewers can:
+
+- Read **Frequently Asked Questions**.
+- Select **Load more questions**.
+- Select **Ask a Question** and submit a question up to 2,000 characters.
+- See the confirmation **Question submitted**.
+
+Asking requires a viewer identity from the link, a link, and a current view. Preview can read published questions but cannot ask. When those conditions are missing, the dialog explains why instead of hiding the form.
+
+Published Q&A is shared across the room's links.
+
+## Delete a question
+
+Select **Delete question**, or select several questions and use the bulk delete. Deleting a question removes its answers from the room's Q&A.
+
+## Troubleshooting
+
+For locked controls, missing viewer questions, validation messages, and publishing errors, see [Troubleshooting Q&A and tasks](/troubleshooting/qa-and-tasks).
+
+## Examples
+
+### Publish a planned FAQ before the room opens
+
+1. Select **Add Q&A** and enter the question **How is ARR calculated?**.
+2. Enter the approved answer.
+3. Select **Save & Publish**.
+
+The question is created as **Answered**, the answer is published, and the item appears in the viewer FAQ. Status, priority, and assignee are now locked.
+
+### Answer a viewer question
+
+A viewer asks **Does the data include the subsidiary?** in the room. The question appears in the queue as **Open**. Assign it to the CFO, set **Priority** to **High**, open **View thread**, write the answer, and select **Send & Publish**. The question becomes **Answered** and appears in the FAQ.
+
+### Draft first, assign later
+
+Select **Add Q&A**, enter the question and a working answer, then select **Save as Draft**. The question is **In Progress** and the answer stays private as a draft. Set **Priority** and **Assigned To**, then edit the draft answer and publish when ready.
+
+### Close an obsolete question
+
+A duplicate question arrives before anyone answers it. Set **Status** to **Closed**. Further answers are blocked with **Cannot create answer for a closed question**.
+
+## Related
+
+- [Collaboration overview](/collaboration): Agreements, Q&A, and tasks that run alongside a share.
+- [Sessions and access gates](/sharing/sessions-and-gates): How a viewer session starts, how long it lasts, and how link gates combine.
+- [Viewer experience](/sharing/viewer-experience): What recipients see from the first gate to content, downloads, uploads, and tasks.
+- [Tasks and document requests](/collaboration/tasks): Assign internal work, request files from viewers, and review submissions.
+- [Data room settings](/data-rooms/settings): Rename a room, control room uploads, manage access, and retire the room safely.

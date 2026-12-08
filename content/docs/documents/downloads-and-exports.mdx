@@ -1,0 +1,83 @@
+---
+title: "Downloads and exports"
+description: "Download document copies as a team member or viewer, and understand download-only files."
+---
+
+Downloading gives you a copy of the file. What you can download depends on your role, the link permission, and whether the document is download-only. For many files at once, use a ZIP export job instead; see [Data room downloads](/data-rooms/downloads).
+
+## What you can download
+
+| Access | What Download provides | Important behavior |
+| --- | --- | --- |
+| Team member | The document copy from **All Documents**, previews, versions, or a data room | Team downloads are not controlled by link permissions |
+| Viewer | The document copy when the link allows download | No **Download** button means download is off for that link |
+| Link preview | No download | Preview always disables download, even for download-only files |
+
+If download depends on link access, check [Document permissions](/documents/permissions) first.
+
+## Download a document as a team member
+
+<Steps>
+  <Step title="Find the document">
+    Open the document in **All Documents** or in its data room.
+  </Step>
+  <Step title="Select Download">
+    Open the row actions menu and select **Download**.
+  </Step>
+  <Step title="Confirm the result">
+    Hvelv shows **Preparing download...**, then **File downloaded successfully**.
+  </Step>
+</Steps>
+
+To download an earlier copy, open **Versions** and download the version you need. Hvelv shows **Preparing download**, then **File downloaded successfully**.
+
+## Download a document as a viewer
+
+<Steps>
+  <Step title="Open the link">
+    Open the shared link as the viewer would see it.
+  </Step>
+  <Step title="Select Download">
+    If **Download** is available, select it.
+  </Step>
+  <Step title="Confirm the result">
+    The file downloads. If **Download** is hidden, the link does not allow download.
+  </Step>
+</Steps>
+
+<Callout type="note" title="Download-only files">
+  A viewer who can view a download-only document can always download it. See [Document permissions](/documents/permissions) for the full rules.
+</Callout>
+
+## Bulk exports
+
+For many files at once, use a ZIP export from a folder or data room. Hvelv prepares the archive in the background and lists it in **Downloads** with states **Preparing**, **Cancelling**, **Ready**, **Failed**, **Expired**, **Revoked**, and **Cancelled**. Only the export owner can cancel, revoke, extend, delete, or recreate a job. See [Data room downloads](/data-rooms/downloads) for the full state table, actions, and expiry rules.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| No **Download** button for a viewer | View-only permission, preview mode, expired link, or removed document | Check **Viewer access** in the document's **Permissions → Dataroom links** table; see [Document permissions](/documents/permissions) |
+| Viewer sees “Downloads are not allowed for this document” | The link permission has download off | Turn download on for the item, or use a link that allows download |
+| Viewer sees “View session not found. Please refresh the page.” | The viewing session expired or is missing | Refresh the link and try again |
+| Team download fails | The file is unavailable or the request failed | Try again; if it keeps failing, check the document version and storage status |
+
+## Examples
+
+### Download an earlier draft
+
+A team member needs the version sent last week. Open **Versions**, find the version by date, and select **Download**. This downloads that version, not the **Primary** one.
+
+### A viewer has no Download button
+
+The link allows viewing but not download. The viewer can read the document, but no **Download** action appears. Turn on **Allow Download** for the link, or grant **Download** on the item's permission row. Preview still disables download.
+
+### Export a whole folder instead
+
+A team member needs 40 files. Instead of downloading each one, they start a ZIP export from the room or folder. The job runs in the background and appears in **Downloads**. Only the export owner can cancel, revoke, extend, or recreate it.
+
+## Related
+
+- [Document permissions](/documents/permissions): Control view and download through links, groups, folders, and per-file permissions, and see exactly what each viewer gets.
+- [Data room downloads](/data-rooms/downloads): Run and monitor ZIP export jobs for folders and data rooms.
+- [Document detail](/documents/document-detail): Rename a document, add versions, create links, and review its placements, tags, and activity.

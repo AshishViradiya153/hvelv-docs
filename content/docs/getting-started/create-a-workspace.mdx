@@ -1,0 +1,145 @@
+---
+title: Create a workspace
+description: Create an organization, choose its URL and storage region, and finish onboarding.
+---
+
+A workspace holds your team, documents, data rooms, storage, and audit record. In the product, a workspace is called an **organization**.
+
+You become the owner of the workspace you create. Choose the plan and trial during onboarding, after the workspace exists.
+
+New accounts create their first workspace on the welcome screen. Onboarding starts after the workspace exists. You can add more workspaces later from the organization selector.
+
+## Before you start
+
+- Sign in to Hvelv.
+- If you already own a workspace on a free trial, subscribe or finish that trial before creating another. Hvelv allows one active trial at a time across the workspaces you own.
+- If you own a workspace without a plan, finish its onboarding before creating another.
+
+## Create the workspace
+
+<Steps>
+  <Step title="Open the workspace setup">
+    If this is your first workspace, finish sign-up. Hvelv creates the workspace on the welcome screen, then starts onboarding.
+
+    To add another workspace, use the organization selector in the sidebar and select **New organization**. You can also open **All Organizations**, then select **New**. On that page, the shortcut `O` opens the same dialog.
+  </Step>
+
+  <Step title="Enter the organization name">
+    Enter the name in **Organization Name**. It must be 2 to 50 characters at creation. Members see this name, and you can change it later in **Settings → General** to up to 255 characters.
+  </Step>
+
+  <Step title="Confirm the organization URL">
+    Hvelv fills **Organization URL** from the name. The URL becomes `app.hvelv.io/<slug>`.
+
+    Use 2 to 48 lowercase letters, numbers, and hyphens. If you previously edited the URL, select **Reset to auto-generated** to rebuild it from the name.
+
+    Wait for the availability check. The dialog shows **✓ This URL is available** or **This URL is already taken**, and **Create Organization** stays disabled while the URL is unavailable.
+  </Step>
+
+  <Step title="Choose the industry type">
+    Select **Industry Type**. Choose the closest match, or select **Other** and enter a custom type of at least 2 characters.
+  </Step>
+
+  <Step title="Confirm the storage region">
+    Hvelv detects your location and preselects **Document Storage Region**. Confirm it before you continue.
+
+    The region controls where Hvelv-managed document storage lives and stays fixed for the workspace, so document placement is predictable.
+  </Step>
+
+  <Step title="Create the workspace">
+    Select **Create Organization**. Hvelv creates the workspace, makes you the owner, and opens onboarding.
+  </Step>
+</Steps>
+
+<Figure
+  src="/docs/create-workspace.webp"
+  alt="The first-time workspace setup screen with a location globe and fields for organization name, organization URL, industry type, and document storage region."
+  caption="The workspace setup screen during first-time onboarding."
+  width={2000}
+  height={1062}
+  zoom
+/>
+
+## Finish onboarding
+
+Onboarding opens on the **Add a passkey** step.
+
+1. Add a passkey, or select **Skip For Now**. You can add one later in account settings.
+2. Choose **Share Document** or **Create Dataroom**.
+3. On Hvelv Cloud, choose a plan and start the trial. Trial length depends on the plan and whether you add a card.
+4. Follow the remaining steps for your path: invite team members, upload a document, or create a data room. The onboarding button is labeled **Create Dataroom**.
+
+If you leave onboarding before choosing a plan, the workspace remains without a plan. Hvelv blocks creating another workspace until you finish the setup on that workspace.
+
+<Callout type="note" title="Gates before creation">
+  If you already own a workspace on a free trial, selecting **New organization** shows a **Trial already in progress** dialog. Select **View billing** to subscribe or finish that trial, or **Close** to cancel.
+
+  If you own a workspace that was created but never finished onboarding, you see a **Finish organization setup** dialog. Select **Continue setup** to resume onboarding on that workspace, or **Close** to cancel.
+</Callout>
+
+## Fields and limits
+
+| Field | What to enter |
+| --- | --- |
+| **Organization Name** | 2 to 50 characters at creation, up to 255 later. Shown to members. Editable later. |
+| **Organization URL** | 2 to 48 lowercase letters, numbers, or hyphens. Must be available and not reserved. The URL stays fixed for stable links. |
+| **Industry Type** | Required. Choose an option or **Other** with a custom value of at least 2 characters. |
+| **Document Storage Region** | Required. Preselected from your location. Fixed for predictable document placement. |
+
+Industry options are Investment & Lending, Financial Services, Technology & Innovation, Legal Services, `Corporate | Manufacturing & Distribution`, `Life Sciences & Pharma | Healthcare`, Real Estate, Professional Services & Consulting, Education & Research, Media & Entertainment, Government & Public Sector, and Other.
+
+## Storage regions
+
+<Regions>
+  <Region flag="eu" note="Default">Europe</Region>
+  <Region flag="us">USA</Region>
+  <Region flag="ca">Canada</Region>
+  <Region flag="in">India</Region>
+  <Region flag="jp">Japan</Region>
+  <Region flag="sg">Singapore</Region>
+  <Region flag="au">Australia</Region>
+  <Region flag="nz">New Zealand</Region>
+  <Region flag="il">Israel</Region>
+  <Region flag="hk">Hong Kong</Region>
+</Regions>
+
+<Callout type="note" title="Need another region?">
+  Contact [support@hvelv.io](mailto:support@hvelv.io) to discuss availability and migration options for your workspace.
+</Callout>
+
+If you connect storage later, object bytes live in the bucket's region. The managed region you choose here still applies to data Hvelv manages.
+
+<Callout type="important" title="The URL and region are permanent">
+  The organization slug and managed storage region are set at creation to keep links stable and document placement predictable. The region is fixed for the workspace. Create a new workspace in the target region and migrate; contact support to plan large migrations.
+</Callout>
+
+## Multiple workspaces
+
+You can belong to more than one workspace, and each workspace has its own members, documents, data rooms, storage, billing, and audit record.
+
+Each workspace keeps its own content. Switch between workspaces from the organization selector.
+
+<Callout type="note" title="Trial limits">
+  Hvelv allows one active trial at a time across the workspaces you own. If you already own a workspace on a trial, Hvelv asks you to subscribe or finish that trial before creating another. If you own a workspace without a plan, Hvelv asks you to finish its setup first.
+</Callout>
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Create Organization** is disabled | The URL is too short, contains unsupported characters, is reserved, or is already taken | Adjust **Organization URL** and wait for the availability check |
+| **This URL is already taken** | Another workspace uses the slug | Choose a different slug or select **Reset to auto-generated** |
+| **This URL is reserved** | The slug is reserved for Hvelv routes | Choose a different slug |
+| **Trial already in progress** | You own a workspace on a trial | Subscribe or finish that trial, then create the workspace |
+| **Finish organization setup** | You own a workspace without a plan | Complete onboarding on that workspace first |
+| You chose the wrong region | The managed region is fixed at creation | Create a new workspace in the target region and migrate; contact support to plan large migrations |
+
+## Next steps
+
+- [Invite your team](/getting-started/invite-your-team): Invite team members, assign roles, manage seats, and transfer ownership.
+- [Share your first document](/getting-started/share-a-document): Upload a file, create a controlled link, share it with a recipient, and track engagement.
+- [Create your first data room](/getting-started/create-a-data-room): Build a structured data room, organize content, scope access with groups, and send controlled links.
+
+## Related
+
+- [Concepts](/getting-started/concepts): The objects Hvelv uses to organize documents, access, engagement, and records.

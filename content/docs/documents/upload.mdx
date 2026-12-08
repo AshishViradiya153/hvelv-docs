@@ -1,0 +1,141 @@
+---
+title: Upload documents
+description: Add files to All Documents or a data room, retry failures, and control room-only placement.
+---
+
+Upload files from **All Documents**, a data room, or a folder. Hvelv uploads the file, creates the document, and starts processing the preview.
+
+## Before you start
+
+- You need permission to upload to the workspace or data room.
+- Hvelv accepts up to 100 files in one batch.
+- Documents are limited to 1,000 pages.
+- Supported formats and size limits depend on your plan. See [File types](/documents/file-types).
+
+## Upload files
+
+<Steps>
+  <Step title="Open the upload dialog">
+    In **All Documents**, select **Upload** or press `U`. In a data room, use the upload button in the current folder.
+  </Step>
+  <Step title="Choose files">
+    Drag files into the dialog, or select files or a folder from your device. You can add more files before the batch starts.
+  </Step>
+  <Step title="Start the upload">
+    Select **Upload**. Hvelv shows progress for each file, with controls to pause, resume, retry, or cancel.
+  </Step>
+  <Step title="Wait for processing">
+    After the upload finishes, Hvelv processes the file for preview, page count, and thumbnail. The document appears in the list while processing continues.
+  </Step>
+</Steps>
+
+When the batch finishes, Hvelv shows how many files uploaded and how many failed. Retry failed files without uploading the successful ones again.
+
+## Upload into a data room
+
+New data rooms start with **Room-only uploads** on, so files uploaded inside the room stay in the room and do not create a library placement. If the setting is off, room uploads are also placed in **All Documents**.
+
+- Use the **Also upload to All Documents** switch in the upload dialog to override the default for this batch.
+- Set the default in the data room's **Settings → General → Room-only uploads**. When on, new room uploads stay in the room and do not create a library placement. Existing room-only documents can be added to the library later with **Show in All Documents**.
+
+Room-only uploads apply to uploads made from the room. Collect-link uploads into a data room are always room-only, regardless of this setting. Collect links that store uploads in **All documents** create library files.
+
+## Add a link instead of a file
+
+Use **Add Link** in the same upload menu, or press `L`, when the content lives on a public web page. Hvelv stores the URL as a document in the current location, and viewers open the external site through a tracked **Open link** action. No file is uploaded or hosted. See [Add a link as a document](/documents/link-documents).
+
+## Add a public Notion page
+
+Use **Add Notion Page** in the same upload menu, or press `N`, for a public Notion page. Hvelv stores the URL as a document and reads the page from Notion when a viewer opens the link. See [Add a Notion page](/documents/notion-pages).
+
+## Extract an archive
+
+Use **Upload auto-unzip** to upload an archive and add its extracted files to the current folder.
+
+- Supported archives: `.zip`, `.zipx`, `.jar`, `.war`, and `.cbz`.
+- Archive uploads are limited to 1.5 GiB.
+- Hvelv shows upload progress, then extraction progress. A summary lists skipped and failed files.
+- You can pause, resume, cancel, or retry the upload, and retry a failed extraction.
+- Auto-unzip requires **Advanced**.
+
+Extraction also enforces safety limits:
+
+| Limit | Value |
+| --- | --- |
+| Entries | 10,000 |
+| Total uncompressed size | 20 GiB |
+| Single entry | 2 GiB |
+| Path depth | 50 |
+| Path length | 400 characters |
+| Compression ratio | 1,000:1, checked after 100 MiB compressed |
+
+Cancelling an upload rolls back the archive and any extracted files. A failed extraction keeps the archive and any files already created so you can retry the extraction. Extraction can continue after you close the progress dialog. The archive remains in the folder as a download-only document.
+
+## Processing and previews
+
+Processing converts the file into a preview and extracts page count and metadata. Most files finish quickly; large files and complex formats take longer.
+
+- Processing runs in the background. You can keep working.
+- If processing fails, the document shows **Processing failed - click to retry**. Retrying restarts processing without uploading the file again.
+- Files the viewer cannot render are marked download-only automatically. See [Document permissions](/documents/permissions).
+
+See [Processing and previews](/documents/processing-and-previews).
+
+## Replace a file with a new version
+
+Open the document and select **Add Version**. Hvelv keeps the previous version and its engagement history. See [Versions](/documents/versions).
+
+## Plans and limits
+
+Document capacity depends on the plan:
+
+| Plan | Document capacity |
+| --- | --- |
+| **Personal** | 300 in the workspace library |
+| **Pro** | 1,000 in the workspace library |
+| **Business** | 1,500 per data room |
+| **Business+** | 3,500 per data room |
+| **Advanced** | 4,500 per data room |
+
+File categories, per-plan upload sizes, and the 40 GiB ceiling are in [File types](/documents/file-types). The full limit set is in [Limits](/reference/limits).
+
+- Documents are limited to 1,000 pages.
+- Uploading a folder tree requires **Pro** or above.
+- Auto-unzip archives are limited to 1.5 GiB.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Upload fails repeatedly | Network interruption, expired session, or an unsupported file | Retry the file, refresh the page, and confirm the format is supported |
+| Upload is paused | Connection dropped or you paused it | Select resume; Hvelv continues from the uploaded part |
+| File is missing after upload | The batch is still processing, or the file was added to a different folder or room | Check the current folder and the data room, then refresh |
+| Processing failed | Preview conversion failed for this file | Select **Processing failed - click to retry** |
+| Archive is rejected | Unsupported archive type or larger than 1.5 GiB | Use `.zip`, `.zipx`, `.jar`, `.war`, or `.cbz`, or upload the files directly |
+| File does not appear in All Documents | The room uses **Room-only uploads** | Use **Show in All Documents** on the file, or turn the setting off for future uploads |
+| **exceeds the maximum page limit of 1000 pages. Please contact us for assistance.** | The document is over the page limit | Split the file and upload the parts |
+| **This file type is not allowed on your plan** | The plan does not include the file category | Upgrade or convert the file |
+| Upload button is locked | Document limit reached or plan does not include the action | Select the lock to open the upgrade dialog, then archive content or upgrade |
+
+## Examples
+
+### Onboard a client with a folder tree
+
+On **Pro** or above, drag the client's folder into the upload dialog. Hvelv preserves the folder structure inside the current location. If the destination is a data room with **Room-only uploads** on, the files stay in the room and do not appear in **All Documents**.
+
+### Upload a ZIP for auto-extraction
+
+On **Advanced**, upload a `.zip` with **Upload auto-unzip** on. Hvelv extracts the files into the current folder, then keeps the archive as a download-only document. If the ZIP is over 1.5 GiB, upload the files directly or split the archive.
+
+### Work within the batch limit
+
+A batch accepts up to 100 files. To add 250 files, upload three batches. If some files fail, retry only the failed files; the successful uploads are not duplicated.
+
+## Related
+
+- [Documents overview](/documents): Use All Documents as the workspace library for uploads, versions, permissions, and sharing.
+- [Add a link as a document](/documents/link-documents): Share a public web URL as a document and see who opens it.
+- [Processing and previews](/documents/processing-and-previews): Understand how Hvelv prepares files, renders previews, and handles files it cannot display.
+- [Versions](/documents/versions): Replace a document with a new version while keeping the history and engagement.
+- [File types](/documents/file-types): Pick a format that previews, converts, or downloads as expected.
+- [Document permissions](/documents/permissions): Control view and download through links, groups, folders, and per-file permissions, and see exactly what each viewer gets.

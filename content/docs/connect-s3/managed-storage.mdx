@@ -1,0 +1,59 @@
+---
+title: Hvelv-managed storage
+description: Use the default managed storage and understand the region choice.
+---
+
+Hvelv-managed storage is the default. You do not connect a bucket or manage credentials. Hvelv runs the object storage for your workspace in the data region you chose at creation.
+
+## When to use managed storage
+
+Use managed storage when you want the shortest setup and Hvelv to operate the storage layer. Use [connected storage](/connect-s3) when you need the bucket in your own cloud account, under your own IAM and encryption policy.
+
+The [comparison table in Storage overview](/connect-s3#two-ways-to-store-files) covers setup, bucket location, region, and encryption keys for both storage types.
+
+## Choose a region
+
+Hvelv Cloud runs in 10 managed regions. Choose the region when you create the workspace:
+
+- Europe (default)
+- USA
+- Canada
+- India
+- Japan
+- Singapore
+- Australia
+- New Zealand
+- Israel
+- Hong Kong
+
+The region is fixed for the workspace. Create a new workspace in the target region and migrate; contact support to plan large migrations. See [Data regions](/security/data-regions) and [Create a workspace](/getting-started/create-a-workspace#storage-regions).
+
+Self-hosted deployments use the region and infrastructure you choose.
+
+## Switch to connected storage
+
+You can connect an S3-compatible bucket at any time from **Settings → Storage**. Connecting changes where new uploads land; it does not migrate existing files. Files uploaded while on managed storage remain readable from managed storage.
+
+To move existing files into the bucket, export them and upload them again after connecting. The unreadable-file risk applies when you disconnect or change a customer bucket or prefix, not when you switch from managed to connected storage.
+
+See [Storage overview](/connect-s3) for the provider list and [Change or disconnect storage](/connect-s3/change-or-disconnect) for the migration warning.
+
+### Plan a large migration
+
+If you export managed files and re-upload them, your plan's maximum file size still applies. Imports from the connected bucket use a separate 40 GiB per-object ceiling. Size each object against the limit for the path you use, and split larger objects. See [Import from S3](/connect-s3/import-from-s3) for the complete limits.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Region is locked | Managed storage region is fixed at workspace creation | Create a new workspace in the target region and migrate; contact support to plan large migrations |
+| New uploads fail after connecting a bucket | The bucket credentials, policy, or CORS rule is incomplete | Fix the connection in **Settings → Storage**; see [Bucket permissions and CORS](/connect-s3/permissions-and-cors) |
+| Old files are missing from links you shared | You disconnected or changed a customer bucket, or moved objects outside Hvelv | Reconnect the previous bucket and prefix, or export and re-upload the files |
+| Storage shows **Connected** but uploads go to the wrong place | The wrong bucket or prefix is active | Confirm the bucket and prefix in **Settings → Storage** |
+
+## Related
+
+- [Storage overview](/connect-s3): Choose Hvelv-managed storage or connect your own S3-compatible bucket.
+- [Create a workspace](/getting-started/create-a-workspace#storage-regions): Create an organization, choose its URL and storage region, and finish onboarding.
+- [Change or disconnect storage](/connect-s3/change-or-disconnect): Move or disconnect a bucket safely without losing access to files.
+- [Security and trust](/security): How Hvelv protects documents, controls access, and keeps a record you can audit.

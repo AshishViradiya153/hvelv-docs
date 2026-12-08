@@ -1,0 +1,495 @@
+---
+title: API and webhooks
+description: Diagnose API requests, presigned uploads, cursors, idempotency, rate limits, webhook delivery, and signatures.
+---
+
+API and webhook failures resolve faster when you start with the status code and `error.code`, then capture the request or delivery ID. The human-readable message is useful context; the code and ID are the values you can branch on and send to support.
+
+<Callout type="note" title="Plan access">
+  API keys require **Business+**. A bearer request on a lower plan returns `403 exceeded_limit` with `API access requires the Business+ plan. Upgrade to keep using API keys.`
+
+  Creating, updating, rotating, retrying, or test-sending webhooks requires **Business+** and returns `403 forbidden` with `Webhooks require Business+ or higher.` on a lower plan. Delivery itself follows endpoint state and event matching.
+</Callout>
+
+## Route the API failure
+
+| What you have | Check first | Go to |
+| --- | --- | --- |
+| `401` or `403` before the handler runs | Key format, workspace, expiry, IP allowlist, scope, role, plan | [Authentication, scope, and plan gates](#authentication-scope-and-plan-gates) |
+| `400`, `411`, or `413` | Request syntax, body size, declared length, cursor, `If-Match` count | [Request contract and state errors](#request-contract-and-state-errors) |
+| `404` | Resource ID, workspace, and key narrowing | [Request contract and state errors](#request-contract-and-state-errors) |
+| `409`, `412`, or `422` on a write | Idempotency, `If-Match`, validation details, upload state | [Idempotency and conditional requests](#idempotency-and-conditional-requests) |
+| `429` | Bucket, key-wide, pre-auth, or test-send budget | [Rate limits, retries, and backoff](#rate-limits-retries-and-backoff) |
+| `500`, `502`, `503`, or `504` | Whether the request is safe to retry | [Rate limits, retries, and backoff](#rate-limits-retries-and-backoff) |
+| A presigned `PUT` returns `403` | URL expiry, HTTP method, signed headers, byte length | [Presigned upload lifecycle](#presigned-upload-lifecycle) |
+| The API succeeds but no webhook arrives | Endpoint state, event match, delivery row | [Route the webhook failure](#route-the-webhook-failure) |
+| A webhook returns a non-`2xx` response | Delivery status, retry outcome, endpoint health | [Delivery failed or is retrying](#delivery-failed-or-is-retrying) |
+| Signature verification fails | Raw body, timestamp, secret, rotation overlap | [Signature verification fails](#signature-verification-fails) |
+
+## Capture evidence first
+
+Record these values before you change a key, endpoint, or retry policy.
+
+| Area | Capture |
+| --- | --- |
+| Every API request | Method, path, timestamp with time zone, HTTP status, `error.code`, `message`, `details`, `X-Request-Id`, and the request body with secrets removed |
+| Authentication | Key ID or prefix, not the secret; key workspace, role, scopes, IP allowlist, and expiry |
+| Rate limits | `Retry-After`, `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset` when present |
+| Conditional writes | The `ETag` you sent as `If-Match`, the current `ETag` from a fresh `GET`, and the response status |
+| Uploads | `uploadId`, file name, declared `size` and `contentType`, part numbers and sizes, and the storage response status |
+| Webhooks | Endpoint ID and host, event name and ID, delivery ID, delivery status, last HTTP status, last error, and the test-send result |
+| Endpoint health | `disabledAt`, `consecutiveFailures`, `secretRotatedAt`, and whether delivery is enabled |
+
+<Callout type="security" title="Share evidence, not credentials">
+  Keep API keys, webhook signing secrets, and complete presigned URLs out of tickets, screenshots, and chat. A presigned URL works as a bearer credential until it expires.
+</Callout>
+
+## Status and code reference
+
+Every authenticated v1 response includes `X-Request-Id`, and authenticated v1 errors repeat it as `error.requestId`. A client-supplied value is kept when it matches `[A-Za-z0-9._:-]{1,128}`; otherwise Hvelv falls back to `x-vercel-id` or a generated UUID. The image proxy sits outside the v1 gateway and can omit the header; include the source URL and request time instead.
+
+| Status | Code | Cause | Fix |
+| --- | --- | --- | --- |
+| `400` | `bad_request` | Malformed JSON, a non-object JSON body, an invalid cursor, more than one `If-Match` tag, a missing `dataroomId` on a narrowed key, an invalid list parameter, or a database constraint error | Correct the syntax, cursor, header, or query |
+| `400` | `idempotency_key_invalid` | A required `Idempotency-Key` is missing, or the value is outside 1 to 256 characters from `A-Z`, `a-z`, `0-9`, `-`, and `_` | Send a valid key on the required route |
+| `401` | `unauthorized` | Missing or malformed bearer header, unknown key, key whose creator is no longer a member, or a session-only route called with a bearer key | Send `Authorization: Bearer <secret>` to a bearer route; manage API keys with a dashboard session |
+| `401` | `key_expired` | The key passed its expiry time | Create a new key |
+| `403` | `forbidden` | The client IP is outside the key allowlist, the key's effective role is below the route requirement, or a webhook plan gate applies | Fix the allowlist, use an owner or admin key, or upgrade |
+| `403` | `invalid_scope` | The key lacks the endpoint's required scope | Grant the scope or use a key that includes it |
+| `403` | `exceeded_limit` | A plan cap or feature gate applies, including API access on a lower plan | Free capacity or upgrade |
+| `403` | `endpoint_forbidden` | Defined in the shared registry; no public v1 route emits it | Treat it as unexpected and report the request ID |
+| `404` | `not_found` | The ID is missing, the resource is outside the key's narrowing, or an upload, webhook, delivery, or retained event payload is missing | Confirm the ID, workspace, and key narrowing; check payload retention before replaying |
+| `409` | `conflict` | A duplicate name or value, an invalid resource state, an already-used upload, a disabled endpoint, or a delivery that is not retryable | Resolve the duplicate or state, then retry |
+| `409` | `idempotency_key_conflict` | A same-key request is still processing, or the waiter passed the 30-second window | Wait, then retry with the same key and body |
+| `411` | `length_required` | A multipart request has no `Content-Length` header | Send `Content-Length`; API file uploads use presigned `PUT`, not multipart through this API |
+| `412` | `precondition_failed` | The single `If-Match` tag is stale or malformed, or the resource moved past that version | Read the resource again, reapply the change, and retry |
+| `413` | `payload_too_large` | The declared or streamed JSON body exceeds 1,000,000 bytes | Send a smaller body |
+| `422` | `unprocessable_entity` | A strict schema rejects a field, type, bound, or unknown key; an upload is expired, incomplete, or the wrong file category; a webhook pattern, URL, or header is invalid; or an audit query combines unsupported filters | Fix every issue in `details` or in the exact message |
+| `422` | `idempotency_key_reuse` | A stored or in-flight key is reused with a different body or query string | Use a new key for the new request |
+| `429` | `rate_limit_exceeded` | A key, bucket, pre-auth, or test-send budget is exhausted | Wait for `Retry-After` when present, then retry with jitter |
+| `500` | `internal_server_error` | An unhandled server, storage, or coordination failure, including an unavailable idempotency store in production | Retry with backoff and include `X-Request-Id` |
+| `500` | `internal_server_error` | The image proxy reached its catch-all failure branch | Retry; include the source URL and request time |
+| `502` | `image_fetch_failed` | The image proxy could not fetch the upstream image | Retry if the source may recover |
+| `503` | `service_unavailable` | The rate-limit store is unavailable in fail-closed production, storage could not start an upload, or a download archive store is unavailable | Honor `Retry-After` when present, then retry |
+| `504` | `image_timeout` | The image proxy timed out fetching its source | Retry with backoff |
+
+Successful responses follow the same contract: `201` for creates and upload targets, `202` for queued webhook tests and retries, and `204` for most deletes. A `200` with a body means a delivery-history clear, and `304` means a matching `If-None-Match`. A `304` is not an error.
+
+`endpoint_forbidden` is published in the error catalogue, but no v1 route emits it. Branch on the codes your endpoint can actually return.
+
+## Authentication, scope, and plan gates
+
+Hvelv checks a bearer request in a fixed order. The first failing check decides the response, so fix that layer before testing later ones.
+
+1. `Hvelv-Version` pin and declared body size.
+2. Pre-authentication IP and failed-auth budgets.
+3. Bearer header and key lookup.
+4. Organization attached to the key.
+5. Key expiry.
+6. IP allowlist.
+7. Required scope.
+8. Creator membership.
+9. Organization plan gate.
+10. Endpoint role. Data room or link narrowing is applied by the handler.
+
+The organization comes from the key record. An `organizationId`, `orgId`, or `slug` query parameter does not change the workspace.
+
+| Status | Code | Exact message or signal | Fix |
+| --- | --- | --- | --- |
+| `401` | `unauthorized` | `Authentication required` | Send `Authorization: Bearer <secret>` |
+| `401` | `unauthorized` | `Invalid API key` | Confirm the key belongs to this workspace and its creator is still a member |
+| `401` | `key_expired` | `API key has expired` | Create a new key |
+| `403` | `forbidden` | `Request IP is not allowlisted for this key` | Add the caller's IP or CIDR; an undeterminable IP cannot satisfy an allowlist |
+| `403` | `invalid_scope` | `API key lacks the required scope` | Grant the scope or use a key with it |
+| `403` | `forbidden` | `This API key's role cannot perform this operation` | Use an owner or admin key; a key's role is capped by its creator's current workspace role |
+| `403` | `forbidden` | `Admin role required` | Use an owner or admin key or dashboard session for webhook management |
+| `403` | `forbidden` | `Webhooks require Business+ or higher.` | Upgrade to Business+ or higher |
+| `403` | `exceeded_limit` | `API access requires the Business+ plan. Upgrade to keep using API keys.` | Upgrade after a downgrade, or stop using bearer API access |
+| `403` | `exceeded_limit` | `API keys require the Business+ plan. Upgrade to manage API keys.` | Upgrade to create or manage keys with a dashboard session |
+| `403` | `exceeded_limit` | A plan cap message such as `Version limit reached (25). Upgrade to add more versions.` | Free capacity or upgrade |
+| `404` | `not_found` | `Not found` | The resource is outside the key's data room or link narrowing, or does not exist |
+
+A `*` scope bypasses scope checks only. It still obeys role requirements, narrowing, plan gates, and session-only routes.
+
+### Narrowed keys
+
+| Key type | Behavior |
+| --- | --- |
+| Data room-scoped | Link, document, folder, group, and viewer lists require `?dataroomId=`; omitting it returns `400 bad_request` with `Dataroom-scoped keys must pass ?dataroomId=`. The data-room list returns only allowed rooms. Resources outside the allowed rooms return `404`, and webhook routes reject narrowed keys with `404`. |
+| Link-scoped | Collection lists, creates, and uploads are unavailable and return `404`. Reads are limited to the allowed link IDs. Analytics for the allowed link's data room remain available. |
+| Unnarrowed | The key reaches any resource allowed by the organization and its effective role. |
+
+A key cannot set both `dataroomIds` and `linkIds`.
+
+A data room-scoped key that tries to create a library document gets `403 forbidden` with `Dataroom-scoped keys cannot create library documents`. Session-only API-key management routes return `401 unauthorized` when called with a bearer key; use the dashboard with an owner or admin role.
+
+## Request contract and state errors
+
+The error envelope is stable: `{ error: { code, message, details?, requestId? } }`. Branch on `error.code`. The message can change.
+
+| Status | Code | Exact message or signal | Fix |
+| --- | --- | --- | --- |
+| `400` | `bad_request` | `Invalid JSON in request body` | Send valid JSON |
+| `400` | `bad_request` | `Request body must be a JSON object` | Send a JSON object, not an array or scalar |
+| `400` | `bad_request` | `Invalid cursor` | Restart the list without the cursor, then follow `nextCursor` |
+| `400` | `bad_request` | `If-Match accepts exactly one ETag` | Send one versioned `ETag`, or use `If-Match: *` |
+| `400` | `bad_request` | `Dataroom-scoped keys must pass ?dataroomId=` | Add the allowed room ID to the query |
+| `404` | `not_found` | `Upload not found` | Use an `uploadId` from the same workspace |
+| `404` | `not_found` | `Webhook not found` or `Delivery not found` | Use an endpoint and delivery from the same workspace |
+| `404` | `not_found` | `Event payload expired` | The 90-day payload window has passed; send a new event |
+| `409` | `conflict` | `A file with this name already exists. Rename the file and try again.` | Rename the file |
+| `409` | `conflict` | `This upload has already been used. Start a new upload.` | Declare a new upload |
+| `409` | `conflict` | `Endpoint is disabled. Save the webhook to re-enable it.` | Re-enable the endpoint before test sends or retries |
+| `409` | `conflict` | `Delivery already succeeded` or `Delivery is already pending` | Use a failed delivery for a manual retry |
+| `409` | `idempotency_key_conflict` | `Idempotency key is still being processed; retry shortly` | Retry with the same key and body after a short delay |
+| `411` | `length_required` | `File uploads must send a Content-Length header.` | Send the declared length; for API files, use the presigned flow |
+| `412` | `precondition_failed` | `The resource changed since it was read. Fetch it again and retry.` | Read again, reapply, and retry |
+| `412` | `precondition_failed` | `If-Match does not match the current ETag` | Use the versioned `ETag` from a single-resource `GET` |
+| `422` | `unprocessable_entity` | `details` with each invalid field's `path`, `code`, and `message` | Fix every listed field in one pass |
+| `422` | `unprocessable_entity` | A strict schema reports `unrecognized_keys` with `Unknown field "..."` | Remove unknown query or body fields |
+| `422` | `unprocessable_entity` | `New version must match the original file type.` | Upload the same file category as the current primary version |
+| `422` | `idempotency_key_reuse` | `Idempotency-Key was reused with a different request body. Use a unique key per distinct request.` | Use a new key for the new request |
+
+A malformed JSON body is `400 bad_request`, not a validation error. Schema validation returns `422 unprocessable_entity` with at most 20 field issues. A dotted path such as `tagIds.2` identifies the field; an empty path refers to the whole body.
+
+### Responses that are not errors
+
+| Status | Meaning | What to expect |
+| --- | --- | --- |
+| `200` | Read, update, list, or delivery-history clear succeeded | Read the body; a delivery clear returns `{ data: { deleted } }` |
+| `202` | Webhook test or delivery retry queued | Use the returned delivery and event IDs |
+| `204` | Delete or archive succeeded | No body |
+| `304` | `If-None-Match` matched the current representation | No body; use your cached response |
+
+## Cursor and pagination recovery
+
+Every v1 list uses cursor pagination. The response shape is:
+
+```json
+{
+  "data": [],
+  "pagination": {
+    "nextCursor": null,
+    "hasMore": false
+  }
+}
+```
+
+| Rule | Detail |
+| --- | --- |
+| Page size | `limit` from 1 to 100, default 25 |
+| Next page | Pass the previous `pagination.nextCursor` as `cursor` |
+| End of list | `nextCursor` is `null` and `hasMore` is `false` |
+| Cursor lifetime | Cursors do not expire; they become invalid when malformed or outside the frame they were issued for |
+| Cursor contents | Opaque base64url; do not decode, edit, or construct one |
+| Wrong frame | A cursor cannot be edited or moved to another list or sort. Webhook cursors are organization-bound, delivery cursors are endpoint- and event-filter-bound, and most-visited cursors include their filters. A mismatch returns `400 bad_request` with `Invalid cursor`. |
+| Unknown parameters | List schemas are strict; `page`, `perPage`, or any unknown query field returns `422 unprocessable_entity` with `unrecognized_keys` |
+
+To recover a list, drop the cursor, repeat the same request with the same filters, and follow the new `nextCursor`. When you change a filter, sort, or resource ID, start from the first page. Do not carry a cursor across filters.
+
+Room audit logs add a delta mode: `since` reads at most 2,000 matching events, returns at most `limit` rows, and supplies `nextCursor` until the delta is exhausted. `since` with `verifiedOnly` returns `422`. Follow `nextCursor` rather than changing filters mid-scan.
+
+## Presigned upload lifecycle
+
+File bytes go directly from your client to storage. The API declares the upload, returns presigned URLs, and finalizes the upload after the bytes arrive. The full plan maximum applies, with a 40 GiB hard ceiling.
+
+<Steps>
+  <Step title="Declare the upload">
+    Send `POST /api/v1/uploads` with `fileName`, `contentType`, and exact `size` in bytes. A successful call returns `201` with `uploadId`, `expiresAt`, the exact `headers` to send, and one or more `parts`. An `Idempotency-Key` is required on this step.
+  </Step>
+  <Step title="PUT every part">
+    Send each part's exact bytes to its `url` with `PUT`. Files up to 100 MiB return one part; larger files return 100 MiB parts. Parts can upload in any order. Use the returned `headers` exactly and send the exact part size.
+  </Step>
+  <Step title="Finalize the upload">
+    Send `POST /api/v1/documents` with `uploadId` to create a library document, or `POST /api/v1/documents/{id}/versions` to add a version. Both require `Idempotency-Key`. Hvelv completes the multipart upload from storage's part list; you do not call a separate complete-multipart endpoint.
+  </Step>
+</Steps>
+
+The upload target expires after 24 hours. A single-part `PUT` URL expires after 1 hour; a multipart part URL expires after 6 hours. `Content-Length` and `Content-Type` are signed headers on the single-part request. Multipart part requests sign `Content-Length` and carry no `Content-Type` from the target.
+
+| Stage | Status and code | Exact message or signal | Fix |
+| --- | --- | --- | --- |
+| Declare | `404 not_found` | `Link-scoped keys cannot upload files` | Use a key that is not link-scoped |
+| Declare | `422 unprocessable_entity` | `This file type is not supported` | Use a supported file type |
+| Declare | `403 exceeded_limit` | `This file type is not available on your plan.` | Upgrade or convert the file |
+| Declare | `403 exceeded_limit` | `File size exceeds the plan limit (<limit>). Upgrade to upload larger files.` | Compress, split, or upgrade |
+| Declare | `403 exceeded_limit` | `Uploading requires an active plan or trial. Start a trial to upload files.` | Start a plan or trial |
+| Declare | `503 service_unavailable` | `Storage did not start the upload. Try again.` | Retry the declare step |
+| `PUT` | Storage `403` | The storage provider rejected the request | Check URL expiry, `PUT` method, signed headers, and exact byte length. This is not API authentication. |
+| Finalize | `404 not_found` | `Upload not found` | Use an upload from this workspace |
+| Finalize | `409 conflict` | `This upload has already been used. Start a new upload.` | Declare and upload a new file |
+| Finalize | `422 unprocessable_entity` | `This upload has expired. Start a new upload.` | Repeat the full upload before `expiresAt` |
+| Finalize | `422 unprocessable_entity` | `The file has not been uploaded yet.` | Upload the bytes to every part first |
+| Finalize | `422 unprocessable_entity` | `Received 73400320 of 104857600 bytes. Upload every part before finalizing.` | Upload the missing parts |
+| Finalize | `422 unprocessable_entity` | `Stored size 73400320 does not match the declared 104857600 bytes.` | Send exactly the declared size |
+| Finalize | `422 unprocessable_entity` | `New version must match the original file type.` | Use the document's file category |
+| Finalize | `403 forbidden` | `Dataroom-scoped keys cannot create library documents` | Use an unnarrowed key for the library |
+| Finalize | `403 exceeded_limit` | A document or version cap message | Free capacity or upgrade |
+
+A failed finalize releases the claim, so you can retry with the same `uploadId` until it expires. A finalize that succeeds consumes the upload, and a second finalize returns `409`.
+
+Presigned URLs work as bearer credentials. Keep them out of logs, screenshots, and shared tickets. If a `PUT` fails with `403`, compare its method, headers, and byte length with the declare response before you rotate API credentials.
+
+## Idempotency and conditional requests
+
+`Idempotency-Key` makes a write safe to retry. It accepts 1 to 256 characters from `A-Z`, `a-z`, `0-9`, `-`, and `_`. The storage key includes the method and path, so the same value on different endpoints is independent.
+
+These write routes, relative to `/api/v1`, require the header:
+
+- `POST /links`
+- `POST /documents`
+- `POST /documents/{id}/versions`
+- `POST /datarooms`
+- `POST /folders`
+- `POST /folders/{id}/restore`
+- `POST /groups`
+- `POST /groups/{id}/members`
+- `POST /links/{id}/invitations`
+- `POST /webhooks`
+- `POST /webhooks/{id}/rotate-secret`
+- `POST /webhooks/{id}/deliveries/{deliveryId}/retry`
+- `POST /webhooks/{id}/test`
+- `POST /uploads`
+- `POST /api-keys` with a dashboard session
+
+Other `POST`, `PATCH`, and `DELETE` routes accept the header optionally.
+
+A missing key on a required route returns `400 idempotency_key_invalid` with `Idempotency-Key header is required for this operation`. A malformed value returns `Idempotency-Key header is malformed. Use 1-256 chars: A-Z a-z 0-9 - _`. Without a shared idempotency store, a same-key waiter returns `409` with `Idempotency key is already being processed`.
+
+| Situation | Result |
+| --- | --- |
+| Same key, same body and query | The stored first response replays for 24 hours with `Idempotency-Replayed: true`; 30 minutes for `POST /uploads` |
+| Same key, different body or query | `422 idempotency_key_reuse` |
+| Same key still in flight | The waiter polls for up to 30 seconds, then returns `409 idempotency_key_conflict` |
+| First response is `2xx` | Stored and replayed |
+| First response is a `DELETE` returning `404` | Stored and replayed, so the retry gets the same "already gone" answer |
+| First response is another `4xx` or `5xx` | The key is released and the next attempt runs |
+| Response is `412 precondition_failed` | The key is released; read again, reapply, and retry |
+| Stored response contains a shown-once secret | The replay removes it and sets `Idempotency-Redacted: true` |
+
+For JSON bodies, the hash uses the raw request bytes, so whitespace and key order matter. The query string is part of the hash. A retry with a reordered JSON object is a different request.
+
+The processing claim lasts 60 seconds, or 600 seconds for document and version finalization. A replay returns the stored response before the handler runs, so it does not re-evaluate `If-Match` or the current resource state. For a fresh precondition check, read the resource again and start a new write with a new key.
+
+### Conditional requests
+
+- A single-resource `GET` returns an `ETag`. Send it as `If-None-Match` to get `304` when the representation is unchanged.
+- Send the versioned `ETag` as `If-Match` on the writes that document it, including links, documents, folders, data rooms, groups, and webhooks.
+- A stale or malformed single tag returns `412 precondition_failed`. Read again, reapply, and retry.
+- More than one `If-Match` tag returns `400 bad_request`.
+- `If-Match: *` skips the version comparison; the route's own lookup still returns `404` for a missing resource.
+- Download grants and session-only reads are not conditional and carry no `ETag`.
+
+## Rate limits, retries, and backoff
+
+Limits apply per API key and per resource bucket. Two keys in one workspace each get their own budget.
+
+| Limit | Value | Scope |
+| --- | --- | --- |
+| Bucket budget | 100 requests per 60 seconds | Each key, per resource bucket |
+| Key-wide budget | 600 requests per 60 seconds | Each key, across all buckets |
+| Pre-auth budget | 3,000 requests per 60 seconds per IP; 20,000 for an undeterminable IP | Before key lookup |
+| Failed auth | 60 requests per 60 seconds per IP | `unauthorized` failures only |
+| Public OpenAPI document | 60 requests per 60 seconds per IP, cached for 300 seconds | `GET /api/v1/openapi.json` |
+| Webhook test sends | 10 per rolling hour per endpoint | `test.ping` |
+
+A limited request returns `429 rate_limit_exceeded` with `Too many requests. Please try again later.` The authenticated limiter adds `Retry-After`, `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset`. The webhook test-send cap uses the same limiter and returns `Retry-After` with `X-RateLimit-*` headers.
+
+Successful responses include the tighter of the key-wide and bucket headers. `Retry-After` appears only on a refusal. An idempotency replay skips rate enforcement and carries no rate headers.
+
+When the limiter cannot run in production, Hvelv returns `503 service_unavailable` with `Service temporarily unavailable. Please try again later.` and `Retry-After: 30`. This is an availability failure, not an exhausted client budget. In development and test, or with `RATE_LIMIT_ALLOW_FAIL_OPEN=1`, the limiter fails open.
+
+### Retry policy
+
+| Situation | Retry | Notes |
+| --- | --- | --- |
+| `429 rate_limit_exceeded` | Yes | Honor `Retry-After`, then add jitter |
+| `500`, `502`, `503`, `504` | Yes | Exponential backoff with jitter |
+| Network error or timeout | Yes | Reuse the same `Idempotency-Key` for writes |
+| `409 idempotency_key_conflict` | Yes | Same key, same body, short delay |
+| `409 conflict` | Only after the state changes | Rename, remove the duplicate, or resolve the state |
+| `412 precondition_failed` | Yes | Read again, reapply, then retry |
+| `400`, `401`, `403`, `404` | No | Fix the request, credential, or resource |
+| `411`, `413` | No | Add `Content-Length` or reduce the body |
+| `422` | No for validation | Fix every field in `details`, or correct the upload state or webhook input |
+
+A practical policy is to retry idempotent reads or writes protected by `Idempotency-Key`, honor `Retry-After` first, otherwise wait `min(30s, 500ms × 2^attempt)` with jitter, and stop after 5 attempts. Log the request ID at each attempt.
+
+## Route the webhook failure
+
+Start with the delivery row. It separates a delivery that never happened from one that reached your endpoint and failed.
+
+| What you see | Check | Go to |
+| --- | --- | --- |
+| No delivery row for the event | Plan, endpoint enabled, event match, endpoint creation time | [No delivery appears](#no-delivery-appears) |
+| A `succeeded` delivery | Your endpoint returned `2xx`; inspect your own request logs and side effects | [Delivery failed or is retrying](#delivery-failed-or-is-retrying) |
+| A `pending` delivery | No attempt has completed yet; the first attempt is queued or running | [Delivery failed or is retrying](#delivery-failed-or-is-retrying) |
+| A `failed` delivery | Retryable attempts are exhausted, or the failure was non-retryable. Read `httpStatus` and `error` | [Delivery failed or is retrying](#delivery-failed-or-is-retrying) |
+| `409` on a test, or `Endpoint is disabled` on a retry | The endpoint is disabled | [The endpoint was auto-disabled](#the-endpoint-was-auto-disabled) |
+| Signature verification fails | Raw body, timestamp, secret, rotation overlap | [Signature verification fails](#signature-verification-fails) |
+| A replay returns `404 Event payload expired` | The 90-day payload window has passed | [Retention and replay](#retention-and-replay) |
+
+## No delivery appears
+
+A missing delivery for a recent event means Hvelv did not attempt an HTTP request for that event and endpoint.
+
+| Check | Detail |
+| --- | --- |
+| Endpoint | Exists and is enabled, with `disabledAt: null` |
+| Destination | Public HTTPS URL with a valid certificate; no credentials, localhost, private, or reserved literal address |
+| Subscription | `operations` contains an exact event, `object.*`, `*.action`, or `*.*` |
+| Event name | The event exists in the catalog; `test.ping` is only for test sends |
+| Timing | The event occurred after the endpoint existed; Hvelv matches live endpoints at relay time |
+| Delivery row | A row exists for the event and endpoint; if it does, the failure is at your endpoint |
+| Delay | The direct relay can miss; the sweep re-relays unrelayed outbox rows every 10 minutes |
+| Document placement | `link.viewed` and `document.downloaded` are not emitted for a document that exists only in a personal space; place it in the library or a data room |
+
+Hvelv validates the URL when you save it. Production requires HTTPS. Credentials, localhost, and private or reserved addresses return `422 unprocessable_entity`. The error is `Webhook URL must use HTTPS`, `Webhook URL must not contain credentials`, `Webhook URL must not target localhost or internal hosts`, or `Webhook URL must not target a private or reserved IP`. A destination that fails this check at dispatch fails the delivery without retry.
+
+Webhook patterns are normalized, sorted, and deduplicated. An invalid pattern returns `422 unprocessable_entity` with `Unknown webhook event pattern: "<pattern>"`. An empty list returns `422` with `Add at least one filter`. Events that reach the relay while the endpoint is disabled are not delivered later.
+
+## Delivery failed or is retrying
+
+A delivery starts as `pending`. A retryable failure records `retrying` until the last attempt, which records `failed`. A non-retryable failure records `failed` immediately. A `2xx` records `succeeded`. See [Deliveries and retries](/webhooks/deliveries-and-retries#delivery-history) for the full status list. The API list record includes `id`, `eventId`, `status`, `eventName`, `httpStatus`, `error`, and `createdAt`. The `id` is the delivery ID sent as `webhook-id`.
+
+| Outcome | Retried? |
+| --- | --- |
+| Any `2xx` within 15 seconds | No |
+| `3xx` redirect | No |
+| Most `4xx` | No |
+| `429` and `5xx` | Yes |
+| Timeout or network error | Yes |
+| Response body larger than 256 KiB | No |
+| Unsafe target URL or undecryptable key | No |
+
+Retryable deliveries make up to 8 attempts with exponential backoff: 60 seconds base, factor 3, 6-hour cap, and jitter. A delivery can keep retrying for roughly 12 hours. Each attempt gets a new `webhook-timestamp` and `webhook-signature`; the `webhook-id` stays the same.
+
+| Last result | Cause | Fix |
+| --- | --- | --- |
+| `4xx` | The endpoint rejects the method, content type, authentication, or body; a proxy returns `401` or `403`; the body exceeds the endpoint's limit | Fix the endpoint and send a test delivery |
+| `3xx` | The endpoint returns a redirect; Hvelv does not follow redirects | Return `2xx` directly |
+| `429` or `5xx` | The endpoint is overloaded or unavailable | Return `2xx` after queueing the work; Hvelv retries |
+| Timeout | The endpoint took longer than 15 seconds | Acknowledge first, then process asynchronously |
+| Response over 256 KiB | The response body is too large | Return a small acknowledgement body |
+| `409` on a manual retry | The endpoint is disabled, the delivery already succeeded, is already pending, is retrying automatically, or is no longer retryable | Re-enable the endpoint or wait for a failed delivery |
+| `404 Event payload expired` | The retained payload passed 90 days | Send a new event; the old payload cannot be replayed |
+
+A manual retry re-queues the same delivery ID and starts a new attempt budget, so it can make up to 8 more attempts. `POST /webhooks/{id}/deliveries/{deliveryId}/retry` returns `202`. A successful delivery cannot be retried (`409 Delivery already succeeded`); a pending delivery returns `409 Delivery is already pending`. A delivery that is still retrying returns `409 Delivery is retrying automatically; retry it once it has failed`.
+
+### The endpoint was auto-disabled
+
+Hvelv increments `consecutiveFailures` once per finished delivery, not once per retry attempt. A successful delivery resets the counter. When deliveries fail continuously for 5 days, Hvelv sets `disabledAt`, sends the workspace an email and in-app notification, and stops delivering to the endpoint.
+
+While disabled, queued deliveries return without an HTTP attempt and the relay skips the endpoint. Re-enabling resumes new deliveries; events that reached the relay during the pause are not replayed automatically.
+
+To re-enable:
+
+1. Fix the endpoint so it returns `2xx` within 15 seconds.
+2. Save the endpoint with delivery enabled in the dashboard, or send `PATCH /webhooks/{id}` with `"enabled": true`.
+3. Alternatively, change `targetUrl` or `operations` to a different value. That also clears the failure counter and `disabledAt`.
+4. Send a test delivery.
+5. Confirm the next event produces a `succeeded` delivery.
+
+A description-only or secret-only PATCH does not re-enable the endpoint, and neither does rotating the secret. A PATCH with the same `targetUrl` or `operations` value does not reset health; use `"enabled": true` or change one of those values. Sending `"enabled": false` pauses deliveries without deleting the endpoint, and test sends or manual retries return `409`.
+
+## Signature verification fails
+
+Hvelv signs requests with the [Standard Webhooks](https://www.standardwebhooks.com/) scheme. The signed string is:
+
+```text
+{webhook-id}.{webhook-timestamp}.{rawBody}
+```
+
+- `webhook-id` is the delivery ID (`spwh_…`), stable across retries.
+- `webhook-timestamp` is Unix time in seconds.
+- `rawBody` is the exact request body bytes, before JSON parsing or re-serializing.
+- `webhook-signature` holds space-separated `v1,<base64>` tokens, one per active secret. The HMAC key is the base64-decoded value after `whsec_` in the signing secret.
+
+The body carries `type` for the event name and `eventId` for the event. The delivery ID is only in the `webhook-id` header. Header names are case-insensitive. Read them by name rather than by position.
+
+Verification checklist:
+
+1. Read the raw body before any middleware parses, decompresses, or rewrites it.
+2. Confirm `webhook-id`, `webhook-timestamp`, and `webhook-signature` are present.
+3. Compare the timestamp in seconds with your server clock and allow no more than 5 minutes of skew.
+4. Compute the HMAC with the base64-decoded secret and compare each `v1,` token in constant time.
+5. Deduplicate on `webhook-id` only after the signature passes.
+6. During rotation, accept a token from either the current or previous secret.
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Signature never matches | You re-serialized the body or decoded the secret incorrectly | Hash the exact raw bytes; strip `whsec_` and base64-decode the remainder |
+| Signature matches locally but not in production | A proxy, framework, or middleware changed the body | Verify before body rewriting; compare the raw bytes your handler receives |
+| Requests fail as stale | The timestamp is in milliseconds, or your clock drifts | Compare seconds and sync the server clock with NTP |
+| Duplicate side effects | The same delivery was processed twice | Store `webhook-id` and return `2xx` for a duplicate |
+| Rotation drops events | The verifier accepts only one secret | Keep both secrets for the 24-hour overlap |
+
+### Secret rotation
+
+A new endpoint always has a signing secret in the form `whsec_` followed by base64 of 24 to 64 bytes. Supply one at create time or let Hvelv generate one. Create returns the secret once. `POST /webhooks/{id}/rotate-secret` returns the new secret once and requires `webhooks:write`, an owner or admin role, and an `Idempotency-Key`.
+
+`secretRotatedAt` starts a 24-hour overlap. During the window, `webhook-signature` carries two `v1,` tokens with the same `webhook-id`, `webhook-timestamp`, and raw body: one for the current secret and one for the previous secret. Accept a request when any token matches. After 24 hours only the current token is sent.
+
+Only one previous secret is retained. Rotating twice inside 24 hours replaces the previous secret and invalidates the older one. A `rotate-secret` replay with the same `Idempotency-Key` returns a redacted body, not the secret; rotate again if the first response was lost.
+
+A blank or `null` secret in a PATCH keeps the current secret, so the endpoint stays signed. A non-blank PATCH secret rotates it but does not change endpoint health or re-enable a disabled endpoint. The dashboard secret field is write-only after creation.
+
+## Retention and replay
+
+| Item | Retention or limit |
+| --- | --- |
+| Delivery history | 90 days |
+| Event payloads | 90 days, matching delivery history |
+| Manual retry after payload purge | `404 Event payload expired` |
+| Test sends | 10 per rolling hour per endpoint |
+| Clear delivery history | All rows, or up to 100 selected IDs |
+
+An old delivery cannot be replayed after its payload is purged. Send a new event instead. To clear history, use `DELETE /webhooks/{id}/deliveries`; an empty `ids` list returns `400`, and more than 100 IDs returns `400` with `Too many deliveries. Maximum is 100.`
+
+Test sends produce a real `test.ping` delivery through signing, retry, and history. When the cap is reached, the endpoint returns `429 rate_limit_exceeded` with `Retry-After` and the standard rate headers.
+
+## Custom headers
+
+You can add up to 10 custom request headers per endpoint.
+
+| Rule | Detail |
+| --- | --- |
+| Name | 1 to 64 characters from `A-Z`, `a-z`, `0-9`, and `-` |
+| Value | 1 to 1,024 characters; tab and printable characters are allowed, while carriage returns, line feeds, and other controls are rejected |
+| Reserved headers | System headers such as `Content-Type`, `Content-Length`, `User-Agent`, and `Host`, plus the signing headers `webhook-id`, `webhook-timestamp`, `webhook-signature`, and their `svix-*` aliases, are reserved |
+| Conflicts | System headers win; a custom header is rejected with `Header "<name>" is reserved` |
+| Duplicates | Header names match case-insensitively; duplicates are rejected with `Duplicate header "<name>"` |
+| Storage | Values are encrypted and never returned; list responses return `customHeaderNames` only |
+| PATCH | A string sets a header, `null` removes it, and an omitted key keeps it |
+| Missing at the receiver | A reserved name won, or a proxy stripped the header |
+
+Invalid names return `Invalid header name: "<name>"`; invalid values return `Invalid value for header "<name>"`; more than 10 returns `Too many custom headers (max 10)`.
+
+## Evidence checklist
+
+Send the smallest set that lets support reproduce the issue.
+
+| Area | Include |
+| --- | --- |
+| API request | Method, path, timestamp with time zone, status, `error.code`, `message`, `details`, `X-Request-Id`, and redacted request body |
+| API credential | Key ID or prefix, scopes, role, workspace, narrowing, expiry, and IP allowlist |
+| Upload | `uploadId`, file name, size, content type, part numbers and sizes, `expiresAt`, and the storage `PUT` status |
+| Webhook event | Endpoint ID and host, event name and ID, delivery ID, status, last HTTP status, and last error |
+| Webhook endpoint | `disabledAt`, `consecutiveFailures`, `secretRotatedAt`, enabled state, URL, and custom header names |
+| Signature | `webhook-id`, `webhook-timestamp`, received `webhook-signature` tokens, computed tokens, and which secrets were held at the time |
+| Reproduction | Whether one key, one endpoint, or every credential is affected; whether a test delivery succeeds; and the last change before the failure |
+
+Escalate when repeated `5xx` responses carry a request ID or a rate limit does not clear after `Retry-After`. Also escalate when an endpoint is disabled without a clear delivery cause, or a signature failure continues after you verify the raw body and current secret.
+
+## Related
+
+- [API status codes](/reference/status-codes): Complete status, code, and retry reference.
+- [API authentication](/api-reference/guides/authentication): Bearer keys and check order.
+- [API scopes](/api-reference/guides/scopes): Scope coverage and narrowing.
+- [API idempotency](/api-reference/guides/idempotency): Replay, reuse, and concurrency.
+- [API rate limits](/api-reference/guides/rate-limits): Budgets and retry behavior.
+- [Webhooks](/webhooks): Delivery model and headers.
+- [Verify signatures](/webhooks/signatures): HMAC verification.
+- [Deliveries and retries](/webhooks/deliveries-and-retries): Retry behavior and endpoint health.
+- [Secret rotation](/webhooks/secret-rotation): Rotate with a 24-hour overlap.
+- [Plans and limits](/reference/plans-and-limits): Plan gates and capacity.

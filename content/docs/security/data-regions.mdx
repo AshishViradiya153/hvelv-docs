@@ -1,0 +1,140 @@
+---
+title: Data regions
+description: Choose where hosted document storage lives, understand what the region covers, and plan for residency.
+---
+
+A data region is the geographic location of hosted document storage. You choose it when you create a workspace under **Document Storage Region**. The region is fixed for the life of the workspace so document placement stays predictable.
+
+The region controls document-storage placement. Pair it with the data map and DPA for a complete residency review.
+
+## Before you start
+
+| Requirement | Detail |
+| --- | --- |
+| **Plan** | Region selection is available on all plans. |
+| **When to choose** | At workspace creation, so document placement stays stable for the life of the workspace. |
+| **What you need** | A decision about where hosted documents should live. |
+| **Connected storage** | If you connect your own bucket, the bucket's region and encryption apply. |
+
+## Choose a region
+
+<Steps>
+  <Step title="Create a workspace">
+    Open the workspace switcher and select **Create Organization**.
+  </Step>
+  <Step title="Find the region field">
+    In the form, open **Document Storage Region**.
+  </Step>
+  <Step title="Accept the suggestion or choose">
+    Hvelv suggests a region from your detected country. You can choose another region from the list.
+  </Step>
+  <Step title="Confirm the warning">
+    The form states that the region hosts the organization's **Documents** and is fixed for the workspace.
+  </Step>
+  <Step title="Create the workspace">
+    Select **Create Organization**. The region is stored with the workspace.
+  </Step>
+</Steps>
+
+When location detection is unavailable, the suggestion falls back to **Europe**. You can still choose any region from the list.
+
+## Available regions
+
+| Label | Region code |
+| --- | --- |
+| Australia | `ap-southeast-4` |
+| Canada | `ca-central-1` |
+| Europe | `eu-central-1` |
+| Hong Kong | `ap-east-1` |
+| India | `ap-south-1` |
+| Israel | `il-central-1` |
+| Japan | `ap-northeast-1` |
+| New Zealand | `ap-southeast-6` |
+| Singapore | `ap-southeast-1` |
+| USA | `us-east-1` |
+
+Older workspaces may show a legacy label such as **South Korea** or an older Europe code. New workspaces use the current region list.
+
+## What the region covers
+
+The field is labeled **Document Storage Region**. It controls where Hvelv-managed document object storage lives.
+
+| Data | Moved by the region choice |
+| --- | --- |
+| **Hosted document bytes and previews** | Yes |
+| **Workspace database** | Managed separately from document storage |
+| **Analytics and audit events** | Managed separately from document storage |
+| **Backups** | Follow the platform backup policy |
+| **Connected S3 bucket** | No; the bucket's own region applies |
+| **Custom domain and DNS** | Independent of document storage |
+
+The region selector governs document storage. For the complete workspace record map, request the current subprocessor and storage map before you commit to a residency requirement.
+
+## Connected storage
+
+When you connect your own S3-compatible bucket, document bytes go to that bucket.
+
+- The bucket's region, encryption, lifecycle, and access policy apply.
+- Connected objects follow the bucket's own region rather than the workspace selector.
+- Hvelv reads and writes under the prefix and credentials you configure.
+- If you enable import, Hvelv can list and read the prefixes you approve, including the whole bucket if you confirm the warning.
+
+See [Connected storage](/connect-s3) for provider setup, IAM, CORS, and lifecycle.
+
+## Why the region is fixed
+
+The region is fixed for the workspace. Create a new workspace in the target region and migrate; contact support to plan large migrations.
+
+If the region is wrong:
+
+1. Create a new workspace in the correct region.
+2. Rebuild the content and settings.
+3. Move or re-upload documents.
+4. Recreate links, domains, and integrations.
+5. Retire the old workspace after you confirm the new one.
+
+For a large workspace, plan the migration with support before you delete the old workspace.
+
+## Self-hosted and connected deployments
+
+| Deployment | Region control |
+| --- | --- |
+| **Hvelv Cloud** | Hvelv-managed document storage in the selected region |
+| **Self-hosted** | Your infrastructure, object store, database, and backups decide the location |
+| **Connected S3** | The bucket's region and your provider controls |
+
+A self-hosted deployment follows your infrastructure, object store, database, and backup placement. Your configuration decides where data lives.
+
+## Plan a complete residency review
+
+Pair the region choice with the data map, DPA, and subprocessor list for a complete residency review.
+
+Consider:
+
+- Where the workspace database and analytics store run.
+- Where backups are stored and how long they are kept.
+- Whether support staff can access the workspace.
+- Whether subprocessors process data in other regions.
+- Whether connected storage, email, or webhooks move data outside the region.
+- Whether your contract requires a specific legal framework in addition to a geographic location.
+
+Hvelv is GDPR-aligned, and its SOC 2 Type II and ISO 27001 certification program is in progress with independent security partners. Contact [security@hvelv.io](mailto:security@hvelv.io) for current status and auditor communications.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The region selector is missing | The form is the workspace-settings form | Open the create-workspace form |
+| The region is wrong | The region is fixed for the workspace | Create a new workspace in the target region and migrate; contact support to plan large migrations |
+| A document is stored in a different region | The workspace uses connected storage, or the file was imported into a connected bucket | Check the bucket configuration |
+| The suggested region is Europe | Location detection was unavailable | Choose a region manually |
+| A legacy region label appears | The workspace predates the current region list | Keep it, or migrate to a current region |
+| A residency audit asks for the database region | The selector covers document storage; other stores have their own placement | Request the full data map from Hvelv |
+
+## Related
+
+- [Encryption](/security/encryption): Encryption in transit and at rest.
+- [Privacy and retention](/security/privacy-and-retention): What is stored and what removes it.
+- [Connected storage](/connect-s3): Choose and configure your own bucket.
+- [Security and trust](/security): The shared-responsibility model.
+- [Compliance](/security/compliance): Security program, GDPR alignment, and certification progress.

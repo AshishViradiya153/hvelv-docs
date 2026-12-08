@@ -1,0 +1,73 @@
+---
+title: Processing and previews
+description: Understand how Hvelv prepares files, renders previews, and delivers formats without a browser viewer as downloads.
+---
+
+After you upload a file, Hvelv processes it into a preview and extracts metadata. Processing runs in the background, so you can keep working while it finishes.
+
+## What processing does
+
+Processing prepares the document for the viewer:
+
+- Converts supported Office files to a PDF preview.
+- Counts pages for PDFs and converted documents.
+- Builds preview pages and metadata.
+- Detects the file type and viewer category.
+- Marks files as download-only when they have no browser preview.
+
+A document appears in the list before processing finishes. The document detail header shows a progress indicator until the preview is ready.
+
+## Preview types
+
+| File type | Preview |
+| --- | --- |
+| PDF | Rendered in the PDF viewer |
+| Word documents and slides | Converted to PDF, then rendered in the PDF viewer |
+| Excel workbooks | Rendered in the sheet viewer |
+| CSV and TSV | Rendered in the CSV viewer |
+| Images | PNG and JPEG render in the image viewer; other image formats are download only |
+| Audio | Played in the audio viewer |
+| Video | Played in the video viewer |
+| Everything else | No in-browser preview; download only |
+
+When a file has no browser preview, viewers see a clean download view with the original file.
+
+## Processing states
+
+| State | What it means |
+| --- | --- |
+| **Queued...** | The file is uploaded and waiting for processing to start |
+| **Processing...** | Hvelv is converting the file and building the preview |
+| **Processing failed - click to retry** | Conversion failed; retry without uploading again |
+| Preview available | The document renders in the viewer |
+
+Retry restarts processing from the uploaded file. It does not create a new version or count as a new upload.
+
+## Download-only files
+
+Hvelv marks formats without a browser viewer as **Download only** automatically. Archives, map files, email files, plain text and RTF, large spreadsheets, DWG, and other download-first formats are the common cases; see [Choose a file format](/documents/file-types) for the full list.
+
+You can also mark any document **Download only** from the document options. A download-only document stays downloadable whenever its permission allows viewing. See [Document permissions](/documents/permissions).
+
+## Previews and access
+
+A preview follows the same access rules as the document. A viewer who cannot view the document cannot open its preview. A viewer without download permission sees the preview but no **Download** button.
+
+When a team member previews a link, download is always off, even for a download-only document.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Preview stays on processing | Large file or conversion backlog | Wait, then refresh; retry if it fails |
+| **Processing failed - click to retry** | Conversion failed for this file | Select the message to retry processing |
+| Preview is blank | File format has no in-browser viewer | Download the file, or convert it to PDF before uploading |
+| Preview shows an old version | Processing has not finished for the new version | Wait for processing, then refresh |
+| Spreadsheet opens as download-only | The file is larger than 20 MiB | Use the sheet viewer for smaller files, or download it |
+
+## Related
+
+- [Upload documents](/documents/upload): Add files to All Documents or a data room, retry failures, and control room-only placement.
+- [Document permissions](/documents/permissions): Control view and download through links, groups, folders, and per-file permissions, and see exactly what each viewer gets.
+- [Choose a file format](/documents/file-types): Pick a format that previews, converts, or downloads as expected.
+- [Versions](/documents/versions): Replace a document with a new version while keeping the history and engagement.

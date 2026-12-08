@@ -1,0 +1,92 @@
+---
+title: Tags
+description: Label documents and other content, then filter by tag across the workspace.
+---
+
+Tags are workspace-wide labels. Unlike folders, a tag can apply to many kinds of content and cut across folders, rooms, and links.
+
+## What you can tag
+
+- Documents and document placements
+- Folders and data room folders
+- Data rooms
+- Links
+- Link presets
+- Groups
+- Viewers (contacts)
+
+## Assign tags
+
+<Steps>
+  <Step title="Open Assign tags">
+    Use **Assign tags** from a row actions menu, the tags cell, or the document header.
+  </Step>
+  <Step title="Choose tags">
+    Select existing tags, or type a name and choose **Create tag**.
+  </Step>
+  <Step title="Save">
+    Apply the selection. Hvelv shows **Tags updated**.
+  </Step>
+</Steps>
+
+You can assign tags to many items at once from the bulk action bar. The dialog title stays **Assign tags**; its description reflects the selection, for example **Assign tags to 12 items**.
+
+Bulk assignment opens with no tags selected and replaces the full tag set on every selected item. Clearing the selection and saving removes all tags. To keep existing tags, select every tag the items should keep before saving.
+
+<Callout type="warning" title="Bulk assignment replaces tags">
+  Existing tags are not preselected. Save without selecting tags and the items lose their current tags.
+</Callout>
+
+Bulk selection is limited to 500 items. Hvelv shows **Select up to 500 items at a time.**
+
+Tags are stored per placement. A document's library placement and its placement in a data room can have different tags.
+
+## Create and manage tags
+
+Open **Settings → Tags** to create, edit, and delete tags for the workspace.
+
+| Action | What it does |
+| --- | --- |
+| **Create tag** | Adds a tag with a required name and an optional color |
+| **Edit** | Changes the tag name and color; every item that uses the tag shows the new name |
+| **Delete** | Removes the tag from the workspace; items that used it no longer show the tag |
+
+A tag name must be unique in the workspace. Creating or renaming to an existing name fails with a conflict. The **Assign tags** dialog can also create a tag inline.
+
+## Filter by tag
+
+Use the filter menu and choose **Tag**:
+
+- **All Documents** filters the library.
+- Data rooms filter room content.
+- Links filter the links table.
+
+Combine a tag filter with **Date**, **Added By**, or **File type**. The active filters bar shows what is applied and lets you clear it.
+
+## Tag limits
+
+| Plan | Tags |
+| --- | --- |
+| **Personal** | 25 |
+| **Pro** and above | Unlimited |
+
+When the limit is reached, **Create tag** is locked. Delete unused tags or upgrade.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Tag does not appear on an item | The tag was not applied, or the item belongs to a different workspace | Reopen **Assign tags** and apply it |
+| Bulk assignment removed other tags | Bulk assignment replaces the tag set | Reopen the dialog and select every tag the items should keep |
+| Cannot create a tag | Tag limit reached, or the name already exists | Delete unused tags, choose a unique name, or upgrade |
+| Filter shows no results | No item with that tag matches the other filters | Clear other filters and try again |
+| Renamed tag still shows the old name | The list has not refreshed | Refresh the page |
+| Tag is missing after deletion | Deletion removes the tag from the workspace | Recreate the tag and assign it again |
+
+## Related
+
+- [Documents overview](/documents): Use All Documents as the workspace library for uploads, versions, permissions, and sharing.
+- [Folders and structure](/documents/folders): Organize documents with folders, nest them, and move content between places.
+- [Bulk actions](/documents/bulk-actions): Move, tag, trash, and transfer many documents and folders at once.
+- [Workbench and shortcuts](/documents/workbench-and-shortcuts): Work across tabs, pin the pages you use, and use keyboard shortcuts.
+- [Data room links](/data-rooms/links): Create one link per audience, configure access, and maintain each link.

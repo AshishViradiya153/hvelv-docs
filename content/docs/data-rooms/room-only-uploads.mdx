@@ -1,0 +1,79 @@
+---
+title: Room-only uploads
+description: Keep files uploaded into a room out of All Documents.
+---
+
+Room-only uploads decide whether a file uploaded inside a data room is also placed in **All Documents**. When the setting is on, room uploads stay in the room and do not appear in the library.
+
+New rooms start with **Room-only uploads** on.
+
+## Change the setting
+
+<Steps>
+  <Step title="Open room settings">
+    Open the data room and go to **Settings → General**.
+  </Step>
+  <Step title="Find Room-only uploads">
+    Locate **Room-only uploads**.
+  </Step>
+  <Step title="Turn it on or off">
+    Turn the toggle on to keep room uploads out of **All Documents**. Turn it off to also place new room uploads in the library.
+  </Step>
+</Steps>
+
+The setting affects new uploads only. It does not move or copy files that already exist.
+
+## What happens on upload
+
+| Action | Where the file lands |
+| --- | --- |
+| Upload inside a room, setting **on** | Room only |
+| Upload inside a room, setting **off** | Room and **All Documents** |
+| Upload inside a room, **Also upload to All Documents** on | Room and **All Documents**, for this batch |
+| Upload inside a room, **Also upload to All Documents** off | Room only, for this batch |
+| Viewer upload through a collect link | Room only, always |
+| **Add to dataroom** from **All Documents** | Room placement is added; the library placement remains |
+| **Move to dataroom** from **All Documents** | Room placement is added; the library placement is removed |
+
+The **Also upload to All Documents** switch appears in the data room upload dialog. It overrides the room default for the current batch.
+
+Folder uploads and auto-unzipped files follow the same room setting: with the setting off they are also placed in **All Documents**.
+
+## Make an existing file visible in the library
+
+Turning the setting off does not backfill existing files. Use the file's row actions instead:
+
+- **Show in All Documents** adds a library placement for a room-only document.
+- **Hide from All Documents** removes the library placement while keeping the room placement.
+
+## Collect links are always room-only
+
+Files uploaded through a collect link into a room are never mirrored to **All Documents**, regardless of the room setting. This keeps recipient submissions inside the room they were sent to.
+
+## What stays the same
+
+- **Links and permissions.** A room-only document still follows the room's links, groups, and per-file permissions.
+- **Versions, tags, and engagement.** The document keeps its history and activity.
+- **Document identity.** Room-only does not create a separate copy of the file.
+
+## Deleting and duplicating a room
+
+- Deleting a room removes room-only documents, except agreement documents, which are retained without a room placement. Library-visible documents remain in **All Documents**. Agreements stay with the room. To manage one from the **Agreements** list, add it to **All Documents** first with **Show in All Documents**.
+- Duplicating a room inherits **Room-only uploads** only when settings are included in the copy. Otherwise the duplicate starts with the default, on.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| File is not in **All Documents** | **Room-only uploads** is on, or the batch used **Also upload to All Documents** off | Turn the setting off for future uploads, or use **Show in All Documents** on the file |
+| File is in **All Documents** unexpectedly | The setting is off, or the batch enabled **Also upload to All Documents** | Turn the setting on, then hide the existing library placement |
+| Turning the setting off did not add old files | The setting affects new uploads only | Use **Show in All Documents** on each file |
+| Collect-link upload into a room is missing from **All Documents** | Collect uploads into a room are always room-only | Open the room to manage the file, or add it to the library with **Show in All Documents** |
+| Cannot find a room-only file in the library search | It has no library placement | Search inside the data room, or show it in **All Documents** |
+
+## Related
+
+- [Bring content into a room](/data-rooms/bring-content-into-a-room): Add, upload, move, copy, and import content into a data room.
+- [Upload documents](/documents/upload): Add files to All Documents or a data room, retry failures, and control room-only placement.
+- [Data rooms overview](/data-rooms): Stage documents for different audiences with structure, groups, links, and an audit record.
+- [Sections, folders, and content](/data-rooms/structure): Organize the room tree, order the room, and manage the content viewers see.
