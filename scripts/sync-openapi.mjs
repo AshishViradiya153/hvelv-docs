@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const checkOnly = process.argv.includes('--check');
-const source = '../hvelv/apps/web/public/openapi.json';
+const source = process.env.OPENAPI_SOURCE ?? './openapi.json';
 const target = process.env.OPENAPI_TARGET ?? './openapi.json';
 const spec = JSON.parse(readFileSync(source, 'utf8'));
 
@@ -130,17 +130,19 @@ spec.servers = [
   { url: 'http://localhost:3000/api/v1', description: 'Self-hosted / local' },
 ];
 
-spec.tags = spec.tags.map((tag) => ({
+spec.tags = (spec.tags ?? []).map((tag) => ({
   ...tag,
   name: tagNames[tag.name] ?? tag.name,
 }));
 
+function applyProse(text, [from, to]) {
+  if (to.includes(from) && text.includes(to)) return text;
+  return text.split(from).join(to);
+}
+
 function patch(value) {
   if (typeof value === 'string') {
-    return prose.reduce(
-      (text, [from, to]) => text.split(from).join(to),
-      value,
-    );
+    return prose.reduce(applyProse, value);
   }
   if (Array.isArray(value)) return value.map(patch);
   if (value && typeof value === 'object') {
@@ -158,6 +160,9 @@ function patch(value) {
 
 const patched = patchDescriptions(patch(spec));
 
+patched.components ??= {};
+patched.components.securitySchemes ??= {};
+patched.paths ??= {};
 patched.components.securitySchemes.sessionAuth = {
   type: 'apiKey',
   in: 'cookie',
@@ -179,9 +184,10 @@ for (const operations of Object.values(patched.paths)) {
   }
 }
 
-delete patched.paths['/errors'].get.responses['401'];
+const errorsGet = patched.paths['/errors']?.get;
+if (errorsGet?.responses) delete errorsGet.responses['401'];
 
-const uploadKey = patched.paths['/uploads'].post.parameters.find(
+const uploadKey = patched.paths['/uploads']?.post?.parameters?.find(
   (parameter) => parameter.name === 'Idempotency-Key',
 );
 if (uploadKey?.schema?.description) {
@@ -207,9 +213,12 @@ for (const operations of Object.values(patched.paths)) {
 }
 
 for (const path of ['/folders', '/folders/{id}']) {
-  patched.paths[path].get.parameters = patched.paths[path].get.parameters.filter(
-    (parameter) => parameter.name !== 'expand',
-  );
+  const operation = patched.paths[path]?.get;
+  if (operation?.parameters) {
+    operation.parameters = operation.parameters.filter(
+      (parameter) => parameter.name !== 'expand',
+    );
+  }
 }
 
 for (const operations of Object.values(patched.paths)) {

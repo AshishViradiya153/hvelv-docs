@@ -2,12 +2,15 @@ import { NextRequest, NextResponse } from 'next/server';
 import { isMarkdownPreferred, rewritePath } from 'fumadocs-core/negotiation';
 import { docsContentRoute, docsRoute } from '@/lib/shared';
 
+const docsPattern = docsRoute === '/' ? '/{*path}' : `${docsRoute}{/*path}`;
+const suffixPattern = docsRoute === '/' ? '/{*path}.md' : `${docsRoute}{/*path}.md`;
+
 const { rewrite: rewriteDocs } = rewritePath(
-  `${docsRoute}{/*path}`,
+  docsPattern,
   `${docsContentRoute}{/*path}/content.md`,
 );
 const { rewrite: rewriteSuffix } = rewritePath(
-  `${docsRoute}{/*path}.md`,
+  suffixPattern,
   `${docsContentRoute}{/*path}/content.md`,
 );
 
@@ -33,15 +36,16 @@ function isReserved(pathname: string) {
 }
 
 export default function proxy(request: NextRequest) {
-  if (isReserved(request.nextUrl.pathname)) return NextResponse.next();
+  const pathname = request.nextUrl.pathname;
+  if (pathname === '/' || isReserved(pathname)) return NextResponse.next();
 
-  const result = rewriteSuffix(request.nextUrl.pathname);
+  const result = rewriteSuffix(pathname);
   if (result) {
     return NextResponse.rewrite(new URL(result, request.nextUrl));
   }
 
   if (isMarkdownPreferred(request)) {
-    const result = rewriteDocs(request.nextUrl.pathname);
+    const result = rewriteDocs(pathname);
 
     if (result) {
       return NextResponse.rewrite(new URL(result, request.nextUrl), {

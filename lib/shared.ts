@@ -5,7 +5,7 @@ const docsImageRoute = '/og/docs';
 export const docsContentRoute = '/llms.mdx/docs';
 
 export const gitConfig = {
-  user: 'hvelv',
+  user: 'AshishViradiya153',
   repo: 'hvelv-docs',
   branch: 'main',
 };
