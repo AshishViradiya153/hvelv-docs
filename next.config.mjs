@@ -5,8 +5,6 @@ const withMDX = createMDX();
 /** @type {import('next').NextConfig} */
 const config = {
   reactStrictMode: true,
-  // Allow importing shared design tokens from the repository root.
-  turbopack: { root: '..' },
   async redirects() {
     return [
       {
