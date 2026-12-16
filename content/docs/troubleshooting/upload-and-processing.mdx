@@ -76,8 +76,8 @@ If the workspace has no active plan or trial, the API returns `Uploading require
 
 Documents that render pages, including PDF, Word, and slide files, are limited to **1,000 pages**.
 
-- The dashboard checks a PDF up to 100 MiB in the browser. A file above the limit is removed with a **Page limit exceeded** toast and `<file name> exceeds the maximum page limit of 1000 pages. Please contact us for assistance.`
-- A PDF above 100 MiB and a Word or slide file whose page count is known only after conversion are checked during processing. A file above the cap fails with `Document exceeds the maximum page limit of 1000 pages. Please contact us for assistance.`
+- The dashboard checks a PDF up to **64 MiB** in the browser. Above 64 MiB the pre-scan is skipped and processing fails with `Too large to process previews (limit 64 MiB). The original file remains available to download.` Splitting by pages does not bypass it; reduce the file size.
+- A PDF, Word, or slide file over **1,000 pages** fails during processing with `Document exceeds the maximum page limit of 1000 pages. Please contact us for assistance.`
 
 Retrying processing does not bypass the page cap. Split the file into smaller documents and upload the parts. A data room folder can keep the parts together.
 
@@ -235,7 +235,7 @@ Download-only documents follow the same access gates and link permissions as oth
 | Single entry | 2 GiB |
 | Path depth | 50 levels |
 | Path length | 400 characters |
-| Compression ratio | 1,000:1, checked after 100 MiB compressed |
+| Compression ratio | 1,000:1 on output, checked after the first 100 MiB of output |
 
 Hvelv accepts `.zip`, `.zipx`, `.jar`, `.war`, and `.cbz`. Nested archives, encrypted entries, symlinks and special files, executable or script entries, and unsupported file types are skipped and listed in the extraction summary.
 
@@ -268,9 +268,9 @@ Collect links require **Business+**. The uploader must verify their email and pa
 | The link returns **Link expired** or **Not found** | The link is inactive, archived, or past its expiry | Ask the owner to reactivate or extend the link |
 | The file is not in the team's library | The destination is a data room, or the link stores uploads in the room | Check the data room destination |
 
-A collect session lasts **1 hour** from the first verification. The window is fixed; activity does not extend it. The session is scoped to one link, one organization, and one viewer email.
+A collect session lasts **1 hour** from the first verification, renewed to a full hour by an upload chunk sent in the second half of the window. The session is scoped to one link, one organization, and one viewer email.
 
-The client IP is recorded for review but does not scope the session, so an IP change does not end it. A password, agreement, email requirement, or allow and block list change does end it.
+An IP change does not end the session: uploads continue, but file-management writes are re-checked from the new network. A password, agreement, email requirement, or allow and block list change does end it.
 
 Completed uploads stay in **Your uploads** because that list belongs to the viewer email, not the session. In-progress uploads can fail; refresh, verify, and retry them.
 

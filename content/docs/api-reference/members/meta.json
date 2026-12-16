@@ -1,0 +1,13 @@
+{
+  "title": "Members",
+  "description": "Organization members, invitations, and owned-content transfer.",
+  "pages": [
+    "listMembers",
+    "inviteMember",
+    "listMemberOptions",
+    "updateMemberRole",
+    "removeMember",
+    "getMemberOwnedContent",
+    "transferMemberContent"
+  ]
+}

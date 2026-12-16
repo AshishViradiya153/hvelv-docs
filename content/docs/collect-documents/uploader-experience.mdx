@@ -5,19 +5,28 @@ description: What recipients see and can do when they open a collect link.
 
 A collect link opens an upload page, not your documents. The uploader verifies their email, sends files or folders, and sees only the uploads made with that email on that link.
 
-Collect links require **Business+**. Use a clear description to tell recipients exactly what to send.
+This page is written for you as the uploader. The requesting team sets the link up — see [Create a collect link](/collect-documents/create-a-collect-link) and [Manage submissions](/collect-documents/manage-submissions). Collect links require **Business+** on the sender's plan.
 
 ## Before uploading
 
-Collect links always require **Email Protection** and **Email Authentication**. The uploader:
+Collect links always require **Email Protection** and **Email Authentication**.
 
-1. Opens the link.
-2. Enters their email address.
-3. Enters the one-time password sent to that address.
-4. Passes any other gates you enabled, such as a password or agreement.
-5. Reaches the upload page.
+<Steps>
+  <Step title="Open the link">
+    Open the collect link you received.
+  </Step>
+  <Step title="Enter your email">
+    Enter your email address, then the one-time password sent to it.
+  </Step>
+  <Step title="Pass any other gates">
+    Complete any remaining gates, such as a password or agreement.
+  </Step>
+  <Step title="Reach Your uploads">
+    Expected result: you reach **Your uploads** (empty state: **No uploads yet**).
+  </Step>
+</Steps>
 
-If you require an agreement, it is accepted during the same gate flow. Invite links can lock the email field to the invited address.
+If this link requires an agreement, you accept it in the same flow. Invite links can lock the email field to the invited address.
 
 If the uploader does not verify, the page shows **Verify your email on this page before uploading.**
 
@@ -95,13 +104,13 @@ The uploader can manage only files and folders uploaded with their email.
 
 Replace overwrites the file. Version update adds a new version and keeps the name.
 
-A deleted file or folder moves to the destination's trash so the requesting team can recover it. A deleted submission keeps using the allowance until purge. See [Quotas and sessions](/collect-documents/quotas-and-sessions) for limits and [Manage submissions](/collect-documents/manage-submissions) for the owner-side settings.
+A deleted file or folder moves to the destination's trash so the requesting team can recover it. Deleting frees the file slot at once; its bytes keep counting toward the 5 GiB limit until the requesting team permanently deletes it from trash, so deleting alone may not fix **Storage limit reached**. See [Quotas and sessions](/collect-documents/quotas-and-sessions) for limits and [Manage submissions](/collect-documents/manage-submissions) for the owner-side settings.
 
 Confirming a delete shows **Remove this file?** or **Remove this folder?**. A folder must be empty; otherwise Hvelv shows **Folder is not empty. Move or delete its files first.** The action cannot be undone from the uploader's page.
 
 ## Sessions and quotas
 
-- A collect session lasts **1 hour**. After it expires, Hvelv shows **Your upload session expired. Refresh the page and verify your email again.**
+- A collect session starts with a **1-hour** window and renews as upload chunks are sent. After it expires, Hvelv shows **Your upload session expired. Refresh the page and verify your email again.**
 - Each uploader can send up to **500 files** and **5 GiB** per collect link.
 - The quota appears in the upload dialog as **X of Y files · A of B**.
 - File types and maximum file size follow the workspace plan.
@@ -130,6 +139,8 @@ The rest of a batch can still upload when some files are removed.
 | **Replace** is missing | **Update files** is **Not allowed**, or the plan is below **Advanced** | Ask the sender to enable it |
 | **Delete** is missing | **Allow deleting uploads** is off | Ask the sender to enable it |
 | Uploads are missing from the team's library | The destination is a data room | Check the data room |
+| **Upload limit reached** | You already have 500 active files for this email on this link | Delete a file to free a slot (needs **Allow deleting uploads**), or ask the sender for a new link. See [Quotas and sessions](/collect-documents/quotas-and-sessions) |
+| **Uploads are not available on this plan.** | The sender's workspace plan no longer includes collect links | Ask the sender to check the plan |
 
 For session expiry and upload failures, see [Quotas and sessions](/collect-documents/quotas-and-sessions).
 

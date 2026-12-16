@@ -14,7 +14,7 @@ Duplicate a room to reuse its structure, archive it to block viewers while keepi
 ## Before you start
 
 - **Duplicate** requires **Advanced** and an available room slot.
-- **Archive**, **unarchive**, and **delete** require the owner or admin role.
+- **Archive**, **unarchive**, and **delete** require the **Manage dataroom structure, content and settings** (`datarooms:manage`) permission.
 - Archive and delete affect every link to the room. Warn recipients before you change state.
 
 ## Duplicate a data room
@@ -103,7 +103,7 @@ Hvelv shows **Data room archived successfully**.
 
 Use the **Archived** tab in the data room list to find archived rooms. The tab hides create actions and shows **No archived data rooms** when empty.
 
-Archive and unarchive require an owner or admin.
+Archive and unarchive require the **Manage dataroom structure, content and settings** permission.
 
 ## Delete a data room
 
@@ -125,7 +125,7 @@ The API has a separate soft-delete path: [`DELETE /datarooms/{id}`](/api-referen
   </Step>
 </Steps>
 
-Deleting requires an owner or admin. After deletion, Hvelv returns you to the data room list.
+Deleting requires the **Manage dataroom structure, content and settings** permission. After deletion, Hvelv returns you to the data room list.
 
 ### What is deleted
 
@@ -159,7 +159,7 @@ Deleting an active room frees a room slot. Deleting an archived room frees none 
 | Duplicate is missing section headings | Sections are recreated separately | Recreate the sections in the new room |
 | Cannot unarchive | The room cap is reached by active rooms | Archive another room, or upgrade |
 | Viewers still cannot open the room | The room is still archived | Unarchive the room |
-| **Delete Dataroom** fails | You are not an owner or admin | Ask an owner or admin |
+| **Delete Dataroom** fails | You lack the **Manage dataroom structure, content and settings** permission | Ask a member with that permission |
 | Library document is missing after room deletion | The document was room-only | Restore it from a backup if available, or upload it again |
 | Shared link stopped working after deletion | Deleting a room deletes its links | Create a new link in another room |
 

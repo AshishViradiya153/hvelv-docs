@@ -5,27 +5,21 @@ description: Set up a document, data room, group, or collect link and send it.
 
 Create a link from the content you want to share. Hvelv opens one sheet with safe defaults, then lets you set the audience, access gates, and content controls before the link exists.
 
+<Screenshot title="Create a link" />
+
 ## Before you start
 
 - You need access to the document or data room you are sharing.
 - Data rooms require **Business**; group links and collect links require **Business+**.
 - Sending the link by email requires **Advanced**.
-- Only an owner or admin can manage groups and link file permissions.
+- Managing groups requires the **Manage viewer groups** (`contacts:groups`) permission; changing link file permissions requires **Manage per-file sharing permissions** (`links:permissions`).
 - If you want a custom domain, verify it first in **Settings → Domain**.
 - Decide the link type before you start. The dashboard does not switch an existing link from one type to another. See [Link types](/sharing/link-types).
 
-## Choose where to create the link
+## Create by link type
 
-| Link type | Open |
-| --- | --- |
-| **Document link** | The document, then **Create link** in the header (or press `C`) |
-| **Data room link** | The room, then **Links & Permissions** → **Create link** |
-| **Group link** | The group, then **Create group link** (or press `G`) |
-| **Collect link** | **Collect documents** → **Create link** |
-
-The sheet title confirms what you are creating: **Create link**, **Create group link**, or **Create collect link**.
-
-## Create a document link
+<Tabs label="Link type">
+  <Tab title="Document link">
 
 <Steps>
   <Step title="Open the document">
@@ -53,7 +47,8 @@ The sheet title confirms what you are creating: **Create link**, **Create group 
 
 The **Link created** card shows the URL and offers **Send via email**, **Preview link**, and **Done**.
 
-## Create a data room link
+</Tab>
+  <Tab title="Data room link">
 
 <Steps>
   <Step title="Open the room links">
@@ -75,7 +70,8 @@ The **Link created** card shows the URL and offers **Send via email**, **Preview
 
 When you save or close the permissions panel, Hvelv shows **Dataroom link created** with the URL and send options.
 
-## Create a group link
+</Tab>
+  <Tab title="Group link">
 
 <Steps>
   <Step title="Open the group">
@@ -92,9 +88,10 @@ When you save or close the permissions panel, Hvelv shows **Dataroom link create
   </Step>
 </Steps>
 
-**Email Protection** is locked on for group links so Hvelv can match the viewer to the group. The new link uses group permissions where the link has no row of its own.
+**Email Protection** and **Email Authentication** are required for group links so Hvelv can match the viewer to the group. The new link uses group permissions where the link has no row of its own.
 
-## Create a collect link
+</Tab>
+  <Tab title="Collect link">
 
 <Steps>
   <Step title="Open Collect documents">
@@ -118,6 +115,9 @@ When you save or close the permissions panel, Hvelv shows **Dataroom link create
 </Steps>
 
 Collect links always require email verification so uploaders can be identified. **Manage submissions** requires **Advanced**. See [Collect documents overview](/collect-documents).
+
+</Tab>
+</Tabs>
 
 ## What you can set
 
@@ -169,7 +169,7 @@ Watermarking and Screen Fencing are hidden for document links to media, Notion p
 | Setting | Default | Forced |
 | --- | --- | --- |
 | **Email Protection** | On | On for group links, collect links, viewer uploads, and tasks |
-| **Email Authentication** | Off | On for collect links, viewer uploads, and tasks |
+| **Email Authentication** | Off | On for group links, collect links, viewer uploads, and tasks; agreement and closed-group links also require verified email at runtime |
 | **Allow Download** | Off | On for download-only document links; hidden for document links to link documents or Notion pages, and for collect links |
 | **Enable Notifications** | Off | None |
 | **Password Protection** | Off | None |
@@ -178,6 +178,7 @@ Watermarking and Screen Fencing are hidden for document links to media, Notion p
 | **Expiration** | No expiry | None |
 | **Index file download** | Off | None |
 | **Viewer uploads and tasks** | Off | None |
+| **Enable embedding** | Off | Never inherited from a preset; off by default on every link until you turn it on |
 
 Defaults keep a new link view-only. Turn on **Allow Download** or set a download permission when the viewer needs a copy.
 
@@ -209,18 +210,33 @@ For a data room link, set permissions before you send. The default is view only 
 
 ## Validation and errors
 
-| Message | Cause | Fix |
-| --- | --- | --- |
-| **This key is already in use** | The custom slug is taken | Choose another slug, or leave it blank |
-| **Invalid slug format** | The slug uses unsupported characters or starts with an underscore | Use letters, numbers, hyphens, underscores, dots, or emoji. A slug cannot start with an underscore or contain a slash. |
-| **Slug must be 100 characters or fewer** | The slug is too long | Shorten it |
-| **A link with this key already exists** | Another link claimed the slug while you were saving | Choose another slug |
-| **Password is required when password protection is enabled** | **Password Protection** is on with an empty password | Enter a password |
-| **Please select an agreement** | **Require Agreement** is on with no agreement selected | Select an agreement |
-| **Agreement requires email protection so viewers can be identified** | Email Protection is off while an agreement is required | Turn Email Protection on |
-| **Please select a watermark config, enter watermark text, or upload an image** | Watermarking is on with no watermark content | Choose a config or enter text |
-| **The same email or domain cannot be in both allow and block lists** | The lists overlap | Remove the address from one list |
-| **Select a data room** | A collect link targets **Data room** but none is selected | Choose a data room or switch to **All documents** |
+<Accordion label="Link creation errors">
+  <AccordionItem title="Slug errors" open>
+    **This key is already in use** — the custom slug is taken. Choose another slug, or leave it blank.
+
+    **Invalid slug format** — the slug uses unsupported characters or starts with an underscore. Use letters, numbers, hyphens, underscores, dots, or emoji. A slug cannot start with an underscore or contain a slash.
+
+    **Slug must be 100 characters or fewer** — the slug is too long. Shorten it.
+
+    **A link with this key already exists** — another link claimed the slug while you were saving. Choose another slug.
+
+    A reserved slug or path cannot be used as a short link. Choose a different slug.
+  </AccordionItem>
+  <AccordionItem title="Password and agreement errors">
+    **Password is required when password protection is enabled** — **Password Protection** is on with an empty password. Enter a password.
+
+    **Please select an agreement** — **Require Agreement** is on with no agreement selected. Select an agreement.
+
+    **Agreement requires email protection so viewers can be identified** — Email Protection is off while an agreement is required. Turn Email Protection on.
+
+    **The same email or domain cannot be in both allow and block lists** — the lists overlap. Remove the address from one list.
+  </AccordionItem>
+  <AccordionItem title="Watermark, lists, and collect errors">
+    **Please select a watermark config, enter watermark text, or upload an image** — watermarking is on with no watermark content. Choose a config or enter text.
+
+    **Select a data room** — a collect link targets **Data room** but none is selected. Choose a data room or switch to **All documents**.
+  </AccordionItem>
+</Accordion>
 
 ## Roles and plans
 

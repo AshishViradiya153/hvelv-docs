@@ -25,7 +25,7 @@ Connect a Hetzner Object Storage bucket. The signing region is always `eu-centra
   </Step>
 </Steps>
 
-## Create S3 credentials
+## Create access keys
 
 <Steps>
   <Step title="Open S3 credentials">
@@ -38,6 +38,16 @@ Connect a Hetzner Object Storage bucket. The signing region is always `eu-centra
     Copy the access key and secret key.
   </Step>
 </Steps>
+
+## Set bucket permissions
+
+Use the S3 credentials for the bucket. If Hetzner exposes a bucket policy, map it to [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions).
+
+Always use `eu-central-1` for signing. The endpoint host selects the location.
+
+## Add the CORS rule
+
+Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in your bucket's CORS settings.
 
 ## Connect in Hvelv
 
@@ -52,19 +62,9 @@ Connect a Hetzner Object Storage bucket. The signing region is always `eu-centra
 For example, a bucket in `fsn1` uses `https://fsn1.your-objectstorage.com`.
 
 <Callout type="important" title="Use eu-central-1">
-  The endpoint host selects the location. Hvelv pre-fills `eu-central-1`; keep it for every Hetzner
-  location. The field is editable, but another value can fail signing.
+  The endpoint host selects the location. Hvelv requires `eu-central-1` for every Hetzner
+  location; any other signing region is rejected before connecting.
 </Callout>
-
-## Permissions
-
-Use the S3 credentials for the bucket. If Hetzner exposes a bucket policy, map it to [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions).
-
-Always use `eu-central-1` for signing. The endpoint host selects the location.
-
-## CORS
-
-Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in **Hetzner Console → Object Storage → [bucket] → CORS**.
 
 ## Verify the connection
 

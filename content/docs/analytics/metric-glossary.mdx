@@ -14,7 +14,7 @@ Internal team visits are recorded and marked internal. **Exclude internal visito
 | Metric | Definition | Counted when |
 | --- | --- | --- |
 | **View** | One visit to a document, room, or file-request destination through a link | The viewer passes the link gates and the view record is created with `viewedAt`. Verification is tracked on the view or contact |
-| **Total views** | All views in scope, named `totalViews`. The unit depends on the surface: room KPIs count room or document-view events, while version analytics count distinct `viewId`s | Same as the surface; return visits count again, replays may not |
+| **Total views** | All views in scope, named `totalViews`. The unit depends on the surface: room KPIs count room or document-view events, while version analytics count distinct `viewId`s | Same as the surface; return visits count again; a replay does not create a new view |
 | **Unique viewers** | Distinct identified viewers in scope, named `uniqueViewers` | A viewer is identified by the email entered at the gate, an invitation recipient, or a per-recipient link; anonymous visits cannot be deduplicated. See [Attribution](/analytics/link-analytics#attribution) |
 | **Documents viewed** | Document-view events recorded in scope, named `documentsViewed` | A viewer opens a document; repeated opens can add to the count |
 | **Visitors** (most visited table) | Distinct viewers per document | Same identity rule as unique viewers |
@@ -48,7 +48,7 @@ The two room tabs do not use one shared counter. Read each label with its own un
 | **Verified view** | The view is marked verified (`View.verified`), or its contact is verified (`Viewer.verified`). The contact flag is persistent, so a contact who verifies later can match older visits. **Recent Visits** and the audit **Viewer** tab expose the filter; **Most Visited** does not. |
 | **Unverified view** | A view exists without a view or contact verification flag. It may still have passed password, allow-list, or agreement gates. It stays in the audit record and is excluded only when a surface applies the **Verified viewer** filter. |
 
-Gate failures create **no** view. A viewer who cannot pass email, password, allow-list, or agreement gates still sees the gate screen and is not counted anywhere.
+Gate failures create **no** view and no analytics row. On a data room link, the failed attempt is recorded in the room audit record as **Access denied**. See [Audit logs](/analytics/audit-logs).
 
 ## Time and completion
 
@@ -62,7 +62,12 @@ Time metrics come from dwell events, not from session length. Hvelv measures how
 | **Average page duration** | Page duration divided by the views that reached that page | Pages nobody opened show zero and do not pull the average down |
 | **Unique pages viewed** (`uniquePagesCount`) | Distinct pages or sheets opened in one view | Populated for non-media documents, including PDFs, spreadsheets, images, and Notion pages |
 | **Completion** | Average per-view share of the document or media file consumed, capped at 100% | See the formulas below |
-| **Unique playback time** (`uniqueDuration`) | Distinct video or audio segments watched, excluding replays | Replays count toward duration but only once toward unique playback time |
+| **Unique playback time** (`uniqueDuration`) | Distinct video or audio segments watched, excluding replays | Media time at every surface uses this merged unique time; replays add playback hits, not time |
+| **Bounced views** | Views with less than 1 second of measured page dwell | Page charts show this as an "N visits had no engagement" note when the count is above 0; media charts do not report it |
+| **Engagement rate** | Share of views with at least 1 second of engagement | Derived from bounced views for the same scope |
+| **Playback retention** | By playback bucket, the distinct views whose furthest reach entered the bucket (monotonic counts, shown as viewer counts) | The **Playback Dropoff Graph** Unique series; the total-hits series counts segments touching the bucket, so it can exceed the unique count |
+| **Hyperlink clicks** | Links clicked within one view, shown in the expanded Visits row | Distinct from **Link clicks** on link documents, which count opens of the linked page |
+| **Contacts Visits** | Accessible, non-archived View rows for the contact | Recomputed for the list; room landings, standalone opens, and in-room opens each count |
 | **Playback dropoff** | Distinct views reaching each playback bucket versus total hits per bucket | The gap between distinct views and total hits shows replay volume |
 
 ### Completion formulas
@@ -88,8 +93,8 @@ The document card shows the mean of per-view completion, not one global ratio. A
 
 A duration that was never loaded uses the `-1` sentinel in view data and API responses, not a zero-second watch. Visit tables show `-` and exports show `N/A` for that value. Zero means the viewer opened the document and spent no time. The two stay separate so averages and charts reflect measured time.
 
-<Callout type="note" title="Replays count toward duration">
-  Watching the same video segment twice adds time to duration. It adds once to unique playback time and once to completion. Use duration for effort, unique playback time for coverage.
+<Callout type="note" title="Replays add playback hits, not time">
+  Watching the same video segment twice adds a playback hit, not time. Media time merges distinct segments once at every surface; use summed dwell for page effort and unique playback time for coverage.
 </Callout>
 
 ## Downloads and reach
@@ -101,7 +106,7 @@ A duration that was never loaded uses the `-1` sentinel in view data and API res
 | **Downloaded** (`downloadedAt`) | A first-download marker on the view row | Set once per view, so visit tables can show a download badge. It is not the download count |
 | **Download-only view** (`isDownloadOnly`) | A view whose only action is downloading | Appears in view-based visit tables, not in version-analytics totals or completion |
 | **Download links generated** (downloads over time) | Download rows for external viewers in a data room, including bulk downloads whose version is unknown | Counted from viewer download events scoped to the document and data room; verified applies to room sessions |
-| **Download actions** (downloads over time) | Distinct download actions in the interval; rows without an action ID count separately | Counted from the same download events; the `Viewer` filter applies to the views chart only |
+| **Download actions** (downloads over time) | Distinct download actions in the interval; rows without an action ID count separately | Counted from the same download events; the **Viewer** filter resolves to view IDs on the server and applies here as well, even though no viewer control is shown on this chart |
 
 A viewer without download permission sees a preview and no **Download** action. No download row is created. Because `downloadedAt` is set once per view, a view table can show a download badge while the download count is greater than one.
 

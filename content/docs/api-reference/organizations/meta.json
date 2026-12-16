@@ -3,6 +3,7 @@
   "icon": "Building",
   "description": "The organization the API key belongs to.",
   "pages": [
-    "getCurrentOrganization"
+    "getCurrentOrganization",
+    "updateCurrentOrganization"
   ]
 }

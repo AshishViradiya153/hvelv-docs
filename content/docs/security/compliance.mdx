@@ -3,9 +3,9 @@ title: Compliance
 description: How Hvelv approaches security, privacy, GDPR alignment, and its SOC 2 and ISO 27001 certification program.
 ---
 
-Security is a core product requirement at Hvelv. The team maintains controls across access, encryption, monitoring, incident response, vendor management, and business continuity. Hvelv is **GDPR-aligned**, and its **SOC 2 Type II** and **ISO 27001** certification program is in progress with independent security partners.
+Hvelv is **GDPR-aligned**, with **SOC 2 Type II** and **ISO 27001** certification programs in progress with independent security partners. The team maintains controls across access, encryption, monitoring, incident response, vendor management, and business continuity.
 
-This page describes the program, the controls behind it, and how to request current evidence for a security review.
+This page describes the program, the controls behind it, and how to request current evidence for a security review. The summary describes Hvelv Cloud and managed deployments; for connected storage and self-hosted deployments, your controls apply as shown in Shared responsibility below. Request the current control summary, DPA, subprocessor list, and audit status from [security@hvelv.io](mailto:security@hvelv.io).
 
 ## Certification and assurance
 
@@ -37,8 +37,8 @@ Hvelv maintains documented controls across access management, authentication, en
 | --- | --- |
 | **Access management** | Role-based workspace access, least-privilege administration, room-level access, and per-link gates |
 | **Authentication** | Passwords, passkeys, two-factor authentication, email verification, one-time codes, and session controls |
-| **Encryption** | TLS in transit, AES-256-GCM for sensitive workspace fields, Argon2id for link passwords, and provider-managed encryption at rest for document storage |
-| **Monitoring and logging** | Room audit records, viewer analytics, security event review, and alerting |
+| **Encryption** | TLS in transit, AES-256-GCM for sensitive workspace fields, Argon2id for link passwords, and provider-managed encryption at rest for Hvelv-managed document storage |
+| **Monitoring and logging** | Room audit records and viewer analytics for security review in managed deployments; self-hosted deployments use your monitoring stack |
 | **Vulnerability management** | Ongoing dependency review, security testing, and remediation tracking |
 | **Incident response** | Documented response process, customer communication, and post-incident review |
 | **Vendor management** | Security review of infrastructure and service providers |
@@ -66,7 +66,7 @@ See [Account security](/workspace/account-security) and [Passkeys](/workspace/pa
 
 | Control | Detail |
 | --- | --- |
-| **Scopes** | 17 named scopes plus the `*` wildcard; keys carry 1–50 scopes |
+| **Role permissions** | API keys act with an assigned role's permissions, plus optional data room and link narrowing; assign the narrowest role that covers the endpoints you call |
 | **IP allowlist** | Up to 20 IPv4, IPv6, or CIDR entries per key |
 | **API key secret** | Shown once at creation and hashed at rest |
 | **Revocation** | Immediate and audited |
@@ -89,7 +89,7 @@ Connected storage keeps you in control of the bucket. You own the bucket policy,
 
 ## Data protection and privacy
 
-Hvelv processes customer data under a data processing agreement and GDPR principles.
+For Hvelv Cloud and managed deployments, Hvelv processes customer data under a data processing agreement and GDPR principles.
 
 | Area | Approach |
 | --- | --- |

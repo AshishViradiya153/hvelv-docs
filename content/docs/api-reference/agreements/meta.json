@@ -1,0 +1,9 @@
+{
+  "title": "Agreements",
+  "description": "Agreement documents and their viewer acceptances.",
+  "pages": [
+    "listAgreements",
+    "listAgreementOptions",
+    "listAgreementAcceptances"
+  ]
+}

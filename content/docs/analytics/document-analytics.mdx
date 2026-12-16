@@ -12,7 +12,7 @@ For the charts below the type-specific chart, see [Document insights](/analytics
 <Steps>
   <Step title="Open the document">Open a document from `All Documents` or a data room.</Step>
   <Step title="Open Analytics">Select the `Analytics` tab (near `Overview`, `Versions`, and `Permissions`).</Step>
-  <Step title="Pick versions">Toggle version buttons (`v1, v2…`) in the horizontal version scroller. The highest version number is selected by default; the primary version is dot-marked. The version scroller shows the versions available for the document.</Step>
+  <Step title="Pick versions">Toggle version buttons (`v1, v2…`) in the horizontal version scroller. The primary version is selected by default and dot-marked. The version scroller shows the versions available for the document.</Step>
   <Step title="Filter">Open `Filter` and set `Date`, `Viewer`, or `Verified viewer`. Expect an `Active analytics filters` chip and chart reload. `Exclude internal visitors` is a switch in the chart toolbar, not part of `Filter`.</Step>
   <Step title="Read the chart">Page documents show `Time Per Page (average seconds per visit)`; images and Notion pages show `View Duration (average seconds per visit)`. Media shows `Playback Dropoff Graph` and `Viewers | Count`. Then read `Core Metrics` and `Devices · OS · Browsers`.</Step>
 </Steps>
@@ -27,7 +27,7 @@ For the charts below the type-specific chart, see [Document insights](/analytics
 | --- | --- |
 | **Plan** | Document analytics is included with document access. The per-view device and location drilldown unlocks on **Pro** or above. The aggregate device breakdown is included with document access. Room analytics follows the room plan. |
 | **Access** | Member with document access. |
-| **Versions** | Analytics is per version. The default selection is the highest version number, which is normally the primary version. The scroller shows the versions available for the document. |
+| **Versions** | Analytics is per version. The default selection is the primary version. The scroller shows the versions available for the document. |
 | **Filters** | **Date** (your resolved time zone), **Viewer** (searchable multi-select), and **Verified viewer** (`View.verified` or contact `Viewer.verified`). **Exclude internal visitors** is a chart-toolbar switch. Analytics queries send view IDs to Tinybird in chunks of 400. |
 | **Recording** | Previews are not recorded as visits. Bot starts that never reach a player contribute no dwell rows. |
 
@@ -48,7 +48,9 @@ For the charts below the type-specific chart, see [Document insights](/analytics
 | **Views / Visits** | Distinct view sessions with measured dwell for the selected versions. A return visit counts again. |
 | **Average view completion %** (media: **Avg Viewed %**) | Mean per-view completion. Pages: unique pages viewed ÷ total pages × 100, capped at 100. Media: unique seconds watched ÷ version length × 100. |
 | **Total average view duration** | Mean dwell per view that reported page or playback dwell. Views that closed before any dwell row are excluded. |
-| **Total time spent viewing** (media: **View time**) | Sum of measured dwell across all views, including replays. |
+| **Total time spent viewing** (media: **View time**) | Sum of measured dwell across all views. For media, each view's watched segments are merged first, so replays do not add time. |
+| **Bounced views** | Views with less than 1 second of measured page dwell. Page charts note the count as "N visits had no engagement" when above 0; media charts do not report it. |
+| **Engagement rate** | Share of views with at least 1 second of engagement. |
 
 Time comes from dwell events, not session length. Repeated reports for the same view, page, version, and timestamp collapse to one row; separate visits to the same page at different times still add.
 
@@ -81,9 +83,9 @@ The panel shows three columns: **Devices**, **Operating Systems**, and **Browser
 
 ## Versions
 
-Analytics is per version. Toggle version buttons to stack version curves in one chart; the title becomes `v1, v2 Time Per Page…`. The highest version number is selected by default, not necessarily the version marked primary.
+Analytics is per version. Toggle version buttons to stack version curves in one chart; the title becomes `v1, v2 Time Per Page…`. The primary version is selected by default.
 
-Analytics loads the latest 25 versions, so older versions cannot be charted here. If the primary version is outside that window, the expanded room chart falls back to the newest loaded version.
+The main tab loads all versions. The expanded room chart loads the latest 25 versions for manual stacking, so older versions cannot be stacked there.
 
 In room tables, row totals aggregate all versions in the selected period, and the expanded row shows the primary version. This page never shows downloads or uploads.
 

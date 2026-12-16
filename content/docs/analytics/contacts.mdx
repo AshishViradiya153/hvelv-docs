@@ -27,7 +27,7 @@ A contact row is created when a viewer is identified by email, invitation, or pe
 | **Name** | Last viewer name, or the part before `@` when no name was given. Search also matches older viewer names that are no longer displayed |
 | **Email** | The email entered at the gate, the invitation recipient, or the per-recipient link email |
 | **Verified** | Whether the viewer passed email authentication |
-| **Visits / Uploads** | View and file-upload counts. **Visits** increments for link sessions; in-room document opens can update **Last Activity** without adding to this count |
+| **Visits / Uploads** | **Visits** counts this contact's accessible, non-archived View rows — room landings, standalone opens, and in-room document opens each count. **Uploads** counts uploaded document rows. |
 | **Last Activity** | Most recent view time, or **Never** |
 | **Tags** | Workspace tags assigned to the viewer |
 
@@ -94,7 +94,7 @@ Every document, room, and file-request link this contact visited, with **Last vi
 | --- | --- |
 | **Content** | Document, room, or file-request name with **Last visited**. Select it to open the content analytics. |
 | **Spent** | Total measured time for the visit. Shows `-` when time was never measured and `0s` when measured time is zero. |
-| **Visits** | Views for this content. This can differ from the contact list's **Visits** because the list counter focuses on link sessions. |
+| **Visits** | Views for this content. The list is the workspace total across accessible views; this tab splits those same views by content. |
 | **Files uploaded** | Files the contact uploaded through this content. Expand to see the file list. |
 
 Default sort is **Visits**, descending. Use **Export** in the table header to download this contact's visits.

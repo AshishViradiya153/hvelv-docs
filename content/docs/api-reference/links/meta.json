@@ -10,7 +10,19 @@
     "deleteLink",
     "getLinkPermissions",
     "updateLinkPermissions",
+    "listLinkInvitations",
     "createInvitation",
-    "listLinkVisits"
+    "listLinkVisits",
+    "retargetLink",
+    "listLinkInvitationCampaigns",
+    "listLinkCollectVisits",
+    "getLinkInvitationCampaign",
+    "getLinkDetail",
+    "checkLinkSlug",
+    "getLinksViewsCount",
+    "listLinkCustomFieldResponses",
+    "getLinkCustomFieldResponse",
+    "exportLinkCollectVisits",
+    "duplicateLink"
   ]
 }

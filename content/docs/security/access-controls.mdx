@@ -11,7 +11,7 @@ Use this page to understand the model and the precedence rules. Use [Link gates]
 
 | Requirement | Detail |
 | --- | --- |
-| **Role** | Owners and admins manage members, roles, and room access. Members work with content they can access. |
+| **Role** | Access follows permission keys (`members:*`, `roles:manage`, `datarooms:access`); hierarchy limits who can be managed. Members work with content they can access. |
 | **Plan** | Data rooms require **Business**. Group defaults and group links require **Business+**. Gate-specific plans are listed below. |
 | **Access** | External viewers reach content through a link without a Hvelv account. |
 | **Testing** | Open the link in a private window as a viewer before you rely on any access rule. |
@@ -53,7 +53,7 @@ Being a member does not automatically grant access to every room. The room **Mem
 Room access is separate from workspace membership.
 
 - The room owner always has access.
-- Owners and admins can add or remove other team members.
+- Members with `members:invite` / `members:remove` can add or remove other team members (hierarchy limits apply).
 - An admin cannot remove the room owner.
 - A member without room access does not see the room in the room list.
 - A member with room access can work inside the room, subject to their workspace role.
@@ -67,7 +67,7 @@ A viewer reaches content through a link. The link can require:
 | Gate | What it proves or checks | Plan |
 | --- | --- | --- |
 | **Email Protection** | The viewer supplies an email address | All plans |
-| **Email Authentication** | The viewer receives and enters a one-time code | Pro and higher |
+| **Email Authentication** | The viewer receives and enters a one-time code | Pro in the plan comparison; not gated in the editor (see note under Plan gates) |
 | **Password Protection** | The viewer knows the link password | All plans |
 | **Allow & Block Lists** | The email or domain is allowed or blocked | **Business** or above |
 | **Expires At** | The link is still inside its validity window | **Pro** or above |
@@ -88,7 +88,7 @@ A data room link has an audience. The audience decides whether group permissions
 | **Group** | The link targets one group of viewers. Group permissions apply when no per-link permission exists. |
 | **Team** | The link is scoped to the internal team audience. Group permissions are not used. |
 
-A group is a named audience inside one room, not a person. A viewer can belong to several groups, but one link uses one audience group at a time. Permissions are not combined across groups.
+A group is a named audience inside one room, not a person. A viewer can belong to several groups, but one link uses one audience group at a time. Permissions are not combined across groups. A closed group link also requires a verified email, even when no other gate asks for one, so Hvelv can match the viewer to the group.
 
 See [Groups and permissions](/data-rooms/groups) for creating groups and adding members.
 
@@ -112,7 +112,7 @@ Group permissions never shadow a per-link permission. A general or team-audience
 | **View and download** | The item opens and can be downloaded. |
 | **Download-only** | The viewer gets a download prompt; view permission still gates access. |
 
-A parent folder set to no view hides its descendants even if a child row says view. Previewing as a team member always disables download.
+The nearest permission row decides: an explicit child allow overrides a denied folder, and only that nearest row's view and download flags apply. Previewing as a team member always disables download.
 
 ## Plan gates
 
@@ -121,7 +121,7 @@ A parent folder set to no view hides its descendants even if a child row says vi
 | Data rooms | **Business** |
 | Groups, group links, group defaults | **Business+** |
 | Email Protection, password | All plans |
-| Email Authentication | Pro and higher |
+| Email Authentication | Pro in the plan comparison; not gated in the editor |
 | Allow and block lists | **Business** |
 | Expiry | **Pro** |
 | Agreement | **Business** |

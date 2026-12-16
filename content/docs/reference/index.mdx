@@ -5,6 +5,14 @@ description: Exact plan, limit, format, compatibility, shortcut, notification, s
 
 Use this section for exact values. Each page states one class of value and links to the canonical explanation for the workflow behind it.
 
+## Start from the task
+
+- **Decide or change a plan** — [Plan limits and entitlements](/reference/plans-and-limits) for seats, capacity, trials, and feature gates; then [Billing and plans](/workspace/billing-and-plans) to act.
+- **Hit an upload or sharing limit** — [Limits](/reference/limits) for the fixed ceiling; the lower of the plan limit and the hard limit wins.
+- **Check what a viewer can open** — [Supported file types](/reference/supported-file-types), then [Compatibility](/reference/compatibility).
+- **Integrate or debug an API call** — [API status codes](/reference/status-codes) for the stable `error.code`; [API reference](/api-reference) for the workflow.
+- **Name a term or a notification** — [Glossary](/reference/glossary) and [Notification kinds](/reference/notification-kinds).
+
 ## Find an exact value
 
 <Cards columns={3}>
@@ -24,6 +32,7 @@ Use this section for exact values. Each page states one class of value and links
 - Upload sizes are binary gibibytes (GiB); the dashboard labels them GB. When a plan cap and a hard cap both apply, the lower limit wins.
 - `error.code` is the stable decision key; the message can change. All endpoints are under `/api/v1`.
 - Plan-cap writes return `403 exceeded_limit`; some feature gates return `403 forbidden` with the required plan in the message.
+- If two pages disagree, the owner page for that fact is correct — report the mismatch.
 
 ## Related
 
@@ -32,3 +41,4 @@ Use this section for exact values. Each page states one class of value and links
 - [Troubleshooting](/troubleshooting): Symptom-based fixes for uploads, access, email, storage, billing, and API issues.
 - [Security and trust](/security): Controls, encryption, protection, retention, and the audit record.
 - [Notifications](/workspace/notifications): Turn in-app and email notifications on or off.
+- [Changelog](https://hvelv.io/changelog): Product releases and fixes on the Hvelv site.

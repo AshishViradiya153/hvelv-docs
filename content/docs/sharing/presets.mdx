@@ -9,7 +9,7 @@ Presets are copied into the link at creation. Editing or deleting a preset does 
 
 ## Before you start
 
-- You need an owner or admin role to manage presets.
+- You need the `defaults:manage` permission to manage presets.
 - Link presets are available on all plans. **Personal** includes 25 presets; **Pro** and higher are unlimited.
 - Some settings inside a preset have their own plan gates. A locked setting stays off when the plan does not include it.
 - Decide which settings should be shared and which should stay per link, such as the name, group, domain, and slug.
@@ -43,7 +43,7 @@ The form title is **Create Link Preset** for a new preset and **Edit Link Preset
 | **Basic Information** | Preset name, default tags, brand kit |
 | **Access Control** | Email Protection, Email Authentication, Allow Download, notifications |
 | **Allow & Block Lists** | Allow list, block list |
-| **Security** | Password, screenshot deterrence |
+| **Security** | Screenshot deterrence and **Password Protection**. A preset can turn password protection on, but it never fills in the password: enter it on each new link. |
 | **Screen Fencing** | Reading-band protection |
 | **Viewing options** | In-document text search |
 | **Expiration** | A fixed expiry date |
@@ -54,7 +54,7 @@ The form title is **Create Link Preset** for a new preset and **Edit Link Preset
 | **Watermarking and Custom Fields** | Watermark and up to 3 custom fields |
 | **Media Player Settings** | Pause when muted, playback speed, fast forward |
 
-A preset does not store the link name, group, custom domain, slug, room task sections, per-link file permissions, or manage-submission settings. Those stay with each link.
+A preset does not store the link name, group, custom domain, slug, room task sections, per-link file permissions, manage-submission settings or embedding. Those stay with each link.
 
 ## Set a default preset
 
@@ -89,7 +89,7 @@ Deleting a preset does not delete or change links created with it.
 | --- | --- | --- |
 | Preset does not apply on create | Another preset is set as default, or the form still has older values | Select the preset in **Preset**; confirm which preset is default |
 | A setting stays off after applying | The workspace plan does not include it | Check the lock on the setting and upgrade if needed |
-| **Create Link Preset** is unavailable | You are not an owner or admin | Ask an owner or admin |
+| **Create Link Preset** is unavailable | You lack the `defaults:manage` permission | Ask a member with `defaults:manage` |
 | Cannot create another preset | The plan limit is reached | Delete unused presets or upgrade |
 | Editing a preset did not update old links | Presets are copied at creation | Apply the new settings to each link |
 | Agreement warning on a preset | The selected agreement was archived or removed | Pick another agreement or turn the requirement off |

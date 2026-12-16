@@ -39,6 +39,16 @@ Connect a Cloudflare R2 bucket through the S3 API. Use the dedicated S3 endpoint
   </Step>
 </Steps>
 
+## Set bucket permissions
+
+Use an R2 S3 API token with Object Read & Write for the bucket. R2 tokens take no IAM policy document; use the mapping in [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions) only as an action reference for a bucket policy.
+
+The R2 token is bucket-scoped, not prefix-scoped. Hvelv relies on the token and bucket policy for scope, so do not reuse an account-wide token if you need isolation.
+
+## Add the CORS rule
+
+Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in **R2 → [bucket] → Settings → CORS policy**.
+
 ## Connect in Hvelv
 
 | Field | Value |
@@ -55,16 +65,6 @@ Use the account ID from the R2 dashboard. The endpoint must not include a bucket
   R2 expects the signing region `auto` even when the bucket has a location. Other values fail
   signing.
 </Callout>
-
-## Permissions
-
-Use an R2 S3 API token with Object Read & Write for the bucket. If you prefer a policy, map the policy from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions) to the R2 token or bucket policy.
-
-The R2 token is bucket-scoped, not prefix-scoped. Hvelv relies on the token and bucket policy for scope, so do not reuse an account-wide token if you need isolation.
-
-## CORS
-
-Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in **R2 → [bucket] → Settings → CORS policy**.
 
 ## Verify the connection
 

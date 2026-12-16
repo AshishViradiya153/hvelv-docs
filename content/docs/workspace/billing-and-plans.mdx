@@ -3,9 +3,13 @@ title: Billing and plans
 description: Manage the workspace plan, trial, seats, payment method, invoices, cancellation, and renewal.
 ---
 
-**Billing and invoice** is where you manage the workspace plan, trial, seats, payment, and invoices. Owners and admins can open the page and manage the plan, trial, seats, and payment where the plan allows. Members cannot load the billing page. Only owners can delete the workspace or transfer ownership.
+**Billing and invoice** is where you manage the workspace plan, trial, seats, payment, and invoices. Managing the plan, trial, seats, and payment requires the `billing:manage` permission. Members without it can open the page read-only. Only owners can delete the workspace or transfer ownership.
 
 Open **Settings → Billing and invoice**.
+
+## Before you start
+
+- Managing the plan, trial, seats, and payment requires the `billing:manage` permission. Members without it can open the page read-only.
 
 ## What the page shows
 
@@ -22,11 +26,11 @@ Open **Settings → Billing and invoice**.
 
 | Plan | Included seats | Trial without a card | Trial with a card |
 | --- | --- | --- | --- |
-| **Personal** | 1 | 7 days | 14 days |
-| **Pro** | 2 | 14 days | 30 days |
-| **Business** | 2 | 14 days | 30 days |
-| **Business+** | 3 | 14 days | 30 days |
-| **Advanced** | 5 | 14 days | 30 days |
+| **Personal** | 1 | 10 days | 14 days |
+| **Pro** | 2 | 10 days | 30 days |
+| **Business** | 2 | 10 days | 30 days |
+| **Business+** | 3 | 10 days | 30 days |
+| **Advanced** | 5 | 10 days | 30 days |
 
 For document caps, data rooms, Q&A and tasks, and upload limits, see [Plans and limits](/reference/plans-and-limits).
 
@@ -49,11 +53,11 @@ If a trial ends without a plan, the workspace is retained for **14 days** so you
 3. Compare plans and choose the target plan.
 4. Choose the billing interval and confirm.
 
-The plan change applies immediately. Active plans use a prorated charge; trial plan changes apply without a charge. If payment needs attention, the page shows a payment issue and links to Stripe.
+Upgrades apply immediately with a prorated charge. On an active plan, downgrades and annual-to-monthly changes are scheduled: nothing is charged today, the current plan stays in force until the period ends, and the Billing page banner lets you cancel a scheduled change. Trial plan changes apply without a charge. If payment needs attention, the page shows a payment issue and links to Stripe.
 
 - **Monthly** and **Annual** are available where the plan supports them.
 - Annual plans can be converted from monthly when eligible.
-- Plan changes apply immediately with proration rather than at a future date.
+- Upgrades apply immediately with proration. Downgrades and annual-to-monthly changes on an active plan take effect at the end of the current billing period; you can cancel a scheduled change from the Billing page banner.
 
 ## Currency
 

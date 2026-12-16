@@ -19,9 +19,10 @@ Select multiple rows to act on them together. The bulk bar shows only the action
 | **Move to dataroom** | Adds the selected documents or folders to a data room and removes the library placement |
 | **Create dataroom from folder** | Creates a room from exactly one selected folder |
 | **Move to folder** | Moves the selection into another library folder |
+| **Hide from All Documents** | Removes the library placement only; the document stays in its data room |
 | **Assign tags** | Replaces the tags on every selected item |
 | **Move to trash** | Sends the selection to trash |
-| **Delete permanently** | Removes the selection for good; shown when trash recovery is unavailable or sections are selected, and only for admins and owners. On a lower plan this is the only delete path and cannot be undone. |
+| **Delete permanently** | Removes the selection for good; shown when trash recovery is unavailable or sections are selected, and only for members with `library:permanent_delete`. On a lower plan this is the only delete path and cannot be undone. |
 
 **Create dataroom from folder** requires exactly one folder. If you select anything else, Hvelv asks you to select one folder.
 
@@ -30,6 +31,7 @@ Select multiple rows to act on them together. The bulk bar shows only the action
 | Action | What it does |
 | --- | --- |
 | **Move to folder** | Moves the selection within the room |
+| **Show in All Documents** | Adds a library placement to room-only documents |
 | **Add to another dataroom** | Copies the selection into another room |
 | **Move to another dataroom** | Moves the selection into another room |
 | **Assign tags** | Applies tags to every selected item |
@@ -40,7 +42,7 @@ Select multiple rows to act on them together. The bulk bar shows only the action
 | Action | What it does |
 | --- | --- |
 | **Restore** | Returns the selection to its previous place |
-| **Delete permanently** | Removes the selection for good; admins and owners only |
+| **Delete permanently** | Removes the selection for good; `library:permanent_delete` only |
 
 ## How bulk actions behave
 

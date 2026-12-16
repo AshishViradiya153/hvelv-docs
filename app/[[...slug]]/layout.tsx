@@ -35,6 +35,18 @@ export default function Layout({ children }: LayoutProps<'/[[...slug]]'>) {
           {children}
         </DocsLayout>
       </div>
+      <footer className="border-t border-[var(--color-fd-border)] px-6 py-5">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-fd-muted-foreground">
+          <a href="https://www.hvelv.io">Website</a>
+          <a href="https://www.hvelv.io/product">Product</a>
+          <a href="https://www.hvelv.io/pricing">Pricing</a>
+          <a href="https://www.hvelv.io/product/security">Security</a>
+          <a href="https://www.hvelv.io/contact">Contact</a>
+          <span className="ml-auto">
+            © {new Date().getFullYear()} Hvelv, Inc.
+          </span>
+        </div>
+      </footer>
     </div>
   );
 }

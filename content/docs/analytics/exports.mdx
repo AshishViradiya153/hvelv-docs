@@ -64,9 +64,11 @@ JSON is usually an array of objects. Contact-visit JSON is an object wrapper wit
 | **Data room → Analytics → Recent Visits** | **Export** in the table header | Visit sessions with viewers, documents, downloads, uploads, first and last visited |
 | **Link → Analytics** | No export button; the embedded table hides it | Export from the room **Analytics** page instead. The room export is room-wide and has no link filter |
 | **Document → Overview → Visits** | **Export** in the table header | Visit rows with view duration, completion, downloads, and custom-field answers |
+| **Document → Analytics → Most engaged viewers** | **Export** beside the table | CSV only, from the loaded rows (up to 500): Viewer, Views, Avg Viewed %, Time spent (seconds), Last Downloaded, Last Viewed. No download count |
 | **Contacts** | **Export** above the table | Viewer rows with visits, uploads, and last activity |
 | **Contact detail → Content** | **Export** in the table header | The contact's visits across content |
 | **Audit log → Viewer** | **Export** on the **Viewer** tab | Viewer sessions with visit and target data; no IP |
+| **Audit log → All** | **Export** on the **All** tab | Full room audit rows; requires **Advanced** to view |
 | **Collect documents / Collect visits** | **Export** | Collect-link visits and uploads |
 | **Audit API** | `GET /api/v1/datarooms/{id}/audit-logs` | JSON only. See [Audit logs](/analytics/audit-logs) |
 
@@ -111,6 +113,8 @@ JSON is usually an array of objects. Contact-visit JSON is an object wrapper wit
 | **Contacts** | Archived tab, verified, search, tags, date range, downloaded, invitation, internal, room, sort | — |
 | **Contact detail Content** | Date range where offered | — |
 | **Audit Viewer export** | Viewer, target, verified, date range | IP is never included |
+| **Audit log → All** | Date range, verified, actor, action, target, group | Sort is not sent |
+| **Collect visits** | Date range, verified, viewer | — |
 
 Contacts export applies the table's **Last activity** and **Views** sorts. Filter support varies by surface, as the table shows.
 
@@ -125,7 +129,7 @@ Exports download immediately as a dated file, e.g. `contacts-all-2026-11-04.csv`
 | Export analytics | Member with room, link, or document access | No export-specific gate |
 | Export contacts | Member with workspace access | No export-specific gate |
 | Export audit viewer activity | Member with room access | No export-specific gate; the **All** tab still requires **Advanced** |
-| Call the audit API | API key with `audit:read` | API keys require **Business+**; `actorType=all` requires **Advanced**, JSON only |
+| Call the audit API | API key whose role permits this endpoint | API keys require **Business+**; `actorType=all` requires **Advanced** (unless `verifiedOnly=true`), JSON only |
 
 ## Troubleshooting
 

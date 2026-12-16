@@ -17,7 +17,12 @@ type TabProps = {
 };
 
 export function Tabs({ children, label }: { children: ReactNode; label?: string }) {
-  const items = Children.toArray(children).filter(isValidElement) as React.ReactElement<TabProps>[];
+  const items = Children.toArray(children)
+    .filter(isValidElement)
+    .filter((child) => {
+      const title = (child.props as TabProps).title ?? (child.props as TabProps).label;
+      return typeof title === 'string' && title.length > 0;
+    }) as React.ReactElement<TabProps>[];
   const [active, setActive] = useState(0);
   const id = useId();
   const triggers = useRef<Array<HTMLButtonElement | null>>([]);

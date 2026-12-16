@@ -11,7 +11,7 @@ Connect a DigitalOcean Space through its S3-compatible endpoint. The endpoint ho
 - A Space in the region you want to use.
 - A Spaces access key scoped to the Space.
 
-## Create the Space
+## Create the bucket
 
 <Steps>
   <Step title="Open Spaces">
@@ -39,6 +39,16 @@ Connect a DigitalOcean Space through its S3-compatible endpoint. The endpoint ho
   </Step>
 </Steps>
 
+## Set bucket permissions
+
+Scope the Spaces access key to your Space. A key scoped to the Space can access the whole Space, not only the Hvelv prefix, so use a dedicated Space when you need isolation. If you use a policy, map the policy from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions) to the Space.
+
+The endpoint host selects the datacenter, so keep the signing region at `us-east-1` unless DigitalOcean documents a different value for your setup.
+
+## Add the CORS rule
+
+Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in your Space's CORS settings.
+
 ## Connect in Hvelv
 
 | Field | Value |
@@ -50,16 +60,6 @@ Connect a DigitalOcean Space through its S3-compatible endpoint. The endpoint ho
 | Prefix | `hvelv/` |
 
 For example, an `nyc3` Space uses `https://nyc3.digitaloceanspaces.com`.
-
-## Permissions
-
-Scope the Spaces access key to your Space. If you use a policy, map the policy from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions) to the Space.
-
-The endpoint host selects the datacenter, so keep the signing region at `us-east-1` unless DigitalOcean documents a different value for your setup.
-
-## CORS
-
-Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in **Spaces → [Space] → Settings → CORS Configurations**.
 
 ## Verify the connection
 

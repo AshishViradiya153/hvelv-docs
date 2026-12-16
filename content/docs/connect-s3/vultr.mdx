@@ -1,6 +1,6 @@
 ---
 title: Vultr Object Storage
-description: Connect a Vultr Object Storage bucket to Hvelv.
+description: Connect a Vultr Object Storage bucket to Hvelv, including region and endpoint choice and access-key setup.
 ---
 
 Connect a Vultr Object Storage bucket. Use the location endpoint and the `us-east-1` signing region.
@@ -11,7 +11,7 @@ Connect a Vultr Object Storage bucket. Use the location endpoint and the `us-eas
 - A bucket in a location.
 - S3 credentials for the bucket.
 
-## Create object storage
+## Create the bucket
 
 <Steps>
   <Step title="Open Object Storage">
@@ -25,7 +25,7 @@ Connect a Vultr Object Storage bucket. Use the location endpoint and the `us-eas
   </Step>
 </Steps>
 
-## Create S3 credentials
+## Create access keys
 
 <Steps>
   <Step title="Open S3 credentials">
@@ -39,6 +39,16 @@ Connect a Vultr Object Storage bucket. Use the location endpoint and the `us-eas
   </Step>
 </Steps>
 
+## Set bucket permissions
+
+Use the S3 credentials for the bucket. If Vultr exposes a bucket policy, map it to [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions).
+
+The endpoint host selects the location, so keep the signing region at `us-east-1`.
+
+## Add the CORS rule
+
+Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in **Vultr Customer Portal → Object Storage → [bucket] → Settings → CORS**.
+
 ## Connect in Hvelv
 
 | Field | Value |
@@ -50,16 +60,6 @@ Connect a Vultr Object Storage bucket. Use the location endpoint and the `us-eas
 | Prefix | `hvelv/` |
 
 For example, a bucket in `ewr1` uses `https://ewr1.vultrobjects.com`.
-
-## Permissions
-
-Use the S3 credentials for the bucket. If Vultr exposes a bucket policy, map it to [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions).
-
-The endpoint host selects the location, so keep the signing region at `us-east-1`.
-
-## CORS
-
-Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in **Vultr Customer Portal → Object Storage → [bucket] → Settings → CORS**.
 
 ## Verify the connection
 

@@ -32,17 +32,7 @@ Hvelv is GDPR-aligned, and its SOC 2 Type II and ISO 27001 certification program
 
 ## Device and location analytics fields
 
-Engagement events carry the context needed to report how a viewer reached and read content. These fields live on page and playback events, not on the view row itself.
-
-| Group | Fields |
-| --- | --- |
-| **Location** | Country, region, city, latitude, longitude, continent, platform region |
-| **Browser** | Browser, browser version, engine |
-| **Operating system** | OS and OS version |
-| **Device** | Device type, vendor, model, CPU architecture |
-| **Referrer and bot** | Referrer domain and URL, bot flag |
-
-Analytics events keep derived browser, operating-system, device, location, and referrer fields, plus a bot flag. Audit rows retain the request IP and user-agent for security review and withhold the IP in privacy-restricted regions. See [Privacy and IP handling](/analytics/privacy-and-ip) for the full field list.
+Browser, operating-system, device, location, referrer, and bot fields live on page and playback events, not on the view row itself. Audit rows retain the request IP and user-agent for security review and withhold the IP in privacy-restricted regions. See [Privacy and IP handling](/analytics/privacy-and-ip) for the full per-visit field list.
 
 ## Retention
 
@@ -80,6 +70,7 @@ For privacy-restricted countries, audit rows withhold the IP; country, city, reg
 | **EEA, UK, Switzerland** | IP withheld |
 | **EU and EEA territories** | IP withheld |
 | **EU adequacy decisions (Andorra, San Marino, Monaco)** | IP withheld |
+| **UK Crown dependencies and Gibraltar** | IP withheld |
 | **Unknown country** | Treated as restricted; IP withheld |
 
 Audit and analytics surfaces focus on activity and omit IP. In a privacy-restricted country, the audit row withholds the IP while keeping coarse location. See [Privacy and IP handling](/analytics/privacy-and-ip) for the full list.

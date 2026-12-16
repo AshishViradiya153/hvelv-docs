@@ -15,12 +15,12 @@ The Hvelv API is versioned by URL path. Every versioned operation is under `/api
 | Contract version | `2026-11-01` |
 | Spec URL | `/api/v1/openapi.json` |
 | Spec format | OpenAPI 3.1.0 |
-| Spec `info.version` | `1.1.0` |
-| Spec caching and limit | `Cache-Control: public, max-age=300`; 60 requests per minute per IP |
+| Spec `info.version` | `2026-11-01` (the contract version) |
+| Spec caching and limit | `Cache-Control: private, no-store`; anonymous requests return only the base schema; 60 requests per minute per IP |
 
 Fetch the live spec instead of assuming fields, required headers, or error shapes:
 
-```bash
+```bash title="Fetch OpenAPI document"
 curl https://app.hvelv.io/api/v1/openapi.json
 ```
 
@@ -30,7 +30,7 @@ curl https://app.hvelv.io/api/v1/openapi.json
 
 Every response under `/api/v1`, including errors, carries `Hvelv-Version` with the current contract version, `2026-11-01`. Error responses from the public discovery routes omit it. Clients can pin a version by sending the same header on a request:
 
-```bash
+```bash title="Pinned-version request"
 curl https://app.hvelv.io/api/v1/organizations/current \
   -H "Authorization: Bearer $HVELV_API_KEY" \
   -H "Hvelv-Version: 2026-11-01"
@@ -44,7 +44,7 @@ An unrecognized value returns `400 bad_request` with a message naming the suppor
 | --- | --- | --- | --- |
 | API version | The REST contract and route namespace | The `/api/v1` path | A new path version is introduced |
 | Contract version | The response schema for v1 operations | `Hvelv-Version` response header and optional request header | A contract revision ships |
-| OpenAPI document version | Metadata for the published spec, not request behavior | `info.version`, currently `1.1.0` | The spec is republished; the API path can remain v1 |
+| OpenAPI document version | Metadata for the published spec, not request behavior | `info.version`, currently the contract version (`2026-11-01`) | The spec is republished; the API path can remain v1 |
 | Document version | A file revision of a document | `versionId`, `versionNumber`, and `versionName` under `/documents/{id}/versions` | You finalize an upload as a new version |
 | Row version | Concurrency state for one API resource | Encoded in the `ETag` of a single-resource `GET`; never sent as its own public header | A real update changes the row |
 
@@ -73,7 +73,7 @@ Plan migrations from the published OpenAPI spec: diff the live contract against 
 
 An `ETag` identifies the current representation. It is a cache validator and a concurrency token, not an API version.
 
-For reads, send the stored `ETag` as `If-None-Match`. An unchanged representation returns `304 Not Modified` with no body. API-key `GET` responses are conditional; session-only reads and download grants carry no `ETag`.
+Single-resource `GET`s for versioned resources carry a strong `ETag` in the form `"<rowVersion>"`. Catalog `GET`s (tags, link presets, watermark configurations, and by-id lists) honor `If-None-Match` with `304 Not Modified`. `GET /api/v1/errors` carries no `ETag`; it is `Cache-Control: public, max-age=300`. Send `If-Match` only where the operation page documents it.
 
 For writes, send the `ETag` from a single-resource `GET` as `If-Match`. Hvelv honors `If-Match` on:
 
@@ -84,14 +84,14 @@ For writes, send the `ETag` from a single-resource `GET` as `If-Match`. Hvelv ho
 
 Only the operations that list `If-Match` in the spec enforce it. Do not take an `ETag` from a list response for a write.
 
-A versioned tag has the form `"<rowVersion>.<hash>"`. Treat the whole tag as opaque and send it back unchanged. The row version is per resource and changes on a real update. It is not an API version or a document version.
+The emitted tag has the form `"<rowVersion>"`. A `<rowVersion>.<hash>` suffix is accepted on input but never emitted. Treat the tag as opaque and send it back unchanged. The row version is per resource and changes on a real update. It is not an API version or a document version.
 
 - Without `If-Match`, the last write wins.
 - `If-Match: *` skips the version comparison. The route still returns `404` when the resource is missing.
 - A stale or malformed single tag returns `412 precondition_failed`. Read the resource again, reapply your change, and retry.
 - More than one `If-Match` tag returns `400 bad_request`.
 
-```bash
+```bash title="Conditional write example"
 curl -sS -D headers.txt \
   https://app.hvelv.io/api/v1/links/lnk_123 \
   -H "Authorization: Bearer $HVELV_API_KEY"
@@ -99,7 +99,7 @@ curl -sS -D headers.txt \
 curl -X PATCH https://app.hvelv.io/api/v1/links/lnk_123 \
   -H "Authorization: Bearer $HVELV_API_KEY" \
   -H 'Idempotency-Key: rename-link-1' \
-  -H 'If-Match: "42.4f3c1a2b3c4d5e6f"' \
+  -H 'If-Match: "42"' \
   -H 'Content-Type: application/json' \
   -d '{"name":"Series B data room"}'
 ```

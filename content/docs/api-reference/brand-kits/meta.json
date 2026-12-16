@@ -1,0 +1,8 @@
+{
+  "title": "Brand Kits",
+  "description": "Viewer branding kits (logo, banner, layout, appearance).",
+  "pages": [
+    "listBrandKits",
+    "getBrandKit"
+  ]
+}

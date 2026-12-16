@@ -3,7 +3,7 @@ title: Q&A and tasks
 description: Diagnose Q&A publishing, task links, due dates, submissions, viewer limits, notifications, and deletion effects.
 ---
 
-Most Q&A and task problems come from plan access or an item status that blocks the action. Other causes are a task section that is not attached to the link or a viewer session that needs renewal. Match the exact message first, then change only the setting that controls that layer.
+If a question will not publish, a task is missing from the viewer **Tasks** tab, a submission cannot be reviewed, or a viewer cannot upload a requested file, match the exact message first. Most cases trace to plan access (**Advanced**), a task section not attached to the link, item status, or a viewer session that needs renewal — change only the setting that controls that layer.
 
 ## First checks
 
@@ -53,7 +53,7 @@ Common publish messages:
 | `Question status must be ANSWERED and have a published answer to publish as FAQ. Please publish the answer first using 'Send' or 'Save'.` | You used **Save & Publish** on an existing draft before the question was **Answered** or before a published answer existed | Publish the answer, set **Answered**, then retry |
 | `Cannot create answer for a closed question` | The question is **Closed** | Reopen the question before answering |
 | `Question cannot exceed 2000 characters` | The question is over 2,000 characters | Shorten it or split it |
-| `Answer cannot exceed 5000 characters` | The answer is over 5,000 characters | Shorten it |
+| `Answer cannot exceed 10000 characters` | The answer is over 10,000 characters | Shorten it |
 
 A draft answer does not remove an existing FAQ entry. While the question is published and has a published answer, viewers still see the published answer set. The **Published** switch opens the draft editor while a draft exists, so publish the draft before you change the question's FAQ state.
 
@@ -277,12 +277,12 @@ Changing the task action away from **Upload file** clears the request gate. The 
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `Submission is not awaiting review` | The submission is **Approved**, **Rejected**, or **Replaced** | Refresh and review the current **Pending review** row |
+| `Submission is not awaiting review` | The submission is **Approved**, **Rejected**, or **Replaced** | Open **Submissions** and review the current **Pending review** submission |
 | `Request cannot be reviewed in its current state` | The request is not **Submitted** or **Under review** | Check the request status; closed requests cannot be reviewed |
-| `Request cannot be closed in its current state` | The request is already **Approved**, **Waived**, or **Cancelled** | Refresh the task |
-| `Request cannot be waived in its current state` | The request is already **Approved**, **Waived**, or **Cancelled** | Refresh the task |
+| `Request cannot be closed in its current state` | The request is already **Approved**, **Waived**, or **Cancelled** | Check the request status in the task sheet. The request is already Approved, Waived, or Cancelled — create a new request if work remains |
+| `Request cannot be waived in its current state` | The request is already **Approved**, **Waived**, or **Cancelled** | Check the request status in the task sheet. The request is already Approved, Waived, or Cancelled — create a new request if work remains |
 | `Add a rejection reason` or `Rejection reason is required` | You selected **Reject** without a reason | Enter a reason |
-| `Review failed`, `Close failed`, or `Waive failed` | The action failed | Retry, then refresh the task |
+| `Review failed`, `Close failed`, or `Waive failed` | The action failed | Capture the exact message and task ID, then retry the action once from **Submissions**; escalate if it repeats (see Evidence to collect) |
 
 Opening a task with a **Submitted** request and a **Pending review** submission moves the request to **Under review**. A reviewer needs room access; no owner or admin role is required.
 
@@ -345,15 +345,8 @@ A viewer can upload only one file per submission. The viewer cannot change task 
 
 ### Task notifications
 
-| Kind | Recipients | Channel | Dedupe |
-| --- | --- | --- | --- |
-| Task assigned | The assignees | In-app only | Once per task and assignee set |
-| New comment | Assignees and the creator, except the commenter | In-app only | Once per comment; mentions use their own row |
-| Task updated | Assignees and the creator, except the actor | In-app only | Once per task, status, and day |
-| Task due | Assignees and the creator | In-app only | Once per task and due date |
-| Task overdue | Assignees and the creator | In-app only | Once per task per weekly bucket |
-| Submission received | Workspace members not excluded from the room | In-app only | Once per submission |
-| Submission approved or rejected | Workspace members not excluded from the room, except the reviewer | In-app only | Once per submission and decision |
+- Recipients and channel for each task kind: [Who receives collaboration notifications](/troubleshooting/notifications#who-receives-collaboration-notifications)
+- Dedupe rule per kind: [Notification kinds](/reference/notification-kinds)
 
 Task notifications do not depend on the link's **Enable Notifications** switch. A completed, cancelled, or archived task stops due and overdue reminders. The task sweep runs at 08:00 UTC.
 
@@ -361,12 +354,12 @@ Task notifications do not depend on the link's **Enable Notifications** switch. 
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| A plan change did not unlock a control | The room or billing cache is stale | Reload the room after the plan change |
-| A task appeared or disappeared after a task section change | Viewer visibility follows the task sections attached to the link | Reload the viewer link |
+| A plan change did not unlock a control | The room or billing cache is stale | Confirm the new plan in **Settings → Billing and invoice** and reopen the affected room control; if it stays locked, capture plan, control label, and time for support |
+| A task appeared or disappeared after a task section change | Viewer visibility follows the task sections attached to the link | Check **Viewer tasks → Connect tasks** and the attached sections on that link; visibility follows attachment |
 | A due-date change did not reopen the viewer action | The viewer page still has the old task state | Ask the viewer to reload |
-| A reviewed submission still shows **Pending review** | The viewer page has not refreshed | Ask the viewer to reload the link |
+| A reviewed submission still shows **Pending review** | The viewer page has not refreshed | Open **Submissions** in the task sheet and act on the current **Pending review** row; ask the viewer to reload only to clear their own view |
 | A published question is missing from the viewer | The viewer has an old Q&A page or an expired session | Reload and open **View Q&A** again |
-| The viewer sees an old link state | The link, room, or group changed after the page loaded | Reload the link |
+| The viewer sees an old link state | The link, room, or group changed after the page loaded | Compare the link state in link settings with the viewer's screen. Ask the viewer to reopen the current URL, not a forwarded copy |
 | A filter hides a task | The team filter is set to **Open**, **Overdue**, **Complete**, **Cancelled**, or **Archived** | Select **All** or the matching filter |
 | A collapsed viewer task section hides tasks | The task section is collapsed | Expand the task section |
 | An archived task is missing from **All** | **All** excludes archived tasks | Open **Archived** |

@@ -42,6 +42,14 @@ Connect a Scaleway Object Storage bucket. The signing region must match the endp
   </Step>
 </Steps>
 
+## Set bucket permissions
+
+Attach a policy that maps to [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions), scoped to the bucket and the Hvelv prefix.
+
+## Add the CORS rule
+
+Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in **Scaleway Console → Object Storage → [bucket] → CORS**.
+
 ## Connect in Hvelv
 
 | Field | Value |
@@ -55,16 +63,8 @@ Connect a Scaleway Object Storage bucket. The signing region must match the endp
 For example, a bucket in `fr-par` uses `https://s3.fr-par.scw.cloud`.
 
 <Callout type="important" title="Match the signing region to the endpoint">
-  Hvelv prefills `fr-par` in **Signing region**. Use the same region in the endpoint and in **Signing region**.
+  Hvelv prefills `fr-par` in **Signing region**. Use the same region in the endpoint and in **Signing region**. The region uses letters and hyphens only, for example `fr-par`; digits are rejected.
 </Callout>
-
-## Permissions
-
-Attach a policy that maps to [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions), scoped to the bucket and the Hvelv prefix.
-
-## CORS
-
-Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in **Scaleway Console → Object Storage → [bucket] → CORS**.
 
 ## Verify the connection
 

@@ -9,6 +9,8 @@ const publicDir = path.resolve(here, '../public');
 const errors = [];
 const warnings = [];
 const referencedPages = new Set();
+// Descriptions must be unique across the whole corpus, not just per folder.
+const seenDescriptions = new Map();
 const allMetas = [];
 const lucide = await import('lucide-react');
 
@@ -24,20 +26,31 @@ function parseFrontmatter(content) {
   const end = content.indexOf('\n---', 4);
   if (end === -1) return null;
 
-  const data = {};
+  // Collect raw values first so folded continuation lines (indented,
+  // space-joined per YAML) measure the same string Fumadocs renders.
+  const entries = [];
+  let currentKey = null;
   for (const line of content.slice(4, end).split('\n')) {
     const match = line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
-    if (!match) continue;
+    if (match && !/^\s/.test(line)) {
+      currentKey = match[1];
+      entries.push([currentKey, match[2].trim()]);
+    } else if (currentKey && /^\s+\S/.test(line)) {
+      const idx = entries.length - 1;
+      entries[idx][1] = `${entries[idx][1]} ${line.trim()}`.trim();
+    }
+  }
 
-    let value = match[2].trim();
+  const data = {};
+  for (const [key, raw] of entries) {
+    let value = raw;
     if (
       (value.startsWith('"') && value.endsWith('"')) ||
       (value.startsWith("'") && value.endsWith("'"))
     ) {
       value = value.slice(1, -1);
     }
-
-    data[match[1]] = value;
+    data[key] = value;
   }
 
   return data;
@@ -155,6 +168,33 @@ function validateMeta(dir, meta, metaFile) {
     const generated = Object.hasOwn(frontmatter, '_openapi');
     if (!frontmatter.description && !generated) {
       fail(`Missing description: ${rel(file)}`);
+    }
+
+    const description =
+      typeof frontmatter.description === 'string' ? frontmatter.description : '';
+    if (description && frontmatter.status !== 'planned') {
+      if (!generated && (description.length < 50 || description.length > 165)) {
+        fail(
+          `Description length ${description.length} outside 50-165: ${rel(file)}`,
+        );
+      }
+      if (
+        generated &&
+        (description.length < 30 ||
+          description.length > 165 ||
+          /^[\w]+\.$/.test(description.trim()))
+      ) {
+        fail(`Stub description on generated page: ${rel(file)}`);
+      }
+      const normalized = description.trim().toLowerCase();
+      const previousDescription = seenDescriptions.get(normalized);
+      if (previousDescription) {
+        fail(
+          `Duplicate description in ${rel(file)}: also in ${previousDescription}`,
+        );
+      } else {
+        seenDescriptions.set(normalized, rel(file));
+      }
     }
 
     if (frontmatter.icon) {

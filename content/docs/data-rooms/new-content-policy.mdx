@@ -16,7 +16,7 @@ When you add a file to a room, choose whether existing links show it. Hvelv call
 | Option | What the link does |
 | --- | --- |
 | **Don't include them** | The file stays hidden until you set permissions for it. |
-| **Include automatically (recommended)** | The file appears with the closest folder permissions. If none are found, it is view only. |
+| **Include automatically (recommended)** | The file appears with the closest folder permissions. If none are found, it is viewable and download follows the link's **Allow Download** toggle. |
 | **Let me approve each file** | The file stays hidden until you set view and download for each link and apply. |
 
 Changing the policy affects files added after the change. It does not update files that are already in the room. To change an existing file, set its permission on the link.
@@ -77,12 +77,7 @@ The action appears only for data room links. The panel explains that the policy 
 
 ## How include automatically chooses permissions
 
-For each new item, Hvelv walks up from the item's destination folder and stops at the first folder that has a permission for this link. At each folder, it checks:
-
-1. The **link permission** for that folder.
-2. The **group permission** for that folder, when the link audience is a group.
-
-If no folder has either, the file is **view only**.
+For each new item, Hvelv resolves the nearest **link row** and the nearest **group row** independently, walking up from the item's destination folder in each chain. A link row always wins over a group row, at any distance. If neither chain has a row, the file is viewable and download follows the link's **Allow Download** toggle. A download-only document always downloads when viewable, even over a view-only row.
 
 A new **file** inherits from its destination folder. A new **folder** inherits from its parent folder. Children added later inherit from the new folder.
 
@@ -110,7 +105,7 @@ With **Let me approve each file**, Hvelv does not decide for you. After the uplo
   height={420}
 />
 
-If you choose **Skip for now**, Hvelv shows **Skipped** and points you to the link's file permissions. The file stays hidden on those links until you set its permissions. A saved view-only permission row overrides **Allow Download**; only items without a row inherit the toggle. You can set permissions later from the link's **File permissions** action.
+If you choose **Skip for now**, Hvelv shows **Skipped** and points you to the link's file permissions. The file stays hidden on those links until you set its permissions. A saved view-only permission row overrides **Allow Download**; only items without a row inherit the toggle. Download-only documents are the exception: they download even with a view-only row, when the viewer can view them. You can set permissions later from the link's **File permissions** action.
 
 If you upload several files at once, pick each file in the sheet and repeat the choices. **Apply permissions** saves all of them.
 
@@ -122,7 +117,7 @@ Assume a data room has three links that already use per-folder or per-file permi
 | --- | --- | --- |
 | You add `Pricing.pdf` | Don't include them | All three links hide the file until you set permissions. |
 | You add `Pricing.pdf` inside `Sales/` where the link grants view and download | Include automatically | Links inherit view and download from `Sales/`. |
-| You add `Pricing.pdf` at the room root | Include automatically | No ancestor folder has a permission, so the file is view only. |
+| You add `Pricing.pdf` at the room root | Include automatically | No ancestor folder has a permission, so the file is viewable and download follows the link's **Allow Download** toggle. |
 | You add `Pricing.pdf` | Let me approve each file | Hvelv asks which links can view and download it. |
 
 A link that uses only **Allow Download** is not affected. The file is viewable, and download follows the toggle.

@@ -27,10 +27,10 @@ Layer these controls to raise the cost of casual sharing and make a leak easier 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Watermark** | Yes | Yes | No | No | No | No | Conditional | No |
 | **Screenshot deterrence** | Yes | Yes | Yes | Yes | Yes | Yes | Limited | No |
-| **Screen Fencing** | Yes | Yes | Yes | No | No | No | No | No |
+| **Screen Fencing** | Yes | Yes | Yes | Yes | No | No | No | No |
 | **Download control** | Yes | Yes | Yes | No download | No file to download | Yes | Always downloadable when view is allowed | Upload rules apply |
 
-Screenshot deterrence is hidden on upload links. Watermarking applies to page-based content and images. Screen Fencing applies to PDF, image, spreadsheet, and page-based CAD content. The link form shows only the controls that are active for the selected content type. Link documents open an external site, so they have no file to watermark, fence, or download. See [Add a link as a document](/documents/link-documents).
+Screenshot deterrence is hidden on upload links. Watermarking applies to page-based content and images. Screen Fencing applies to PDF, image, spreadsheet, and Notion content. The link form shows only the controls that are active for the selected content type. Link documents open an external site, so they have no file to watermark, fence, or download. See [Add a link as a document](/documents/link-documents).
 
 ## Watermarking
 
@@ -70,7 +70,7 @@ Screenshot deterrence is hidden for upload links and is available on all other l
 
 | Behavior | Detail |
 | --- | --- |
-| **Eligible content** | PDF, image, spreadsheet, and page-based CAD |
+| **Eligible content** | PDF, image, spreadsheet, and Notion |
 | **Not eligible** | Media and download-only content |
 | **Mask** | Opaque cover; print output is fully masked |
 | **Reading band** | 90 px half-height on desktop, 130 px on touch; it follows the pointer and the up/down arrow keys. |
@@ -154,7 +154,7 @@ The first matching permission decides each item. **Allow Download** remains a fa
 | --- | --- | --- |
 | **Screenshot deterrence** is missing | The link is an upload link | Expected; it is hidden for upload links |
 | **Watermark** is missing | The content is Notion, media, an upload link, or a document link whose file is download-only | Use page-based content so a watermark can be applied |
-| **Screen Fencing** is unavailable | The content is media, Notion, or download-only, or the plan is below **Business+** | Use a supported file type or upgrade |
+| **Screen Fencing** is unavailable | The content is media, CAD, or download-only, or the plan is below **Business+** | Use a supported file type or upgrade |
 | A viewer can still capture the screen | Camera and OS-level capture sit outside the browser | Add identity gates, watermarks, agreements, expiry, and download controls for high-risk material |
 | The page is blurred | The window lost focus, or DevTools was detected, or the viewer was idle | Return focus, close DevTools, or resume the view |
 | Printing is blocked | Screenshot deterrence or Screen Fencing is on | Expected |

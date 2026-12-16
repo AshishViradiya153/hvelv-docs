@@ -1,6 +1,6 @@
 ---
 title: General settings
-description: Update the workspace name, icon, description, reporting time zone, brand link, and social links.
+description: Update the workspace name, icon, description, reporting time zone, two-factor requirement, brand link, and social links.
 ---
 
 General settings control how a workspace appears to members and how its shared analytics evaluate time. The workspace URL and document storage region are fixed at creation.
@@ -11,7 +11,7 @@ General settings control how a workspace appears to members and how its shared a
 2. Select **Settings**.
 3. Select **General**.
 
-The page shows the workspace icon, name, slug, description, reporting time zone, brand URL, social links, region, and **Danger Zone**.
+The page shows the workspace icon, name, slug, description, reporting time zone, two-factor requirement, brand URL, social links, region, and **Danger Zone**.
 
 ## Fields and limits
 
@@ -22,6 +22,7 @@ The page shows the workspace icon, name, slug, description, reporting time zone,
 | **Organization Slug** | The unique URL identifier for the workspace | Read-only after creation |
 | **Description** | A short workspace description stored on the workspace profile | Up to 280 characters |
 | **Reporting time zone** | Default IANA zone for shared analytics and reports | Any supported time zone |
+| **Require two-factor authentication** | Members without 2FA cannot use this workspace until they enroll | Required or Optional; applies to dashboard sessions only, not API keys |
 | **Brand URL** | Workspace profile website URL | `https://` or `http://` URL |
 | **Social links** | Profile links stored on the workspace profile | One URL per supported network |
 | **Region** | The hosted document storage region | Read-only after creation |
@@ -56,6 +57,10 @@ The icon appears in the workspace switcher and other compact workspace surfaces.
 - Exports use the resolved time zone for the person running them.
 
 Changing the workspace zone does not rewrite stored timestamps.
+
+## Require two-factor authentication for members
+
+Set **Require two-factor authentication** to **Required** to make 2FA enrollment a condition of using this workspace. Members without 2FA enabled cannot use the organization until they enroll. The setting applies to human dashboard sessions only; API keys are not affected. Turning it off does not disable anyone's 2FA. See [Two-factor authentication](/workspace/two-factor-authentication), including the recovery-code flow for a locked-out member.
 
 ## Brand URL
 

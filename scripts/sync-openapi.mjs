@@ -1,3 +1,11 @@
+/*
+ * OPENAPI_SOURCE and OPENAPI_TARGET both default to ./openapi.json (self-copy,
+ * used by --check). To refresh from the product, export a session-authenticated
+ * spec (see apps/web/scripts/export-openapi.mjs in the product repo) to a temp
+ * file, then run with OPENAPI_SOURCE=<temp> OPENAPI_TARGET=./openapi.json.
+ * Legacy x-required-scopes and current x-required-permissions are both
+ * converted to bearerAuth security requirements and then removed.
+ */
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const checkOnly = process.argv.includes('--check');
@@ -37,7 +45,7 @@ const prose = [
 
 const operationDescriptions = {
   listDataroomAuditLogs:
-    'Data room audit trail. Viewer events are returned by default; pass `actorType=all` to include team and system events (requires Advanced, `fullAuditLogs`). Incremental `since` reads at most 2000 matching events per window; each response returns up to `limit` rows (1-100). Follow `nextCursor` until it is null. Not combinable with `verifiedOnly`.',
+    'Data room audit trail. Viewer events are returned by default; pass `actorType=all` to include team and system events (requires Advanced, `fullAuditLogs`, unless `verifiedOnly=true`). Incremental `since` reads page by `limit` (1-100) with a one-row lookahead; follow `nextCursor` until it is null. Responses can carry `truncated`/`total` in delta mode and `totalCount` with `includeTotal=true`. Not combinable with `verifiedOnly`.',
   updateLinkPermissions:
     'Batch-apply permission grants to a data room link; omitted targets are unchanged. Returns the resulting grants plus the number of changed targets.',
   getLinkPermissions:
@@ -48,7 +56,7 @@ const operationDescriptions = {
     'A single data room. `?expand=owner` embeds the data room owner ({id, name, image}); `?fields=` projects top-level keys. Out-of-scope → 404.',
   getApiKey: "Return an API key's non-secret fields; session admin only.",
   updateApiKey:
-    "Update an API key's name, scopes, data room or link narrowing, or IP allowlist; session admin only.",
+    "Update an API key's name, role, expiry, data room or link narrowing, or IP allowlist; session admin only.",
   deleteLink:
     'Archive a link (soft delete). PATCH with `isArchived=false` restores it. Returns 204.',
   listGroupMembers:
@@ -170,17 +178,48 @@ patched.components.securitySchemes.sessionAuth = {
   description: 'Workspace session cookie used by API key management routes.',
 };
 
+// x-required-permissions ships as { all: [...], any: [...] } in the product
+// spec (legacy exports used a flat x-required-scopes array). OpenAPI security
+// is AND within one requirement and OR across requirements, so
+// AND(all) x OR(any) expands to one requirement per `any` permission.
+function permissionSecurity(permissions) {
+  if (Array.isArray(permissions)) {
+    return permissions.length > 0
+      ? [{ bearerAuth: permissions }]
+      : undefined;
+  }
+  if (permissions && typeof permissions === 'object') {
+    const all = Array.isArray(permissions.all) ? permissions.all : [];
+    const any = Array.isArray(permissions.any) ? permissions.any : [];
+    if (any.length === 0) {
+      return all.length > 0 ? [{ bearerAuth: all }] : undefined;
+    }
+    return any.map((permission) => ({
+      bearerAuth: [...new Set([...all, permission])],
+    }));
+  }
+  return undefined;
+}
+
 for (const operations of Object.values(patched.paths)) {
   for (const operation of Object.values(operations)) {
     if (!operation || typeof operation !== 'object') continue;
+    const permissions = permissionSecurity(
+      operation['x-required-permissions'],
+    );
     if (operation['x-auth'] === 'session') {
       operation.security = [{ sessionAuth: [] }];
+    } else if (permissions !== undefined) {
+      operation.security = permissions;
     } else if (
       Array.isArray(operation['x-required-scopes']) &&
       operation['x-required-scopes'].length > 0
     ) {
       operation.security = [{ bearerAuth: operation['x-required-scopes'] }];
     }
+    delete operation['x-auth'];
+    delete operation['x-required-scopes'];
+    delete operation['x-required-permissions'];
   }
 }
 
@@ -244,6 +283,11 @@ if (checkOnly) {
   }
   console.log('OpenAPI spec is in sync');
 } else {
+  if (source === target) {
+    console.warn(
+      'WARNING: OPENAPI_SOURCE equals OPENAPI_TARGET; re-patching the synced spec in place. Set OPENAPI_SOURCE to a fresh product export to refresh content.',
+    );
+  }
   writeFileSync(target, output);
   console.log(`Synced ${source} -> ${target}`);
 }

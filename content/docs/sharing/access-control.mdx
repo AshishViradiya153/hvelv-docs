@@ -7,6 +7,8 @@ Access controls decide who can reach a link before they see any content. Set the
 
 Every new link starts with **Email Protection** on and **Allow Download** off. Tighten the rest only when the file or the audience needs it.
 
+<Screenshot title="Viewer access gates" />
+
 ## Before you start
 
 - You need permission to create or edit links in the workspace.
@@ -37,10 +39,10 @@ After saving, the link shows the resolved gates on the **Preview**.
 | Control | What it does | Plan |
 | --- | --- | --- |
 | **Email Protection** | Asks for an email address before the link opens. On by default. | All plans |
-| **Email Authentication** | Sends a one-time password to that email and verifies it. | Pro and higher |
+| **Email Authentication** | Sends a one-time password to that email and verifies it. | Listed as Pro in the comparison; not gated in the editor |
 | **Allow & Block Lists** | Uses **Enable Allow List** or **Enable Block List** with emails or domains such as `@example.com`. | Business and higher |
 
-Only one email is needed even when several identity gates are on. Enabling **Email Authentication** or **Enable Notifications** turns on **Email Protection** automatically. Email Authentication is listed as **Pro and higher** in the plan comparison. The link editor doesn't disable it by plan; collect and upload links require it. It requires **Email Protection**.
+Only one email is needed even when several identity gates are on. Enabling **Email Authentication** or **Enable Notifications** turns on **Email Protection** automatically. Email Authentication appears as **Pro** in the plan comparison, but the link editor and API do not gate it by plan; any plan can enable it. It is forced on for group links, and collect and upload links require it. Agreement and closed-group links also require a verified email at runtime, even when the toggle is off. It requires **Email Protection**.
 
 ## Protect the link itself
 
@@ -65,9 +67,15 @@ Deactivating a link stops it immediately. Activating it again does not clear an 
 
 ## Check the resolved result
 
-Access controls and file permissions meet on the viewer's gate screen. After a viewer passes the gates, Hvelv applies the link's file permissions. To confirm what a viewer gets, open the document's **Permissions** tab and read **Viewer access** in the **Dataroom links** table.
+Access controls and file permissions meet on the viewer's gate screen. After a viewer passes the gates, Hvelv applies the link's file permissions. To confirm what a viewer gets:
 
-Hvelv evaluates gates on the server in this order: the link resolves, then it checks the email, the password, the block and allow lists, the agreement, and finally the one-time code. Checking the lists after the password keeps an email address from being probed against them without it.
+<Checklist label="Check the resolved result">
+  <ChecklistItem>Pass every gate in a private window</ChecklistItem>
+  <ChecklistItem>Read **Viewer access** in the document's **Permissions → Dataroom links** table</ChecklistItem>
+  <ChecklistItem>Confirm the download state matches the intended permission</ChecklistItem>
+</Checklist>
+
+Hvelv evaluates gates on the server in this order: the link resolves, then it checks the password, the block and allow lists, and the one-time code. Agreement acceptance is verified last. Checking the lists after the password keeps an email address from being probed against them without it.
 
 The on-screen order differs. The viewer sees the name field (when an agreement is attached), email, password, and agreement fields in sequence. When **Email Authentication** is on, the one-time code replaces the email step. Allow and block lists are not a form field; Hvelv checks them once it has the email.
 
@@ -77,7 +85,7 @@ For the full sequence, see [Link gates](/security/link-gates).
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| Viewer is asked for an email or a code unexpectedly | **Email Protection**, **Email Authentication**, or **Enable Notifications** is on | Turn the control off, or ask the viewer to complete verification. Notifications require an email. |
+| Viewer is asked for an email or a code unexpectedly | **Email Protection**, **Email Authentication**, or **Enable Notifications** is on, or the link has an agreement or a closed group audience (both require verified email at runtime) | Turn the control off where the link type allows it, or ask the viewer to complete verification. Notifications require an email. |
 | Allowed viewer is blocked | The allow list is on without their email or domain, or they are on the block list | Add their email or `@domain`, or remove them from the block list. |
 | Viewer cannot open an expired link | **Expires At** has passed | Extend **Expires At** or create a new link. Reactivating does not clear an expired date. |
 | An agreement control cannot be turned off | **Require Agreement** is on and it depends on Email Protection | Turn off **Require Agreement** first. |

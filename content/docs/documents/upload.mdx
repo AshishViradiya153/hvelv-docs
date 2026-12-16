@@ -5,10 +5,13 @@ description: Add files to All Documents or a data room, retry failures, and cont
 
 Upload files from **All Documents**, a data room, or a folder. Hvelv uploads the file, creates the document, and starts processing the preview.
 
+<Screenshot title="Upload a document" />
+
 ## Before you start
 
 - You need permission to upload to the workspace or data room.
 - Hvelv accepts up to 100 files in one batch.
+- Uploading a folder tree requires **Pro** or above.
 - Documents are limited to 1,000 pages.
 - Supported formats and size limits depend on your plan. See [File types](/documents/file-types).
 
@@ -40,6 +43,10 @@ New data rooms start with **Room-only uploads** on, so files uploaded inside the
 
 Room-only uploads apply to uploads made from the room. Collect-link uploads into a data room are always room-only, regardless of this setting. Collect links that store uploads in **All documents** create library files.
 
+## Import files from connected storage
+
+To add files that already sit in connected storage, select **Import from S3** (or press `S`). Opening and running an import requires the **Run bulk/storage imports** (`imports:run`) permission. Choose **All Documents** or a data room as the destination. See [Import from S3](/connect-s3/import-from-s3) for prefixes, limits, and task states.
+
 ## Add a link instead of a file
 
 Use **Add Link** in the same upload menu, or press `L`, when the content lives on a public web page. Hvelv stores the URL as a document in the current location, and viewers open the external site through a tracked **Open link** action. No file is uploaded or hosted. See [Add a link as a document](/documents/link-documents).
@@ -67,7 +74,7 @@ Extraction also enforces safety limits:
 | Single entry | 2 GiB |
 | Path depth | 50 |
 | Path length | 400 characters |
-| Compression ratio | 1,000:1, checked after 100 MiB compressed |
+| Compression ratio | 1,000:1 on output, checked after the first 100 MiB of output |
 
 Cancelling an upload rolls back the archive and any extracted files. A failed extraction keeps the archive and any files already created so you can retry the extraction. Extraction can continue after you close the progress dialog. The archive remains in the folder as a download-only document.
 
@@ -103,20 +110,6 @@ File categories, per-plan upload sizes, and the 40 GiB ceiling are in [File type
 - Uploading a folder tree requires **Pro** or above.
 - Auto-unzip archives are limited to 1.5 GiB.
 
-## Troubleshooting
-
-| Symptom | Cause | Fix |
-| --- | --- | --- |
-| Upload fails repeatedly | Network interruption, expired session, or an unsupported file | Retry the file, refresh the page, and confirm the format is supported |
-| Upload is paused | Connection dropped or you paused it | Select resume; Hvelv continues from the uploaded part |
-| File is missing after upload | The batch is still processing, or the file was added to a different folder or room | Check the current folder and the data room, then refresh |
-| Processing failed | Preview conversion failed for this file | Select **Processing failed - click to retry** |
-| Archive is rejected | Unsupported archive type or larger than 1.5 GiB | Use `.zip`, `.zipx`, `.jar`, `.war`, or `.cbz`, or upload the files directly |
-| File does not appear in All Documents | The room uses **Room-only uploads** | Use **Show in All Documents** on the file, or turn the setting off for future uploads |
-| **exceeds the maximum page limit of 1000 pages. Please contact us for assistance.** | The document is over the page limit | Split the file and upload the parts |
-| **This file type is not allowed on your plan** | The plan does not include the file category | Upgrade or convert the file |
-| Upload button is locked | Document limit reached or plan does not include the action | Select the lock to open the upgrade dialog, then archive content or upgrade |
-
 ## Examples
 
 ### Onboard a client with a folder tree
@@ -130,6 +123,21 @@ On **Advanced**, upload a `.zip` with **Upload auto-unzip** on. Hvelv extracts t
 ### Work within the batch limit
 
 A batch accepts up to 100 files. To add 250 files, upload three batches. If some files fail, retry only the failed files; the successful uploads are not duplicated.
+
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Upload fails repeatedly | Network interruption, expired session, or an unsupported file | Retry the file, refresh the page, and confirm the format is supported |
+| Upload is paused | Connection dropped or you paused it | Select resume; Hvelv continues from the uploaded part |
+| File is missing after upload | The batch is still processing, or the file was added to a different folder or room | Check the current folder and the data room, then refresh |
+| Processing failed | Preview conversion failed for this file | Select **Processing failed - click to retry** |
+| Archive is rejected | Unsupported archive type or larger than 1.5 GiB | Use `.zip`, `.zipx`, `.jar`, `.war`, or `.cbz`, or upload the files directly |
+| File does not appear in All Documents | The room uses **Room-only uploads** | Use **Show in All Documents** on the file, or turn the setting off for future uploads |
+| **exceeds the maximum page limit of 1000 pages. Please contact us for assistance.** | The document is over the page limit | Split the file and upload the parts |
+| **This file type is not allowed on your plan** | The plan does not include the file category | Upgrade or convert the file |
+| Upload button is locked | Document limit reached or plan does not include the action | Select the lock to open the upgrade dialog, then archive content or upgrade |
 
 ## Related
 

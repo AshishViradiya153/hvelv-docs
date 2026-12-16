@@ -3,13 +3,13 @@ title: Embed a link
 description: Put a document, data room, or collect link inside your website with an iframe.
 ---
 
-Embedding puts a link inside your website, Notion page, or app. The iframe loads a dedicated embed URL, and the link keeps its gates, permissions, and analytics.
+Embedding puts a link inside your website, Notion page, or app. The iframe loads a dedicated embed URL, and the link keeps its gates, permissions, and analytics. Turn on **Enable embedding** in the link settings first: it is off by default, and embeds resolve only for opted-in links.
 
 Embedding doesn't create another link, and it doesn't bypass access. A viewer still passes the gates and sees only the content the link allows.
 
 ## Before you start
 
-- The link must exist. You can embed any link type.
+- The link must exist, and **Enable embedding** must be on for it. Any link type can opt in.
 - The link's access gates still apply inside the iframe.
 - If you use a custom domain, the embed URL uses that domain.
 - Your site must allow iframes from the Hvelv domain. A Content Security Policy or `X-Frame-Options` on your site can block the embed.
@@ -17,6 +17,9 @@ Embedding doesn't create another link, and it doesn't bypass access. A viewer st
 ## Get the embed code
 
 <Steps>
+  <Step title="Turn on Enable embedding">
+    In the link settings, turn on **Enable embedding** and save. Embedding is off by default and is never inherited from a preset.
+  </Step>
   <Step title="Open the link actions">
     Open the document or data room links table and select **Get embed code**.
   </Step>

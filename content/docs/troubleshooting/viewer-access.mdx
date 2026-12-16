@@ -10,7 +10,7 @@ Viewer access failures come from one of five layers: link resolution, identity g
 | Layer | Question | Where to check |
 | --- | --- | --- |
 | Link resolution | Does the URL resolve to a live link? | Link state, room, group, custom domain |
-| Identity | Did the viewer pass every required gate? | Email, password, lists, invitation, agreement, code |
+| Identity | Did the viewer pass every required gate? | Email, password, lists, invitation, code, agreement |
 | Session | Is the earlier proof still valid? | Cookie, policy hash, session lifetime, another device |
 | Content | Does the link permit this item? | Link, group, folder, and document permissions |
 | Delivery | Can the browser load the content bytes? | Storage, CORS, domain, proxy |
@@ -65,15 +65,15 @@ Hvelv evaluates a request in a fixed order. The form may show several fields tog
 | 3 | Invitation or existing email proof | The view keeps the proven identity. A valid invitation can skip the code only when Email Authentication is off |
 | 4 | Password | **Password is required.**, **Invalid password.**, or **Too many attempts. Try again later.** |
 | 5 | Allow and block lists | **You don't have permission to access this content.** |
-| 6 | Agreement acceptance | **Please accept the agreement to continue.** |
-| 7 | Email code | The code step resets; the viewer requests a new code |
+| 6 | Email code | The code step resets; the viewer requests a new code |
+| 7 | Agreement acceptance | **Please accept the agreement to continue.** |
 | 8 | Content permissions | Missing items or **You don't have permission to access this content.** |
 
 Hvelv checks the password before the lists so an anonymous visitor cannot use the list message to test whether an address is allowed. That is why a wrong password and a blocked address produce different messages.
 
 An invitation or a valid email verification token is resolved before the password. A valid invitation can skip the code when Email Authentication is off, and a valid email token can skip a repeated code. Neither changes the link's content permissions.
 
-The code is issued only after the earlier checks pass. A viewer who cannot receive or use a code should first confirm the email, password, lists, and agreement.
+The code is issued only after the password and list checks pass. A viewer who cannot receive or use a code should first confirm the email, password, and lists.
 
 ## Link state, room, group, and domain
 
@@ -211,17 +211,11 @@ The acceptance proof lasts 30 minutes. If the viewer waits longer before continu
 
 Sessions belong to links, not accounts. A viewer never gets a Hvelv account or workspace access.
 
-| Item | Lifetime | Scope | Notes |
-| --- | --- | --- | --- |
-| **Document view session** | Up to 23 hours | Link, view, organization | Signed cookie; does not store email or IP |
-| **Email verification token** | Up to 23 hours | Link, organization, email | Cleared by a policy change |
-| **Viewer room session** | 2 hours | Link, organization, room; client IP recorded for review | Fixed from first authentication; one per email when the link collects email, otherwise tied to the browser |
-| **Viewer collect session** | 1 hour | Link, organization, and viewer email; client IP recorded for review | Fixed from first authentication; an IP change is logged and does not end it |
-| **Password proof** | 10 minutes | Link, and email when known | Only when Email Authentication is also on |
-| **Email code** | 10 minutes | Link and email | Stored hashed; a new code replaces it |
-| **Agreement acceptance** | 30 minutes | Link and agreement document | Required with the checkbox proof |
-| **View asset token** | 15 minutes | Link, view, document | Reminted while the page stays open |
-| **Analytics proof** | 12 hours | View | Attributes engagement events |
+Lifetime summary: document view and email verification token up to 23 hours; room session 2 hours; collect session 1 hour; password proof 10 minutes (Email Authentication links only); email code 10 minutes; agreement acceptance 30 minutes; view asset token 15 minutes; analytics proof 12 hours.
+
+- Room and collect session scope and policy-hash behavior: [Viewer room sessions](/security/sessions-and-ip-binding#viewer-room-sessions) and [Viewer collect sessions](/security/sessions-and-ip-binding#viewer-collect-sessions)
+- Password proofs and email codes: [Password proofs and email codes](/security/sessions-and-ip-binding#password-proofs-and-email-codes)
+- Asset and analytics tokens: [View and asset tokens](/security/sessions-and-ip-binding#view-and-asset-tokens)
 
 ### Idle auto-pause
 
@@ -234,7 +228,7 @@ After 60 seconds without activity, the viewer hides the content behind a pause p
 - **Cookies cleared or another browser:** the session cannot be reused. Use the same browser and profile for the visit.
 - **Link state change:** deactivating, archiving, or expiring a link blocks content even if a session remains. The link state check is the hard stop.
 - **Redis unavailable:** on a self-hosted deployment, room and collect sessions need Redis. Configure Redis before you enable those link types; without it, gates still pass but the viewer sees repeated prompts.
-- **IP change:** room and collect sessions record the client IP for security review. An IP change is logged but does not by itself end the session. When a link collects email, a new verification for that email replaces the earlier session; when it does not, each browser keeps its own session.
+- **IP change:** An IP change does not by itself end the session: reading and downloading continue, while file-management writes re-check the network. When a link collects email, a new verification for that email replaces the earlier session; when it does not, each browser keeps its own session.
 
 ### Download and export windows
 
@@ -242,6 +236,10 @@ After 60 seconds without activity, the viewer hides the content behind a pause p
 - A **data room link** single-file download, folder export, bulk export, or index export can use a view recorded up to 23 hours earlier.
 - The view asset token lasts 15 minutes. Reload the viewer to mint a new one.
 - Analytics proof lasts 12 hours. Reload the viewer to mint a new one.
+- **This download has expired**, **was revoked**, or **was cancelled**: the download window or export ended or was revoked. Start a new download from the link.
+- **Download is not ready** or **Download is still preparing**: the export is still preparing. Wait for it to show ready, then download from the same link.
+- **Nothing to export**: the selection has no downloadable items for this viewer. Check view and download permissions.
+- **Too many downloads in progress. Please try again shortly.**: wait, then retry once.
 
 ### If the viewer is asked to verify again
 
@@ -311,13 +309,13 @@ See [Storage and CORS](/troubleshooting/storage-and-cors) and [Upload and proces
 
 ## Collect upload links
 
-A collect session starts after the uploader verifies their email. It lasts 1 hour from that first authentication and does not extend with activity.
+A collect session starts after the uploader verifies their email. It lasts 1 hour from first authentication and renews on upload chunks sent in the second half of the window.
 
 - **Verify your email on this page before uploading.** means there is no valid session.
 - **Your upload session expired. Refresh the page and verify your email again.** means the 1-hour session ended.
 - Completed uploads remain in **Your uploads**. The list belongs to the viewer email, not the session.
 - The quota follows the viewer email and link and does not reset when the session expires.
-- A second device can replace the session. Collect links always require email, so sessions are keyed by the viewer email; an IP change is logged and does not by itself end the session. A policy change ends the session and asks for verification again.
+- A second device can replace the session. Collect links always require email, so sessions are keyed by the viewer email; an IP change does not by itself end the session (file-management writes re-check the network). A policy change ends the session and asks for verification again.
 
 See [Quotas and sessions](/collect-documents/quotas-and-sessions).
 

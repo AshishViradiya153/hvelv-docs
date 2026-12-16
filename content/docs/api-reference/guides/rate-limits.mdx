@@ -46,14 +46,14 @@ The `default` bucket exists for routes without an explicit resource bucket. All 
 Rate checks and the gates around them run in this order. The first refusal decides the response.
 
 1. Declared body size. A multipart request without `Content-Length` returns `411 length_required`. A declared size over the cap returns `413 payload_too_large`. These refusals happen before authentication and do not consume a rate budget. A chunked JSON body without `Content-Length` is capped while it is read, after authentication.
-2. Pre-auth IP budget. Every request is charged before the bearer header is parsed, including requests with a missing or malformed header.
-3. Bearer header. A missing or malformed `Authorization` header returns `401 unauthorized` after the pre-auth charge.
-4. Key checks. Lookup, organization, expiry, IP allowlist, scope, creator membership, plan, and role run in that order.
-5. Idempotency replay. A stored result is returned before the key budgets run.
-6. Key-wide ceiling and resource bucket. Both run for every non-replay request.
+2. Bearer header. A missing or malformed `Authorization` header returns `401 unauthorized` before the pre-auth budget is charged.
+3. Pre-authentication IP budget, charged after the header parses.
+4. Key checks. Lookup (including creator membership for personal keys), expiry, IP allowlist, and role permission run in that order; the plan check follows a passed permission check.
+5. Rate budgets. Key-wide ceiling and resource bucket run before idempotency handling.
+6. Idempotency replay. A stored result is returned after budgets run, with fresh rate headers.
 7. Endpoint handler.
 
-Failed-auth charging happens after a check fails. Only `unauthorized` counts. `key_expired`, `invalid_scope`, `forbidden`, and `exceeded_limit` do not count.
+Failed-auth charging happens after a check fails. Only `unauthorized` counts. `key_expired`, `forbidden`, and `exceeded_limit` do not count.
 
 Pre-auth 429s happen before key lookup, so a valid key cannot bypass an exhausted IP gate. Failed-auth 429s refuse further failing attempts from that IP. A valid key from the same IP still proceeds to its key budgets when the pre-auth gate has room.
 
@@ -68,7 +68,7 @@ Pre-auth 429s happen before key lookup, so a valid key cannot bypass an exhauste
 
 On a successful bearer request, the three `X-RateLimit-*` headers report the tighter of the key-wide ceiling and the resource bucket. An `X-RateLimit-Limit` of `600` means the key-wide ceiling is tighter. A value of `100` means the resource bucket is tighter.
 
-Rate headers are absent on an idempotency replay. They are also absent when the limiter fails open. A pre-auth 429 reports the pre-auth budget. A failed-auth 429 reports the failed-auth budget. Public OpenAPI and image-proxy responses include rate headers only on a 429.
+Idempotency replays carry fresh rate-limit headers for the current window. A pre-auth 429 reports the pre-auth budget. A failed-auth 429 reports the failed-auth budget. Public OpenAPI and image-proxy responses include rate headers only on a 429.
 
 `Retry-After` appears only on a refusal. A successful response never carries it.
 
@@ -82,7 +82,7 @@ Rate headers are absent on an idempotency replay. They are also absent when the 
 
 A `429` means Hvelv measured the request against a budget and refused it. In the rate-limit path, a `503` means the limiter could not run because no store is configured. Other `503` responses can come from upload coordination or a download archive store.
 
-A configured limiter store that errors or exceeds its 2-second timeout fails open. The request proceeds without rate headers, and Hvelv records the error for operators. This is not a `503`.
+Bearer and public budgets are fail-closed: a missing limiter store in production, or a store error or timeout over 2 seconds, returns `503 service_unavailable` with `Retry-After: 30`. Retry writes with the same `Idempotency-Key`.
 
 ## Retry guidance
 
@@ -93,7 +93,7 @@ A configured limiter store that errors or exceeds its 2-second timeout fails ope
 - Retry only idempotent reads or writes protected by `Idempotency-Key`. Reuse the same key and body on every attempt.
 - Stop after a bounded number of attempts. Five attempts is a practical default.
 
-```ts
+```ts title="Retry helper"
 const MAX_ATTEMPTS = 5;
 const BASE_DELAY_MS = 500;
 const MAX_DELAY_MS = 30_000;
@@ -142,8 +142,8 @@ Use the same `Idempotency-Key` on every attempt of a write. A retry without the 
 | Endpoint | Cap | Behavior |
 | --- | --- | --- |
 | `POST /webhooks/{id}/test` | 10 sends per rolling hour per endpoint | Requires `Idempotency-Key`. Uses a per-endpoint counter, independent of delivery history. A refusal returns `429 rate_limit_exceeded` with standard rate headers and `Retry-After`. The cap is separate from the 100-per-minute `webhooks` bucket. |
-| `GET /api/v1/openapi.json` | 60 requests per 60 seconds per IP | Public and IP-billed. Cached for 300 seconds with `Cache-Control: public, max-age=300`. |
-| `GET /api/v1/docs` | 60 requests per 60 seconds per IP | Public Scalar UI. |
+| `GET /api/v1/openapi.json` | 60 requests per 60 seconds per IP | Anonymous requests return only the base schema; both forms are `Cache-Control: private, no-store`. |
+| `GET /api/v1/docs` | 60 requests per 60 seconds per IP | Session-authenticated Scalar UI (`401` without a dashboard session). |
 | `GET /api/v1/errors` | 120 requests per 60 seconds per IP | Public error catalogue. |
 | `GET /api/image` | 60 requests per 60 seconds per IP | Public image proxy and IP-billed. |
 
@@ -151,14 +151,7 @@ A refused test send does not consume a slot. Clearing delivery history does not 
 
 ## Idempotency replays
 
-Replay lookup runs after authentication and before the key budgets. A replay:
-
-- Returns the stored response for 24 hours, or 30 minutes for `POST /uploads`.
-- Does not consume the resource bucket or key-wide budget.
-- Carries no `X-RateLimit-*` or `Retry-After` headers.
-- Still consumes the pre-auth IP budget, because the pre-auth gate runs before the lookup.
-
-A completed replay record reused with a different body returns `422 idempotency_key_reuse` before the key budgets run. Invalid `Idempotency-Key` values are also rejected before the key budgets when the replay lookup sees them.
+Rate budgets run before replay lookup. A replay returns the stored response for 24 hours (30 minutes for `POST /uploads`) and carries fresh `X-RateLimit-*` headers for the current window; it still counts against the pre-auth IP budget. A completed record reused with a different body returns `422 idempotency_key_reuse` after budgets run, and invalid `Idempotency-Key` values are rejected inside the idempotency layer, also after budgets.
 
 ## Self-hosted and fail-open behavior
 
@@ -166,8 +159,8 @@ Self-hosted deployments need `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TO
 
 - Development and test with no store: requests fail open. No rate budgets or rate headers apply.
 - Production with no store: requests to rate-limited routes return `503 service_unavailable` with `Retry-After: 30`.
-- Production with `RATE_LIMIT_ALLOW_FAIL_OPEN=1`: requests fail open instead of returning `503`.
-- A configured store that errors or exceeds the 2-second timeout: requests fail open in every environment, return no rate headers, and the error is recorded for operators.
+- Production with `RATE_LIMIT_ALLOW_FAIL_OPEN=1`: the hatch does not apply to fail-closed bearer and public budgets; they still return `503`.
+- A configured store that errors or exceeds the 2-second timeout: fail-closed budgets return `503 service_unavailable` with `Retry-After: 30` in every environment.
 
 Set `TRUSTED_PROXY_HEADER` and, for a proxy chain, `TRUSTED_PROXY_CIDRS` so pre-auth budgets can resolve the client IP. Without a resolvable IP, requests share the unknown-IP counter.
 
@@ -175,7 +168,7 @@ Set `TRUSTED_PROXY_HEADER` and, for a proxy chain, `TRUSTED_PROXY_CIDRS` so pre-
 
 1. Read the status and `error.code`.
 2. Read `Retry-After` and the `X-RateLimit-*` headers. `X-RateLimit-Limit` identifies the counter: `100` for a bucket and `600` for the key-wide ceiling. Pre-auth uses `3,000` or `20,000`, and failed auth uses `60`. The OpenAPI and image-proxy caps use `60` or `1,200`, and the error catalogue uses `120` or `2,400`.
-3. Check `Idempotency-Replayed`. When it is `true`, Hvelv replayed the request and charged no key budget.
+3. Check `Idempotency-Replayed`. When it is `true`, Hvelv replayed the stored response with fresh rate headers for the current window.
 4. Check `X-Request-Id` and `error.requestId`.
 5. If a 429 does not clear after the reset, or a 503 persists, contact support with the request ID and headers.
 
@@ -187,8 +180,8 @@ Set `TRUSTED_PROXY_HEADER` and, for a proxy chain, `TRUSTED_PROXY_CIDRS` so pre-
 | 429 after repeated bad credentials | Failed-auth bucket exhausted | Fix the key, scope, or expiry; wait for `Retry-After` |
 | 429 on `POST /webhooks/{id}/test` only | Test-send cap reached | Wait for `Retry-After` |
 | 429 on `GET /api/v1/openapi.json` or `GET /api/image` | Public IP cap reached | Cache the spec or image, then back off |
-| A bearer request succeeds with no rate headers | Idempotency replay or limiter fail-open | Check `Idempotency-Replayed`; check the limiter store |
-| `503 service_unavailable` | No limiter store in fail-closed production | Restore the store or set `RATE_LIMIT_ALLOW_FAIL_OPEN=1`; honor `Retry-After: 30` |
+| A bearer request succeeds with no rate headers | No limiter store in development or test | Check `Idempotency-Replayed`; check the limiter store |
+| `503 service_unavailable` | No limiter store in fail-closed production, or the store errored or timed out | Restore the store; honor `Retry-After: 30` |
 | `403 exceeded_limit` | Plan cap, not a rate limit | Upgrade or remove resources |
 
 Use separate keys for separate workloads. Each key has its own resource bucket and key-wide budgets, so a reporting job cannot exhaust an ingestion job's key. Separate keys do not separate the pre-auth IP gate; requests from one egress IP still share that counter.

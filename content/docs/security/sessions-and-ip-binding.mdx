@@ -3,7 +3,7 @@ title: Viewer sessions and policy changes
 description: How viewer sessions are bound to a link, and which changes end a session or block access.
 ---
 
-Viewer sessions are bound to the link, organization, and room. The session cookie is the credential. When a viewer changes network, the IP change is recorded for security review and the session continues; gate policy changes and link state are the hard stops that end a session.
+Viewer sessions are bound to the link, organization, and room. The session cookie is the credential. When a viewer changes network, reading and downloading continue and file-management writes re-check the network before completing; gate policy changes and link state are the hard stops that end a session.
 
 Hvelv runs two session models. Team members sign in to the workspace and receive a workspace session. Viewers pass the link gates and receive a viewer session. The two models have different lifetimes and different binding rules.
 
@@ -11,14 +11,14 @@ For a short, viewer-facing summary of how a session starts and the limits that a
 
 ## Workspace sessions
 
-Team members sign in through Better Auth. A workspace session identifies a team member, not a viewer. It does not grant access to a room; room membership does. It also does not bypass link gates for external viewers.
+Team members sign in to the workspace. A workspace session identifies a team member, not a viewer. It does not grant access to a room; room membership does. It also does not bypass link gates for external viewers.
 
 | Setting | Value |
 | --- | --- |
 | Session lifetime | 7 days |
 | Fresh session window | 15 minutes |
 | Session update interval | 1 day |
-| Cookie cache | 5 minutes |
+| Cookie cache | 60 seconds |
 | Session storage | Database |
 | Cookie prefix | `hvelv` |
 | Secure cookies | Enabled in production |
@@ -37,14 +37,14 @@ A data room viewer session is created after the viewer passes the room link gate
 | **Credential** | The session cookie; the session ID is resolved in Redis |
 | **Bound to** | Link, organization, and room |
 | **Replacement** | One session per email per link; a new session replaces the previous one |
-| **IP handling** | IP changes are logged for security review; reading sessions resume, while file-management writes re-check the network |
+| **IP handling** | Reading sessions resume after a network change; file-management writes re-check the network |
 | **Policy hash** | Stores a hash of the link's gates; a change invalidates the session |
 
 The session stores the session ID, link, room, organization, email, viewer ID, view ID, IP address, policy hash, creation time, and expiry. Hvelv keeps one active room session per email per link. Opening the room again replaces the older session.
 
 ### Network changes
 
-Viewer sessions resume across network changes for reading and downloading. For viewer file-management actions such as replacing or deleting an uploaded file, Hvelv re-checks the network identity before the write completes. Network changes such as Wi-Fi to mobile data, a VPN, a rotating corporate proxy, or IPv4 to IPv6 are recorded for security review.
+Viewer sessions resume across network changes for reading and downloading. For viewer file-management actions such as replacing or deleting an uploaded file, Hvelv re-checks the network identity before the write completes. Network changes such as Wi-Fi to mobile data, a VPN, a rotating corporate proxy, or IPv4 to IPv6 do not end reading or downloading.
 
 When a link collects email, viewers behind a shared IP keep separate sessions because Hvelv keys sessions by email. Enable Email Protection so every viewer has an email identity. Without email, the session stays tied to the browser that passed the gates.
 
@@ -65,14 +65,14 @@ A collect session also carries the view and viewer IDs used by the upload flow.
 
 ## Policy hashes
 
-A room or collect session stores a hash of the link's access policy. The hash covers:
+A room or collect session stores a hash of the link's gate-policy fields, including:
 
-- Password
+- Password, and whether password protection is enabled
 - Email Protection
 - Email Authentication
-- Agreement enabled and agreement document
-- Allow list
-- Block list
+- Agreement enabled, agreement document, and agreement document version
+- Audience type and group
+- Allow list and block list, and whether each list is enabled
 
 When any of those values changes, the stored hash no longer matches. Hvelv rejects the session and the viewer passes the gates again. Changing a watermark, theme, download permission, or name does not invalidate a session.
 
@@ -80,19 +80,11 @@ When any of those values changes, the stored hash no longer matches. Hvelv rejec
 
 ### Password proof
 
-A correct link password admits the request. When the link also uses Email Authentication, Hvelv sets a signed proof cookie for up to 10 minutes. The proof is scoped to the link and, when supplied, the email, and lets the viewer resend or complete an email code without sending the password again. A password-only link does not mint this proof.
+A correct link password admits the request. When the viewer also has to prove their inbox — Email Authentication is on, an agreement is attached, or a closed group link requires a verified email — and the link is a data room link or has a password, Hvelv sets a signed proof cookie for up to 10 minutes. The proof is scoped to the link and, when supplied, the email, and lets the viewer resend or complete an email code without sending the password again, matching [Link gates](/security/link-gates#password-protection).
 
 ### Email code
 
-A one-time code has 6 digits, lasts 10 minutes, and is stored hashed. A new code replaces the old one. Resends are limited to 1 per 60 seconds and 5 per hour per recipient, with 60 codes per hour per link.
-
-| Message | Cause | Status |
-| --- | --- | --- |
-| **Invalid verification code. Code must contain only numbers.** | The code includes non-numeric characters | 400 |
-| **Incorrect verification code. Please try again.** | The code is wrong on attempts 1–4 (`OTP_INVALID`) | 401 |
-| **Too many attempts. Please request a new code.** | The fifth wrong attempt | 429 |
-| **Verification code has expired. Please request a new code.** | The code is older than 10 minutes | 401 |
-| **Invalid verification code. Please request a new code.** | No active code exists for the link and email | 401 |
+A one-time code has 6 digits, lasts 10 minutes, and is stored hashed. A new code replaces the old one. Resends are limited to 1 per 60 seconds and 5 per hour per recipient, with 60 codes per hour per link. For wrong, expired, and exceeded-attempt messages and statuses, see [Email Authentication](/security/link-gates#email-authentication) in Link gates.
 
 ## View and asset tokens
 

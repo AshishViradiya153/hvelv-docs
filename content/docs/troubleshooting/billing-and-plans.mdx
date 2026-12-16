@@ -1,17 +1,17 @@
 ---
-title: Billing and plans
+title: Troubleshoot billing and plans
 description: Diagnose trial, payment, seat, plan-change, invoice, and cancellation problems.
 ---
 
 Billing problems usually appear as a locked workspace, a missing feature, a plan that did not change after checkout, or a seat that cannot be filled. Check the subscription state and the invoice before you change the plan again.
 
 <Callout type="important" title="Billing access">
-Owners and admins can open **Settings → Billing and invoice** and manage the plan, trials, seats, invoices, and payment details. Members cannot load the billing page. If billing data does not load, check your role and whether billing is enabled for the deployment.
+Members with `billing:manage` can open **Settings → Billing and invoice** and manage the plan, trials, seats, invoices, and payment details. Other members can open the page read-only. If billing data does not load, check your role and whether billing is enabled for the deployment.
 </Callout>
 
 ## First checks
 
-1. Sign in as an owner or admin. Billing and trial email also goes to the owner.
+1. Sign in with a session holding `billing:manage`. Billing and trial email also goes to the owner.
 2. Open **Settings → Billing and invoice**.
 3. Refresh the page and read the plan summary or trial banner.
 4. Check for **Trialing**, **Active**, **Payment issue**, **Expired**, or **Ended**.
@@ -22,7 +22,7 @@ Owners and admins can open **Settings → Billing and invoice** and manage the p
 
 ## Subscription states and access
 
-Hvelv tracks the Stripe subscription state and applies workspace access from it. **Full access** means the workspace opens and plan features and writes work within plan limits. **Locked** means the workspace redirects to billing: an owner or admin can open billing, and members should ask them.
+Hvelv tracks the Stripe subscription state and applies workspace access from it. **Full access** means the workspace opens and plan features and writes work within plan limits. **Locked** means the workspace redirects to billing: a member with `billing:manage` can open billing, and others should ask them.
 
 | State | What it means | Workspace access | What to do |
 | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ Hvelv tracks the Stripe subscription state and applies workspace access from it.
 | **Active** | The paid plan is current. | Full access. | Check seats or change the plan. |
 | **Active, cancellation scheduled** | The plan stays active until the period ends. | Full access until the cancellation date. | Select **Continue plan** to restore renewal. |
 | **Past due** | Payment failed and Stripe is retrying it. | Full access while the status stays **past_due**. | Update the payment method in Stripe. Plan changes, seat additions, and cancellation controls wait for payment. |
-| **Unpaid** | Retries ended without payment. | Locked. An owner or admin can open billing. | Update the payment method in Stripe, or contact support. |
+| **Unpaid** | Retries ended without payment. | Locked. A `billing:manage` holder can open billing. | Update the payment method in Stripe, or contact support. |
 | **Paused** | The subscription is paused by billing settings. | Locked. | Contact support to resume the subscription. |
 | **Canceled after a trial** | The trial ended without a subscription. | Locked. Data is retained for **14 days**. | Select **Get plan** and subscribe before the deletion date. |
 | **Canceled after a paid plan** | The paid subscription ended. | Locked. | Select **Get plan**. The same workspace and content return when the new plan starts. |
@@ -61,7 +61,7 @@ Keep one checkout open at a time. Check **Invoices** and the plan summary before
 
 ## A plan change did not take effect
 
-Plan changes apply immediately. A payment step can hold the change while the workspace keeps the old plan.
+Upgrades apply immediately. On an active plan, downgrades and annual-to-monthly changes are scheduled for the period end — the workspace keeps the old plan until then and the Billing page shows the scheduled change. A payment step can also hold a change while the workspace keeps the old plan.
 
 - If the toast reads **Complete payment in Stripe to apply your plan change.**, finish the payment in Stripe, then refresh billing.
 - If the toast reads **Currency cannot be changed on an active subscription.**, keep the current currency or contact support.
@@ -75,13 +75,13 @@ A cardless trial can change its trial plan without a charge. Add a card before t
 
 | Plan | Trial without a card | Trial with a card |
 | --- | --- | --- |
-| **Personal** | 7 days | 14 days |
-| **Pro** | 14 days | 30 days |
-| **Business** | 14 days | 30 days |
-| **Business+** | 14 days | 30 days |
-| **Advanced** | 14 days | 30 days |
+| **Personal** | 10 days | 14 days |
+| **Pro** | 10 days | 30 days |
+| **Business** | 10 days | 30 days |
+| **Business+** | 10 days | 30 days |
+| **Advanced** | 10 days | 30 days |
 
-A workspace can use its trial once. A person who owns multiple workspaces can start a trial in each one.
+A workspace can use its trial once. A person who is a member of multiple workspaces can start a trial in each one, with at most two other workspaces trialing at the same time.
 
 ### Before the trial ends
 
@@ -139,12 +139,12 @@ The seat dialog reads:
 
 A seat is a workspace membership slot. Active team members and pending invitations that have not expired consume seats. An expired invitation stops consuming a seat; cancel it to keep the invitation list clean. Viewers never consume seats. The owner occupies one seat.
 
-1. Open **Settings → Billing and invoice → Add-ons** as an owner or admin.
+1. Open **Settings → Billing and invoice → Add-ons** with the `billing:manage` permission.
 2. Select **Add seats**.
 3. Choose the extra seats and confirm.
 4. Return to **Members** and send the invitation.
 
-Owners and admins can buy seats, where the plan allows. If billing controls are unavailable to your role, ask an owner or admin to add seats, or cancel an unused pending invitation if you have billing access.
+Members with `billing:manage` can buy seats, where the plan allows. If billing controls are unavailable to you, ask a `billing:manage` holder to add seats, or cancel an unused pending invitation if you have billing access.
 
 - **Add seats** increases the extra-seat count. Removing a member or cancelling an invitation frees capacity within the seats you already pay for. Contact support to reduce the paid extra-seat count.
 - Outside a trial, the charge is prorated for the current period. If Stripe requires payment, the seat count stays unchanged until the payment completes and the subscription syncs.
@@ -159,17 +159,18 @@ If an invitation still fails after seats are added, refresh the page. Another pe
 | Change | When it applies | Charge |
 | --- | --- | --- |
 | **Upgrade** on an active plan | Immediately | Prorated charge for the rest of the period |
-| **Downgrade** on an active plan | Immediately | Prorated adjustment; higher-plan features stop |
+| **Downgrade** on an active plan | At the end of the current billing period (scheduled; trial changes apply immediately) | No charge today; higher-plan features stop at period end |
 | **Plan change** during a trial | Immediately | No charge until billing starts |
 | **Add seats** on an active plan | Immediately | Prorated for the current period |
 | **Add seats** during a trial | Immediately | Deferred until billing starts |
-| **Monthly or annual interval change** on an active plan | Immediately | Prorated adjustment |
+| **Monthly to annual** on an active plan | Immediately | Prorated adjustment |
+| **Annual to monthly** on an active plan | At the end of the current billing period (scheduled) | No charge today |
 | **Cancel** | End of the current period or trial | No further renewal charge |
 | **Remove a member** | Immediately | Frees capacity; no change to paid extra seats |
 
-A plan change applies immediately rather than at renewal. The **Confirm plan update** dialog shows the estimated prorated amount. A positive amount can be charged immediately; a credit applies to the next invoice. During a trial, the dialog shows no charge and the new rate starts when billing begins.
+Upgrades apply immediately rather than at renewal. The **Confirm plan update** dialog shows the estimated prorated amount. A positive amount can be charged immediately; a credit applies to the next invoice. During a trial, the dialog shows no charge and the new rate starts when billing begins.
 
-A downgrade applies immediately. Existing documents, versions, and data rooms stay in place. New writes above the lower caps are blocked until you free capacity or upgrade. Link settings that require a higher plan are cleared when the link is next saved. See [Plans and limits](/reference/plans-and-limits#changing-plans).
+A downgrade on an active plan is scheduled: nothing is charged today, the current plan stays in force until the period ends, and the Billing page banner lets you cancel the scheduled change. When it takes effect, existing documents, versions, and data rooms stay in place. New writes above the lower caps are blocked until you free capacity or upgrade. Link settings that require a higher plan are cleared when the link is next saved. See [Plans and limits](/reference/plans-and-limits#changing-plans).
 
 A scheduled cancellation blocks plan changes and seat additions. Select **Continue plan** first.
 
@@ -181,7 +182,7 @@ Hvelv bills in USD or EUR. The currency is selected when the subscription starts
 - If the subscription has ended, use **Get plan** and choose the currency in the new checkout.
 - If a live subscription has the wrong currency, contact support before changing it. Do not create another workspace as a workaround.
 
-An interval is separate from currency. Change monthly or annual billing with **Update plan**. On an active plan the change applies immediately with proration; during a trial it applies without a charge. A scheduled cancellation must be continued first.
+An interval is separate from currency. Change monthly or annual billing with **Update plan**. Monthly-to-annual applies immediately with proration; annual-to-monthly on an active plan is scheduled for the period end. During a trial, changes apply without a charge. A scheduled cancellation must be continued first.
 
 Tax and billing address are managed in Stripe. If the invoice total differs from the plan price, open the invoice and check its tax line, billing address, and tax details in Stripe. If the tax line is still wrong, contact support with the invoice ID.
 
@@ -191,7 +192,7 @@ Tax and billing address are managed in Stripe. If the invoice total differs from
 - The **Invoices** card loads up to 24 recent invoices for the Stripe customer and filters them by year. Older invoices can be absent from the card. Contact support with the invoice ID if you need an older copy.
 - An abandoned checkout creates no invoice. An incomplete payment can leave an **open** invoice without an active plan.
 - Confirm the invoice belongs to this workspace and Stripe customer. Use the workspace switcher to check another workspace.
-- Ask an owner or admin with billing access to open the page. Members cannot load billing data.
+- Ask a member with the `billing:manage` permission to open the page. Members without it can open **Billing and invoice** read-only but cannot load invoices or payment actions.
 - The **Amount** column shows the amount paid. For an **open** invoice, open the invoice link when one is available to see the amount due.
 
 The **Status** column shows the Stripe invoice status. **paid** means the invoice is collected, **open** means it still has a balance, and **void** or **uncollectible** means it was closed without payment.
@@ -233,7 +234,7 @@ Enter card details only in the Stripe payment form. Hvelv support never asks for
 
 ## The billing page does not load
 
-If the page shows **Could not load billing information.**, select **Try again**. If you are a member, ask an owner or admin to open the page. If the error continues for an owner or admin, contact support with the workspace name, the exact message, and the time.
+If the page shows **Could not load billing information.**, select **Try again**. If you are a member, ask a member with `billing:manage` to open the page. If it continues for a `billing:manage` holder, contact support with the workspace name, the exact message, and the time.
 
 If only the invoice card fails, it shows **Invoices could not be loaded. Please try again.** The plan summary and payment controls can still work. Select **Try again** before you retry a payment.
 

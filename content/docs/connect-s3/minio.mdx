@@ -43,6 +43,22 @@ Connect a MinIO bucket you run yourself. MinIO usually needs path-style addressi
   </Step>
 </Steps>
 
+## Set bucket permissions
+
+Attach a policy that maps to the policy in [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions):
+
+- List the bucket only under the Hvelv prefix
+- Get, Put, and Delete objects under the same prefix
+- Abort multipart uploads under the same prefix
+
+Do not grant bucket-wide write access.
+
+## Add the CORS rule
+
+Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in your bucket's CORS settings.
+
+If your MinIO deployment handles CORS at the server or reverse-proxy layer, use the same origins, methods, headers, and exposed `ETag`.
+
 ## Connect in Hvelv
 
 | Field | Value |
@@ -63,22 +79,6 @@ Path style is on by default for MinIO. Turn it off only if your deployment uses 
 
 For local development, `http://localhost` is allowed. Production endpoints must use HTTPS.
 
-## Permissions
-
-Attach a policy that maps to the policy in [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions):
-
-- List the bucket only under the Hvelv prefix
-- Get, Put, and Delete objects under the same prefix
-- Abort multipart uploads under the same prefix
-
-Do not grant bucket-wide write access.
-
-## CORS
-
-Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in **MinIO Console → Buckets → [bucket] → Access Rules**.
-
-If your MinIO deployment handles CORS at the server or reverse-proxy layer, use the same origins, methods, headers, and exposed `ETag`.
-
 ## Verify the connection
 
 On MinIO, confirm path style is on and the signing region matches your configured region, then follow [Connect a bucket](/connect-s3#connect-a-bucket). For credential-only changes, use [Rotate credentials](/connect-s3/rotate-credentials).
@@ -87,7 +87,7 @@ On MinIO, confirm path style is on and the signing region matches your configure
 
 | Symptom | Fix |
 | --- | --- |
-| Endpoint is rejected | Use a public HTTPS endpoint, or set `ALLOW_PRIVATE_STORAGE_ENDPOINTS=true` on a self-hosted server |
+| Endpoint is rejected | Use a public HTTPS endpoint, or set `ALLOW_PRIVATE_STORAGE_ENDPOINTS=true` on a self-hosted server. The variable allows private IP addresses only; internal hostnames such as `minio.internal` stay blocked |
 | Bucket paths fail | Turn path style on |
 | Signing fails | Use the region configured in MinIO, often `us-east-1` |
 | Uploads fail in the browser | Check the bucket CORS rule or the reverse-proxy CORS settings |

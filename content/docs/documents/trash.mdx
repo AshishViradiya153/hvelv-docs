@@ -5,9 +5,15 @@ description: Recover deleted content, or remove it permanently when you have the
 
 **All Documents** trash holds documents and folders you remove from the library. Each data room has its own **Trash**; see [Room trash and restore](/data-rooms/trash).
 
+## Before you start
+
+- Moving to trash requires **Pro** or above.
+- Only members with `library:permanent_delete` can **Delete permanently**.
+- Agreements cannot be trashed; archive first, then delete from **Archived**.
+
 ## Move items to trash
 
-Use **Move to trash** from a row actions menu, or select several rows and use the trash action in the bulk bar. Moving to trash requires **Pro** or above. On a lower plan the action is locked, and admins and owners are offered **Delete permanently** instead. That action cannot be undone.
+Use **Move to trash** from a row actions menu, or select several rows and use the trash action in the bulk bar. Moving to trash requires **Pro** or above. On a lower plan the action is locked, and members with `library:permanent_delete` are offered **Delete permanently** instead. That action cannot be undone.
 
 The API equivalent is [`DELETE /documents/{id}`](/api-reference/documents/deleteDocument), which archives a library document to trash. [`POST /documents/{id}/restore`](/api-reference/documents/restoreDocument) restores it and requires an `Idempotency-Key`.
 
@@ -22,15 +28,22 @@ Trash is a filtered view of the library list. The table adds **Deleted At** and 
 
 ## Restore items
 
-Select one or more items and choose **Restore**. Hvelv returns them to their previous place when that place still exists.
+<Steps>
+  <Step title="Select items">
+    Select one or more items at the root of trash.
+  </Step>
+  <Step title="Restore">
+    Choose **Restore**. Expected: items return to their previous place when it still exists; restore the folder first for items inside it.
+  </Step>
+</Steps>
 
-You can only restore items at the root of trash. If an item is inside a trashed folder, restore the folder first. Sections cannot be restored.
+Sections cannot be restored.
 
 ## Delete permanently
 
 Select **Delete permanently** to remove items for good. This action cannot be undone.
 
-- Only admins and owners can permanently delete. Other members see the action locked with **Only admins and owners can permanently delete.**
+- Only members with `library:permanent_delete` can permanently delete. Others see the action locked with **Only admins and owners can permanently delete.**
 - Agreements cannot be moved to trash at all. Archive the agreement from the Agreements section first, then permanently delete it from the **Archived** tab.
 
 Trash keeps items until you restore or permanently delete them. Use **Delete permanently** when you want to remove the selected items now.
@@ -43,7 +56,7 @@ Trash keeps items until you restore or permanently delete them. Use **Delete per
 | **Restore** is missing or locked | Plan does not include trash recovery | Upgrade to **Pro** or above |
 | Cannot restore an item inside a trashed folder | Restore works from the root of trash | Restore the folder first, then the item |
 | Cannot restore a section | Sections are deleted permanently | Recreate the section and add the content again |
-| **Delete permanently** is locked | You are not an admin or owner | Ask an admin or owner to delete it |
+| **Delete permanently** is locked | You lack `library:permanent_delete` | Ask a member with `library:permanent_delete` to delete it |
 | Cannot delete an agreement | Agreements cannot be moved to trash | Archive it in Agreements, then permanently delete it from Archived |
 | Restore fails because the original folder is missing | The parent folder is still in trash or was deleted | Restore the parent folder first, then restore the item |
 | Item is no longer in trash | It was permanently deleted | Upload it again if you still have the file |

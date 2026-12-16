@@ -14,6 +14,9 @@
     "clearWebhookDeliveries",
     "getWebhookDelivery",
     "retryDelivery",
-    "sendTestEvent"
+    "sendTestEvent",
+    "listDeadLetters",
+    "requeueDeadLetter",
+    "replayWebhookDeliveries"
   ]
 }

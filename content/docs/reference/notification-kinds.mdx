@@ -3,7 +3,7 @@ title: Notification kinds
 description: Every in-app and email notification kind, its trigger, recipients, dedupe rule, retention, and preference behavior.
 ---
 
-Hvelv defines 39 notification kinds in seven categories. Every kind has an in-app preference; five kinds also have a per-member email preference. This reference lists each kind, its trigger, who receives it, how repeats are coalesced, and when it expires.
+Hvelv defines 39 notification kinds in seven categories. Every kind has an in-app preference; six kinds also have a per-member email preference. This reference lists each kind, its trigger, who receives it, how repeats are coalesced, and when it expires.
 
 <Callout type="note" title="The feed is shared">
 The bell menu and the **Notifications** page use the same feed, unread count, threads, and preferences. Categories filter the feed; they do not mute a kind.
@@ -14,10 +14,10 @@ The bell menu and the **Notifications** page use the same feed, unread count, th
 | Channel | What it covers |
 | --- | --- |
 | **In-app** | The bell menu and the **Notifications** page. Every kind has an in-app toggle. |
-| **Notification email** | A per-member email toggle for `VIEW_DOCUMENT`, `VIEW_DATAROOM`, `FILE_UPLOADED`, `UPLOAD_BATCH_DONE`, and `QUESTION_ASKED`. |
-| **Separate email** | Transactional or system email that runs outside notification preferences, such as billing, invitations, exports, domains, and webhooks. |
+| **Notification email** | A per-member email toggle for six kinds: `VIEW_DOCUMENT`, `VIEW_DATAROOM`, `FILE_UPLOADED`, `UPLOAD_BATCH_DONE`, `QUESTION_ASKED`, and `DOMAIN_INVALID`. |
+| **Separate email** | Transactional or system email that runs outside notification preferences, such as billing, invitations, exports, and webhooks. |
 
-Five notification kinds support a per-member email toggle. Every kind has an in-app toggle. A separate transactional email can still exist for the same event; the catalog below marks those cases.
+Six notification kinds support a per-member email toggle. Every kind has an in-app toggle. A separate transactional email can still exist for the same event; the catalog below marks those cases.
 
 ## Categories
 
@@ -108,7 +108,7 @@ Upload kinds apply to data room links and collect links. Ordinary document links
 | Trial ending (`TRIAL_ENDING`) | Yes | No | Owner billing email | The 6-hourly trial sweep reaches the final 30 hours of a trial. | Workspace owner and admins. | Once per workspace and days-remaining value. No thread. |
 | Trial ended (`TRIAL_ENDED`) | Yes | No | Owner billing email | A trial reaches its end date. | Workspace owner and admins. | Once per workspace. No thread. |
 | Subscription changed (`SUBSCRIPTION_CHANGED`) | Yes | No | Owner billing email | Subscription activated, plan changed, cancellation scheduled, subscription ended, payment failed, or payment recovered. | Workspace owner and admins. | Every live transition writes a row. Retried dunning events use an idempotency key. No thread. |
-| Seat limit reached (`SEAT_LIMIT`) | Yes | No | None | The daily sweep finds used seats plus pending, unexpired invitations equal to or above purchased seats. | Workspace owner and admins. | Once per workspace and day. No thread. |
+| Seat limit reached (`SEAT_LIMIT`) | Yes | No | None | The daily sweep finds current members at or above purchased seats. | Workspace owner and admins. | Once per workspace and day. No thread. |
 
 Billing in-app rows go to the owner and admins. Billing email goes to the workspace owner and is not controlled by the notification preference. Seat limit has no separate email.
 
@@ -118,7 +118,7 @@ Billing in-app rows go to the owner and admins. Billing email goes to the worksp
 | --- | --- | --- | --- | --- | --- | --- |
 | Security alert (`SECURITY_ALERT`) | Yes | No | None | A new routable sign-in IP, a passkey add or remove, or an API key create, widen, or revoke. | The affected user and admins for sign-ins and passkeys. Admins for API key events. | Keyed by the security event, user and IP, passkey key, or API key event. Thread: `security:<userId>` or `apikeys:<organizationId>`. |
 | Export failed (`BULK_FAILED`) | Yes | No | Requester export email | A team member's export job fails. | The team member who requested the export. | Once per export job. No thread. |
-| Domain problem (`DOMAIN_INVALID`) | Yes | No | Domain email | A custom domain stays invalid for 14 or 28 days, or is removed at 30 days when no links use it. | All workspace members. | Once per domain and stage. No thread. |
+| Domain problem (`DOMAIN_INVALID`) | Yes | Yes | None | A custom domain stays invalid for 14 or 28 days, or is removed at 30 days when no links use it. | Members with the domains permission. | Once per domain and stage. No thread. |
 | Webhook disabled (`WEBHOOK_DISABLED`) | Yes | No | Owner and admin email | An endpoint is auto-disabled after 5 days of continuous failure. | Workspace owner and admins. | Once per endpoint. No thread. |
 | Export ready (`BULK_READY`) | Yes | No | Requester export email | A team member's export job is ready. | The team member who requested the export. | Once per export job. No thread. |
 | Setup tip (`ONBOARDING_NUDGE`) | Yes | No | None | A daily sweep finds an unmet activation step in a workspace younger than 14 days. | Workspace owner and admins. | Once per workspace and tip. No thread. |
@@ -127,13 +127,13 @@ Export in-app rows go only to a signed-in team member who requested the export. 
 
 ## Preference scope and precedence
 
-Preferences are stored per team member, per workspace, and per kind. When no preference row exists, in-app is on, and email is on for the five email-capable kinds.
+Preferences are stored per team member, per workspace, and per kind. When no preference row exists, in-app is on, and email is on for the six email-capable kinds.
 
 | Control | Scope | Behavior |
 | --- | --- | --- |
 | **In-app** | Member, workspace, kind | Every kind has this toggle. Turning it off stops future in-app rows for that kind in that workspace. |
-| **Email** | Member, workspace, kind | Only the five email-capable kinds have this toggle. Turning it off stops future notification email for that kind. |
-| **Email notifications** | Member, workspace | Turns notification email on or off for all five email-capable kinds at once. Turning it back on enables all five. |
+| **Email** | Member, workspace, kind | Only the six email-capable kinds have this toggle. Turning it off stops future notification email for that kind. |
+| **Email notifications** | Member, workspace | Turns notification email on or off for all six email-capable kinds at once. Turning it back on enables all six. |
 | **Workspace default** | Workspace | Email is controlled per member and kind. Workspace plan and membership decide which events can reach a member. |
 | **Link switch** | Link | **Enable Notifications** off suppresses view and upload kinds for that link. Turning it on does not force delivery; the member preference still applies. |
 | **Plan** | Workspace | Link activity notifications require **Pro** or higher. A notification kind also requires the feature that produces it, such as Q&A or tasks on **Advanced**. |
@@ -168,7 +168,7 @@ Hvelv keeps only current workspace members from that list. When no recipient rem
 
 ### Email outside notification preferences
 
-These messages are transactional or system email. They follow the action that triggered them and do not use the per-kind notification email toggle.
+Except **Domain problem**, the messages in this table are transactional or system email. They follow the action that triggered them and do not use the per-kind notification email toggle.
 
 | Email | Sent to | In-app counterpart |
 | --- | --- | --- |
@@ -177,7 +177,6 @@ These messages are transactional or system email. They follow the action that tr
 | Billing, payment failure, and trial lifecycle | The workspace owner | Billing rows go to the owner and admins |
 | Access denied by an allow list or block list | The owner or first admin | None |
 | Collect link created or opened | Workspace members | None |
-| Domain invalid or domain deleted | Workspace members | **Domain problem** |
 | Viewer question answered | The viewer who asked | **New answer** goes to the team |
 | Ownership transfer, workspace deletion, and account deletion | The affected person | None |
 | Webhook auto-disable | The owner and admins | **Webhook disabled** |

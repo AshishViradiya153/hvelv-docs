@@ -1,0 +1,9 @@
+{
+  "title": "Exports",
+  "description": "Generated exports (bulk downloads, contact lists) and their download grants.",
+  "pages": [
+    "createExport",
+    "getExport",
+    "downloadExport"
+  ]
+}

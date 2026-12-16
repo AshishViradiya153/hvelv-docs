@@ -9,6 +9,10 @@ The tab is not identical for every link type. A data room link shows a link-scop
 
 A collect link shows its own **Visits** table. Read the section for your link type before comparing numbers.
 
+<Callout type="warning" title="Document chart is not link-scoped">
+  For a document link, only the **Visits** table is scoped to this link. The chart above it is scoped to the document, so its totals can include views from other links to the same document, and on this tab it loads the latest 25 versions.
+</Callout>
+
 ## Before you start
 
 | Requirement | Detail |
@@ -69,8 +73,6 @@ For a document link, the **Visits** table lists one row per view. It is not date
 | **Viewed At** | View time |
 
 Expand a row for page-duration or playback timing, clicked hyperlinks, and device and location (requires **Pro** or above). Custom-field responses have their own expand icon and panel; they are not in the normal row expansion.
-
-The document chart above the table is a document analytics surface. It uses the document ID, not the link ID, so its totals can include views from other links to the same document.
 
 For a link document, the chart is replaced by a **Link activity** panel with **Link clicks** and **Unique visitors**. There is no duration chart, completion figure, or page breakdown because the content opens outside Hvelv. See [Add a link as a document](/documents/link-documents).
 

@@ -1,0 +1,15 @@
+{
+  "title": "Downloads",
+  "description": "Bulk ZIP downloads: progress, retry, cancel, revoke.",
+  "pages": [
+    "listDownloads",
+    "getDownload",
+    "deleteDownload",
+    "getDownloadUrl",
+    "cancelDownload",
+    "extendDownload",
+    "retryDownload",
+    "revokeDownload",
+    "bulkDeleteDownloads"
+  ]
+}

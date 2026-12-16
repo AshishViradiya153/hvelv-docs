@@ -47,7 +47,8 @@ The link viewer and the dashboard use different renderers for some formats. A da
 | --- | --- | --- |
 | PDF | Server-rendered page images. PDF.js loads the original only when a native PDF has no page images. | PDF.js against the preview stream. |
 | Word and slides | Converted to PDF, then page images. No PDF.js fallback. | Converted PDF, then PDF.js. |
-| Spreadsheet (XLSX, XLS, XLSM, ODS) | Browser grid up to 20 MiB. Larger files are download-only. | Browser grid. XLSX has a 50 MiB display limit. |
+| Spreadsheet (XLSX, XLS, XLSM) | Browser grid up to 20 MiB. Larger files are download-only. | Browser grid. XLSX has a 50 MiB display limit. |
+| ODS | Download only. | Download only. |
 | CSV and TSV | Browser grid up to 20 MiB. Larger files are download-only. | Browser grid up to 25 MiB or 25,000,000 characters. |
 | Images | PNG and JPEG in the image viewer. | PNG and JPEG in the image viewer. |
 | DXF | WebGL canvas. | No dashboard preview; open the link viewer. |
@@ -108,7 +109,7 @@ See [Limits](/reference/limits) for the full limit set and [Supported file types
 
 ## Cookies and embedded links
 
-- The viewer uses first-party cookies for the view session, room or collect session, asset token, and analytics proof. They are `HttpOnly`, `SameSite=Lax`, and `Secure` in production over HTTPS.
+- The viewer uses first-party cookies for the view session, room or collect session, asset token, and analytics proof. They are `HttpOnly`, `SameSite=Lax`, and `Secure` in production over HTTPS. In an embedded cross-site frame, session cookies use `SameSite=None; Partitioned` instead.
 - A direct link does not rely on third-party cookies. Allow cookies for the link host. A browser or extension that blocks all cookies cannot keep a viewer session, so gates repeat.
 - Private browsing or clearing site data ends the session. Reload the link and pass the gates again.
 - An embedded link runs in a cross-site frame. Test gates, downloads, and media inside the frame on each target browser. If the browser blocks the frame's cookies or storage, open the link in its own tab. Your site must also allow the Hvelv frame; see [Embed a link](/sharing/embed).
@@ -119,7 +120,7 @@ See [Limits](/reference/limits) for the full limit set and [Supported file types
 
 - Allow the link host through proxies and filters. For custom domains, also allow the custom host.
 - Allow `/api/view/` for page images and media streams, `/pdfjs/` for the PDF fallback, and `/sheets-wasm/` for the XLSX engine.
-- Viewer sessions use the session cookie as the credential. A VPN or network change is recorded in analytics, but it does not by itself force a new gate. If the network clears cookies, gates repeat.
+- Viewer sessions use the session cookie as the credential. A VPN or network change does not by itself force a new gate; file-management writes re-check the network. If the browser clears cookies, gates repeat.
 - Connected storage needs a reachable bucket endpoint. The browser must reach the endpoint over HTTPS. CORS must allow the Hvelv app origin or your custom app origin, the upload and download methods, the request headers, and the `ETag` response header. See [Bucket permissions and CORS](/connect-s3/permissions-and-cors).
 - A private or unreachable endpoint is rejected when you connect storage.
 - Test an upload and a download from the viewer's network. A connection that works in the dashboard can still fail behind a proxy that blocks the bucket endpoint or the CORS preflight.

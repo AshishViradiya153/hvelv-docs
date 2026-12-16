@@ -52,7 +52,7 @@ Turning view off hides an item from the viewer. Turning download on for an item 
 
 ### First save and later saves
 
-- The first save writes a permission row for the full visible tree.
+- Every save writes only the items you changed, including the first save. Untouched items keep following the default, group, or link-level rules.
 - Later saves show **Changes pending (N)** and write only the items you changed.
 - **Back** returns to the default view without discarding saved changes.
 
@@ -103,7 +103,7 @@ To confirm the final resolved access for a viewer, use the document's **Permissi
 
 ## Roles and plans
 
-- Changing link file permissions requires an owner or admin.
+- Changing link file permissions requires the **Manage per-file sharing permissions** (`links:permissions`) permission.
 - Per-folder and per-file permissions are available on data room links; data rooms require **Business** or higher.
 - Group defaults and group links require **Business+**.
 - The link-level **Allow Download** toggle is available on all plans.

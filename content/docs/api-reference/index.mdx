@@ -3,13 +3,15 @@ title: API reference
 description: REST v1 API for documents, links, data rooms, analytics, and webhooks.
 ---
 
-The Hvelv v1 API is an organization-scoped JSON REST API for documents, links, data rooms, folders, groups, viewers, analytics, API keys, and webhooks. Use it to automate sharing and reporting with a Bearer API key bounded by that key's scopes, role, and narrowing. API key management uses a session admin. The spec, docs, and error catalogue are public.
+The Hvelv v1 API is an organization-scoped JSON REST API for documents, links, data rooms, folders, groups, viewers, analytics, API keys, and webhooks. Use it to automate sharing and reporting with a Bearer API key bounded by its assigned role's permissions and narrowing. API key management uses a dashboard session. The error catalogue is public; the OpenAPI spec returns only a base schema without a session.
+
+> **Coverage note:** This reference publishes all 238 API operations, including the session-only routes (marked with the session cookie scheme). The same full spec is served live from `GET /api/v1/openapi.json` when you send a dashboard session.
 
 ## Start with an API task
 
 <Cards columns={3}>
   <Card icon="api" title="Authenticate a request" description="Create a key, send a Bearer token, and pass key checks." href="/api-reference/guides/authentication" />
-  <Card icon="workspace" title="Create and scope an API key" description="Set scopes, narrowing, expiry, and an IP allowlist." href="/api-reference/guides/api-keys" />
+  <Card icon="workspace" title="Create a key and assign a role" description="Set `roleId`, narrowing, expiry, and an IP allowlist." href="/api-reference/guides/api-keys" />
   <Card icon="share" title="Upload and version a file" description="Declare an upload, send parts, and finalize a document." href="/api-reference/guides/uploads-and-versions" />
   <Card icon="data-room" title="Manage data rooms" description="List, create, update, and delete rooms." href="/api-reference/data-rooms/listDatarooms" />
   <Card icon="collaborate" title="Read analytics and audit logs" description="Query room visits and per-action audit records." href="/api-reference/analytics/getDataroomAnalyticsOverview" />
@@ -25,17 +27,17 @@ The Hvelv v1 API is an organization-scoped JSON REST API for documents, links, d
 
 All endpoints are under `/api/v1`. Every v1 response, including errors, carries `Hvelv-Version: 2026-11-01`; error responses from the public discovery routes omit it. You can send the header to pin that contract version, and an unknown value returns `400 bad_request`.
 
-Fetch the live contract from `GET /api/v1/openapi.json`, which serves OpenAPI 3.1.0 without authentication and is cached for 300 seconds. Each endpoint page includes request and response examples generated from its schema. See [API versioning](/api-reference/guides/versioning).
+Fetch the live contract from `GET /api/v1/openapi.json`. Without a dashboard session it returns only the base schema (`paths: {}`); with a session it returns the full spec. Both are `Cache-Control: private, no-store`. Each endpoint page includes request and response examples generated from its schema. See [API versioning](/api-reference/guides/versioning).
 
 ## Health check
 
 `GET /api/health` is a public liveness probe outside `/api/v1`. It needs no API key and returns `200` while the API is running.
 
-```bash
+```bash title="Health check request"
 curl -sS https://app.hvelv.io/api/health
 ```
 
-```json
+```json title="Health check response"
 {
   "data": {
     "status": "pass"
@@ -47,45 +49,64 @@ The endpoint allows 600 requests per minute per IP. Responses include `Cache-Con
 
 ## Authentication
 
-Create a key in **Settings → Developers → API keys**, then send it as a Bearer token. API access and key creation require **Business+**.
+Create a key in **Settings → Developers → API keys**, assign it a role, then send it as a Bearer token. Creating and managing keys requires **Business+**; bearer requests then depend on the key's role permissions and a usable workspace plan.
 
-```bash
+<Tabs label="First request">
+  <Tab title="cURL">
+
+```bash title="Terminal"
 export HVELV_API_KEY="hv_live_..."
 
 curl -sS https://app.hvelv.io/api/v1/organizations/current \
   -H "Authorization: Bearer $HVELV_API_KEY"
 ```
 
-Keys use the `hv_live_` prefix, belong to one organization, and are shown once at creation. Hvelv stores a digest, never the full secret. A key can be limited by scope, an effective role ceiling, a data room or link narrowing list, an IP allowlist, and an expiry. See [API authentication](/api-reference/guides/authentication) and [API keys](/api-reference/guides/api-keys).
+  </Tab>
+  <Tab title="fetch">
 
-## Scopes and narrowing
+```ts title="request.ts"
+const response = await fetch("https://app.hvelv.io/api/v1/organizations/current", {
+  headers: { Authorization: `Bearer ${process.env.HVELV_API_KEY}` },
+});
+const organization = await response.json();
+```
 
-Every scoped operation requires exactly one scope. A key without it receives `403 invalid_scope`, before membership, plan, role, and narrowing checks run.
+  </Tab>
+</Tabs>
 
-| Resource | Read scope | Write scope |
-| --- | --- | --- |
-| Organization | `organizations:read` | — |
-| Links | `links:read` | `links:write` |
-| Documents | `documents:read` | `documents:write` |
-| Data rooms | `datarooms:read` | `datarooms:write` |
-| Folders | `folders:read` | `folders:write` |
-| Groups | `groups:read` | `groups:write` |
-| Viewers | `viewers:read` | `viewers:write` |
-| Webhooks | `webhooks:read` | `webhooks:write` |
-| Analytics | `analytics:read` | — |
-| Audit | `audit:read` | — |
+Keys use the `hv_live_` prefix, belong to one organization, and are shown once at creation. Hvelv stores a digest, never the full secret. A key acts with its assigned role's permissions and can be further limited by a data room or link narrowing list, an IP allowlist, and an expiry. Personal keys are also capped by their creator's current permissions. See [API authentication](/api-reference/guides/authentication) and [API keys](/api-reference/guides/api-keys).
 
-`*` bypasses scope checks only. It does not bypass the effective role, plan gates, narrowing, or session-only rules.
+## Make your first request
+
+1. On a **Business+** workspace, create a key in **Settings → Developers → API keys**, assign a role with the permissions your workload needs, and copy the secret — it is shown once. See [API keys](/api-reference/guides/api-keys).
+2. Export it and call `GET /organizations/current` as shown above. Expected: `200` with your organization body. A data-room-narrowed key must add `?dataroomId=` on scoped lists, and a link-narrowed key cannot list collections.
+3. List documents with `GET /documents?limit=25` and follow `pageInfo` until there is no next page. Expected: `200` with `data` items.
+4. For writes, send a fresh `Idempotency-Key` UUID for each distinct request, and reuse the same key and body only to retry the same request. See [Uploads and versions](/api-reference/guides/uploads-and-versions) and [Idempotency](/api-reference/guides/idempotency). If a call returns `401`, recreate the key or sign in again; if it returns `403 forbidden`, the key's role lacks the permission — see [API authentication](/api-reference/guides/authentication).
+
+## Role permissions and narrowing
+
+Each operation requires a permission from the key's assigned role. A key whose role lacks it receives `403 forbidden` (**This API key's role cannot perform this operation**). There is no wildcard scope; assign the narrowest role that covers your workload.
+
+| Area | Representative permissions |
+| --- | --- |
+| Documents and folders | `library:upload`, `library:edit`, `library:delete`, `library:download`, `library:versions`, `library:restore_version` |
+| Links | `links:create`, `links:edit`, `links:permissions`, `links:invite` |
+| Data rooms | `datarooms:create`, `datarooms:manage`, `datarooms:access`, `datarooms:collaborate` |
+| Groups and viewers | `contacts:groups`, `contacts:view`, `contacts:edit` |
+| Analytics | `analytics:view`, `analytics:export` |
+| Webhooks and API keys | `developers:webhooks`, `developers:api_keys` |
+
+See [API role permissions](/api-reference/guides/scopes) for how permissions combine with narrowing, plan, and IP checks.
 
 A key is unnarrowed, room-narrowed with `dataroomIds`, or link-narrowed with `linkIds`, with up to 100 IDs in a list. The two lists cannot be combined. Room-narrowed keys must pass `?dataroomId=` on link, document, folder, group, and viewer lists and return `400 bad_request` without it; the data room list returns only allowed rooms.
 
-Link-narrowed keys cannot list resource collections or create resources. Resources outside the key's reach return `404 not_found`, the same as missing resources. See [API scopes](/api-reference/guides/scopes).
+Link-narrowed keys cannot list resource collections or create resources. Resources outside the key's reach return `404 not_found`, the same as missing resources. See [API role permissions](/api-reference/guides/scopes).
 
 ## Pagination
 
-Every v1 list endpoint uses cursor pagination. Send `limit` from `1` to `100` (default `25`) on the first request, then send the opaque `pagination.nextCursor` as `cursor` on each following request.
+Every v1 list endpoint uses cursor pagination. Send `limit` from `1` to `100` (default `25`) on the first request, then send the opaque `pagination.nextCursor` as `cursor` on each following request. Lists also return `pageInfo` (`hasNextPage` and boundary cursors), accept `starting_after` and `ending_before` aliases, and use signed cursors that expire after 30 days. See [Pagination](/api-reference/guides/pagination).
 
-```json
+```json title="List response"
 {
   "data": [
     {
@@ -124,7 +145,7 @@ Send `Idempotency-Key` on writes where a retry could duplicate work. Hvelv repla
 
 File bytes go directly to storage, not through the JSON API. `POST /uploads` declares the file and returns an `uploadId`, an expiry, signed headers, and 1 or more presigned PUT parts. A file up to and including 100 MiB uses one part; a larger file uses `ceil(size / 100 MiB)` parts.
 
-```bash
+```bash title="Declare upload request"
 curl -X POST https://app.hvelv.io/api/v1/uploads \
   -H "Authorization: Bearer $HVELV_API_KEY" \
   -H "Idempotency-Key: upload-board-pack-2026-11-05" \
@@ -142,7 +163,7 @@ Send each part's exact byte range to its `url` with the returned `headers`. Do n
 | --- | --- |
 | Upload record (`uploadId`) | 24 hours |
 | Single PUT URL | 1 hour |
-| Multipart part URL | 6 hours |
+| Multipart part URL | 24 hours |
 
 Upload size follows the workspace plan: 15 GiB on **Business+** and 25 GiB on **Advanced**. A file above the plan limit returns `403 exceeded_limit`. The JSON request body itself is capped at 1,000,000 bytes and returns `413 payload_too_large`. Download routes return a 5-minute presigned grant as JSON, not file bytes.
 
@@ -158,7 +179,7 @@ Errors use one envelope. Branch on the HTTP status and `error.code`; `error.mess
 
 ## Conditional requests
 
-Bearer `GET` responses carry a strong `ETag`, including list responses; download grants are the exception. Use it with `If-None-Match` to get `304 Not Modified`. Send the `ETag` from a single-resource `GET` as `If-Match` on documented writes to avoid overwriting a changed resource. The supported routes, `If-Match: *` behavior, and conflict codes are in [API versioning](/api-reference/guides/versioning).
+Single-resource `GET`s for versioned resources carry a strong `ETag` (`"<rowVersion>"`). Catalog `GET`s (tags, link presets, watermark configurations) honor `If-None-Match` with `304 Not Modified`; `GET /api/v1/errors` carries no `ETag`. Send `If-Match` only on writes whose operation page documents it, to avoid overwriting a changed resource. The supported routes, `If-Match: *` behavior, and conflict codes are in [API versioning](/api-reference/guides/versioning).
 
 ## Rate limits
 
@@ -185,8 +206,8 @@ For an API issue, open an issue in the Hvelv repository with a redacted request,
 ## Guide map
 
 - [API authentication](/api-reference/guides/authentication): Bearer auth, key checks, errors, and request IDs.
-- [API keys](/api-reference/guides/api-keys): Create, scope, narrow, expire, and revoke keys.
-- [API scopes](/api-reference/guides/scopes): Scope-to-endpoint matrix, role gates, and narrowing.
+- [API keys](/api-reference/guides/api-keys): Create, assign a role, narrow, expire, and revoke keys.
+- [API role permissions](/api-reference/guides/scopes): Role permissions, plan gates, and narrowing.
 - [API rate limits](/api-reference/guides/rate-limits): Budgets, headers, and `429` behavior.
 - [API idempotency](/api-reference/guides/idempotency): Required routes, fingerprints, and replay.
 - [API pagination](/api-reference/guides/pagination): Cursor rules, envelopes, and sort behavior.

@@ -11,11 +11,8 @@ Next.js. Includes product docs, an OpenAPI API reference, and webhook guides.
 Run development server:
 
 ```bash
-npm run dev
-# or
+pnpm install
 pnpm dev
-# or
-yarn dev
 ```
 
 Open http://localhost:3003 with your browser to see the result.
@@ -70,11 +67,23 @@ The API reference is generated from `openapi.json`, a copy of the product's
 generated spec. Refresh it from the product repo before regenerating:
 
 ```bash
-pnpm docs:sync
+# from the product repo: export the full (session-authenticated) spec,
+# e.g. call getOpenApiDocument() in hvelv/apps/web/lib/api/openapi.ts and
+# write it to a temp file, then back in this repo:
+OPENAPI_SOURCE=/path/to/exported-openapi.json pnpm docs:sync
 pnpm docs:generate
 ```
 
-The product generator (`hvelv/apps/web/lib/api/openapi-enrich.ts`) adds request
+> **Sync status:** the converter handles `x-required-permissions` in its
+> current `{ all, any }` object form (expanded to OpenAPI security
+> requirements) as well as legacy flat `x-required-scopes`, strips the
+> `x-*` extensions after conversion, and marks session-only operations
+> with the `sessionAuth` scheme. With no `OPENAPI_SOURCE` set, `pnpm
+> docs:sync` re-patches `./openapi.json` in place and warns that it is a
+> self-copy. Do not hand-edit generated pages; refresh from a product
+> export instead.
+
+The product generator (`hvelv/apps/web/lib/api/openapi.ts`) adds request
 and response examples, parameter descriptions, the `Hvelv-Version` request
 parameter, idempotency response headers, and removes Zod safe-integer bounds.
 `docs:sync` copies the product spec and reapplies the docs-only patches:
@@ -96,6 +105,32 @@ Do not copy the product spec directly; the patches keep navigation, Try It,
 plan names, and field names correct. Edit the synced spec, not the generated
 MDX. Hand-written pages under `content/docs/api-reference/` and
 `content/docs/api-reference/guides/` are not overwritten by the generator.
+
+## Screenshots, media, and feedback
+
+Reserve a screenshot slot anywhere in MDX with `<Screenshot />`. With no
+`src` it renders a dashed placeholder box labeled by `title`; set `src` and
+`alt` (or nest an image) to publish the real capture. Placeholders are
+already inserted on the main how-to pages — find them with
+`rg "<Screenshot" content/docs`.
+
+```mdx
+<Screenshot title="Create a link" />
+<Screenshot src="/images/create-link.png" alt="Create link sheet" caption="The create-link sheet" />
+<Screenshot title="Link settings" caption="Gate settings on a link">
+  <img src="/images/link-settings.png" alt="Link settings" />
+</Screenshot>
+```
+
+For recordings, use the existing `<Video src="…" title="…" />` (YouTube,
+Vimeo, or a direct file) and `<Figure />` / `<Gallery />` for plain images.
+
+A feedback widget is mounted on every page in `app/layout.tsx`
+(`components/feedback-widget.tsx`): “Was this page helpful?” with an
+optional comment, posting to `POST /api/feedback` (`app/api/feedback/route.ts`).
+Set `FEEDBACK_WEBHOOK_URL` to forward submissions as JSON to your own
+endpoint; without it, submissions are kept only in the visitor's browser
+(`localStorage` key `hvelv-docs-feedback`), which is handy while testing.
 
 ## Webhooks
 

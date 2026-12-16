@@ -11,18 +11,28 @@ The setting is per link. It applies to collect links and to data room links that
 
 ### Collect link
 
-1. Create or edit the collect link.
-2. Open **Manage submissions**.
-3. Set **Update files** to **Replace** or **Version update**, or leave it at **Not allowed**.
-4. Turn **Allow deleting uploads** on if uploaders may remove their files.
-5. Save the link.
+<Steps>
+  <Step title="Create or edit the collect link">
+    Open the collect link settings.
+  </Step>
+  <Step title="Open Manage submissions">
+    Set **Update files** to **Replace** or **Version update**, or leave it at **Not allowed**. Turn **Allow deleting uploads** on if uploaders may remove their files.
+  </Step>
+  <Step title="Save the link">
+    Expected result: the settings apply the next time the uploader loads the page. Turning a setting off removes **Replace**, **Add version**, or **Delete**; **Edit name** and **Move to folder** remain.
+  </Step>
+</Steps>
 
 ### Data room viewer uploads
 
-1. Create or edit the data room link.
-2. Open **Viewer uploads**.
-3. Use the same **Update files** and **Allow deleting uploads** controls.
-4. Save the link.
+<Steps>
+  <Step title="Create or edit the data room link">
+    Open **Viewer uploads**.
+  </Step>
+  <Step title="Set the same controls">
+    Use the same **Update files** and **Allow deleting uploads** controls, then save the link.
+  </Step>
+</Steps>
 
 Manage submissions requires **Advanced**. On lower plans the controls are locked.
 
@@ -96,7 +106,7 @@ The team can still edit the document, restore it from trash, or disable manage s
 
 ## Uploaded files and tasks
 
-If the upload is tied to a data room task, Hvelv blocks **Replace**, **Add version**, and **Delete** while the file is awaiting review or already approved. The uploader sees **Your file is awaiting review.** or **This file was already approved.** Reject the submission before the uploader can change it.
+If the upload is tied to a data room task, Hvelv blocks **Replace**, **Add version**, **Delete**, **Edit name**, and **Move to folder** while the file is awaiting review or already approved. The uploader sees **Your file is awaiting review.** or **This file was already approved.** Reject the submission before the uploader can change it. See [Tasks and document requests](/collaboration/tasks) for the review workflow.
 
 ## Bulk creation
 
@@ -115,7 +125,7 @@ Do not set both `manage_replace` and `manage_version` to `true`. See [Bulk link 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | Uploader cannot see **Replace** | **Update files** is **Not allowed**, or the plan is below **Advanced** | Set **Replace** and confirm the plan |
-| Uploader cannot see **Add version** | **Update files** is **Version update**, or the plan is below **Advanced** | Set **Version update** and confirm the plan |
+| Uploader cannot see **Add version** | **Update files** is not **Version update**, or the plan is below **Advanced** | Set **Version update** and confirm the plan |
 | Uploader cannot see **Delete** | **Allow deleting uploads** is off | Turn it on and save the link |
 | **A file with this name already exists. Choose a different name.** | The new name is used in the destination folder | Choose another name |
 | **New version must match the original file type.** | The replacement file is a different category | Upload the same category, such as a PDF for a PDF |
@@ -126,6 +136,7 @@ Do not set both `manage_replace` and `manage_version` to `true`. See [Bulk link 
 | **This file was already approved. Ask the firm to reject it before deleting.** | A task submission is approved | Reject the submission before the uploader deletes it |
 | **Folder is not empty. Move or delete its files first.** | The uploader tried to delete a folder with files | Remove the contents first |
 | Uploader actions disappeared | The link was edited, deactivated, or archived | Check the link state and settings |
+| **Managing uploads is not available on this plan.** | The workspace is below **Advanced**; listing, renaming, and moving uploads still work | Team: upgrade to **Advanced**, or turn the manage settings off |
 
 For session expiry and quota failures, see [Quotas and sessions](/collect-documents/quotas-and-sessions).
 
@@ -139,7 +150,7 @@ A client uploads `Financials_v1.pdf` but sends the wrong file. With **Update fil
 
 The client uploads a duplicate file. With **Allow deleting uploads** on, they select **Delete**. The file moves to the destination's trash and disappears from **Your uploads**.
 
-A deleted submission keeps using the allowance until purge. The team can restore it from that trash. See [Quotas and sessions](/collect-documents/quotas-and-sessions).
+Deleting frees the file slot at once; the submission's bytes keep counting until it is permanently deleted from trash. The team can restore it from trash before then. See [Quotas and sessions](/collect-documents/quotas-and-sessions).
 
 ### Correct a rejected task upload
 

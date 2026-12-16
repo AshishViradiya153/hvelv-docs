@@ -39,7 +39,9 @@ This page is the compact lookup. For handling errors in a client, see [API error
 | `401` | Unauthorized | Authentication is missing or invalid | `X-Request-Id` | Send a valid credential |
 | `403` | Forbidden | The credential is valid but the action is refused | `X-Request-Id` | Fix scope, role, IP allowlist, or plan |
 | `404` | Not found | The resource is missing or outside the key's narrowing | `X-Request-Id` | Check the ID and the key's reach |
+| `405` | Method not allowed | The route does not support the HTTP method used | `X-Request-Id` | Use the documented method |
 | `409` | Conflict | A value, state, or in-flight request conflicts | `X-Request-Id` | Resolve the conflict |
+| `410` | Gone | An upload window or download has expired or been revoked | `X-Request-Id` | Start a new upload or request a new download |
 | `411` | Length required | A multipart request omits `Content-Length` | `X-Request-Id` | Send `Content-Length` |
 | `412` | Precondition failed | A single `If-Match` tag does not match the current version | `X-Request-Id`; re-read for a fresh `ETag` | Re-read and reapply the change |
 | `413` | Content too large | The request body exceeds the size cap | `X-Request-Id` | Send a smaller body |
@@ -60,14 +62,13 @@ Most v1 `DELETE` routes, including the session-only `DELETE /api/v1/api-keys/{id
 | `idempotency_key_invalid` | `400` | Missing or malformed idempotency key | No key on a route that requires one, or a value outside 1 to 256 characters from `A-Z`, `a-z`, `0-9`, `-`, and `_` | No |
 | `unauthorized` | `401` | Authentication failed | Missing or malformed `Authorization` header, unknown key, key without an organization or member, or a session-only route called without a session | No |
 | `key_expired` | `401` | API key expired | The key's expiry time has passed | No |
-| `forbidden` | `403` | Valid identity, refused action | The client IP is outside the key allowlist, the key's effective role is below the route requirement, or a plan gate on the operation returns `forbidden` | No |
-| `invalid_scope` | `403` | Key lacks an endpoint scope | The key does not include the scope the route requires | No |
+| `forbidden` | `403` | Valid identity, refused action | The client IP is outside the key allowlist, the key's role lacks the permission the route requires, a session-only route is called without a recent sign-in, or a plan gate on the operation returns `forbidden` | No — re-authenticate or fix the key's role |
 | `exceeded_limit` | `403` | Plan limit or feature gate | A resource cap is reached, a feature is outside the plan, or API access needs the Business+ plan | No, until the plan or resources change |
-| `endpoint_forbidden` | `403` | Reserved endpoint denial | Published in the error catalogue; no v1 route emits it | No |
-| `session_not_fresh` | `403` | Session-authenticated route needs a fresh sign-in | A session-only route is called without a recent session | No — sign in again |
 | `not_found` | `404` | Missing or hidden resource | The ID does not exist, a parent folder is missing, a webhook is missing, or the resource sits outside the key's narrowing | No |
+| `method_not_allowed` | `405` | Method not allowed | The route does not support the HTTP method used | No — use the documented method |
 | `conflict` | `409` | Duplicate value or invalid state | A unique name or value already exists, the resource state blocks the action, or a folder set has too many similar names | Only after resolving the conflict |
 | `idempotency_key_conflict` | `409` | Same key is still processing | A same-key request is in flight, or the waiter exceeded the 30-second window | Yes, shortly, with the same key and body |
+| `gone` | `410` | Resource permanently gone | An upload window or download has expired or been revoked | No — start a new upload or request a new download |
 | `length_required` | `411` | Missing declared length | A multipart request has no `Content-Length` header | No |
 | `precondition_failed` | `412` | `If-Match` check failed | A single `If-Match` tag is stale or unparseable, or names a version the resource has moved past | Yes, after a fresh GET and reapply |
 | `payload_too_large` | `413` | Body exceeds the cap | The declared or streamed body exceeds 1,000,000 bytes | No |
@@ -123,17 +124,16 @@ The public image proxy and the public OpenAPI document sit outside the v1 gatewa
 | `Retry-After` | `429`, and some `503` responses | Seconds to wait before retrying |
 | `Idempotency-Key` | Completed idempotent writes and replays | The key used for the request |
 | `Idempotency-Replayed` | A replay | `true` when the response came from the stored result |
-| `Idempotency-Redacted` | A replay with removed secrets | `true` when shown-once secrets were removed |
 
 When the authenticated limiter runs, rate headers report the tighter of the key-wide budget and the per-resource bucket. `Retry-After` appears only on a refusal, not on a successful response.
 
-Idempotent replays skip rate enforcement. They carry no `X-RateLimit-*` or `Retry-After` headers, and framing headers are rebuilt for the replayed body.
+Rate budgets run before replay lookup, so replays carry fresh `X-RateLimit-*` headers for the current window, and framing headers are rebuilt for the replayed body.
 
 ## Conditional requests
 
 - `ETag` identifies the current representation.
-- `If-None-Match` returns `304` with no body when the cached response is still valid. `*` matches any existing representation, and weak tags are compared by value.
-- `If-Match` protects writes on links, documents, folders, data rooms, groups, and webhooks on the routes that document it. Send the versioned `ETag` from a single-resource `GET`.
+- Single-resource `GET`s for versioned resources carry a strong `ETag` (`"<rowVersion>"`). Catalog `GET`s (tags, link presets, watermark configurations, and by-id lists) honor `If-None-Match` with `304` when the cached response is still valid; `GET /api/v1/errors` carries no `ETag`. `*` matches any existing representation, and weak tags are compared by value.
+- `If-Match` protects writes on links, documents, folders, data rooms, groups, and webhooks on the routes that document it. Send the `ETag` from a single-resource `GET` where the operation returns one.
 - `If-Match: *` skips the version comparison; the route's own lookup still returns `404` for a missing resource.
 - More than one `If-Match` tag returns `400 bad_request`. A malformed single tag or a stale version returns `412 precondition_failed`.
 - Download grants and session-only reads are not conditional and carry no `ETag`.
@@ -153,7 +153,7 @@ Use `Idempotency-Key` to make a write retry safe. Use `If-Match` to avoid overwr
 | First request is a `DELETE` returning `404` | Stored and replayed, so a retry gets the same "already gone" answer |
 | First request returns another `4xx` or `5xx` | The key is released and the next attempt runs |
 | `412 precondition_failed` | The key is released; re-read, reapply, and retry with the same key |
-| Stored response contains a shown-once secret | The replay redacts it and sets `Idempotency-Redacted: true` |
+| Stored response contains a shown-once secret | Never replayed: the retry returns `422 idempotency_key_reuse` |
 
 The processing claim lasts 60 seconds by default and 600 seconds for document and version finalization. `POST /uploads` uses a 30-minute result replay window instead.
 
@@ -293,4 +293,4 @@ Pass the same `Idempotency-Key` when you retry a write. For reads, send the stor
 - [API rate limits](/api-reference/guides/rate-limits): Budgets and rate headers.
 - [API idempotency](/api-reference/guides/idempotency): Replay, reuse, and concurrency.
 - [API authentication](/api-reference/guides/authentication): Keys, scopes, and check order.
-- [API scopes](/api-reference/guides/scopes): Endpoint coverage and narrowing rules.
+- [API role permissions](/api-reference/guides/scopes): Endpoint permission and narrowing rules.

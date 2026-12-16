@@ -7,9 +7,11 @@ Serve links from a domain you own instead of the default Hvelv domain. A custom 
 
 Each workspace can hold several domains. One is primary. A verified primary is preselected for new links, and a link keeps the domain attached to it until you change that link.
 
+<Screenshot title="Custom domain settings" />
+
 ## Before you start
 
-- You need the **admin** or **owner** role to add, edit, archive, delete, or set a primary domain.
+- You need the Domain settings (`security:domains`) permission to add, edit, archive, delete, or set a primary domain.
 - You need access to the DNS settings for the domain you want to use.
 - **Add Domain** requires **Pro** or above. The link-level check is separate: document links use **Pro** or above, and data room links use **Business+**.
 - The domain must be a bare host such as `example.com` or `links.example.com`, without a scheme or path. Hvelv validates that you control it and shows **is not a registrable domain. Use a domain you control, like example.com.** for an invalid entry.
@@ -35,7 +37,7 @@ The page has **Active** and **Archived** views. The table shows **Domain**, **Li
     Select **Add Domain**. The **Add Domain** dialog opens.
   </Step>
   <Step title="Enter the domain">
-    Enter the host under **Your Domain**, for example `example.com` or `links.example.com`. Keep typing until the check completes.
+    Enter the host under **Your Domain**, for example `example.com` or `links.example.com`. Keep typing until the check completes. Hvelv strips a leading `www.` (`www.example.com` becomes `example.com`); confirm the stripped host in the result before you add it.
   </Step>
   <Step title="Read the availability result">
     Hvelv shows one of: **Checking availability for …**, **… is already in use.**, **… is currently pointing to an existing website.**, or **… is ready to connect.**
@@ -65,33 +67,30 @@ After you add the domain, Hvelv shows the records to create. Always use the exac
 
 Use the **A** tab for an apex domain and the **CNAME** tab for a subdomain. The tab for your case is marked **recommended**.
 
-### Apex domain
+<Tabs label="DNS records to add">
+  <Tab title="Apex domain">
+    For `example.com`:
 
-For `example.com`, add an **A** record:
+    | Type | Name | Value | TTL |
+    | --- | --- | --- | --- |
+    | A | `@` | `76.76.21.21` | `86400` |
+    | TXT | `_vercel` | a value shown in the Hvelv dashboard (shown while pending verification) | — |
+    | TXT | `_hvelv.example.com` | a value shown in the Hvelv dashboard | — |
+  </Tab>
+  <Tab title="Subdomain">
+    For `links.example.com`:
 
-| Type | Name | Value | TTL |
-| --- | --- | --- | --- |
-| A | `@` | `76.76.21.21` | `86400` |
-
-### Subdomain
-
-For `links.example.com`, add a **CNAME** record:
-
-| Type | Name | Value | TTL |
-| --- | --- | --- | --- |
-| CNAME | `links` | `cname.hvelv.io` | `86400` |
+    | Type | Name | Value | TTL |
+    | --- | --- | --- | --- |
+    | CNAME | `links` | `cname.hvelv.io` | `86400` |
+    | TXT | `_vercel` | a value shown in the Hvelv dashboard (shown while pending verification) | — |
+    | TXT | `_hvelv.links.example.com` | a value shown in the Hvelv dashboard | — |
+  </Tab>
+</Tabs>
 
 If `86400` is not available, choose the highest TTL your provider allows. DNS propagation can take up to 12 hours.
 
-If your DNS provider supports Domain Connect, use the guided setup from the DNS panel instead of adding records manually.
-
-### Verify domain ownership
-
-While a domain is in **Pending Verification**, the DNS panel shows the TXT ownership record Hvelv needs. Review the warning below before adding the record. It looks like this:
-
-| Type | Name | Value |
-| --- | --- | --- |
-| TXT | `_vercel` | a value shown in the Hvelv dashboard |
+Add the records shown here at your DNS provider. Verification requires both TXT records plus the A or CNAME record. Hvelv checks the `_hvelv` record on every verification grant, so a domain with only the A or CNAME and `_vercel` records stays **Pending Verification**.
 
 <Callout type="warning" title="Ownership transfer">
   Setting the `_vercel` TXT record can transfer domain ownership away from the site that currently uses it. Only set it when the domain in the value is the one you want to use for Hvelv, not your production site.
@@ -99,7 +98,9 @@ While a domain is in **Pending Verification**, the DNS panel shows the TXT owner
 
 ### Check verification
 
-The status badge refreshes when you reopen the row. Use the refresh control in the row to check again. Hvelv can show:
+The status badge refreshes when you reopen the row. Use the refresh control in the row to check again.
+
+Expected result: **Valid Configuration** (row status **Active**) means the domain is selectable in **Link URL** on new links. It does not become primary automatically; see [Set the primary domain](#set-the-primary-domain). Hvelv can show:
 
 | Verification status | Meaning |
 | --- | --- |
@@ -116,7 +117,7 @@ Verified custom domains are served over HTTPS. Hvelv provisions the certificate 
 
 ## Set the primary domain
 
-Hvelv makes the first non-archived domain primary automatically, even before it verifies. New links preselect the primary only after it is verified.
+A new domain never starts as primary — not when you add it, and not when it verifies. After a domain verifies, set it as primary from its row actions; new links then preselect it.
 
 1. Open **Settings → Domain**.
 2. Find a verified domain.
@@ -148,7 +149,7 @@ Open the row actions and select **Edit** to change both redirect URLs. Both URLs
 
 ### Archive
 
-Archive a domain to remove it from the default list and from the link form. Links that use it stop resolving until you unarchive it from the **Archived** view. Deleting a domain requires removing or reassigning its links first. For the full lifecycle, automatic cleanup, and API behavior, see [Archive, delete, and re-add](/troubleshooting/domains-and-dns#archive-delete-and-re-add).
+Archive a domain to remove it from the default list and from the link form. Links that use it stop resolving until you unarchive it from the **Archived** view. Archiving alone does not delete the domain. To delete it, archive first, then delete from the **Archived** view; the dialog blocks deletion while links still use the domain, so remove or reassign those links first. Unarchiving does not restore verified status — the domain must verify again before links resolve. For the full lifecycle, automatic cleanup, and API behavior, see [Archive, delete, and re-add](/troubleshooting/domains-and-dns#archive-delete-and-re-add).
 
 ## Example: move a client portal to a custom domain
 
@@ -171,8 +172,8 @@ For pending verification, conflicting records, TXT failures, and link-resolution
 
 | Capability | Required role | Plan |
 | --- | --- | --- |
-| Add a domain | **Admin** or **owner** | **Pro** or above (`docLinkDomain`) |
-| Edit redirects, archive, delete, set primary | **Admin** or **owner** | No additional gate |
+| Add a domain | Domain settings (`security:domains`) permission | **Pro** or above (`docLinkDomain`) |
+| Edit redirects, archive, delete, set primary | Domain settings (`security:domains`) permission | No additional gate |
 | Use a custom domain on a document link | Member with link access | **Pro** or above |
 | Use a custom domain on a data room link | Member with link access | **Business+** |
 | Use a custom slug on a custom domain | Member with link access | **Pro** or above |

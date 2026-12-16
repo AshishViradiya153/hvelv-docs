@@ -5,7 +5,10 @@ description: Assign internal work, request files from viewers, and review submis
 
 Tasks track work inside a data room. They can carry an internal assignment, a due date, comments, subtasks, and an action for the viewer: open a link, download a file, or upload a document.
 
-Tasks require **Advanced**. A link shows tasks only when you turn on **Connect tasks** in **Viewer tasks** and select one or more board sections.
+## Before you start
+
+- Tasks require **Advanced**.
+- To show tasks to viewers, turn on **Connect tasks** in **Viewer tasks** on the link and select one or more board sections — without this, viewers see no Tasks tab.
 
 ## Open tasks
 
@@ -51,7 +54,7 @@ The attention banner links to requests that **need review** or are **overdue**.
 | **Due date** | Must be on or after the start date |
 | **Section** | The board section that groups the task |
 
-Task details also support **Subtasks** and **Comments**.
+Task details also support **Subtasks** and **Comments**. Both are internal only: viewers never see subtasks, comments, or assignees, even when the parent task is exposed on a link.
 
 ## Add an action
 
@@ -75,9 +78,9 @@ An **Upload file** action turns a task into a document request.
 - The request moves through **Requested**, **Submitted**, **Under review**, **Approved**, **Waived**, or **Cancelled**.
 - The submission can be **Pending review**, **Approved**, **Rejected**, or **Replaced**.
 
-An upload moves the request to **Submitted**. Opening the task detail moves it to **Under review**. Approving the last submission sets the request to **Approved** and the task to **Complete**. Rejecting resets the request to **Requested** when no pending submission remains.
+Every **Upload file** action is a required upload; there are no optional uploads. An upload moves the request to **Submitted**. Opening the task detail moves it to **Under review**. Approving a submission approves that submission; the request becomes **Approved** and the task **Complete** only when no pending submissions remain and no rejected submission is outstanding. A rejected remainder returns the request to **Requested**.
 
-The review controls live in the task detail sheet under the **Submissions** section, not in the task row.
+The review controls live in the task detail sheet under the **Submissions** section, not in the task row. Reviewing submissions requires the `files:review` permission.
 
 Review a submission from the task:
 
@@ -85,7 +88,7 @@ Review a submission from the task:
 | --- | --- |
 | **Approve** | Accepts the submitted file |
 | **Reject** | Rejects it; a rejection reason is required |
-| **Close request** | Sets the request to **Approved** and the task to **Complete** |
+| **Close request** | Closes the request as **Approved** and the task **Complete**, and marks pending submissions **Replaced** |
 | **Waive** | Sets the request to **Waived**, the task to **Cancelled**, and marks pending submissions **Replaced** |
 
 A rejected submission lets the viewer upload again. The viewer sees the rejection reason.
@@ -135,10 +138,14 @@ If the link shares no tasks, the viewer sees **The host has not shared any tasks
 - **Link** opens the URL.
 - **Download** downloads the configured file.
 - **Upload** opens a one-file upload and saves it to the configured folder.
-- A required upload shows **Upload** until the viewer submits it.
-- Statuses show **Pending review**, **Approved**, **Rejected**, or **Replaced**. **Replaced** means a newer submission replaced that file.
+- A required upload shows **Upload** until the viewer submits it, then **Uploaded** (received, pending review) or **Upload again** after a rejection, with the reason shown.
+- Statuses show **Pending review**, **Approved**, or **Rejected** for the viewer's own submissions. **Replaced** is a team-side state and does not appear in the viewer checklist.
 - A rejected task shows the reason and allows another upload.
 - A task past its due date closes its actions 24 hours after the due time.
+
+## Notifications
+
+Hvelv notifies team members about task activity: assignees when a task is assigned to them; assignees and the task creator when the status changes, a comment is added, or a task becomes due or overdue; and the room owner and assignees when a viewer submits a file for a document request. An internal submitter is notified in-app when their submission is approved or rejected. See [Notification kinds](/reference/notification-kinds) for every kind and channel.
 
 ## Troubleshooting
 

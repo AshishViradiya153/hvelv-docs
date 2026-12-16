@@ -3,11 +3,9 @@ title: Accept an agreement
 description: What a viewer does to accept an agreement before content loads.
 ---
 
-When a link requires an agreement, the viewer accepts it on the gate screen. Hvelv records the viewer's name, email, link, view, and acceptance time.
+On a link with **Require Agreement**, the viewer completes the gate before any content loads: enter name and email, verify the email, read the agreement, tick the box, then select **Accept and Continue**. Hvelv stores the acceptance — viewer name, verified email, agreement version, link, view, and time — in the agreement's register.
 
-Agreements use one-click acceptance. The viewer reads the agreement, selects the acceptance checkbox, and continues.
-
-## What the viewer sees
+## Before content loads
 
 The gate adds three things before content:
 
@@ -28,7 +26,10 @@ The primary button is **Accept and Continue**.
     Open the link as the viewer.
   </Step>
   <Step title="Enter name and email">
-    Enter **Name** and the email address. Agreement acceptance needs both.
+    Enter **Name** and the email address. Agreement acceptance needs both. Enter your final name and email first: editing either one resets the acceptance step.
+  </Step>
+  <Step title="Verify your email">
+    Enter the one-time code sent to that email. Acceptance needs a verified email, not only an entered one. Finish within 30 minutes.
   </Step>
   <Step title="Read the agreement">
     Select the agreement name to open the agreement pages. You can read them before accepting.
@@ -41,21 +42,11 @@ The primary button is **Accept and Continue**.
   </Step>
 </Steps>
 
-The agreement pages load once an email address is entered. Accepting also requires your name. If either value is missing, Hvelv shows **Please enter your name and a valid email address to accept the agreement.**
+The agreement pages load after the viewer verifies their email. Accepting also requires your name. Editing the name or email after ticking the checkbox resets acceptance, and the step expires after 30 minutes. If either value is missing, Hvelv shows **Please enter your name and a valid email address to accept the agreement.**
 
 ## What acceptance records
 
-Hvelv stores one acceptance per view and agreement:
-
-- Viewer name
-- Viewer email
-- Agreement document
-- Agreement document version
-- Link
-- View
-- Acceptance time
-
-The same person can create another acceptance by opening the link again in a new view. The register shows every acceptance, not one row per person.
+Hvelv stores one acceptance per view and agreement, with the viewer name and verified email, the agreement and its version, the link and view, and the acceptance time. The same person can create another acceptance by opening the link again in a new view. See [Agreement acceptance register](/collaboration/signature-register) for the full column list and example.
 
 The link audience receives an agreement-accepted notification when a viewer accepts. See [Notification kinds](/reference/notification-kinds).
 

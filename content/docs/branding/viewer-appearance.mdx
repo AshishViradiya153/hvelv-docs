@@ -16,11 +16,11 @@ Viewer appearance is controlled by the brand kit. Edit the kit, use **Preview** 
 | **Data room viewer** | Banner, brand lockup, **Gallery** or **Table** layout, optional folder tree, and optional last-updated dates |
 | **Upload link** | Branded upload surface with the link's upload rules |
 
-A link resolves its branding in this order: the assigned kit, the workspace default kit, then Hvelv branding. If a kit has no logo and no brand name, the viewer uses the Hvelv lockup.
+A link resolves its branding from the assigned kit, then the workspace default, then Hvelv branding. See [Assign a kit to a link](/branding/brand-kits#assign-a-kit-to-a-link).
 
 ## Brand lockup
 
-The **Brand name** and **Brand logo** form the lockup shown in the viewer. The logo can be an emoji, an uploaded image, or an image URL. The name is limited to 120 characters.
+The **Brand name** and **Brand logo** form the lockup shown in the viewer. The logo can be an emoji, an uploaded image, or an image URL.
 
 When **Logo click URL** is set to a valid `http://` or `https://` URL and the kit has a logo or name, selecting the logo opens that URL. The link is ignored for the Hvelv fallback brand.
 
@@ -28,7 +28,7 @@ If the kit has a logo but no name, the logo still renders. If it has a name but 
 
 ## Banner
 
-The banner appears at the top of the data room viewer. Hvelv recommends a wide image around 1600×400 and keeps the center of the image on every screen. Turn **Show** off to keep the saved banner but hide it.
+The banner appears at the top of the data room viewer. Hvelv keeps the center of the image on every screen. Turn **Show** off to keep the saved banner but hide it.
 
 If no banner is set, or the image fails to load, the viewer shows the dotted cover. Removing the banner restores the same fallback.
 
@@ -36,7 +36,7 @@ The banner appears on data room and upload links.
 
 ## Auth title
 
-**Auth title** replaces the default gate heading **Required your action to continue**. It is limited to 120 characters and appears on the access gate before the viewer enters the content.
+**Auth title** replaces the default gate heading **Required your action to continue**. It appears on the access gate before the viewer enters the content.
 
 Use it for a short instruction or context, such as `Acme investor portal` or `Enter your work email to continue`. It is not a description and does not change the gate's fields or validation.
 
@@ -49,15 +49,7 @@ Use it for a short instruction or context, such as `Acme investor portal` or `En
 | **Gallery** | Cards with document previews | Visual review, pitch decks, and image-heavy rooms |
 | **Table** | Rows with file details | Diligence indexes and rooms with many files |
 
-The layout is a data room surface. Document and upload links keep their own viewer layout.
-
-## Folder tree and last updated
-
-**Show folder tree** adds the room's folder navigation. Turn it off for a flatter room where viewers should move through the content list instead.
-
-**Show last updated** adds last-updated dates to files and folders. Turn it off when dates would distract from the content or expose internal revision timing.
-
-Both settings default to on and apply only to data room surfaces.
+The layout is a data room surface. Document and upload links keep their own viewer layout. **Show folder tree** (on by default) adds folder navigation; turn it off for a flatter room. **Show last updated** (on by default) adds last-updated dates to files and folders; turn it off when dates would distract or expose internal revision timing. Both apply only to data room surfaces.
 
 ## Theme
 
@@ -71,9 +63,7 @@ Both settings default to on and apply only to data room surfaces.
 
 ## The Hvelv badge
 
-The document viewer and viewer auth and error screens show a fixed **Secure by Hvelv** badge in the lower-right corner. It links to the Hvelv site.
-
-The badge is always shown in the viewer; contact Hvelv for enterprise branding agreements.
+The **Secure by Hvelv** badge appears only on viewer gate and error screens, in the lower-right corner. It does not appear in the main document or data room viewer. It links to the Hvelv site. For enterprise branding agreements, contact Hvelv.
 
 ## Preview the result
 
@@ -97,33 +87,25 @@ The badge is always shown in the viewer; contact Hvelv for enterprise branding a
 
 The preview is an approximation of the viewer chrome. It uses sample files and does not show the actual content of a link.
 
-## Example: two rooms, two viewing modes
-
-A legal team runs a diligence room with hundreds of files. It uses a **Table** layout, folder tree on, last updated on, and a light theme so reviewers can scan filenames.
-
-A sales team runs a pitch room with a dozen visual documents. It uses **Gallery**, folder tree off, last updated off, and **System** so the room matches each buyer's device. Both kits share the same logo and auth title.
+See [Brand kits](/branding/brand-kits) for a worked two-audience example.
 
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| The viewer shows Hvelv branding | The link has no kit and no default kit exists, or the kit has no logo and no name | Assign a kit, set a default, or add a brand name or logo |
 | The banner does not appear | **Show** is off, no banner is set, or the image failed to load | Turn **Show** on, upload a banner, or replace the broken image |
 | The logo does not link | **Logo click URL** is empty or invalid, or the kit has no logo or name | Add an `http(s)` URL and a brand mark |
 | The room ignores the layout | The link is not a data room link | Layout applies to data room surfaces only |
 | The viewer theme differs from the preview | **System** follows each viewer's device | Choose **Light** or **Dark** to lock it |
-| Changes do not appear on a live link | The link uses a different kit or the assigned kit was deleted | Check the link's **Brand Kit** field and the current default |
 
 ## Roles and plans
 
 | Capability | Required role | Plan |
 | --- | --- | --- |
-| Edit viewer appearance through a brand kit | **Admin** or **owner** | No brand-kit-specific gate |
+| Edit viewer appearance through a brand kit | `branding:manage` permission | No brand-kit-specific gate |
 | Assign a kit to a link | Member with link access | No brand-kit-specific gate |
-| Use a custom domain in the viewer URL | Member with link access | **Pro** or above for document links; **Business+** for data room links |
-| Watermark the viewer | Member with link access | **Business** or above |
 
-For the full plan matrix, see [Plans and limits](/reference/plans-and-limits).
+For domain and watermark gates, see [Brand kits](/branding/brand-kits#roles-and-plans) and [Plans and limits](/reference/plans-and-limits).
 
 ## Related
 

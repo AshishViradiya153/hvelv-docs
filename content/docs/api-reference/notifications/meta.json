@@ -1,0 +1,9 @@
+{
+  "title": "Notifications",
+  "description": "The calling user's notification feed and unread count.",
+  "pages": [
+    "listNotifications",
+    "getUnreadNotificationCount",
+    "getNotificationPreferences"
+  ]
+}

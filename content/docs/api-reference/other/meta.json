@@ -1,0 +1,30 @@
+{
+  "title": "Other",
+  "description": "Operations not covered by a dedicated tag.",
+  "pages": [
+    "listCollectVisits",
+    "exportCollectVisits",
+    "getVisitUserAgent",
+    "getVisitLinkClicks",
+    "getVisitPageDuration",
+    "getVisitPlaybackSegments",
+    "listWatermarkConfigs",
+    "getLinkInvitationSettings",
+    "getWorkbenchTabLabels",
+    "listContent",
+    "listStorageAuditLogs",
+    "listLinkInvitationTemplates",
+    "getLinkInvitationTemplate",
+    "uploadImage",
+    "getNodeBreadcrumbs",
+    "getNodeCount",
+    "createNode",
+    "updateNode",
+    "trashNode",
+    "restoreNode",
+    "getContactVisits",
+    "getContact",
+    "exportContacts",
+    "exportContactVisits"
+  ]
+}

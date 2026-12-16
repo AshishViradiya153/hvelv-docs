@@ -1,5 +1,5 @@
 ---
-title: Notifications
+title: Troubleshoot notifications
 description: Diagnose missing alerts, unexpected email, unread counts, filters, preferences, and delivery timing.
 ---
 
@@ -41,27 +41,11 @@ Separate email is evaluated outside this chain. It follows the action, not the p
 
 [Notification kinds](/reference/notification-kinds) lists every control, its scope, and its default when no preference row exists. Changing one channel does not change the other, and preferences apply to future events rather than existing rows.
 
-## Channels by event
+- Email-capable kinds, triggers, audiences, and repeat rules: [Notification email](/troubleshooting/email-delivery#notification-email)
+- Every kind, channel, dedupe rule, and retention value: [Notification kinds](/reference/notification-kinds)
+- Separate transactional email (billing, exports, domain, webhook, viewer answer): see [Email does not arrive](#email-does-not-arrive) below
 
-| Event | In-app | Notification email | Separate email |
-| --- | --- | --- | --- |
-| Document view, data room view | Yes | **Document views**, **Dataroom views** | None |
-| Download | Yes | No | None |
-| File upload (1 file) | Yes | **File uploads** | None |
-| Upload batch (2 or more files) | Yes | **Upload summaries** | None |
-| New question | Yes | **New questions** | None |
-| Answer, assignment, status, task, submission | Yes | No | Viewer answer email for a published answer |
-| Agreement accepted | Yes | No | None |
-| Link expiring, expired, or disabled | Yes | No | None |
-| Invitation, member, role, or room change | Yes | No | Invitation emails for a campaign (**Invitations sent**) |
-| Billing and trial | Yes | No | Owner billing email |
-| Export ready or failed | Yes | No | Requester export email |
-| Domain problem | Yes | No | Domain email |
-| Webhook disabled | Yes | No | Owner and admin email |
-| Security alert | Yes | No | None |
-| Setup tip | Yes | No | None |
-
-The five notification email kinds are **Document views**, **Dataroom views**, **File uploads**, **Upload summaries**, and **New questions** (`VIEW_DOCUMENT`, `VIEW_DATAROOM`, `FILE_UPLOADED`, `UPLOAD_BATCH_DONE`, `QUESTION_ASKED`). A missing **Email** toggle means the kind is in-app only.
+The six notification email kinds are **Document views**, **Dataroom views**, **File uploads**, **Upload summaries**, **New questions**, and **Domain problems** (`VIEW_DOCUMENT`, `VIEW_DATAROOM`, `FILE_UPLOADED`, `UPLOAD_BATCH_DONE`, `QUESTION_ASKED`, `DOMAIN_INVALID`). A missing **Email** toggle means the kind is in-app only.
 
 Agreement acceptance appears as an **Agreement accepted** row and is also recorded in the agreement document's **Agreement activity** tab and the audit record.
 
@@ -94,7 +78,7 @@ Agreement acceptance appears as an **Agreement accepted** row and is also record
 | **Trial ending**, **Trial ended**, **Subscription changes**, **Seat limits** | Workspace owner and admins |
 | **Security alerts** | The affected user and admins for sign-ins and passkeys; admins for API key events |
 | **Exports ready** and **Exports failed** | The team member who requested the export |
-| **Domain problems** | All workspace members |
+| **Domain problems** | Members with the domains permission |
 | **Webhook disabled** | Workspace owner and admins |
 | **Setup tips** | Workspace owner and admins |
 
@@ -137,7 +121,7 @@ Upload notifications split by batch size. A single-file batch uses **File upload
 
 ## Email does not arrive
 
-Only five kinds have a notification email toggle. If the kind has no **Email** toggle, no notification email is sent by design.
+Only six kinds have a notification email toggle. If the kind has no **Email** toggle, no notification email is sent by design.
 
 1. Confirm the **Email notifications** switch is on and **Email** is on for the exact kind in **Preferences**.
 2. Confirm the feed contains a matching event.
@@ -153,7 +137,7 @@ Separate email has its own recipients:
 | --- | --- |
 | Billing, payment failure, and trial lifecycle | Workspace owner |
 | Export ready or failed | The requester, and a viewer when the export was requested by email |
-| Domain problem | All workspace members |
+| Domain problem | Members with the domains permission |
 | Webhook disabled | Workspace owner and admins |
 | Viewer answer | The viewer who asked |
 
@@ -189,7 +173,7 @@ Viewer identity resolves in this order: viewer ID, lowercased email, lowercased 
 | Duplicate event with the same dedupe key | Dropped before a row is written |
 | Event without a dedupe key | Each event can add a row |
 
-Email is on by default for all five email-capable kinds until the member turns it off. To reduce noise:
+Email is on by default for all six email-capable kinds until the member turns it off. To reduce noise:
 
 1. Open **Notifications → Preferences**.
 2. Open **Views**.
@@ -251,9 +235,9 @@ If a warning is missing, check the link's expiry date and whether the link is ar
 | **Trial ending** | Owner and admins | Owner billing email | The 6-hourly trial sweep starts in the final 30 hours. |
 | **Trial ended** | Owner and admins | Owner billing email | Fires when the trial reaches its end date. |
 | **Subscription changes** | Owner and admins | Owner billing email | Activation, plan change, cancellation scheduled, subscription ended, payment failed, and payment recovered each write a row. |
-| **Seat limits** | Owner and admins | None | The daily sweep warns when used seats plus pending invitations reach purchased seats. |
-| **Webhook disabled** | Owner and admins | Owner and admin email | Fires after 5 days of continuous failure. |
-| **Domain problems** | All workspace members | Domain email | Reminders at 14 and 28 days; removal at 30 days when no links use the domain. |
+| **Seat limits** | Owner and admins | None | The daily sweep warns when current members reach purchased seats. |
+| **Webhook disabled** | Owner and admins | Owner and admin email | Fires after 5 days of continuous failure with at least 5 consecutive failed deliveries. |
+| **Domain problems** | Members with the domains permission | Per-kind email preference | Reminders at 14 and 28 days after the domain became invalid; removal at 30 days when no links use the domain. |
 | **Exports ready** and **Exports failed** | The team member who requested the export | Requester export email | A viewer export can send email without a team notification. |
 | **Security alerts** | Affected user and admins, or admins for API key events | None | New routable sign-in IP, passkey change, or API key change. |
 | **Setup tips** | Owner and admins | None | Only in workspaces younger than 14 days; tips have 1, 3, or 7 day age gates. |

@@ -8,6 +8,15 @@
     "listDataroomMostVisited",
     "listDataroomVisits",
     "listDataroomVisitDocuments",
-    "listDataroomAuditLogs"
+    "listDataroomAuditLogs",
+    "listDataroomAuditActors",
+    "listDataroomAuditTargets",
+    "exportDataroomAuditLogs",
+    "listDataroomRecentVisits",
+    "exportDataroomRecentVisits",
+    "exportMostVisitedDocuments",
+    "exportDataroomViewers",
+    "listDataroomViewerTargets",
+    "listDataroomRecentVisitViewers"
   ]
 }

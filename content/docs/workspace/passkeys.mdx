@@ -25,7 +25,7 @@ Passkeys are an alternative first-factor sign-in method. Keep a password, anothe
     Open **Account → Passkeys**.
   </Step>
   <Step title="Select Add">
-    Select the button in the **Add a passkey** card.
+    Select the button in the **Add a passkey** card. If your session is older than 15 minutes, Hvelv asks you to confirm your password or sign in again first.
   </Step>
   <Step title="Confirm with your device">
     Use Face ID, Touch ID, Windows Hello, your device PIN, or your security key.
@@ -58,11 +58,11 @@ The passkey replaces the password or email code, not the second factor.
 | **Remove** | Deletes the passkey after confirmation |
 | **Last used** | Shows the last sign-in date when the authenticator provides it |
 
-Removing a passkey prevents it from being used to sign in. It does not delete your account or change your password. Removing the last passkey is blocked when the account has no password or linked OAuth provider. Rename and remove require a sign-in younger than 15 minutes; if you use a passwordless account, you may need to sign in again.
+Removing a passkey prevents it from being used to sign in. It does not delete your account or change your password. Removing the last passkey is blocked when the account has no password or linked OAuth provider. Renaming a passkey does not require a recent sign-in. Removing one requires step-up authentication — sign in again if your session is older than 15 minutes, or confirm your password when prompted.
 
 ## Security notifications
 
-Hvelv sends an in-app security alert to you and the current workspace admins when a passkey is added or removed. If you did not make the change, remove the unknown passkey and reset your password immediately.
+Hvelv sends an in-app security alert to you and to members with the `security:audit_logs` permission when a passkey is added or removed. If you did not make the change, remove the unknown passkey and reset your password immediately.
 
 ## Supported devices
 

@@ -1,0 +1,9 @@
+{
+  "title": "Invitations",
+  "description": "Pending member invitations (organization-scoped).",
+  "pages": [
+    "listInvitations",
+    "updateInvitationRole",
+    "cancelInvitation"
+  ]
+}

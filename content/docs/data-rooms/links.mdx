@@ -8,7 +8,7 @@ A data room link controls who can open the room, what they can see, and how you 
 ## Before you start
 
 - Data rooms require **Business** or above.
-- You need access to the room to create a link. Changing file permissions requires an owner or admin.
+- You need access to the room to create a link. Changing file permissions requires the **Manage per-file sharing permissions** (`links:permissions`) permission.
 - Groups and group links require **Business+**.
 - Sending invitations by email requires **Advanced**.
 - Decide the audience first. Create a general link from the room and a group link from the group so the audience is built into the link.
@@ -176,7 +176,7 @@ Passing the gates creates a viewer session.
 
 | Token or record | Lifetime | Behavior |
 | --- | --- | --- |
-| Authentication session | 2 hours | Fixed from first authentication; activity does not extend it. The viewer passes the gates again after it expires. |
+| Authentication session | 2 hours | An upload chunk in the second half renews it to a full window; ordinary viewing does not extend it. The viewer passes the gates again after it expires. |
 | View record used for downloads | Up to 23 hours | A newer view record is required for a download after this window. |
 | Asset token | 15 minutes | Reminted automatically while the page stays open. |
 
@@ -208,7 +208,7 @@ A viewer without download permission sees the preview but no **Download** action
 
 ## File permissions for a link
 
-Open **File permissions** from the link actions to set view and download for folders and files. Folder toggles cascade to descendants, and parent folders show a partial state when children differ. Changing link permissions requires an owner or admin.
+Open **File permissions** from the link actions to set view and download for folders and files. Folder toggles cascade to descendants, and parent folders show a partial state when children differ. Changing link permissions requires the **Manage per-file sharing permissions** (`links:permissions`) permission.
 
 See [Link permissions](/sharing/link-permissions) for the default state, the first-save and later-save behavior, **Reset**, and validation messages.
 
@@ -240,10 +240,17 @@ Use **Import from CSV** from the create split button or the table toolbar.
 
 ## Share and monitor
 
-1. Copy the link from the **Link** cell. Hvelv shows **Copied!**; an inactive link shows **Inactive link**, and an archived room shows **Archived data room**.
-2. Test the link as a viewer before sending it.
-3. Share the link. If you use a password or allow list, share those separately.
-4. Open the link's **Analytics** tab, or see [Data room analytics](/analytics/data-room-analytics), to review views, unique viewers, downloads, and engagement.
+Copy the link from the **Link** cell. Hvelv shows **Copied!**; an inactive link shows **Inactive link**, and an archived room shows **Archived data room**.
+
+<Checklist label="Before you send a data room link">
+  <ChecklistItem>**Audience** — general link, or group link created from the group</ChecklistItem>
+  <ChecklistItem>**Gates** — email, password, expiry, agreement, allow/block lists set; secrets shared separately</ChecklistItem>
+  <ChecklistItem>**Permissions** — file permissions and new-files policy checked; **Allow Download** intentional (row-less items inherit it)</ChecklistItem>
+  <ChecklistItem>**Preview** — opened as a viewer in a private window</ChecklistItem>
+  <ChecklistItem>**State** — link active and not expired, room not archived</ChecklistItem>
+</Checklist>
+
+Expected result: the viewer passes the gates and sees only the granted folders, with no **Download** action unless granted. Then open the link's **Analytics** tab, or see [Data room analytics](/analytics/data-room-analytics), to review views, unique viewers, downloads, and engagement.
 
 To see the resolved view and download result for a viewer, open **Document → Permissions → Dataroom links → Viewer access**; the tooltip names the rule that decided it.
 
@@ -260,7 +267,7 @@ To see the resolved view and download result for a viewer, open **Document → P
 ## Roles and plans
 
 - Creating a group requires **Business+**. A room link on a custom domain requires **Business+**; a custom slug requires **Pro**.
-- Viewing or changing link file permissions requires an owner or admin.
+- Viewing or changing link file permissions requires the **Manage per-file sharing permissions** (`links:permissions`) permission.
 - Viewer index download requires **Business+**.
 - Viewer uploads require **Business+**. Managing submissions requires **Advanced**.
 - Sending invitations requires **Advanced**.
@@ -273,7 +280,7 @@ To see the resolved view and download result for a viewer, open **Document → P
 | Link actions are disabled | The link is inactive | Activate the link first |
 | Viewer cannot open the link | Link inactive, expired, archived, room archived, or domain archived | Check the state and recovery table above |
 | Viewer is blocked before content | Email, password, allow-list, or agreement gate | Review the gates in [Link access and security](/sharing/access-control) |
-| Viewer cannot download | Item permission is view only, or **Allow Download** is off | Check the item permission and the link-level fallback |
+| Viewer cannot download | Item permission is view only, or **Allow Download** is off | Check the item permission and the link-level fallback. A download-only document is the exception: it downloads whenever the viewer can view it. |
 | New file is missing | The link is granular and the new-files policy hid it | Check **New files on this link** |
 | Reset did not make everything view only | Reset removes custom rows; row-less items fall back to **Allow Download** or the group permission | Turn off **Allow Download** or set the group permission |
 | Email sending is locked | The link is inactive or the plan is below **Advanced** | Activate the link or upgrade |

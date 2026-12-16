@@ -3,7 +3,7 @@ title: Audit logs API
 description: Read a data room audit record with cursor pagination, filters, and incremental since sync.
 ---
 
-`GET /api/v1/datarooms/{id}/audit-logs` returns the audit record for one data room. The route requires `audit:read`, defaults to viewer activity, and uses cursor pagination. The v1 audit endpoint is room-scoped by design, so each key sees only the rooms it is narrowed to.
+`GET /api/v1/datarooms/{id}/audit-logs` returns the audit record for one data room. The route requires a key whose role permits this endpoint, defaults to viewer activity, and uses cursor pagination. The v1 audit endpoint is room-scoped by design, so each key sees only the rooms it is narrowed to.
 
 ## Request parameters
 
@@ -14,10 +14,12 @@ description: Read a data room audit record with cursor pagination, filters, and 
 | **start** | No | ISO-8601 datetime. Inclusive lower bound. |
 | **end** | No | ISO-8601 datetime. Exclusive upper bound. |
 | **since** | No | ISO-8601 datetime. Delta mode. Includes events at or after this time. |
-| **action** | No | Exact audit action, such as `DATAROOM_VIEWED`. `1` to `100` characters. |
+| **action** | No | Exact audit action from the stored action set, such as `DATAROOM_VIEWED`. |
 | **actorType** | No | `VIEWER` (default) or `all`. |
 | **viewId** | No | Restrict to one view. The view must belong to this data room. |
 | **verifiedOnly** | No | `true` or `false`. Default `false`. Cannot be combined with `since`. |
+| **groupId** | No | Restrict to one group. The group must belong to this data room. |
+| **includeTotal** | No | `true` or `false`. Default `false`. When `true`, the response includes `totalCount`. |
 
 `page`, `perPage`, and `until` are not accepted. Unknown query keys return `422 unprocessable_entity`.
 
@@ -36,13 +38,13 @@ Rows are sorted by `timestamp` descending, then `id` descending. A cursor stores
 
 ## Response
 
-```http
+```http title="Audit logs request"
 GET /api/v1/datarooms/dr_123/audit-logs?start=2026-03-01T00:00:00Z&end=2026-03-08T00:00:00Z&limit=2&actorType=VIEWER HTTP/1.1
 Host: app.hvelv.io
 Authorization: Bearer hv_live_...
 ```
 
-```json
+```json title="Audit logs response"
 {
   "data": [
     {
@@ -77,13 +79,13 @@ Authorization: Bearer hv_live_...
 }
 ```
 
-The response has only `data` and `pagination`. It does not include `totalItems`, `totalPages`, `total`, or `totals`. Use `pagination.hasMore` and follow `pagination.nextCursor` to read the rest.
+The response carries `data` and `pagination`, plus `totalCount` when `includeTotal=true` and `truncated`/`total` in `since` delta mode when more events remain. It does not include `totalItems`, `totalPages`, or `totals`. Use `pagination.hasMore` and follow `pagination.nextCursor` to read the rest.
 
 | Row field | Type | Meaning |
 | --- | --- | --- |
 | **id** | string | Audit row ID. |
 | **timestamp** | string | Event time in UTC with milliseconds. |
-| **action** | string | Stored action name. |
+| **action** | string (enum) | Stored action name from the data room audit action set. |
 | **actorId** | string | Actor ID. |
 | **actorType** | string | Stored actor type, such as `VIEWER`, `USER`, or `SYSTEM`. |
 | **actorName** | string | Actor display name. |
@@ -108,14 +110,14 @@ The service also stores `dataroomId` and `metadata`, but the v1 response omits b
 
 Use `limit` and `cursor` on every request. Keep the same filters for the whole traversal; only `cursor` changes.
 
-```bash
+```bash title="Next page request"
 curl "https://app.hvelv.io/api/v1/datarooms/dr_123/audit-logs?start=2026-03-01T00:00:00Z&end=2026-03-08T00:00:00Z&limit=2&actorType=VIEWER&cursor=eyJhIjoiMjAyNi0wMy0wNFQxMDoxMjozMS4wMDBaIiwiaSI6ImF1ZGl0X3A0UmM4biJ9" \
   -H "Authorization: Bearer hv_live_..."
 ```
 
 Stop when `pagination.nextCursor` is `null`. Do not use the number of returned rows to decide whether more events exist.
 
-```ts
+```ts title="Audit row types"
 type AuditRow = {
   id: string;
   timestamp: string;
@@ -172,19 +174,18 @@ async function listAuditLogs(
 
 Set `since` to the start of the delta. The endpoint returns the newest matching events first, then older events as you follow the cursor.
 
-```bash
+```bash title="Delta sync request"
 curl "https://app.hvelv.io/api/v1/datarooms/dr_123/audit-logs?since=2026-03-01T00:00:00Z&limit=100" \
   -H "Authorization: Bearer hv_live_..."
 ```
 
 Delta mode rules:
 
-- Each request reads at most `2,000` matching events, plus a one-row lookahead, before it applies `limit`.
+- Each request pages matching events by `limit`, with a one-row lookahead. There is no fixed 2,000-event window.
 - Each response still returns at most `limit` rows, from `1` to `100`.
 - `since` can be combined with `start`, `end`, `action`, `actorType`, `viewId`, and `cursor`.
 - `since` cannot be combined with `verifiedOnly`. The combination returns `422` with the issue on `verifiedOnly`.
-- Follow `pagination.nextCursor` until it is `null`. The response has no `truncated` field.
-- The `2,000` bound is per request window, not a total cap on the sync. A traversal can read more than `2,000` events by following the cursor.
+- Follow `pagination.nextCursor` until it is `null`. In `since` delta mode the response can carry `truncated` and `total` when more events remain; pass `includeTotal=true` for `totalCount`. Check `truncated` and keep following the cursor.
 - `since` is inclusive. Keep the last `nextCursor`, or deduplicate events at the boundary by `id`, when you run repeated syncs.
 - No total count is returned in delta mode or in normal cursor mode.
 
@@ -198,9 +199,9 @@ The cursor is opaque and bound to this endpoint, the organization, the data room
 
 | Requirement | Behavior |
 | --- | --- |
-| **Scope** | `audit:read`. A key without it receives `403 invalid_scope`. |
-| **API access** | API keys require **Business+**. Below that, the request receives `403 exceeded_limit`. |
-| **All actors** | `actorType=all` requires **Advanced** (`fullAuditLogs`). Below that, the request receives `403 forbidden` with **Full audit logs require the Advanced plan or higher.** |
+| **Permission** | A key whose role permits this endpoint. Without it, the key receives `403 forbidden`. |
+| **API access** | Key creation requires **Business+**; bearer requests depend on a usable workspace plan. |
+| **All actors** | `actorType=all` requires **Advanced** (`fullAuditLogs`), unless `verifiedOnly=true` is also passed. Below that, the request receives `403 forbidden` with **Full audit logs require the Advanced plan or higher.** |
 | **Role** | No additional role gate beyond the key's effective membership. |
 | **Link-narrowed key** | Receives `404 not_found`. |
 | **Room-narrowed key** | Reaches only allowed data rooms. Any other room returns `404 not_found`. |
@@ -217,8 +218,8 @@ The default `actorType=VIEWER` does not require **Advanced**.
 | **Write timing** | Audit writes are asynchronous. Recent activity can take a moment to appear. |
 | **Page size** | `limit` from `1` to `100`. Default `25`. |
 | **Cursor length** | `1` to `512` characters. |
-| **Delta window** | At most `2,000` matching events per request, plus a one-row lookahead. |
-| **Counts** | No `totalItems`, `totalPages`, `total`, or `totals`. |
+| **Delta window** | Pages by `limit` with a one-row lookahead; no fixed 2,000-event window. |
+| **Counts** | No `totalItems`, `totalPages`, or `totals`; `totalCount` with `includeTotal=true`, and `truncated`/`total` in delta mode when more remain. |
 | **Format** | JSON only. The API has no CSV or XLSX export. |
 | **Rate limit** | The `analytics` bucket applies: `100` requests per `60` seconds per key, within the key-wide `600` per `60` seconds ceiling. |
 
@@ -228,13 +229,13 @@ The default `actorType=VIEWER` does not require **Advanced**.
 | --- | --- | --- | --- |
 | `400` | `bad_request` | `Invalid cursor`: malformed cursor, cursor from another endpoint or room, or a filter changed between pages. | Drop `cursor` and restart the query with one fixed filter set. |
 | `400` | `bad_request` | `start` after `end`, or `since` after `end`. | Fix the date range. |
-| `403` | `invalid_scope` | The key lacks `audit:read`. | Use a key with `audit:read`. |
-| `403` | `exceeded_limit` | API access is below **Business+**. | Upgrade the plan or use another credential. |
+| `403` | `forbidden` | The key's role does not permit this endpoint. | Use a key whose role permits audit logs. |
+| `403` | `exceeded_limit` | Key management is below **Business+**, or the workspace has no usable plan. | Upgrade the plan or use another credential. |
 | `403` | `forbidden` | `actorType=all` is below **Advanced**. | Use `actorType=VIEWER`, or upgrade to **Advanced**. |
 | `404` | `not_found` | Unknown room, room outside the key's narrowing, link-narrowed key, or a `viewId` outside the room. | Use an in-scope room and a view from that room. |
 | `422` | `unprocessable_entity` | Unknown query key such as `page` or `perPage`, invalid `limit`, empty or over-`512`-character `cursor`, invalid enum or date, or `since` with `verifiedOnly`. | Fix the reported field. |
 
-```json
+```json title="Unknown field error"
 {
   "error": {
     "code": "unprocessable_entity",
@@ -251,7 +252,7 @@ The default `actorType=VIEWER` does not require **Advanced**.
 }
 ```
 
-```json
+```json title="since+verifiedOnly error"
 {
   "error": {
     "code": "unprocessable_entity",
@@ -273,5 +274,5 @@ The default `actorType=VIEWER` does not require **Advanced**.
 - [Audit logs](/analytics/audit-logs): The room audit table, filters, and exports.
 - [Audit records](/security/audit-records): Actor coverage, scope, and retention.
 - [Pagination](/api-reference/guides/pagination): Cursor rules shared by v1 list endpoints.
-- [Scopes](/api-reference/guides/scopes): `audit:read` and plan gates.
+- [API role permissions](/api-reference/guides/scopes): Role permissions, plan gates, and narrowing.
 - [Errors](/api-reference/guides/errors): Error envelope, `400` versus `422`, and request IDs.

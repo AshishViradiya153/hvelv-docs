@@ -9,13 +9,12 @@ The workbench keeps the pages you are working on in tabs, so you can move betwee
 
 Select a document, folder, link, or room name to open it in a tab.
 
-- **Preview tabs** follow your most recent work. Hvelv keeps up to 12 previews and replaces the least recent when a new one opens.
-- **Pinned tabs** stay until you unpin or close them. Use **Pin** on a tab to keep it.
-- Pins persist for your user in that workspace. Previews reset with the session.
-- You can pin up to 20 tabs, and the workbench keeps up to 32 tabs total. When the pin limit is reached, Hvelv shows **Pin limit reached. Unpin a tab to pin more.**
-- Close a tab with its close button.
-- Drag tabs to reorder. Pinned and preview tabs reorder within their own group.
-- Use the tab bar control to show or hide the bar.
+| Tab type | Limit | Behavior |
+| --- | --- | --- |
+| **Preview tabs** | 12 | Follow your most recent work; the least recent is replaced when a new one opens. Previews reset with the session |
+| **Pinned tabs** | 20 pinned, 32 total | Stay until you unpin or close them. Pins are stored in this browser per user and workspace and do not sync across browsers or devices |
+
+When the pin limit is reached, Hvelv shows **Pin limit reached. Unpin a tab to pin more.** Use **Pin** on a tab to keep it. Drag tabs to reorder within their own group, close a tab with its close button, and use the tab bar control to show or hide the bar.
 
 Renaming a document or link updates its tab label. Moving items to trash closes their tabs.
 
@@ -25,7 +24,7 @@ Shortcuts work where the action is available. For example, link shortcuts appear
 
 The full shortcut list, including upload, link, room, and navigation shortcuts, is in [Keyboard shortcuts](/reference/keyboard-shortcuts).
 
-`X` (Generate index) requires **Business+**. `S` (Import from S3) requires connected storage and an admin or owner.
+`X` (Generate index) requires **Business+**. `S` (Import from S3) requires the `imports:run` permission; without connected storage it opens storage settings.
 
 ## Filters and sort
 

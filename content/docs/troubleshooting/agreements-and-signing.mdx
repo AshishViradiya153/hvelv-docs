@@ -3,7 +3,7 @@ title: Agreements and signing
 description: Diagnose agreement gates, plan limits, archived agreements, and acceptance records.
 ---
 
-An agreement is a document a viewer accepts before a link opens. Hvelv supports PDF, Word, and slide agreements. The viewer reads the agreement, confirms the checkbox, and selects **Accept and Continue**. Hvelv records the acceptance against the view.
+If **Accept and Continue** stays disabled, the gate shows **Please accept the agreement to continue.**, or no row appears in **Agreement activity** after a viewer accepts, start here. An agreement is a document a viewer accepts before a link opens (PDF, Word, and slide agreements). The viewer reads the agreement, confirms the checkbox, and selects **Accept and Continue**; Hvelv records the acceptance against the view.
 
 Create an agreement with **Make agreement** on a PDF in All Documents. The action is offered for PDF files only; existing agreements can also use DOC, DOCX, PPT, and PPTX files.
 
@@ -20,7 +20,7 @@ Each acceptance appears in the agreement document's **Agreement activity** tab w
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
 | **Upload** is locked or **Require Agreement** is unavailable | The plan is below **Business** | Upgrade the workspace, reload the link editor, and reselect the agreement |
-| The agreement selection clears when you open or save the link | The plan does not include one-click agreements, so Hvelv clears `enableAgreement` and `agreementId` | Upgrade, reselect the active agreement, and save again |
+| **This link is currently unavailable.** after a downgrade | The plan lost one-click agreements while an agreement is still attached; the gate fails closed instead of opening ungated | Restore **Business** or higher, or remove the agreement requirement in the link editor |
 | **Make agreement** is missing | The file is not a PDF, is a Notion page, or is already an agreement | Use a PDF that is not already marked as an agreement |
 | A link opens without the agreement gate | **Require Agreement** is off, the link points to another agreement, or the agreement document was deleted | Check the link's **Agreement** setting and choose an active agreement |
 | The link editor says the selected agreement is archived | The link still references an agreement that is no longer active | Select an active agreement, or turn off **Require Agreement** |
@@ -36,6 +36,9 @@ Each acceptance appears in the agreement document's **Agreement activity** tab w
 | The agreement reader does not open | The agreement pages are still processing | Wait for processing to finish, then retry |
 | `Agreement pages are still processing. Try again when processing finishes.` | The agreement pages have not finished processing | Wait for processing to finish, then retry |
 | `Email is required to view the agreement.` | The viewer has not supplied an email | Enter the email and continue |
+| `The agreement email does not match the verified access token.` | The acceptance email differs from the verified gate email | Enter the invited address exactly, on the same link |
+| `The agreement is still being prepared. Please try again in a moment.` | The agreement pages are still preparing, for example while a replacement version uploads | Wait for preparation to finish, reload the link, then accept |
+| `The agreement is being updated. Please try again in a moment.` | The agreement is being replaced or archived | Wait for the update to finish, reload the gate, then accept |
 | `Couldn't record your agreement. Please try again.` | The acceptance request failed, or the endpoint hit its rate limit | Retry after a minute; the limit is 30 requests per minute per IP per link |
 
 ### Acceptance records and lifecycle
@@ -55,7 +58,7 @@ Each acceptance appears in the agreement document's **Agreement activity** tab w
 
 One-click agreements start at **Business**. On a lower plan, **Upload** is locked and **Require Agreement** is unavailable. If an agreement is created outside the link editor on a lower plan, the server returns `Agreements require the Business plan. Upgrade to create agreements.`
 
-Saving a link on a lower plan clears the agreement requirement, so a selection can disappear after a plan change or downgrade. Upgrade the workspace, reload the link editor, reselect the active agreement, and save. Plan changes can take a moment to reach the editor.
+Saving in the editor on a lower plan clears the requirement there, but a link that still has an agreement attached fails closed for viewers when the plan drops below **Business**: viewers see **This link is currently unavailable.** instead of unprotected content. Restore the plan, or remove the requirement from the link before sharing it again.
 
 A missing **Make agreement** option usually means the file is not a PDF, is a Notion page, or is already an agreement. Check the file type before checking the plan.
 
@@ -75,7 +78,7 @@ Hvelv needs both a name and an email for an agreement. The exact identity and ga
 
 The primary button stays disabled until the checkbox is selected. If the viewer selects the checkbox and the acceptance request fails, Hvelv shows `Couldn't record your agreement. Please try again.` and does not treat the checkbox as proof. Retry, or wait a minute if the endpoint rate limit was hit.
 
-Gates are checked in this order: email presence and format, password, allow and block lists, agreement acceptance, then the one-time code. The viewer sees the identity, password, and agreement controls together; the one-time code follows after submit. A successful agreement does not skip a later gate. If the one-time code does not arrive, see [Email delivery](/troubleshooting/email-delivery).
+Gates are checked in this order: email presence and format, password, allow and block lists, agreement availability, the one-time code, then agreement acceptance. The viewer sees the identity, password, and agreement controls together; the code follows after submit. A successful agreement does not skip a later gate. If the one-time code does not arrive, see [Email delivery](/troubleshooting/email-delivery).
 
 A valid viewer session does not ask for the same agreement again. A document view session can last up to 23 hours, a data room session lasts 2 hours, and a collect session lasts 1 hour.
 
@@ -170,7 +173,7 @@ A recorded acceptance ties the acceptance to the identity details provided, the 
 ## Related
 
 - [Agreements and NDAs](/collaboration/agreements): Create, attach, replace, and archive agreements.
-- [Agreement signing](/collaboration/agreement-signing): What the viewer sees and what acceptance records.
+- [Accept an agreement](/collaboration/agreement-signing): What the viewer sees and what acceptance records.
 - [Agreement acceptance register](/collaboration/signature-register): Review acceptance history.
 - [Sessions and access gates](/sharing/sessions-and-gates): How a viewer session starts, how long it lasts, and how gates combine.
 - [Link access and security](/sharing/access-control): Email, password, lists, and agreement gates.

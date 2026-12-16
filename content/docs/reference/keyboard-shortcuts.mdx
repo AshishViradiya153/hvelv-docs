@@ -41,6 +41,7 @@ Hvelv uses direct, page-scoped shortcuts. `Cmd+K` and `/` focus a search box on 
 | Library | Close trash | `Escape` | `Escape` |
 | Library | Toggle the sort popover | `Cmd+Shift+S` | `Ctrl+Shift+S` |
 | Library | Reset sorting from the sort control | `Backspace` or `Delete` | `Backspace` or `Delete` |
+| Library | Rename the selected row | `F2` | `F2` |
 | Library | Clear selected rows | `Escape` | `Escape` |
 | Link Presets | Create a link preset | `P` | `P` |
 | Watermark | Create a watermark configuration | `S` | `S` |
@@ -130,7 +131,7 @@ Single-letter shortcuts are page-local. For example, `S` imports from S3 in the 
 | Keys | Action | Notes |
 | --- | --- | --- |
 | `Cmd+Backspace` or `Cmd+Delete` (macOS) | Open trash | Opens trash, or the upgrade prompt when trash recovery is locked |
-| `Delete` (Windows/Linux) | Open trash | Backspace does not open trash |
+| `Delete` (Windows/Linux) | Open trash | With rows selected, `Delete` trashes the selection instead; with no selection it opens trash. `Backspace` does not open trash |
 | `Escape` | Close trash | While trash is open |
 | `Cmd+Shift+S` / `Ctrl+Shift+S` | Toggle the sort popover | While focus is outside a text field |
 | `Backspace` or `Delete` | Reset sorting | While the sort control has focus and sorting is active |
@@ -270,6 +271,7 @@ A shortcut runs only when its action is available on the current surface. The sa
 - **Action not on the page.** A shortcut is registered only when the matching control is available. If a link shortcut is absent, the current view does not offer link creation.
 - **Plan, role, or storage gate.** The action follows the same gate as its button. A locked control stays locked for the shortcut, and `S` opens storage settings when S3 is not connected for a workspace admin.
 - **Wrong platform key.** Use the platform table. On macOS, bulk import uses Control; on Windows and Linux, trash uses Delete.
+- **Menu open.** Page shortcuts do not run while a menu is open.
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |

@@ -15,7 +15,11 @@ import { Quote } from './mdx/quote';
 import { Region, Regions } from './mdx/region';
 import { Stat, Stats } from './mdx/stats';
 import { File, Files, Folder } from './mdx/files';
+import { Screenshot } from './mdx/screenshot';
 import { Step, Steps } from './mdx/steps';
+// Static import on purpose: splitting Tabs and Tab into two dynamic
+// boundaries produced phantom empty tabs in rendered HTML (children
+// mismatch across lazy boundaries). Revisit only with a single wrapper.
 import { Tab, Tabs } from './mdx/tabs';
 import { Video } from './mdx/video';
 
@@ -36,6 +40,7 @@ export function getMDXComponents(components?: MDXComponents) {
     Checklist,
     ChecklistItem,
     Figure,
+    Screenshot,
     Gallery,
     FileCard,
     Quote,

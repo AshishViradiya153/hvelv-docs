@@ -5,7 +5,7 @@ description: Diagnose pending, conflicting, invalid, and removed custom domains,
 
 When every link on one custom domain fails, the problem is the domain, its DNS, certificate, or mapping. Custom-domain links are resolved by host and key; they do not fall back to the default Hvelv domain. Most cases come down to a missing or conflicting record, DNS that has not reached your resolver yet, a proxy in front of the domain, or HTTPS that has not been issued.
 
-Only admins and owners can add, edit, archive, delete, or set a primary domain. For domain setup, see [Custom domains](/branding/custom-domains).
+Only members with the `security:domains` permission can add, edit, archive, delete, or set a primary domain. For domain setup, see [Custom domains](/branding/custom-domains).
 
 ## Separate a domain problem from a link problem
 
@@ -183,16 +183,16 @@ A redirect does not restore access to expired or removed content. It only change
 
 ## The domain became invalid
 
-Hvelv rechecks domains on a daily schedule. A domain that is not verified follows a reminder and cleanup window measured from the date the domain was added.
+Hvelv rechecks domains on a daily schedule. A domain that is not verified follows a reminder and cleanup window measured from when Hvelv first marked it invalid.
 
-| Time since the domain was added | What Hvelv does |
+| Time since the domain first became invalid | What Hvelv does |
 | --- | --- |
-| 14 days, still unverified | Sends the first reminder to workspace members |
+| 14 days, still unverified | Sends the first reminder to members with the domains permission |
 | 28 days, still unverified | Sends the second and final reminder |
-| 30 days, still unverified, no links | Removes the domain and emails workspace members |
+| 30 days, still unverified, no links | Removes the domain and emails members with the domains permission |
 | 30 days, still unverified, links attached | Keeps the domain and does not remove it automatically |
 
-The window starts when the domain was added, not when it first became invalid. A domain that has been in the workspace longer than 30 days reaches the cleanup outcome on the next daily check after it becomes invalid, if it has no links.
+The window starts when the domain first became invalid, not when it was added — a domain verified for years gets the full 14, 28, and 30 days from the day it breaks. Re-verifying a domain restarts the window.
 
 Only a domain with no links is removed automatically. Cleanup removes the domain mapping, so it does not delete documents, data rooms, or links from the workspace.
 

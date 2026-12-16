@@ -5,7 +5,10 @@ description: Collect questions, answer them as a team, and publish a shared FAQ.
 
 Q&A gives a data room a question queue and a published FAQ. Viewers ask questions from the room header; your team tracks, assigns, answers, and publishes them.
 
-Q&A requires **Advanced**. It is enabled per data room.
+## Before you start
+
+- Q&A requires **Advanced** and is enabled per data room.
+- Viewers see **Q&A** in the room header only while it is on; published questions stay saved while it is off.
 
 ## Enable Q&A
 
@@ -17,11 +20,11 @@ Q&A requires **Advanced**. It is enabled per data room.
     Open **Q&A** in the room.
   </Step>
   <Step title="Enable Q&A">
-    Use the **Enabled Q&A** / **Disabled Q&A** control to turn it on.
+    Use the **Enabled Q&A** / **Disabled Q&A** control to turn it on. Expected: Q&A is active in this room, and viewers see Q&A in the room header.
   </Step>
 </Steps>
 
-Published questions appear to viewers even when asking is disabled. Disabling Q&A stops new questions; it does not remove the published FAQ.
+Turning Q&A off stops new questions and hides the published FAQ from viewers. Published questions stay saved in the room while Q&A is off. Turn Q&A back on to show them again.
 
 ## Ask a question as the team
 
@@ -30,17 +33,17 @@ Select **Add Q&A**, or press `N`.
 | Field | Notes |
 | --- | --- |
 | **Question** | Required, up to 2,000 characters |
-| **Answer** | Required to save or publish; optional for **Save as Draft**. The answer editor accepts up to 5,000 characters. |
+| **Answer** | Required to save or publish; optional for **Save as Draft**. The answer editor accepts up to 10,000 characters. |
 
 | Action | Result |
 | --- | --- |
 | **Save as Draft** | Creates an In Progress question; a question or answer is required |
-| **Save** | Creates a published answer and marks the question Answered. In this create dialog, it does not add the question to the FAQ |
+| **Save** | Saves the answer for the team and marks the question Answered. It does not publish the answer to viewers or add the question to the FAQ |
 | **Save & Publish** | Creates a published answer and adds the question to the viewer FAQ |
 
 A question cannot be published without a published answer. A draft answer blocks publishing. Once any answer is published, **Status**, **Priority**, and **Assigned To** are locked.
 
-The create dialog's **Save** keeps the question out of the FAQ. Adding or editing an answer in the thread with **Save** can publish it, so use **Save as Draft** when the answer must stay private.
+**Save** never publishes — in the create dialog or the thread. Only **Save & Publish** publishes. Use **Save as Draft** while drafting.
 
 ## Table or chat view
 
@@ -70,7 +73,7 @@ Open **View thread** to see the conversation and all answers.
 - **Send Response** opens the answer editor.
 - **Save as Draft** keeps the answer private.
 - **Save & Publish** publishes the answer and the question.
-- **Save** publishes the answer. On an existing question it can also publish the question; use **Save as Draft** to keep it out of the FAQ.
+- **Save** saves for the team only. It does not publish the answer or the question; use **Save as Draft** while drafting.
 - You can add more than one answer over time.
 - The last published answer on a published question cannot be deleted.
 
@@ -82,7 +85,7 @@ Hvelv notifies the team when a viewer asks a question. Hvelv emails the viewer w
 
 ## What viewers see
 
-The room header shows **Q&A** when the room has published questions or asking is enabled.
+The room header shows **Q&A** when Q&A is enabled. Published questions alone do not show it while Q&A is off.
 
 Viewers can:
 
@@ -93,7 +96,7 @@ Viewers can:
 
 Asking requires a viewer identity from the link, a link, and a current view. Preview can read published questions but cannot ask. When those conditions are missing, the dialog explains why instead of hiding the form.
 
-Published Q&A is shared across the room's links.
+Published Q&A is shared across the room's links, except questions pinned to a document or folder that a given link cannot view stay hidden on that link.
 
 ## Delete a question
 

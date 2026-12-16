@@ -1,5 +1,3 @@
-'use client';
-
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -10,10 +8,24 @@ import { ThemeSwitch } from 'fumadocs-ui/layouts/shared/slots/theme-switch';
 import { appName, appUrl, githubUrl } from '@/lib/config';
 
 export function DocsHeader() {
+  // One launch gate, mirrored with the marketing site (PUBLIC_APP_LIVE):
+  // pre-launch the CTA goes to the meeting link, at launch to the app.
+  const envFlag = (value: string | undefined) =>
+    (value ?? '').trim().toLowerCase() === 'true';
+  const appIsLive = envFlag(process.env.NEXT_PUBLIC_APP_LIVE);
+  const meetingUrl = (process.env.NEXT_PUBLIC_MEETING_URL ?? '').trim();
+  const signupUrl = appIsLive
+    ? `${appUrl}/sign-up`
+    : /^https?:\/\//i.test(meetingUrl)
+      ? meetingUrl
+      : 'https://cal.com/ashish-from-hvelv/30min';
+  // Mirrors the marketing site's pre-launch GitHub CTA gate (PUBLIC_* there).
+  const githubEnabled = envFlag(process.env.NEXT_PUBLIC_GITHUB_CTAS_ENABLED);
+
   return (
     <header className="nav">
       <div className="container nav__inner">
-        <Link href="/" className="nav__brand">
+        <Link href="/getting-started/introduction" className="nav__brand">
           <Image
             className="nav__brand-mark"
             src="/brand.png"
@@ -34,9 +46,28 @@ export function DocsHeader() {
           </div>
         </div>
 
+        <nav
+          className="hidden items-center gap-5 text-sm font-medium lg:flex"
+          aria-label="Hvelv website"
+        >
+          <a className="opacity-80 hover:opacity-100" href="https://www.hvelv.io/product">
+            Product
+          </a>
+          <a className="opacity-80 hover:opacity-100" href="https://www.hvelv.io/pricing">
+            Pricing
+          </a>
+          <a className="opacity-80 hover:opacity-100" href="https://www.hvelv.io/product/security">
+            Security
+          </a>
+          <a className="opacity-80 hover:opacity-100" href="https://www.hvelv.io/contact">
+            Contact
+          </a>
+        </nav>
+
         <div className="nav__actions">
           <a
-            href={githubUrl}
+            href={githubEnabled ? githubUrl : undefined}
+            hidden={!githubEnabled}
             className="nav__icon-link"
             target="_blank"
             rel="noopener noreferrer"
@@ -53,7 +84,15 @@ export function DocsHeader() {
             </svg>
           </a>
           <ThemeSwitch />
-          <a href={`${appUrl}/sign-up`} className="nav__cta">
+          {appIsLive && (
+            <a
+              href={`${appUrl}/log-in`}
+              className="text-sm font-medium opacity-80 hover:opacity-100"
+            >
+              Sign in
+            </a>
+          )}
+          <a href={signupUrl} className="nav__cta">
             Get started
           </a>
         </div>

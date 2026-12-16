@@ -23,7 +23,7 @@ Use links to give people outside your workspace access to a document or data roo
 | **Audience** | Is the link for anyone with the URL, a named group, or one recipient? | Link creation, group, or invitation |
 | **Access gates** | What must the viewer pass before content loads? | Link settings |
 | **Content permissions** | Which folders and files can the viewer see and download? | File permissions |
-| **Presentation** | What URL, watermark, and page metadata does the viewer see? | Link settings and branding |
+| **Presentation** | What URL, watermark, page metadata, and embedding does the viewer see? | Link settings and branding |
 | **Lifecycle** | Is the link active, inactive, expired, or archived? | Links table |
 
 Access gates and content permissions are separate on purpose. A viewer can pass every gate and still see nothing if the link's permissions hide the content. The reverse also matters: a viewer with permission cannot reach the content until they pass the gates.
@@ -44,6 +44,8 @@ Access gates and content permissions are separate on purpose. A viewer can pass 
 - A **personal link** is a child link created for one recipient when you send a document link with **Unique link per recipient**. It keeps the parent link's settings and adds that recipient's email to the allow list.
 - A **collect link** does not show your content. The viewer sees an upload request instead.
 
+Any link can opt in to embedding with **Enable embedding** (off by default). See [Embed a link](/sharing/embed).
+
 Data room links support per-folder and per-file permissions. Document links use the link-level **Allow Download** toggle plus the document's download-only state, which keeps single-file sharing simple. See [Document permissions](/documents/permissions).
 
 ## Decide what the viewer must pass
@@ -53,7 +55,7 @@ A link can require one or more of these before content loads:
 | Gate | What the viewer does | Plan |
 | --- | --- | --- |
 | **Email Protection** | Enters an email address. On by default. | All plans |
-| **Email Authentication** | Enters a one-time password sent to that email | Pro and higher |
+| **Email Authentication** | Enters a one-time password sent to that email | Listed as Pro in the comparison; not gated in the editor |
 | **Password Protection** | Enters the password you set | All plans |
 | **Allow & Block Lists** | Nothing extra; Hvelv checks the email | **Business** or above |
 | **Require Agreement** | Opens and accepts an agreement | **Business** or above |
@@ -62,7 +64,7 @@ Gates are for identity and consent, not for hiding folders. To hide folders or f
 
 **Expires At** is a lifecycle control, not a gate. It ends access at a fixed time and requires **Pro** or above.
 
-Email Authentication is listed as **Pro and higher** in the plan comparison. The link editor doesn't disable it by plan; collect and upload links require it. It requires **Email Protection**.
+Email Authentication appears as **Pro** in the plan comparison, but the link editor and API do not gate it by plan; any plan can enable it. It is forced on for group links, and collect and upload links require it. Agreement and closed-group links also require a verified email at runtime, even when the toggle is off. It requires **Email Protection**.
 
 See [Link access and security](/sharing/access-control) for the full behavior, defaults, and plan gates.
 

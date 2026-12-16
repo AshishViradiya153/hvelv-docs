@@ -7,13 +7,17 @@ An agreement is a document that a viewer must accept before a link opens. Use it
 
 Agreements use one-click acceptance: upload the document, attach it to a link, and viewers accept with a checkbox. The acceptance register is the durable record.
 
-## Before you start
+<Screenshot title="Agreement link settings" />
 
-- Agreements require **Business** or higher.
-- Upload one PDF, Word (`.doc` or `.docx`), or PowerPoint (`.ppt` or `.pptx`) file.
-- **Make agreement** is available for PDFs in **All Documents**.
-- The link must enable **Email Protection**, because Hvelv records who accepted.
-- Decide whether to upload a new agreement or convert an existing PDF.
+## Before you create an agreement
+
+<Checklist label="Before you create an agreement">
+  <ChecklistItem state="todo">Confirm the workspace plan includes agreements (**Business** or higher).</ChecklistItem>
+  <ChecklistItem state="todo">Prepare one PDF, Word (`.doc` or `.docx`), or PowerPoint (`.ppt` or `.pptx`) file.</ChecklistItem>
+  <ChecklistItem state="todo">For an existing PDF, open it in **All Documents** and use **Make agreement**.</ChecklistItem>
+  <ChecklistItem state="todo">Turn on **Email Protection** on the link, because Hvelv records who accepted.</ChecklistItem>
+  <ChecklistItem state="todo">Decide whether to upload a new agreement or convert an existing PDF.</ChecklistItem>
+</Checklist>
 
 ## Create an agreement
 
@@ -72,15 +76,7 @@ Agreements use one-click acceptance: upload the document, attach it to a link, a
 
 ## The viewer gate
 
-The viewer sees:
-
-- A **Name** field.
-- An email field, because Email Protection is required.
-- A link that opens the agreement in a side panel. The pages load after you enter the link's email field; accepting also requires your name.
-- A checkbox confirming you have read and agree to the Terms of Service and the agreement.
-- **Accept and Continue**.
-
-If the viewer does not accept, they cannot continue. See [Accept an agreement](/collaboration/agreement-signing).
+Viewers enter name and email, verify the email, read the agreement, tick the checkbox, and select **Accept and Continue** before content loads. If they do not accept, they cannot continue. See [Accept an agreement](/collaboration/agreement-signing) for the gate steps, and [Link access and security](/sharing/access-control) for how **Require Agreement** combines with the other link gates.
 
 ## Manage agreements
 
@@ -90,7 +86,7 @@ If the viewer does not accept, they cannot continue. See [Accept an agreement](/
 | **Replace with new upload** | Adds a new version to the same agreement. Every link that uses the agreement switches to the new version immediately. |
 | **Archive** | Moves the agreement to **Archived** and asks what to do with affected links |
 | **Unarchive** | Returns the agreement to **Active**. It does not restore or reattach links. |
-| **Delete** | Permanently deletes an archived agreement |
+| **Delete** | Permanently deletes an archived agreement with no acceptances. An agreement with acceptances cannot be deleted. |
 
 Archiving asks you to choose one of three outcomes for affected links:
 
@@ -98,9 +94,9 @@ Archiving asks you to choose one of three outcomes for affected links:
 - **Disable access to the links**, the affected links are archived.
 - **Leave the links without Agreement requirement**, agreement protection is removed.
 
-The dialog defaults to **Leave the links without Agreement requirement**. Confirm only after choosing the outcome you want. The dialog shows how many links will be affected.
+The dialog defaults to **Choose a replacement Agreement**. If no other active agreement exists, choose **Disable access to the links** or **Leave the links without Agreement requirement** before confirming. The dialog shows how many links will be affected.
 
-An active agreement cannot be deleted. Archive it first, then delete it from **Archived**. Hvelv retains an agreement with acceptance history in **Archived** as the record.
+An active agreement cannot be deleted. Archive it first, then delete it from **Archived** — unless it has acceptances, in which case deletion is blocked and the agreement stays in **Archived** as the record.
 
 ## What is recorded
 
@@ -142,7 +138,7 @@ Select **Archive** and choose what happens to affected links:
 - Disable the links to archive them.
 - Leave the links without an agreement requirement.
 
-The dialog defaults to removing the requirement. Choose the outcome you want before confirming.
+The dialog defaults to **Choose a replacement Agreement**. Choose the outcome you want before confirming.
 
 ## Related
 

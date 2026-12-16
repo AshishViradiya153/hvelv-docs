@@ -4,6 +4,7 @@
   "description": "Upload, organize, version, and find documents in All Documents.",
   "pages": [
     "index",
+    "personal-space",
     "upload",
     "link-documents",
     "notion-pages",

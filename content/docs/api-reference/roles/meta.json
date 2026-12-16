@@ -1,0 +1,14 @@
+{
+  "title": "Roles",
+  "description": "Custom roles, permission assignments, and the role audit trail.",
+  "pages": [
+    "listRoles",
+    "createRole",
+    "getRole",
+    "updateRole",
+    "deleteRole",
+    "listRoleAssignments",
+    "assignRole",
+    "listRoleAuditLogs"
+  ]
+}

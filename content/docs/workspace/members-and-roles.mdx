@@ -1,15 +1,18 @@
 ---
 title: Members and roles
-description: Invite teammates, assign admin or member roles, transfer ownership, and remove access.
+description: See system and custom roles, permission keys, membership guards, ownership transfer, and removal.
 ---
 
-The **Members** page lists everyone who belongs to the workspace, their role, and when they joined. Owners and admins manage membership; members work with content they can access.
+The **Members** page lists everyone who belongs to the workspace, their role, and when they joined. What a person can do comes from their role's permission keys, not from a fixed role name alone.
 
-The page has three tabs:
+The page has four tabs:
 
 - **Members**: current workspace members.
-- **Pending**: invitations awaiting a response, including expired ones. Visible to owners and admins.
 - **Incoming**: invitations sent to you by other workspaces.
+- **Pending**: invitations awaiting a response. Shown if you can manage invitations.
+- **Roles**: the seeded system roles and your custom roles. Shown if you can manage roles, at the right end of the tab bar. Create and delete custom roles here.
+
+<Screenshot title="Members and roles" />
 
 ## Open members
 
@@ -19,9 +22,11 @@ The page has three tabs:
 
 Select **Add Member**, or press `M`, to invite someone. See [Team invitations](/workspace/invitations) for the invitation workflow.
 
-## Roles and capabilities
+## System roles: seeded defaults
 
-Three roles exist: **Owner**, **Admin**, and **Member**. Only **Admin** and **Member** can be assigned. Ownership is transferred, never assigned.
+Hvelv seeds three system roles — **Owner**, **Admin**, and **Member**. They are starting defaults: a workspace can add custom roles, built from templates or from scratch, each with its own permission keys and visibility scope. Only **Admin**, **Member**, and custom roles can be assigned. Ownership is transferred, never assigned.
+
+The table below describes the seeded defaults. It does not describe a custom role; check the role's keys in **Roles** instead.
 
 | Capability | Owner | Admin | Member |
 | --- | --- | --- | --- |
@@ -32,17 +37,31 @@ Three roles exist: **Owner**, **Admin**, and **Member**. Only **Admin** and **Me
 | Leave the workspace | After transferring ownership | Yes | Yes |
 | General settings and storage | Yes | Yes | No |
 | Groups, link presets, link permissions, invite templates | Yes | Yes | No |
-| Custom domains and developer settings | Yes | Yes, on Business+ | No |
+| Custom domains | Yes | Yes, where the plan allows (document links **Pro**, data room links **Business+**) | No |
+| Developer settings (API keys, webhooks) | Yes | Yes, on Business+ | No |
 | Create and manage documents, data rooms, and links | Yes | Yes | Yes |
 | Manage room access | Yes | Yes, except the owner | No |
 | Delete the workspace | Yes | No | No |
 | Transfer ownership | Yes | No | No |
 
-¹ Owners and admins can open **Billing and invoice** and update the plan, trial, seats, or payment method, where the plan allows. Members cannot load the billing page.
+¹ Billing actions require the `billing:manage` permission. Members without it can open **Billing and invoice** read-only; they cannot change the plan, seats, or payment method.
 
-Admins manage members, invitations, general settings, groups, link presets, link permissions, and invite templates. Admins cannot change the role of another admin or the owner, and cannot remove them. Admin access to custom domains and developer settings requires **Business+**.
+Access follows permission keys. For example, billing needs `billing:manage`, brand kits need `branding:manage`, storage needs `developers:storage`, and changing link file permissions needs `links:permissions`. A custom role can hold any of these keys without being an Admin. See [Custom roles and templates](#custom-roles-and-templates).
 
-Every workspace member can open every data room by default. To restrict a member, remove their access in the room's **Members** tab. Owners and admins bypass room exclusions; members are subject to them. See [Room members](/data-rooms/members) and [Plans and limits](/reference/plans-and-limits).
+## Custom roles and templates
+
+In the **Roles** tab, create a custom role from a template or from blank, then choose its permission keys. Templates include **Read-Only Viewer**, **Deal Manager**, **Sales Rep**, **Finance Admin**, **Brand Manager**, and **Auditor**. Each custom role also has a visibility scope — **All**, **Shared**, or **Own only** — which limits the workspaces' content, rooms, and contacts the person sees, and switches for all settings access and all product capabilities. A role can be assignable to members, to API keys, or both.
+
+You cannot assign a permission you do not hold yourself. The workspace **Default role** is offered first in invitation and role dropdowns; new members without another choice receive it.
+
+## Guards that always apply
+
+- You cannot change your own role.
+- A non-owner cannot reassign or remove an unrestricted peer: the system **Owner** or **Admin**, or a custom role with both master switches on.
+- The last administrator cannot be demoted or removed.
+- A role change does not change the seat count, and it does not add or remove room exclusion rows; room access follows the room's **Members** tab and the member's visibility scope.
+
+Room access also follows visibility scope: a member whose role scope is **Own only** sees only rooms they own, whatever the room's **Members** tab says. To restrict a member further, remove their access in the room's **Members** tab. **All**-scope roles bypass room exclusions. See [Room members](/data-rooms/members) and [Plans and limits](/reference/plans-and-limits).
 
 ### What members can do
 
@@ -53,7 +72,7 @@ A member can create content, build rooms, create links, and manage the content t
 | Column | What it shows |
 | --- | --- |
 | **Member** | Name, email, and avatar |
-| **Role** | **Owner**, **Admin**, or **Member**. Owners show a fixed label; other roles can be changed by an owner or admin |
+| **Role** | **Owner**, **Admin**, **Member**, or a custom role. Owners show a fixed label; other roles can be changed by someone with permission to assign them |
 | **Joined** | When the member joined the workspace |
 | **Actions** | **Transfer ownership** on the owner's row, **Remove member** on eligible rows, and **Leave organization** on your own row |
 
@@ -61,12 +80,14 @@ Select rows to use bulk removal. The owner is not selectable.
 
 ## Change a role
 
-1. Open **Members**.
-2. Find the member.
-3. Open the **Role** control.
-4. Choose **Admin** or **Member**.
-
-The new role applies immediately. A role change does not change the seat count and does not change room exclusion rows.
+<Steps>
+  <Step title="Open Members">
+    Open **Members** and find the member.
+  </Step>
+  <Step title="Choose the new role">
+    Open the **Role** control and choose **Admin**, **Member**, or a custom role you are permitted to assign. Expected: the new role applies immediately; seat count and room exclusions do not change.
+  </Step>
+</Steps>
 
 - The owner role is transferred, not selected from the dropdown.
 - An admin can change the role of a member, but not of another admin or the owner.
@@ -84,46 +105,42 @@ The target becomes the owner. The previous owner becomes an admin. The transfer 
 
 ## Remove a member
 
-1. Open **Members**.
-2. Open the member's row actions.
-3. Select **Remove member**.
-4. Review any content the member owns.
-5. Optionally choose a recipient and select **Transfer & Remove**, or remove without transferring.
-6. Confirm the removal.
+<Steps>
+  <Step title="Open the member's actions">
+    Open **Members**, then open the member's row actions and select **Remove member**.
+  </Step>
+  <Step title="Review owned content">
+    Choose a recipient and select **Transfer & Remove**, or remove without transferring. Transferring is optional; content that is not transferred remains in the workspace but can become unassigned.
+  </Step>
+  <Step title="Confirm the removal">
+    Expected: the member loses workspace access and their seat frees. Choose a recipient when continuity of ownership matters.
+  </Step>
+</Steps>
 
-Removing a member removes their workspace access and frees their seat. Transferring owned content is optional; content that is not transferred remains in the workspace but can become unassigned. Choose a recipient when continuity of ownership matters.
-
-Only pending, unexpired invitations consume a seat. An expired invitation frees its seat automatically, and its row stays under **Pending** with an **Expired** label. See [Seat management](/workspace/seat-management).
+The **Members** capacity calculation counts current members plus pending, unexpired invitations; an expired invitation stops counting as pending. See [Seat management](/workspace/seat-management) for how the paid seat quantity syncs in billing.
 
 ## Leave a workspace
 
-Any member can leave without an owner or admin approving it.
+Any member can leave without approval.
 
-1. Open **Settings → Members**.
-2. Open the actions for your own row.
-3. Select **Leave organization**.
-4. Confirm with **Leave**.
+<Steps>
+  <Step title="Open your row actions">
+    Open **Settings → Members**, then open the actions for your own row.
+  </Step>
+  <Step title="Leave the workspace">
+    Select **Leave organization** and confirm with **Leave**. Expected: your membership is removed and your seat frees. An owner transfers ownership before leaving; see [Transfer ownership](#transfer-ownership) and [Danger zone](/workspace/danger-zone).
+  </Step>
+</Steps>
 
-Leaving removes your workspace membership and frees your seat. An owner transfers ownership before leaving. For the ownership rules, see [Transfer ownership](#transfer-ownership) and [Danger zone](/workspace/danger-zone).
+## Pending and incoming invitations
 
-## Pending invitations
-
-Owners and admins can review, change the role of, and cancel pending invitations. Invitations expire after 48 hours, which frees the seat automatically. Expired rows stay visible with an **Expired** label. See [Team invitations](/workspace/invitations) for the full table and bulk actions.
-
-## Incoming invitations
-
-The **Incoming** tab lists invitations to other workspaces.
-
-- Select **Accept** to join the workspace and open it.
-- Select **Decline** to remove the invitation.
-- Expired invitations cannot be accepted or declined.
-- Select several invitations to accept or decline them in bulk.
+Pending invitations live on the **Pending** tab; invitations sent to you live on the **Incoming** tab. See [Pending invitations](/workspace/invitations#pending-invitations) and [Incoming invitations](/workspace/invitations#incoming-invitations) for columns, role changes, cancellation, expiry, and bulk actions.
 
 ## Example: onboard a teammate
 
 1. Open **Settings → Members**.
 2. Select **Add Member**.
-3. Enter the teammate's email and choose **Member** or **Admin**.
+3. Enter the teammate's email and choose a role you are permitted to assign.
 4. Send the invitation.
 5. Ask them to accept it from the **Incoming** tab or the email link.
 6. After they join, review room access. Workspace members can open every room by default; remove access in the room's **Members** tab where needed.
@@ -132,11 +149,11 @@ The **Incoming** tab lists invitations to other workspaces.
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| **Add Member** is hidden | You are not an owner or admin | Ask an owner or admin to invite the person |
+| **Add Member** is hidden | You lack the member-management permission | Ask a member with `members:invite` to invite the person |
 | The owner cannot be removed | The owner must transfer ownership first | Use **Transfer ownership** |
 | A member's content needs a new owner | Removing a member does not block on owned content | Transfer the content before removal if continuity matters |
 | A removed member still opens a room | Room access may be managed separately | Check the room **Members** tab |
-| A role cannot be changed | You lack permission, or the target is an admin or the owner | Ask an owner |
+| A role cannot be changed | You lack permission, the role is outside what you can assign, or the target is an owner or unrestricted peer | Ask the owner; see [Guards that always apply](#guards-that-always-apply) |
 
 ## Related
 

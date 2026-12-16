@@ -26,8 +26,7 @@ Storage connect, rotate, disconnect, scan, and import events are recorded at the
 
 | Outside the room record | Why |
 | --- | --- |
-| **Gate failures** | Denied gate attempts surface through access-policy alerts and viewer analytics |
-| **Staff previews and invitations** | Preview activity and invitation sends sit outside the room record. Room activity, viewer activity, and system events are the recorded scopes. |
+| **Staff previews** | Preview activity sits outside the room record. Room-link invitation sends and gate failures on room links are recorded in the room record. Room activity, viewer activity, and system events are the recorded scopes. |
 | **API room actions** | API activity is recorded at the organization level, with document downloads tied to the API key, version, and timestamp |
 | **IP in the UI or exports** | Audit records withhold IP in privacy-restricted countries, and no audit surface exposes an IP field |
 
@@ -91,7 +90,7 @@ Treat the audit record as the per-action event history; dashboard numbers are ag
 
 ## API behavior
 
-`GET /api/v1/datarooms/{id}/audit-logs` requires `audit:read` and returns JSON. It defaults to `actorType=VIEWER`, which returns viewer events on every plan. Pass `actorType=all` to include team and system events; that requires **Advanced**. For parameters, pagination, and error responses, see [List data room audit logs](/api-reference/analytics/listDataroomAuditLogs). Use the **Viewer** tab for Excel or CSV.
+`GET /api/v1/datarooms/{id}/audit-logs` requires an API key whose assigned role permits this endpoint, and returns JSON. It defaults to `actorType=VIEWER`, which returns viewer events on every plan. Pass `actorType=all` to include team and system events; that requires **Advanced**, unless `verifiedOnly=true` is also passed. For parameters, pagination, and error responses, see [List data room audit logs](/api-reference/analytics/listDataroomAuditLogs). Use the **Viewer** tab for Excel or CSV.
 
 ## Example: investigate a download
 

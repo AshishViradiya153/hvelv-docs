@@ -61,7 +61,7 @@ Links that are not group links ignore group permissions. For the full order and 
 
 Group names are unique within the room, ignoring case, among active groups. The name can be up to 255 characters and the description up to 500.
 
-Creating and managing groups requires **Business+** and an owner or admin.
+Creating and managing groups requires **Business+** and the **Manage viewer groups** (`contacts:groups`) permission. Changing a group's file permissions requires **Manage per-file sharing permissions** (`links:permissions`). Saving the member list also requires `links:permissions`.
 
 ## Add viewers to the group
 
@@ -77,11 +77,11 @@ When **Allow all members** is on, the email field is disabled. Turn it off to ad
 
 1. Enter an email address or an `@domain` entry.
 2. Press Enter after each entry, or paste a comma-separated list.
-3. Save.
+3. Save. Expected: the saved list replaces the previous entries.
 
 Domains use the `@` prefix, for example `@example.com`.
 
-The dashboard field adds allow-list entries. To remove a viewer, manage membership in the group's member list; the Groups list count reflects viewer membership records.
+Saving replaces the whole list. Remove an entry and save to revoke that viewer — unless **Allow all members** is on or an `@domain` entry still matches them.
 
 An empty group with **Allow all members** off admits nobody through its group links. Add viewers, or turn on **Allow all members**.
 
@@ -179,8 +179,8 @@ The link's **New files on this link** policy still applies. **Don't include them
 ## Plans and roles
 
 - Creating and managing groups requires **Business+**.
-- Group creation, rename, archive, unarchive, and delete require an owner or admin.
-- Group permission changes require an owner or admin.
+- Group creation, rename, archive, unarchive, and delete require the **Manage viewer groups** (`contacts:groups`) permission.
+- Group permission changes require the **Manage per-file sharing permissions** (`links:permissions`) permission.
 - The group page shows **Create group link** to owners and admins.
 
 ## Troubleshooting
@@ -196,7 +196,7 @@ The link's **New files on this link** policy still applies. **Don't include them
 | Cannot unarchive a group | Another active group uses the same name | Rename the active group or choose a different name |
 | Cannot delete a group | Groups must be archived first | Archive the group, then select **Delete permanently** |
 | Group page is read-only | The group or room is archived | Unarchive the group or room |
-| Cannot remove a viewer from the list | The dashboard allow-list field is add-only, and removing membership does not remove the allow-list entry | Disable the group link, or recreate the group without that email |
+| Viewer kept access after an edit | The entry is still saved, an `@domain` entry matches them, or **Allow all members** is on | Remove the entry and any matching `@domain` entry, save, and turn off **Allow all members** if it is on |
 
 ## Related
 

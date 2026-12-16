@@ -20,12 +20,12 @@ Use this page to understand why an HTML, SVG, or XML file opens as a download an
 
 Every upload is checked against its declared type before a document row is created.
 
-- An 8 KiB probe reads the object's first bytes and matches them against the family implied by the declared MIME type.
+- Hvelv reads the object's first bytes and matches them against the family implied by the declared MIME type.
 - A `HEAD` request confirms the stored size. Client-claimed sizes are not persisted.
 - Empty files are rejected.
 - When the bytes do not match the declared type, Hvelv returns `422 unprocessable_entity` and deletes the uploaded object.
 
-The probe is built in and runs on every upload path, in every environment, including self-hosted deployments. It adds one small read per upload and no service dependency.
+The check is built in and runs before a document row is created. Imports from connected storage use a read-only version of the same check.
 
 ## Untrusted uploads
 
@@ -49,7 +49,7 @@ Some formats are parsed and executed by the browser as documents:
 - SVG
 - XML
 
-Hvelv treats these as **download-only**. They are served as downloads instead of inline documents.
+Hvelv treats these as **download-only**. They are served as downloads instead of inline documents. On the scanned upload path, SVG is rejected at upload instead of being stored; convert SVG artwork to PNG or PDF before upload.
 
 When a scriptable file is served:
 
@@ -114,7 +114,7 @@ If the frame is blank, the host site's CSP or frame policy is usually blocking i
 
 ## Archive imports
 
-Auto-unzip requires **Advanced**. The ZIP upload itself is capped at 1.5 GB.
+Auto-unzip requires **Advanced**. The ZIP upload itself is capped at 1.5 GiB.
 
 When a ZIP is imported, Hvelv inspects the central directory before extracting.
 

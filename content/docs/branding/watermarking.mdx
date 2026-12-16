@@ -14,11 +14,13 @@ Watermarking applies to viewing and download surfaces. A download-only document 
 
 Watermarks add a visible, traceable layer to viewed and downloaded content. Pair them with screenshot deterrence, Screen Fencing, download controls, and agreements for high-risk material.
 
+<Screenshot title="Watermark settings" />
+
 ## Before you start
 
 | Requirement | Detail |
 | --- | --- |
-| **Role** | You need the **admin** or **owner** role to create, edit, or delete a saved configuration. |
+| **Role** | You need the `branding:manage` permission to create, edit, or delete a saved configuration. |
 | **Plan** | Watermarking requires **Business** or above. The plan catalog lists **Watermark Presets** as unlimited; applying a watermark uses the Business-gated security feature. |
 | **Access** | You need workspace settings access to open **Settings → Watermark**. |
 | **Content** | Watermarking covers page-based documents and images, including data room downloads. Notion pages and media use their own viewer controls, and upload links focus on inbound files. |
@@ -76,17 +78,17 @@ Insert a placeholder into the watermark text to stamp the visit with live data:
 | Placeholder | Resolves to |
 | --- | --- |
 | `{{link}}` | The link name |
-| `{{email}}` | The viewer's email, when the link collects one |
+| `{{email}}` | The viewer's verified email; blank until the viewer verifies an email |
 | `{{date}}` | The visit date |
 | `{{time}}` | The visit time |
 | `{{ip}}` | The viewer's request IP |
 | `{{company}}` | Your organization name |
 | `{{device}}` | The viewer's device |
 | `{{expiry}}` | The link expiry |
-| `{{sessionId}}` | The visit session identifier |
+| `{{sessionId}}` | A short code derived from the visit session |
 | `{{geo}}` | The viewer's location, when available |
 
-A placeholder can resolve to an empty value. For example, `{{email}}` is empty on an anonymous link. `{{company}}` always stamps your organization name; to show the recipient's company, capture it with a custom or agreement field.
+A placeholder can resolve to an empty value. For example, `{{email}}` is empty until the viewer verifies their email, and a link that collects an email without verification still stamps nothing for `{{email}}`. `{{company}}` always stamps your organization name; to show the recipient's company, capture it with a custom or agreement field.
 
 The `{{ip}}` placeholder is resolved separately from analytics IP redaction, so it uses the live request IP rather than the redacted analytics value. Test the link as a viewer before relying on a placeholder for identification.
 
@@ -104,7 +106,7 @@ Use a single centered mark for a formal document. Use tiling for pages where a v
 | **Delete** | Removes the saved configuration after confirmation |
 | **Bulk delete** | Select rows, then use the delete action in the action bar |
 
-Deleting a saved configuration affects links that selected it. Those links store the configuration ID, not a copy, so the watermark stops rendering when the configuration is deleted. Links with manual watermark settings store their values inline and keep working. Review active links before deleting a configuration they use.
+Deleting a saved configuration affects links that selected it. Those links store the configuration ID, not a copy, so viewing or downloading through them fails with an invalid watermark configuration error until you reselect a configuration or turn watermarking off on the link. Links with manual watermark settings store their values inline and keep working. Review active links before deleting a configuration they use.
 
 ## Apply a watermark to a link
 
@@ -154,7 +156,7 @@ Each page a viewer opens carries the viewer's email and the visit date, and expo
 | **Watermark text or an image is required** | The configuration has neither text nor an image | Add text, upload an image, or select a saved configuration |
 | The watermark does not show in the viewer | **Apply On** is set to **Download only** | Change it to **Viewing & Download** or **Viewing only** |
 | The watermark is hard to read | Opacity is too high or the color blends into the page | Lower the opacity or change the color |
-| A placeholder is blank | The link does not collect that value | Use `{{email}}` with Email Protection or remove the placeholder |
+| A placeholder is blank | The value is not available for this view (for `{{email}}`, the viewer has not verified an email) | Verify the email on the link, or remove the placeholder |
 | A watermark disappeared after deleting a configuration | Links that used the saved configuration lost it when the configuration was deleted | Recreate the configuration and reselect it on each affected link |
 | A download-only document shows no watermark in the viewer | The document has no page viewer to mark | Check the downloaded file; the link watermark marks eligible downloads |
 | The logo is cropped or distorted | The image is not suited to the watermark scale | Use a square or transparent PNG and adjust the image scale in the picker |
@@ -163,7 +165,7 @@ Each page a viewer opens carries the viewer's email and the visit date, and expo
 
 | Capability | Required role | Plan |
 | --- | --- | --- |
-| Create, edit, or delete saved configurations | **Admin** or **owner** | **Business** or above |
+| Create, edit, or delete saved configurations | `branding:manage` permission | **Business** or above |
 | Enable a watermark on a link | Member with link access | **Business** or above |
 | Use a watermark preset | Member with link access | **Business** or above to apply it |
 

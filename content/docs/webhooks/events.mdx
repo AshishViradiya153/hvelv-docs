@@ -3,21 +3,26 @@ title: Event catalog
 description: Webhook event names, the payload envelope, and the data each event carries.
 ---
 
-Events are named `{object}.{action}`. Subscribe to an exact name (`link.created`), every action on an object (`link.*`), one action across objects (`*.downloaded`), or all events (`*.*`). Hvelv defines 34 concrete events across 9 objects.
+Events are named `{object}.{action}`. Subscribe to an exact name (`link.created`), every action on an object (`link.*`), one action across objects (`*.downloaded`), or all events (`*.*`). Hvelv defines 61 concrete events across 14 objects.
 
 ## Event names
 
 | Object | Actions |
 | --- | --- |
-| `link` | `created`, `updated`, `viewed`, `duplicated`, `archived`, `unarchived`, `activated`, `deactivated` |
-| `document` | `created`, `updated`, `deleted`, `downloaded`, `restored` |
-| `folder` | `created`, `updated`, `deleted`, `downloaded` |
-| `dataroom` | `created`, `updated`, `deleted`, `downloaded`, `archived`, `unarchived` |
-| `qa` | `question_asked`, `question_answered` |
+| `link` | `created`, `updated`, `viewed`, `duplicated`, `archived`, `unarchived`, `activated`, `deactivated`, `retargeted`, `downloaded` |
+| `document` | `created`, `updated`, `trashed`, `restored`, `permanently_deleted`, `downloaded`, `version_added`, `version_restored` |
+| `folder` | `created`, `updated`, `trashed`, `restored`, `permanently_deleted`, `downloaded` |
+| `dataroom` | `created`, `updated`, `deleted`, `downloaded`, `archived`, `unarchived`, `question_asked`, `question_answered`, `task_submitted`, `task_approved`, `task_rejected`, `task_waived`, `task_closed` |
 | `organization` | `deleted` |
-| `viewer` | `created`, `archived` |
-| `group` | `created`, `updated`, `deleted`, `archived`, `unarchived` |
 | `test` | `ping` |
+| `viewer` | `created`, `updated`, `archived`, `unarchived` |
+| `group` | `created`, `updated`, `deleted`, `archived`, `unarchived` |
+| `member` | `invited`, `joined`, `role_changed`, `removed` |
+| `subscription` | `created`, `updated`, `canceled`, `past_due` |
+| `export` | `ready` |
+| `file` | `uploaded` |
+| `agreement` | `accepted` |
+| `domain` | `verified`, `deleted` |
 
 You can retrieve this catalog with [`GET /webhooks/events`](/api-reference/webhooks/listWebhookEvents).
 
@@ -27,11 +32,15 @@ Every delivery uses the same envelope. The `type` field selects the shape of `da
 
 ```json
 {
+  "id": "01900000-0000-7000-8000-000000000000",
   "type": "link.updated",
   "eventId": "01900000-0000-7000-8000-000000000000",
   "timestamp": "2026-11-09T00:00:00.000Z",
+  "occurredAt": "2026-11-09T00:00:00.000Z",
   "apiVersion": "2026-11-01",
   "organizationId": "01900000-0000-7000-8000-000000000001",
+  "organization": { "id": "01900000-0000-7000-8000-000000000001", "slug": "acme", "name": "Acme Inc" },
+  "actor": { "type": "USER", "id": "01900000-0000-7000-8000-000000000005" },
   "webhookId": "01900000-0000-7000-8000-000000000002",
   "data": {
     "link": {
@@ -47,24 +56,28 @@ Every delivery uses the same envelope. The `type` field selects the shape of `da
 }
 ```
 
-Required fields are `type`, `eventId`, `timestamp`, `apiVersion`, `organizationId`, `webhookId`, and `data`. The remaining fields are omitted when they have no value.
+Required fields are `id`, `type`, `eventId`, `timestamp`, `occurredAt`, `apiVersion`, `organizationId`, `organization`, `actor`, `webhookId`, and `data`. `actor` is `null` when no team member or API key caused the change. The remaining fields are omitted when they have no value.
 
 ## Envelope fields
 
 | Field | Type | Notes |
 | --- | --- | --- |
+| `id` | UUID string | Alias of `eventId`. The body ID is the event ID, not the delivery ID — read the delivery ID from the `webhook-id` header. |
 | `type` | string | Event name, for example `link.created`. Branch on this field. |
 | `eventId` | UUID string | Stable for one event across every endpoint that receives it. |
 | `timestamp` | ISO 8601 string | When the change happened, not when the delivery was attempted. For `organization.deleted`, it is the time the final event is dispatched. |
+| `occurredAt` | ISO 8601 string | Alias of `timestamp`. |
 | `apiVersion` | string | Contract version of the payload, currently `2026-11-01`. Matches the REST API version. |
 | `organizationId` | string | Workspace that owns the event. |
+| `organization` | object | Always present: `{ id, slug, name }` for the owning workspace. |
+| `actor` | object or null | Always present. `{ type, id }` with `type` as `USER` or `API_KEY` for the team member or key that caused the change, or `null` when none did. |
 | `webhookId` | string | Endpoint that received the delivery. |
 | `data` | object | Event-specific fields, in camelCase. Shape is selected by `type`. |
 | `workspace` | object, optional | `{ slug, name }` when the event carries workspace context. |
 | `userId` | string, optional | Team member who caused the change. Absent for system and viewer actions. |
 | `updatedFields` | string array, optional | camelCase API field names that changed. Present on some update events. |
 
-The delivery ID is **not** in the body. Read it from the `webhook-id` header and use it for deduplication. See [Delivery contract](/webhooks#delivery-contract).
+The delivery ID is **not** the body `id`. The body `id` is the event ID (an alias of `eventId`); read the delivery ID from the `webhook-id` header and use it for deduplication. See [Delivery contract](/webhooks#delivery-contract).
 
 ## Data by object
 
@@ -72,11 +85,11 @@ Nested keys are camelized on the wire. A stored field such as `document_ids` arr
 
 | Object | Base `data` | Action-specific fields |
 | --- | --- | --- |
-| `link` | `link` | `link.viewed` adds `viewer` and `agreement`; a room view also adds `dataroom { id }`. `link.updated` adds `link.previousDocumentId` when the link is retargeted. |
-| `document` | `document` | `document.downloaded` adds `viewer`, an optional `link`, and `dataroom` when the download comes from a data room. `document.restored` adds `versionId`, `fromVersionNumber`, `toVersionNumber`, `operationId`, `actorKind`, and `source` when a prior version is made primary. |
+| `link` | `link` | `link.viewed` adds `viewer` and `agreement`; a room view also adds `dataroom { id }`. `link.retargeted` adds `link.previousDocumentId` when the link is retargeted to a new document. |
+| `document` | `document` | `document.downloaded` adds `viewer`, an optional `link`, `documentIds`, and `dataroom` when the download comes from a data room. `document.version_restored` adds `versionId`, `fromVersionNumber`, `toVersionNumber`, `operationId`, `actorKind`, and `source` when a prior version is made primary. |
 | `folder` | `folder` | `folder.downloaded` adds `viewer`, an optional `link`, an optional `dataroom`, and `documentIds` for a folder ZIP. |
 | `dataroom` | `dataroom` | `dataroom.downloaded` adds `viewer`, an optional `link`, and `documentIds`. |
-| `qa` | `dataroom`, `question` | `qa.question_asked` adds `askedBy`. `qa.question_answered` adds `answer` and `answeredBy`. |
+| `dataroom` (questions and tasks) | `dataroom`, `question` or `task` | `dataroom.question_asked` adds `askedBy`. `dataroom.question_answered` adds `answer` and `answeredBy`. |
 | `organization` | None | `organization.deleted` carries `organization { id, name, slug }`. |
 | `viewer` | `viewer` | `viewer.archived` also sets `updatedFields: ["isArchived"]`. |
 | `group` | `group` | None. |
@@ -88,22 +101,22 @@ Nested keys are camelized on the wire. A stored field such as `document_ids` arr
 | --- | --- |
 | `link` | `{ id, documentId, dataroomId, linkType }`. `documentId` and `dataroomId` are nullable. |
 | `link` on download events | `{ id, linkType }`. |
-| `link.previousDocumentId` | string. Present only when `link.updated` changes the target document. |
+| `link.previousDocumentId` | string. Present only when `link.retargeted` changes the target document. |
 | `viewer` | `{ id, email, name }`. All three are nullable. |
 | `agreement` | `{ enabled, accepted, documentId }`. `documentId` is nullable. |
-| `document` on `document.restored` | `{ id, name, versionId, fromVersionNumber, toVersionNumber, operationId }`; `actorKind` and `source` sit at the `data` root. |
+| `document` on `document.version_restored` | `{ id, name, versionId, fromVersionNumber, toVersionNumber, operationId }`; `actorKind` and `source` sit at the `data` root. |
 | `organization` on `organization.deleted` | `{ id, name, slug }`. |
 | `document`, `folder`, `group` | `{ id, name }`. `name` is nullable. |
 | `dataroom` | `{ id, name }`. `name` is nullable; some records carry only `{ id }`. |
 | `question` | `{ id, text }`. |
-| `answer` | `{ id, text }` on `qa.question_answered`. |
+| `answer` | `{ id, text }` on `dataroom.question_answered`. |
 | `askedBy` | `{ type, id, email?, name? }`. `type` is `USER` or `VIEWER`. |
 | `answeredBy` | `{ id, email?, name? }`. |
 | `test` | `{ webhookId, requestedBy }`. |
 
 ## Test pings
 
-A test send produces a real `test.ping` delivery through the signing, retry, and history pipeline. It goes only to the endpoint you test and ignores that endpoint's `operations` filter. Test sends are limited to 10 per rolling hour per endpoint.
+A test send produces a real `test.ping` delivery through the signing, retry, and history pipeline. It goes only to the endpoint you test and ignores that endpoint's `operations` filter. Test sends are limited to 10 per team member per workspace per hour, across all endpoints.
 
 A `test.ping` body has `type: "test.ping"`, `data: { test: { webhookId, requestedBy } }`, and a top-level `userId` for the team member who triggered the send. It can also carry a top-level `workspace: { slug, name }`.
 
@@ -141,7 +154,7 @@ A view from a data room link also includes `dataroom: { id }`.
 
 A download from a data room link adds `dataroom: { id }`.
 
-**`qa.question_answered`**
+**`dataroom.question_answered`**
 
 ```json
 {
@@ -161,9 +174,17 @@ A download from a data room link adds `dataroom: { id }`.
 
 ## Respond to a delivery
 
-Return any `2xx` quickly and process asynchronously. Timeouts, network errors, `429`, and `5xx` responses are retried with backoff. Other `4xx` responses and redirects are not retried. A response body larger than 256 KiB is a non-retryable failure.
+Return any `2xx` quickly and process asynchronously. `408`, `409`, `425`, `429`, and `5xx` responses except `501`, plus timeouts and network or DNS errors, are retried with backoff. Other `4xx` responses and redirects are not retried. Response bodies are truncated to 256 KiB for storage; size does not decide the outcome.
 
 Verify the signature against the raw request body before parsing or acting on the payload. Then deduplicate on `webhook-id`. See [Verify signatures](/webhooks/signatures) and [Deliveries and retries](/webhooks/deliveries-and-retries).
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Same event processed twice on two endpoints | Both deliveries share the same `eventId` | Deduplicate on `webhook-id`, not `eventId` |
+| Events arrive out of order | Delivery order is not event order | Treat `timestamp` as the time of the change; do not sequence on arrival |
+| Endpoint times out under load | Processing runs inline | Return `2xx` quickly; process asynchronously |
 
 ## Related
 

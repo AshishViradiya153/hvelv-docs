@@ -24,15 +24,7 @@ Hvelv organizes sharing around a small set of objects: a workspace holds your do
 A folder stores files. A data room wraps a folder tree with audience groups, permissions, links, agreements, analytics, and an audit record. That's why you can share the same files in different ways without making copies.
 </Callout>
 
-## The three jobs
-
 Hvelv supports three sharing workflows. Each grants access through a link, but the destination and entry point differ.
-
-<Cards columns={3}>
-  <Card icon="share" title="Share a file" description="Send a deck, proposal, contract, or board pack as a controlled link. Track views, downloads, and return visits." href="/sharing" />
-  <Card icon="data-room" title="Run a room" description="Give each audience its own view of the same structured room. Add groups, Q&A, tasks, and an audit record." href="/data-rooms" />
-  <Card icon="collect" title="Collect documents" description="Send one upload link. Recipients verify their email and send files into the folder you choose." href="/collect-documents" />
-</Cards>
 
 ## How a document moves through Hvelv
 
@@ -132,7 +124,7 @@ A link is how someone gets access. A link can point at a single document or a wh
 - An agreement or NDA before content loads
 - Approved or blocked email lists
 
-Download-only is a document setting, not a link setting. A download-only document always downloads when the viewer can view it; see [Document permissions](/documents/permissions).
+Download-only is a document setting, not a link setting. A download-only document always downloads when the viewer has access through the link; see [Document permissions](/documents/permissions).
 
 Plan gates apply: expiry requires **Pro**; allow and block lists, watermarks, and screenshot deterrence require **Business**; screen fencing requires **Business+**.
 
@@ -227,6 +219,6 @@ Start with a document, put it in a room, scope the room with groups, send a link
 ## Related
 
 - [Create a workspace](/getting-started/create-a-workspace): Create an organization, choose its URL and storage region, and finish onboarding.
-- [Invite your team](/getting-started/invite-your-team): Invite team members, assign roles, manage seats, and transfer ownership.
+- [Invite your team](/getting-started/invite-your-team): Invite team members, choose a role for each person, and check who has accepted.
 - [Security and trust](/security): How Hvelv protects documents, controls access, and keeps a record you can audit.
 - [Connect S3 storage](/connect-s3): Choose Hvelv-managed storage or connect your own S3-compatible bucket.

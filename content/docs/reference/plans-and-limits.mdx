@@ -132,7 +132,7 @@ The published plan comparison lists Email OTP authentication as a Pro entitlemen
 | **Virtual support** | — | — | — | Included | Included |
 | **Feature-request support** | — | — | — | Included | Included |
 
-SSO and full white-labeling are available through a Hvelv enterprise agreement. Personal storage is included on **Business+** and **Advanced**.
+SSO and full white-labeling are available through a Hvelv enterprise agreement. **Personal Documents** storage is included on **Business+** and **Advanced**. See [Personal Documents](/documents/personal-space).
 
 ## Seats and invitations
 
@@ -151,15 +151,15 @@ See [Seat management](/workspace/seat-management) and [Team invitations](/worksp
 
 ## Trials
 
-Every workspace gets one trial. A person who owns multiple workspaces can start a trial in each one. A trial uses the selected plan's features and limits.
+Every workspace gets one trial. A person who is a member of multiple workspaces can start a trial in each one, with at most two other workspaces trialing at the same time. Creating a new workspace is blocked while you own a trialing workspace that has no plan yet. A trial uses the selected plan's features and limits.
 
 | Plan | Trial without a card | Trial with a card |
 | --- | --- | --- |
-| Personal | 7 days | 14 days |
-| Pro | 14 days | 30 days |
-| Business | 14 days | 30 days |
-| Business+ | 14 days | 30 days |
-| Advanced | 14 days | 30 days |
+| Personal | 10 days | 14 days |
+| Pro | 10 days | 30 days |
+| Business | 10 days | 30 days |
+| Business+ | 10 days | 30 days |
+| Advanced | 10 days | 30 days |
 
 Adding a card extends the trial to the with-card length for that plan, measured from the start of the trial. It never shortens the current end date.
 
@@ -188,28 +188,11 @@ Limits are checked on the server. The dashboard can show a limit reached before 
 
 ## How limits combine
 
-The lower applicable limit wins.
-
-- Maximum file size is the lower of the plan limit and the 40 GiB hard ceiling.
-- On Personal and Pro, the document cap covers the library. Folders, tags, and link presets have separate caps.
-- On Business and higher, each data room has its own document cap. Library placements are unmetered.
-- Versions count per file and do not consume another document slot.
-- Collect-link and viewer-upload quotas are per viewer per link. They are separate from plan document counts.
-- Connected storage keeps your provider's quotas and billing. Hvelv meters plan capacity by document count and maximum file size.
-
-| Situation | How the limit applies |
-| --- | --- |
-| Personal library with 300 documents | The cap covers the whole library. Folders and tags do not add document slots, but they have their own caps. |
-| Business data room with 1,500 documents | Each data room has its own 1,500-document pool. A document placed in two rooms counts once in each. Library placements are unmetered. |
-| New version on Pro | The version counts against the 25-version limit for that file, not the 1,000-document library cap. |
-| Upload a 3 GiB file on Personal | The 2 GiB plan ceiling rejects it before the 40 GiB hard ceiling applies. |
-| Team of 5 on Business | 2 included seats plus 3 extra seats. The owner uses 1 seat, and 4 other people can hold seats. Pending invitations count until accepted or cancelled. |
+The lower applicable limit wins. Formulas and worked examples live on [Limits](/reference/limits#how-limits-combine).
 
 ## Upload limits
 
-Plan maximums apply per file: 2 GiB on Personal, 10 GiB on Pro and Business, 15 GiB on Business+, and 25 GiB on Advanced. The hard ceiling is 40 GiB per file. The lower limit wins.
-
-Plan values are binary gibibytes. The dashboard labels them as GB. A file above the plan ceiling returns an upgrade message. A file above 40 GiB is rejected even when the plan allows a larger value.
+Plan maximums are in [Capacity by plan](/reference/plans-and-limits#capacity-by-plan). The 40 GiB hard ceiling and processing caps live on [Limits](/reference/limits#uploads-and-processing). The lower limit wins.
 
 ## Storage
 
@@ -224,7 +207,7 @@ See [Storage overview](/connect-s3).
 
 ## Changing plans
 
-Plan changes apply immediately rather than at renewal. An active plan change uses a prorated charge. A plan change during a trial applies without a charge. Purchased extra seats carry over.
+Upgrades apply immediately with a prorated charge. On an active plan, a downgrade or an annual-to-monthly change is scheduled and takes effect at the end of the current billing period, with no charge today; the current plan stays in force until then, and you can cancel the scheduled change from the banner on the Billing page. A plan change during a trial applies without a charge. Purchased extra seats carry over.
 
 - You can switch between monthly and annual billing when the target plan offers that interval.
 - The currency is fixed once a subscription exists, including during a trial.
@@ -235,7 +218,7 @@ Plan changes apply immediately rather than at renewal. An active plan change use
 | Change | Behavior |
 | --- | --- |
 | Upgrade | Applies immediately. New capacity and feature gates apply. Active subscriptions use a prorated charge. |
-| Downgrade | Applies immediately. Higher-plan features become unavailable, and lower caps apply to new writes. |
+| Downgrade | Scheduled at the current period end on an active plan (immediate during a trial). From then, higher-plan features become unavailable and lower caps apply to new writes. |
 | Cancel an active plan | The plan stays active until the end of the current billing period, then ends. |
 | Cancel a trial | Access continues until the trial ends, with no charge. |
 
@@ -243,18 +226,7 @@ For the billing steps, see [Billing and plans](/workspace/billing-and-plans).
 
 ## What happens at a limit
 
-A blocked action returns a message that names the cap and the next step.
-
-| Action | Result |
-| --- | --- |
-| Add a document above the cap | `Document limit reached (<cap>) for your document library. Upgrade to add more documents.` On Business and higher, the message names the data room. |
-| Create a data room above the Business cap | `Dataroom limit reached (50). Upgrade to create more.` |
-| Create a folder, tag, or link preset above the cap | `Folder limit reached (50). Upgrade to create more.` and matching tag and link preset messages. |
-| Add a version above the version cap | `Version limit reached (<cap>). Upgrade to add more versions.` |
-| Upload a file above the plan size | `File size exceeds the plan limit (<size>). Upgrade to upload larger files.` |
-| Use a feature above the current plan | `exceeded_limit` from the API, or a feature-specific upgrade message in the dashboard. |
-| Invite a member with no seat left | The seat limit dialog opens. An owner or admin can add seats. |
-| Add content with no active plan or trial | `Adding documents requires an active plan or trial. Start a trial to add more documents.` Similar messages cover folders, tags, link presets, data rooms, and uploads. |
+Exact refusal messages live on [Limits](/reference/limits#when-a-plan-limit-is-reached).
 
 ## Related
 

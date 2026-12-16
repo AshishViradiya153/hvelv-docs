@@ -1,23 +1,23 @@
 ---
 title: Quotas and sessions
-description: How collect upload sessions work and how per-viewer file and storage limits apply.
+description: How collect upload sessions work and how per-uploader file and storage limits apply.
 ---
 
 Every collect uploader gets a session and a quota. The session controls how long they can upload without verifying again. The quota controls how many files and how much data one viewer can send through one collect link.
 
-Both are tied to the viewer's email and the link, not to the workspace or the destination folder.
+Both are tied to the uploader's email and the link, not to the workspace or the destination folder.
 
 ## Sessions
 
-A collect session starts after the uploader verifies their email and Hvelv creates the visit. It lasts **1 hour** from that first authentication.
+A collect session starts after the uploader verifies their email and Hvelv creates the visit. It starts with a **1-hour** window; each uploaded chunk renews it to a full hour from that chunk when sent in the window's second half. A single file over 5 GiB exceeds the whole allowance by itself and is rejected, even with an empty quota.
 
 | Behavior | Detail |
 | --- | --- |
 | **Duration** | 1 hour |
-| **Extends with activity** | No; the window is fixed |
-| **Scope** | One link and one viewer email. The client IP is recorded on the session but does not scope it |
+| **Extends with activity** | Yes — an upload chunk sent in the second half of the window renews it to 1 hour from that chunk |
+| **Scope** | One link and one uploader email. The client IP is recorded on the session but does not scope it |
 | **New verification** | Replaces the earlier session for that email and link |
-| **IP change** | Recorded on the session; the session continues and the uploader does not verify again |
+| **IP change** | Uploads continue from a new network; **Replace**, **Add version**, and **Delete** fail from a new IP until the uploader verifies again from that IP |
 | **Policy change** | A change to the link's security gates ends the session: password, email protection, one-time-code requirement, agreement, a new version of the agreement document, or allow and block lists |
 | **Link state change** | Deactivation, archive, or expiry blocks upload |
 
@@ -25,9 +25,9 @@ A collect session starts after the uploader verifies their email and Hvelv creat
 
 The upload page shows **Your upload session expired. Refresh the page and verify your email again.**
 
-- Completed uploads remain in **Your uploads**. The list belongs to the viewer email, not the session.
+- Completed uploads remain in **Your uploads**. The list belongs to the uploader email, not the session.
 - Uploads that were in progress can fail. Refresh, verify, and retry them.
-- The quota does not reset. It follows the viewer email and link.
+- The quota does not reset. It follows the uploader email and link.
 
 ### Session and link changes
 
@@ -37,7 +37,7 @@ The upload page shows **Your upload session expired. Refresh the page and verify
 
 ## Quotas
 
-Each viewer can upload up to:
+Each uploader can upload up to:
 
 | Limit | Value |
 | --- | --- |
@@ -46,20 +46,20 @@ Each viewer can upload up to:
 | **Files per upload batch** | 100 |
 
 <Callout type="important">
-A deleted or trashed submission keeps its file slot and storage until the team purges it from the destination trash.
+A deleted submission frees its file slot at once; its bytes stay charged until the team permanently deletes it from trash.
 </Callout>
 
-These limits apply **per viewer email per collect link**.
+These limits apply **per uploader email per collect link**.
 
 | Situation | Effect on quota |
 | --- | --- |
 | Upload a new file | Uses one file slot and the file size |
 | Replace a file | Does not add a file; all retained versions count toward storage |
 | Version update | Does not add a file; all retained versions count toward storage |
-| Delete a submission | Moves it to the destination trash; it keeps using the file slot and storage until the workspace purges it |
-| Team moves a file to trash | Moves it to the destination trash; it keeps using the file slot and storage until the workspace purges it |
+| Delete a submission | Moves it to the destination trash; the file slot frees at once, and its bytes keep counting until permanently deleted from trash |
+| Team moves a file to trash | Same: the file slot frees at once; its bytes keep counting until permanently deleted from trash |
 | Rename or move to a folder | No change |
-| Same person uses a different email | A separate viewer and a separate quota |
+| Same person uses a different email | A separate uploader and a separate quota |
 | Use a different collect link | A separate quota for that link |
 
 The upload dialog shows usage as **X of Y files · A of B**. A single upload batch is limited to 100 files.
@@ -68,8 +68,8 @@ The upload dialog shows usage as **X of Y files · A of B**. A single upload bat
 
 | Message | Meaning |
 | --- | --- |
-| **Upload limit reached** | The viewer reached 500 files on this link |
-| **Storage limit reached** | The viewer reached 5 GiB on this link |
+| **Upload limit reached** | The uploader reached 500 files on this link |
+| **Storage limit reached** | The uploader reached 5 GiB on this link |
 
 Each collect link has a fixed 500-file and 5 GiB allowance per viewer. Use another collect link when you need a fresh allowance.
 
@@ -85,11 +85,13 @@ Each collect link has a fixed 500-file and 5 GiB allowance per viewer. Use anoth
 | --- | --- | --- |
 | **Your upload session expired. Refresh the page and verify your email again.** | The 1-hour session ended | Refresh and verify again |
 | Upload fails during a session | The session expired or the network dropped | Refresh, verify, and retry |
-| **Upload limit reached** | The viewer reached 500 files on this link | Remove files or use another link |
-| **Storage limit reached** | The viewer reached 5 GiB on this link | Remove files or use another link |
-| Quota still full after deleting | The delete did not finish, or the file belonged to a different viewer email | Refresh; confirm the file is removed, and check the uploader email |
-| Same person has a different quota | They used a different email | Quotas follow the viewer email |
+| **Upload limit reached** | The uploader reached 500 files on this link | Remove files or use another link |
+| **Storage limit reached** | The uploader reached 5 GiB on this link | Deleting to trash frees the file slot only; ask the team to permanently delete trashed submissions, or use another link (deleting alone does not free bytes) |
+| Quota still full after deleting | Trashed files keep counting toward bytes, the delete did not finish, or the file belonged to a different uploader email | For storage: ask the team to permanently delete from trash. Refresh and confirm the file is removed; check the uploader email |
+| Same person has a different quota | They used a different email | Quotas follow the uploader email |
 | Session asks for verification again | The session expired or a gate policy changed | Complete the gate; the new session uses the updated policy |
+| **Open this collect link and verify your email before continuing.** | Session ended, a gate policy changed, or **Replace**/**Add version**/**Delete** was attempted from a new IP | Uploader: open the link and verify again from that network. Team: check gate changes on the link |
+| **Uploads are not available on this plan.** | The workspace plan no longer includes collect links (downgraded below **Business+**) | Team: restore a plan that includes collect links |
 
 For email verification issues, see [Uploader experience](/collect-documents/uploader-experience).
 

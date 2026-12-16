@@ -51,11 +51,15 @@ Backup codes let you sign in when the authenticator is unavailable.
 - Store the codes separately from the device that holds the authenticator.
 - Copy or download them from the setup screen or the **New backup codes** action.
 
-If you lose both the authenticator and the backup codes, sign in on a browser that still trusts the device, or contact support to review recovery options. A passkey or another first-factor method does not bypass the second factor.
+If you lose both the authenticator and the backup codes, sign in on a browser that still trusts the device, or ask a member with `security:audit_logs` for a recovery code. A passkey or another first-factor method does not bypass the second factor.
+
+### Locked out? Ask a member with `security:audit_logs` for a recovery code
+
+If no trusted browser is available, ask a member with `security:audit_logs` to generate a one-time recovery code for your membership from your row in **Settings → Members**. The code is valid for one hour and works once. Issuing requires a sign-in younger than 15 minutes; you cannot issue a code for yourself, and codes for the owner or an audit admin can only be issued by the owner. Sign in with your first factor, choose the recovery-code option at the 2FA prompt (**Lost your authenticator? Use a recovery code**), and enter the code. Using it removes your authenticator, turns 2FA off, and signs you out everywhere; sign in again and re-enroll 2FA right away, saving new backup codes.
 
 ## Sign in with 2FA
 
-After the password or passkey step, Hvelv asks for the second factor.
+After the password or passkey step, Hvelv asks for the second factor. The challenge expires after 10 minutes; sign in again if it lapses.
 
 | Option | What to enter |
 | --- | --- |
@@ -105,10 +109,10 @@ Hvelv limits 2FA verification and management to 5 attempts per minute. The enrol
 | --- | --- | --- |
 | The code is rejected | Device clock is off, or the code expired | Sync the device clock and enter the current code |
 | The QR code does not scan | Screen brightness or camera focus | Use **Copy setup key** and add it manually |
-| Backup codes are lost | They were not saved, or a new set was generated | Use a trusted browser, or contact support. Another first factor does not bypass 2FA |
+| Backup codes are lost | They were not saved, or a new set was generated | Use a trusted browser, or ask a member with `security:audit_logs` for a one-time recovery code (see Backup codes). Another first factor does not bypass 2FA |
 | **2FA is not enabled** after setup | The 6-digit code was not verified | Start setup again and complete verification |
 | The second factor is not requested | The browser is trusted, or 2FA is disabled | Check the trusted browser and the 2FA status |
-| The authenticator was lost | The device is unavailable | Use a backup code, a trusted browser, or contact support. A passkey still requires the second factor |
+| The authenticator was lost | The device is unavailable | Use a backup code, a trusted browser, or an admin recovery code. A passkey still requires the second factor |
 | Too many attempts | Rate limit reached | Wait and retry with a valid code |
 
 ## Related

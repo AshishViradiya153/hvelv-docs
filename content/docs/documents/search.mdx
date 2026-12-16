@@ -9,10 +9,20 @@ Search requires **Pro** or higher and is off by default on new links.
 
 ## Enable search on a link
 
-1. Create or edit a document link or a data room link.
-2. Open **Viewing options**.
-3. Turn on **In-document text search**.
-4. Save the link.
+<Steps>
+  <Step title="Create or edit a link">
+    Open a document link or data room link.
+  </Step>
+  <Step title="Open Viewing options">
+    Select **Viewing options**.
+  </Step>
+  <Step title="Turn on search">
+    Turn on **In-document text search**.
+  </Step>
+  <Step title="Save the link">
+    Expected: the search control appears on documents with a page-based preview.
+  </Step>
+</Steps>
 
 The control appears on documents that get a page-based preview and on data room links. It does not appear on collect links. Viewers search the active version of each document. See [Link access and security](/sharing/access-control).
 
@@ -41,14 +51,12 @@ The highlight stays on the active match until you move to another result.
 
 ## What gets indexed
 
-Hvelv builds the search index from the extracted page text while it processes the document, then stores it with that document version. Search is available after processing finishes. Indexing uses a text budget, so very text-heavy documents can have later pages without indexed text; scanned pages and images have no text layer at all.
+Hvelv builds the search index from the extracted page text while it processes the document, then stores it with that document version. Search is available after processing finishes. Indexing uses a text budget of 1,000,000 characters per version, so very text-heavy documents can have later pages without indexed text; scanned pages and images have no text layer at all.
 
 - Native PDFs and PDFs converted from Word or slide files are searchable.
 - A new version gets its own index. Search follows the version the viewer is reading.
 - Matching is case insensitive and literal. Operators and wildcards are not interpreted.
 - Page-based preview supports documents up to 1,000 pages. Larger files are rejected during processing. See [Limits](/reference/limits).
-
-Replacing a document creates a new version with its own index. Earlier versions stay searchable when a viewer opens them. See [Versions](/documents/versions).
 
 ## Where search is not available
 
@@ -56,7 +64,7 @@ Replacing a document creates a new version with its own index. Earlier versions 
 - Images, audio, video, CAD, maps, and email files have no page text to search.
 - Download-only documents, link documents, and Notion pages have no searchable page preview.
 - The library and room name filters search names, not document text.
-- Team members use the **Search text** control in the document preview. That control highlights the active page in the browser preview and is separate from the viewer's in-document search.
+- Team-member previews are separate from viewer in-document search.
 
 ## Troubleshooting
 

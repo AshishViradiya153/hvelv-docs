@@ -34,7 +34,7 @@ Three questions narrow most cases:
 
 ## The connection test fails
 
-**Test connection** checks four things in order: bucket access, listing under the full write prefix, writing a temporary empty probe object, and deleting it. It does not read an object, run a multipart upload, or use an explicit SSE-KMS header.
+**Test connection** checks, in order: bucket access and signing region, listing under the full write prefix, writing a temporary empty probe object, **reading it back**, a **server-side copy**, and **multipart create and abort**, then deleting the probe. It does not upload a multipart part or use an explicit SSE-KMS header. Failure messages name the stage, such as `Bucket writing works, but we couldn't read back under the configured prefix…`, `…server-side copy under the configured prefix failed…`, and `…multipart upload failed…`. Distinct failures name the missing permission, such as read-back (`GetObject`), copy, or multipart create and abort under the prefix.
 
 A successful test shows **Connection successful**. Saving a new connection shows **Storage connected**; an update shows **Storage connection updated**. The status becomes **Connected**. A failed check does not save the connection.
 
@@ -151,7 +151,7 @@ The provider pages have the exact endpoint, region, and path-style values. See [
 
 ## The test passes but real operations fail
 
-The probe validates bucket access, prefix listing, and write/delete. Complete a real download and a large upload to confirm read, multipart, and KMS behavior.
+The probe validates bucket access and signing region, prefix listing, write, read-back, copy, and multipart create and abort. Complete a real download and a large upload to confirm browser CORS, multipart part upload, and your bucket's default encryption (including KMS grants) before go-live.
 
 | Operation | Permission or setting | What fails without it |
 | --- | --- | --- |
@@ -167,7 +167,7 @@ The policy Hvelv generates includes `GetObject`, `PutObject`, `DeleteObject`, `A
 
 Non-AWS providers do not use S3 SSE-KMS. Use the provider's native bucket encryption. The policy actions are still S3 API names; map them to the provider's token scopes or policy system.
 
-The probe writes without an explicit SSE-KMS header, so it may use the bucket default encryption. A normal document upload writes with SSE-KMS. If the bucket default is not SSE-KMS, the test can pass while the upload fails on KMS.
+The probe and normal uploads to a connected bucket both rely on the bucket default encryption; Hvelv sends no per-object SSE-KMS header for connected buckets. Do a real upload and download to confirm KMS grants when the bucket default is a customer-managed key.
 
 After connecting, test the operations the probe does not cover:
 

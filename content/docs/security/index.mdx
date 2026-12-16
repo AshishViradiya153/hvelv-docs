@@ -9,6 +9,22 @@ Hvelv protects documents that carry commercial, legal, or board-level risk with 
   Controls are aligned to SOC 2 and ISO 27001, and the certification program is in progress with independent security partners. Current status, auditor communications, and the security questionnaire are available from [security@hvelv.io](mailto:security@hvelv.io).
 </Callout>
 
+## Evaluate or configure
+
+| Page | Evaluate | Configure |
+| --- | --- | --- |
+| Access controls | Roles, access layers, permission precedence | Members, room access, link permissions |
+| Link gates | Gate order, errors, plan gates | Link settings ([Link access and security](/sharing/access-control)) |
+| Viewer sessions and policy changes | Binding, policy hash, tokens, revocation | Redis and proxy headers for self-hosting |
+| Content protection | Protection matrix by content type | Watermark, fencing, and download toggles on the link |
+| Content hardening | Scriptable and download-only handling, embed isolation | Upload policy and host-site frame rules |
+| Encryption | Transit and at-rest responsibilities by deployment | Self-hosted keys, bucket encryption |
+| Data regions | What the region covers and leaves separate | Region choice at workspace creation |
+| Privacy and retention | Data map, retention lifecycle, IP redaction | Erasure workflow and bucket lifecycle |
+| Audit records | What the room record covers | Filters, exports, and API on [Audit logs](/analytics/audit-logs) |
+| Compliance | Security program, certification progress, evidence requests | — (request evidence from security@hvelv.io) |
+| Vulnerability disclosure | Scope, safe harbor, disclosure process | Report privately to security@hvelv.io |
+
 ## Start with a task
 
 <Cards columns={3}>
@@ -48,7 +64,7 @@ Limits apply per surface so one viewer or key cannot consume shared capacity. A 
 | Task download | 30 requests / 60 s per link |
 | Task open | 60 requests / 60 s |
 | Request list | 60 requests / 60 s |
-| API | 100 requests / 60 s per resource bucket per key; 600 / 60 s total per key; 3,000 / 60 s per IP before authentication |
+| API | 100 requests / 60 s per resource bucket per key; 600 / 60 s total per key; 3,000 / 60 s per IP before authentication for session traffic (bearer traffic from an IP Hvelv cannot resolve uses a wider budget) |
 | OTP resend | 1 per 60 s and 5 per hour per recipient; 60 per hour per link |
 | Password attempts | 20 failures / 15 min per link |
 
@@ -56,4 +72,9 @@ A correct password clears its failure counter. OTP resend responses include `Ret
 
 ## Report a vulnerability
 
-Report a suspected security issue privately to [security@hvelv.io](mailto:security@hvelv.io). Hvelv aims to respond within one business day and coordinates triage, fixes, and disclosure with the reporter.
+Report a suspected security issue privately to [security@hvelv.io](mailto:security@hvelv.io). Hvelv aims to acknowledge a report within one business day and coordinate next steps with the reporter.
+
+## Related
+
+- [Link access and security](/sharing/access-control): Set gates on a link.
+- [Sessions and access gates](/sharing/sessions-and-gates): Viewer session behavior.

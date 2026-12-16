@@ -3,7 +3,7 @@ title: Email delivery
 description: Trace missing verification codes, invitations, notifications, billing, domain, and export email.
 ---
 
-Hvelv sends two kinds of email: transactional messages that follow an action, and notification email controlled by each member's preferences. Most missing messages are filtered, delayed, or sent to a different address than the one you expected. Identify the message type first, then check the recipient side before you resend.
+If a verification code, invitation, or notification email does not arrive — or arrives for the wrong person — start here. Hvelv sends two kinds of email: transactional messages that follow an action, and notification email controlled by each member's preferences. Identify the message type first, then check the recipient side before you resend.
 
 ## First checks
 
@@ -57,7 +57,7 @@ A sign-in code is single-use. Request a new code if the current one expires.
 | Ownership transferred | Workspace ownership changes | The new owner | Transactional |
 | Workspace or account deleted | A workspace or account is deleted | The affected person | Transactional |
 | Export ready or failed (team) | A team export finishes or fails | The requester's account email when the export request keeps the email reminder on | Transactional; the in-app row is separate |
-| Domain configuration or removal | A custom domain stays invalid for 14 or 28 days, or is removed at 30 days | All workspace members | Transactional; no notification preference |
+| Domain configuration or removal | A custom domain stays invalid for 14 or 28 days, or is removed at 30 days | Members with the domains permission | Per-kind **Domain problems** email preference |
 | Webhook endpoint paused | An endpoint fails continuously for 5 days | The owner and admins | Transactional; subject is **Webhook endpoint paused on Hvelv** |
 
 Security alerts, link expiry warnings, seat limits, and invitation bounces are in-app only. They do not send a separate email.
@@ -77,7 +77,7 @@ Billing email is not controlled by the per-kind notification email toggle. Payme
 
 ### Notification email
 
-Only five notification kinds send email. No other notification kind has a per-member email channel.
+Only six notification kinds send email. No other notification kind has a per-member email channel.
 
 | Notification kind | Trigger | Recipients | Repeat rule |
 | --- | --- | --- | --- |
@@ -86,10 +86,11 @@ Only five notification kinds send email. No other notification kind has a per-me
 | File uploaded | A one-file upload batch finishes on a data room or collect link | Link audience, minus the uploader | One email per batch, after the batch is idle |
 | Upload finished | A batch of 2 or more files finishes on a data room or collect link | Link audience, minus the uploader | One email per batch, after the batch is idle |
 | New question | A viewer submits a data room question | Workspace members not excluded from the room | One email per question |
+| Domain problem | A custom domain stays invalid at the 14-day or 28-day check, or is removed at 30 days | Members with the domains permission | Once per domain and stage |
 
 The link audience is the document or data room owner, up to 10 invitation senders, and workspace owners and admins, limited to current members. Room-excluded members are removed from data room audiences.
 
-Notification email default is on for these five kinds. Preferences are stored per member, per workspace, and per kind.
+Notification email default is on for these six kinds. Preferences are stored per member, per workspace, and per kind.
 
 Dashboard-created links start with view and upload notifications off, so turn **Enable Notifications** on for a link that should email activity. A link with **Enable Notifications** off suppresses its view and upload email even when the member preference is on.
 
@@ -203,7 +204,7 @@ A link scanner or preview bot can open an invitation URL and mark the recipient 
 
 ### The invitation is marked as bounced
 
-A bounce means the receiving server rejected the message. Hvelv creates an **Invitation bounced** in-app notification for the inviter and workspace admins. The bounce does not rewrite the recipient's delivery status, so check the notification as well as the **Status** column.
+A permanent bounce means the receiving server rejected the message and the address is suppressed: resending to the same address will never arrive. Hvelv creates an **Invitation bounced** in-app notification for the inviter and workspace admins. A transient bounce creates no notification; wait out the resend cooldown and resend once.
 
 The notification body reads:
 
@@ -211,7 +212,7 @@ The notification body reads:
 
 1. Confirm the address exists and can receive external mail.
 2. Ask the recipient's mail administrator to release the message or allow the sender.
-3. Correct a wrong address, then resend after the cooldown.
+3. Correct a wrong address and send to the corrected address only. Suppression is permanent for the old address.
 4. If a valid address bounces repeatedly, collect the full bounce message and headers for support.
 
 ## Spam, quarantine, and gateway diagnosis
@@ -240,9 +241,9 @@ For enterprise mail, ask IT to allow both the sender domain shown in the message
 
 A bounce is a rejection from the receiving server. A delayed message or a quarantined message is not a bounce.
 
-- Hvelv creates a bounce notification for workspace and link invitations. Other message types do not show a bounce in Hvelv.
-- Fix the address or the recipient's allow list before resending.
-- Wait for the resend cooldown, then resend once.
+- Hvelv creates a bounce notification for permanent bounces of workspace and link invitations. Transient bounces create no notification. Other message types do not show a bounce in Hvelv.
+- Fix the address or the recipient's allow list before resending. Suppression is permanent for that address; a corrected address is a new recipient.
+- For a transient rejection, wait for the resend cooldown, then resend once.
 - Do not resend repeatedly. A resend of a link invitation rotates its token, and repeated attempts do not improve a blocked domain's decision.
 - If a valid address bounces again, send support the full bounce text and message headers.
 
@@ -261,7 +262,7 @@ A trial that ends without a subscription keeps the workspace for **14 days**. Re
 
 ## Domain and sender reputation
 
-Domain email covers configuration problems and removal. Hvelv sends reminders at the 14-day and 28-day invalid checks, then a removal notice at 30 days when no links use the domain. These messages go to all workspace members.
+Domain email covers configuration problems and removal. Hvelv sends reminders at the 14-day and 28-day invalid checks, then a removal notice at 30 days when no links use the domain. These messages go to members with the domains permission and honor their **Domain problems** email preference.
 
 Hvelv does not send a success email when a domain verifies. A successful verification appears in domain settings. If every link on one domain fails while default-domain links work, see [Domains and DNS](/troubleshooting/domains-and-dns).
 

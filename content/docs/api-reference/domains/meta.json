@@ -1,0 +1,17 @@
+{
+  "title": "Domains",
+  "description": "Custom domains for viewer links: connect, verify, validate.",
+  "pages": [
+    "listDomains",
+    "createDomain",
+    "getDomain",
+    "updateDomain",
+    "deleteDomain",
+    "validateDomain",
+    "getDomainVerification",
+    "verifyDomain",
+    "setPrimaryDomain",
+    "resolveDomainConnect",
+    "startDomainConnect"
+  ]
+}

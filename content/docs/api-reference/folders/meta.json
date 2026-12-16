@@ -8,6 +8,9 @@
     "getFolder",
     "updateFolder",
     "deleteFolder",
-    "restoreFolder"
+    "restoreFolder",
+    "destroyFolder",
+    "getFolderTree",
+    "downloadFolder"
   ]
 }

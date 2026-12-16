@@ -24,6 +24,8 @@ const RESERVED_PREFIXES = [
   '/apple-icon',
   '/robots',
   '/sitemap',
+  // Static file in public/: must not be caught by the `.md` suffix rewrite.
+  '/AGENTS',
 ];
 
 function isReserved(pathname: string) {
@@ -57,3 +59,13 @@ export default function proxy(request: NextRequest) {
 
   return NextResponse.next();
 }
+
+// Keep the proxy off routes that never need negotiation (API, static
+// assets, OG/llms routes, robots/sitemap, public files) instead of paying
+// a proxy invocation on every request. The in-function reserved check
+// above stays as defence-in-depth.
+export const config = {
+  matcher: [
+    '/((?!api(?:/|$)|_next/(?:static|image)/|og(?:/|$)|llms(?:\\.|/|-|$)|AGENTS\\.md|favicon\\.ico|robots\\.txt|sitemap\\.xml|icon(?:/|$)|apple-icon(?:/|$)|.*\\.(?:svg|png|jpg|jpeg|webp|avif|gif|mp4|webm|json|woff2?|ico|txt)$).*)',
+  ],
+};

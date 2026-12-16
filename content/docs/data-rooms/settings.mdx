@@ -5,7 +5,7 @@ description: "Rename a room, control room uploads, manage access, and retire the
 
 Room settings control how a data room is named, described, and operated. Open the room and select **Settings** to manage **General**, **Members**, and lifecycle actions.
 
-Only owners and admins can change member access, archive a room, or delete a room.
+Changing member access needs `datarooms:access`; archiving or deleting a room needs `datarooms:manage`.
 
 ## Open room settings
 
@@ -79,15 +79,15 @@ Common purposes include **Mergers & Acquisitions**, **Fundraising & Capital Rais
 
 Remove or restore access in the **Access** column. The owner always has access and cannot be removed. See [Room members](/data-rooms/members) for the full table, filters, and edge cases.
 
-The Members tab shows the room access table to owners and admins. Other members can work in the room without changing its access list.
+The Members tab shows the room access table to members with `datarooms:access`. Other members can work in the room without changing its access list.
 
 ## Duplicate, archive, and delete
 
 | Action | What it does | Who can do it | Plan |
 | --- | --- | --- | --- |
 | **Duplicate** | Creates a new room from selected structure, documents, settings, groups, and optionally links, Q&A, or tasks | Any member with room access | **Advanced** |
-| **Archive** | Blocks viewer access and makes the room read-only for the team | Owner or admin | No extra gate |
-| **Delete Dataroom** | Permanently removes the room, links, groups, Q&A, tasks, and room-only content | Owner or admin | No extra gate |
+| **Archive** | Blocks viewer access and makes the room read-only for the team | Member with `datarooms:manage` | No extra gate |
+| **Delete Dataroom** | Permanently removes the room, links, groups, Q&A, tasks, and room-only content | Member with `datarooms:manage` | No extra gate |
 
 ### Duplicate
 
@@ -126,7 +126,7 @@ An archived room shows **This data room is archived. Viewer links are disabled a
 | **Duplicate** | Hidden |
 | **Members** | Read-only |
 | **Archive card** | Shows **Unarchive** |
-| **Danger Zone** | Delete remains available to owners and admins |
+| **Danger Zone** | Delete remains available to members with `datarooms:manage` |
 | **Viewers** | Cannot open any room link |
 
 Unarchive from **Settings → General → Archive**.
@@ -143,17 +143,17 @@ Unarchive from **Settings → General → Archive**.
 
 ## Roles and plans
 
-Any member with room access can edit the room name, description, room-only uploads, and tags, unless the room is archived.
+Members with the **Manage dataroom structure, content and settings** (`datarooms:manage`) permission can edit the room name, description, room-only uploads, and tags, unless the room is archived.
 
-| Capability | Required role | Plan |
+| Capability | Required permission | Plan |
 | --- | --- | --- |
-| Edit name, description, room-only uploads, tags | Any member with room access | Room plan |
-| Duplicate | Any member with room access | **Advanced** |
-| View or change Members access | Owner or admin | Room plan |
-| Archive or unarchive | Owner or admin | Room plan |
-| Delete | Owner or admin | Room plan |
+| Edit name, description, room-only uploads, tags | **Manage dataroom structure, content and settings** | Room plan |
+| Duplicate | **Create datarooms** (`datarooms:create`) | **Advanced** |
+| View or change Members access | **Manage dataroom access and sharing rules** (`datarooms:access`) | Room plan |
+| Archive or unarchive | **Manage dataroom structure, content and settings** | Room plan |
+| Delete | **Manage dataroom structure, content and settings** | Room plan |
 
-The **Danger Zone** is visible to every member. Only an owner or admin can complete the delete; other members can view the Danger Zone but cannot confirm deletion.
+The **Danger Zone** is visible to every member. Only members with the **Manage dataroom structure, content and settings** permission can complete the delete; other members can view the Danger Zone but cannot confirm deletion.
 
 ## Troubleshooting
 
@@ -163,8 +163,8 @@ The **Danger Zone** is visible to every member. Only an owner or admin can compl
 | Settings controls are disabled | The room is archived | Unarchive the room |
 | **Duplicate** is locked | Plan is below **Advanced**, or the room limit is reached | Upgrade, or archive or delete a room |
 | **Unarchive** fails | The room limit is reached by active rooms | Archive another room, or upgrade |
-| **Dataroom access could not be loaded** | You are not an owner or admin | Ask an owner or admin to manage access |
-| **Delete Dataroom** fails | You are not an owner or admin | Ask an owner or admin |
+| **Dataroom access could not be loaded** | You lack dataroom access permission, or the room is archived | Ask a member with dataroom access, or unarchive the room |
+| **Delete Dataroom** fails | You lack the **Manage dataroom structure, content and settings** permission | Ask a member with that permission |
 | Old files are missing from **All Documents** after turning off room-only uploads | The setting affects new uploads only | Use **Show in All Documents** on each file |
 | Purpose is missing from settings | Purpose is set only at creation | Create a new room if the purpose must change |
 

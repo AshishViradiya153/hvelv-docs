@@ -5,6 +5,11 @@ description: Grant the bucket permissions and browser CORS rule Hvelv needs.
 
 Every connected bucket needs two things: an access policy that lets Hvelv read and write under its prefix, and a CORS rule that lets the browser upload and download directly. Provider pages show where to paste each one.
 
+## Before you start
+
+- You need access to your provider's policy and CORS editors for the bucket you are connecting.
+- Hvelv's in-product setup guide generates both values with your bucket and organization ID filled in.
+
 ## Permissions
 
 Attach a scoped policy to the user or role behind the access keys. The [setup guide](#use-the-setup-guide) generates the exact policy for your bucket and organization ID. Copy that policy instead of writing one from scratch.
@@ -35,6 +40,17 @@ Attach a scoped policy to the user or role behind the access keys. The [setup gu
         "s3:ListMultipartUploadParts"
       ],
       "Resource": ["arn:aws:s3:::your-bucket/<organization-id>/hvelv/*"]
+    },
+    {
+      "Sid": "HvelvListMultipartUploads",
+      "Effect": "Allow",
+      "Action": ["s3:ListBucketMultipartUploads"],
+      "Resource": ["arn:aws:s3:::your-bucket"],
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": ["<organization-id>/hvelv/*"]
+        }
+      }
     }
   ]
 }
@@ -42,14 +58,15 @@ Attach a scoped policy to the user or role behind the access keys. The [setup gu
 
 Replace `your-bucket`, `<organization-id>`, and `hvelv/` with the values shown in Hvelv. Do not grant bucket-wide `s3:*`.
 
-For AWS S3, Hvelv writes objects with SSE-KMS and sends no key id, so AWS uses the bucket's default encryption behavior. If you require a specific customer-managed KMS key, configure the bucket default and key policy, and grant `kms:GenerateDataKey` and `kms:Decrypt` on that key. The JSON above covers S3 actions only.
+For connected buckets, Hvelv sends no per-object encryption header, so your bucket's default encryption applies. If that default is a customer-managed KMS key, also grant `kms:GenerateDataKey` and `kms:Decrypt` on that key. The JSON above covers S3 actions only.
 
-The **Test connection** check validates bucket access, prefix listing, and write/delete under the prefix. Complete a real download and a large upload to confirm read, multipart, and KMS permissions before go-live.
+**Test connection** checks bucket access (and signing region, for Amazon S3, Backblaze B2, Scaleway, and Wasabi), prefix listing, a write/read-back/copy/delete round-trip, and multipart create and abort under the prefix. It does not test KMS grants or listing multipart parts. Complete a real download and a large upload to confirm browser CORS and your bucket's default encryption before go-live.
 
 For non-AWS providers, the same policy is an AWS IAM shape. Map the actions to the provider's policy system:
 
 - List bucket restricted to the prefix
 - Get, Put, and Delete objects restricted to the same prefix
+- List multipart uploads under the prefix
 - Abort multipart upload on the same prefix
 
 If you enable import, add read access to the prefixes you want Hvelv to scan. Put and Delete stay limited to the Hvelv prefix.

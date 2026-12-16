@@ -22,13 +22,13 @@ Schema validation returns `422` for a non-integer or out-of-range `limit`, an em
 
 ## First page
 
-```http
+```http title="First page request"
 GET /api/v1/folders?dataroomId=dr_123&limit=2 HTTP/1.1
 Host: app.hvelv.io
 Authorization: Bearer hv_live_...
 ```
 
-```json
+```json title="First page response"
 {
   "data": [
     {
@@ -57,13 +57,13 @@ Authorization: Bearer hv_live_...
 
 ## Next page
 
-```http
+```http title="Next page request"
 GET /api/v1/folders?dataroomId=dr_123&limit=2&cursor=eyJrIjoiZm9sZGVyczpjcmVhdGVkQXQiLCJhIjoiMjAyNi0wMy0wNFQwOTo1ODowMC4wMDBaIiwiZCI6dHJ1ZSwiaSI6ImZsZF8xMjMifQ HTTP/1.1
 Host: app.hvelv.io
 Authorization: Bearer hv_live_...
 ```
 
-```json
+```json title="Next page response"
 {
   "data": [
     {
@@ -98,7 +98,7 @@ List responses use a cursor envelope with `nextCursor`, `prevCursor`, `hasMore`,
 
 ## Pagination loop
 
-```ts
+```ts title="Pagination loop"
 type HvelvPage<T> = {
   data: T[];
   pagination: { nextCursor: string | null; hasMore: boolean };
@@ -151,7 +151,7 @@ async function fetchAllPages<T>(
 
 Call it with one frozen filter set:
 
-```ts
+```ts title="Pagination helper"
 const folders = await fetchAllPages<{
   id: string;
   name: string;
@@ -222,13 +222,13 @@ Use one rule for clients: when any query parameter changes, discard `nextCursor`
 
 `GET /datarooms/{id}/audit-logs` supports incremental `since` mode in addition to cursor pagination.
 
-```http
+```http title="Delta sync request"
 GET /api/v1/datarooms/dr_123/audit-logs?since=2026-03-01T00:00:00Z&actorType=VIEWER&limit=100 HTTP/1.1
 Host: app.hvelv.io
 Authorization: Bearer hv_live_...
 ```
 
-- Each delta request scans at most `2,000` matching events with a one-row lookahead. Each response still returns at most `limit` rows.
+- Each delta request pages matching events by `limit`, with a one-row lookahead and no fixed event cap. Each response returns at most `limit` rows.
 - Follow `nextCursor` until it is `null` to read the rest of the delta.
 - `since` cannot be combined with `verifiedOnly`; that combination returns `422` with the issue on `verifiedOnly`.
 - `actorType` defaults to `VIEWER`. `actorType=all` requires the **Advanced** plan or higher and returns `403 forbidden` without it.
@@ -240,7 +240,7 @@ See [Audit logs](/api-reference/guides/audit-logs) for filters and plan behavior
 
 `GET /datarooms/{id}/visits` adds a top-level `totals` object to the list envelope:
 
-```json
+```json title="Room visits response with totals"
 {
   "data": [
     {
@@ -290,7 +290,7 @@ See [Audit logs](/api-reference/guides/audit-logs) for filters and plan behavior
 
 ## Cursor lifetime and errors
 
-Cursors are stateless and have no time-based expiry. A cursor remains usable while its endpoint frame and filter set match, and the key still has access to the path resource.
+Cursors are signed (body plus HMAC) and expire 30 days after issuance. A cursor remains usable until then while its endpoint frame and filter set match and the key still has access to the path resource. Lists also return `pageInfo` (`hasNextPage` and boundary cursors) alongside the compatibility `pagination` object, and accept `starting_after` and `ending_before` as aliases for `cursor` and `before`.
 
 Treat a cursor as short-lived. Do not store it across jobs or use it after changing the query. Fetch page 1 again for a fresh view.
 
@@ -304,7 +304,7 @@ Treat a cursor as short-lived. Do not store it across jobs or use it after chang
 
 When a cursor is invalid, restart from the first page without a cursor. Hvelv fails the request instead of restarting at page 1, so a client cannot loop forever.
 
-```json
+```json title="Invalid cursor error"
 {
   "error": {
     "code": "bad_request",
@@ -313,7 +313,7 @@ When a cursor is invalid, restart from the first page without a cursor. Hvelv fa
 }
 ```
 
-```json
+```json title="Unknown field error"
 {
   "error": {
     "code": "unprocessable_entity",

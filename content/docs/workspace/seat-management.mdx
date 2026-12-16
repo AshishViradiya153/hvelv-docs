@@ -37,17 +37,21 @@ When billing is disabled, member seats are unlimited. The seat caps used for hos
 | **Data room member access** | No, if the person is already a workspace member |
 | **Link invitation recipient** | No |
 
-Only pending, unexpired invitations consume a seat. When an invitation expires, it frees its seat automatically. The row stays under **Pending** with an **Expired** label.
+Only pending, unexpired invitations count here. When an invitation expires or is cancelled, it stops counting as pending automatically.
 
 Seats are per workspace. A person in two workspaces can consume a seat in each one.
 
 ## Check available seats
 
-The **Add Member** dialog limits the number of rows to the seats left. If the limit is reached:
+Two layers describe seats, and they can disagree for a moment. **Billing and invoice → Add-ons** shows your paid count (included + extra seats); that quantity syncs as membership changes. **Settings → Members** calculates available capacity from current members plus unexpired pending invitations, and the **Add Member** dialog offers rows up to that capacity.
 
-- An owner or admin can add seats from **Billing and invoice**, where the plan allows.
+If the dialog shows no capacity:
+
+- An owner or admin with `billing:manage` can add seats from **Billing and invoice**, where the plan allows.
 - Otherwise, Hvelv opens the seat capacity dialog with a link to billing.
-- Cancelling a pending invitation frees a seat immediately; expiry frees it automatically.
+- Cancelling a pending invitation frees its place in the **Members** calculation immediately; expiry does the same automatically.
+
+If the two pages disagree, refresh both before inviting.
 
 ## Add extra seats
 
@@ -65,17 +69,17 @@ The **Add Member** dialog limits the number of rows to the seats left. If the li
     Outside a trial, the dialog explains that the charge is prorated for the current billing period. During a trial, billing starts when the trial ends.
   </Step>
   <Step title="Confirm">
-    Select **Add seats**. The new capacity applies immediately.
+    Select **Add seats**. The paid count updates in billing, and the invitation dialog then reflects the new capacity.
   </Step>
 </Steps>
 
 You can also start from **Add Member** when the workspace is at capacity and the account can buy seats. Hvelv opens the same seat dialog, then returns to the invitation form.
 
-## Remove seats
+## Reduce extra seats
 
-Remove a member, cancel a pending invitation, or let an invitation expire to free a seat. The next invitation can use the freed capacity.
+Removing a member, cancelling a pending invitation, or letting an invitation expire frees that place in the **Members** calculation for the next invitation. It does not lower the paid count.
 
-Removing a member frees capacity immediately for a new teammate within your current seats. Adjust the paid seat count through billing when you want to reduce it.
+To lower what you pay for, open **Settings → Billing and invoice → Add-ons**, select **Reduce seats**, and choose a lower extra-seat count. The dialog does not let you reduce below the seats in use. The reduction applies right away and is credited on your next invoice; during a trial it applies right away with no charge.
 
 ## Trials
 
@@ -98,16 +102,16 @@ The workspace is on **Business** with 2 included seats and 2 members. You need 2
 4. Confirm the prorated amount.
 5. Return to **Members** and invite both analysts.
 
-The workspace now has 4 seats. The two pending invitations occupy the two new seats until they are accepted, cancelled, or expire.
+Billing now shows 4 paid seats, and **Members** has capacity for both invitations until they are accepted, cancelled, or expire.
 
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| **Add Member** shows the seat limit | Members and unexpired pending invitations fill every seat | Ask an owner or admin to add seats, or cancel a pending invitation |
+| **Add Member** shows the seat limit | Members and unexpired pending invitations fill every seat | Ask a member with `billing:manage` to add seats, or cancel a pending invitation |
 | Adding seats is locked | Your role or plan cannot manage billing | Ask an owner or admin with billing access |
 | The invite still fails after adding seats | The seat change has not refreshed or another pending invite took the seat | Refresh the page and retry |
-| **Add seats** is locked during a trial | The trial has no card on file | Have an owner or admin add a card in **Billing and invoice**, then add seats |
+| **Add seats** is locked during a trial | The trial has no card on file | Have a `billing:manage` holder add a card in **Billing and invoice**, then add seats |
 | Removing a member did not free capacity | An unexpired pending invitation still holds a seat | Cancel that invitation; expired rows do not count |
 | A viewer appears to need a seat | Viewers do not consume seats | Keep the person as a link recipient, not a workspace member |
 | Trial seat charge appears | The trial ended or billing started | Check the trial end date on **Billing and invoice** |

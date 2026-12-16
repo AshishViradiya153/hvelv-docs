@@ -5,6 +5,11 @@ description: "Download document copies as a team member or viewer, and understan
 
 Downloading gives you a copy of the file. What you can download depends on your role, the link permission, and whether the document is download-only. For many files at once, use a ZIP export job instead; see [Data room downloads](/data-rooms/downloads).
 
+## Before you start
+
+- Team downloads are not controlled by link permissions; viewer downloads depend on the link.
+- Preview never allows download, even for download-only files.
+
 ## What you can download
 
 | Access | What Download provides | Important behavior |
@@ -53,15 +58,6 @@ To download an earlier copy, open **Versions** and download the version you need
 
 For many files at once, use a ZIP export from a folder or data room. Hvelv prepares the archive in the background and lists it in **Downloads** with states **Preparing**, **Cancelling**, **Ready**, **Failed**, **Expired**, **Revoked**, and **Cancelled**. Only the export owner can cancel, revoke, extend, delete, or recreate a job. See [Data room downloads](/data-rooms/downloads) for the full state table, actions, and expiry rules.
 
-## Troubleshooting
-
-| Symptom | Cause | Fix |
-| --- | --- | --- |
-| No **Download** button for a viewer | View-only permission, preview mode, expired link, or removed document | Check **Viewer access** in the document's **Permissions → Dataroom links** table; see [Document permissions](/documents/permissions) |
-| Viewer sees “Downloads are not allowed for this document” | The link permission has download off | Turn download on for the item, or use a link that allows download |
-| Viewer sees “View session not found. Please refresh the page.” | The viewing session expired or is missing | Refresh the link and try again |
-| Team download fails | The file is unavailable or the request failed | Try again; if it keeps failing, check the document version and storage status |
-
 ## Examples
 
 ### Download an earlier draft
@@ -75,6 +71,16 @@ The link allows viewing but not download. The viewer can read the document, but 
 ### Export a whole folder instead
 
 A team member needs 40 files. Instead of downloading each one, they start a ZIP export from the room or folder. The job runs in the background and appears in **Downloads**. Only the export owner can cancel, revoke, extend, or recreate it.
+
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| No **Download** button for a viewer | View-only permission, preview mode, expired link, or removed document | Check **Viewer access** in the document's **Permissions → Dataroom links** table; see [Document permissions](/documents/permissions) |
+| Viewer sees “Downloads are not allowed for this document” | The link permission has download off | Turn download on for the item, or use a link that allows download |
+| Viewer sees “View session not found. Please refresh the page.” | The viewing session expired or is missing | Refresh the link and try again |
+| Team download fails | The file is unavailable or the request failed | Try again; if it keeps failing, check the document version and storage status |
 
 ## Related
 

@@ -13,9 +13,9 @@ Use this page when a term in the product or docs is unclear. Terms are grouped b
 | **Organization** | The account and API name for a workspace. A person can belong to several organizations, with a different role and plan in each. See [Organizations](/workspace/organizations). |
 | **Account** | A person's Hvelv sign-in identity across workspaces. Profile, password, two-factor authentication, and passkeys belong to the account, not to one workspace. See [Account profile](/workspace/account-profile). |
 | **Team member** | A person invited to the workspace. Team members have a workspace role and consume a seat. Do not call a team member a viewer. See [Members and roles](/workspace/members-and-roles). |
-| **Workspace role** | The permission set for a team member: **Owner**, **Admin**, or **Member**. Owners and admins manage billing where the plan allows. An admin manages members and workspace settings but cannot change another admin or the owner; a member works with content they can access. A role is not a data room group. See [Members and roles](/workspace/members-and-roles). |
-| **Seat** | One team-member slot. Active members and pending, unexpired invitations hold seats; viewers, contacts, and room access do not. An expired invitation frees its seat automatically. See [Seat management](/workspace/seat-management). |
-| **Team invitation** | An email invitation to join the workspace. The invitation link expires after 48 hours. Expiry frees the seat, and the expired row stays visible under **Pending Invitations** with an **Expired** label. Distinct from a link invitation. See [Team invitations](/workspace/invitations). |
+| **Workspace role** | The permission set for a team member: **Owner**, **Admin**, or **Member**. Billing needs `billing:manage`; member and settings management need `members:*` and `workspace:general` keys, with hierarchy limits (an admin cannot change another admin or the owner); a member works with content they can access. A role is not a data room group. Custom roles add scoped permission sets beyond the three seeded defaults. See [Members and roles](/workspace/members-and-roles). |
+| **Seat** | One team-member slot. The **Members** calculation counts active members plus pending, unexpired invitations; viewers, contacts, and room access do not consume a seat. Expiry or cancellation frees the pending count. See [Seat management](/workspace/seat-management). |
+| **Team invitation** | An email invitation to join the workspace. The invitation link expires after 48 hours. Expiry frees the seat. Distinct from a link invitation. See [Team invitations](/workspace/invitations). |
 | **Contact** | A viewer managed in the workspace-wide contact directory. A contact is still a viewer; **contact** describes where you manage the person. See [Contacts](/analytics/contacts). |
 | **Notification kind** | A defined in-app or email notification with its own trigger, recipients, dedupe rule, and retention. Some kinds have an email toggle; some are in-app only. See [Notification kinds](/reference/notification-kinds). |
 
@@ -49,7 +49,7 @@ Use this page when a term in the product or docs is unclear. Terms are grouped b
 | **Link audience** | Who a data room link admits: **General** (anyone who passes the gates), **Group** (one group of viewers), or **Team** (internal team). Only a group audience uses group permissions. See [Access controls](/security/access-controls). |
 | **Link gate** | A check a viewer passes before content loads: email, one-time code, password, allow or block list, or agreement. A failed gate creates no view. See [Link gates](/security/link-gates). |
 | **Email Protection** | The base identity gate that asks for an email address. It is on by default for new links. See [Link gates](/security/link-gates). |
-| **Email Authentication** | A six-digit one-time code sent to the viewer's email. It requires Email Protection. The plan comparison lists it as Pro and higher, but the link editor does not disable it by plan; collect and upload links require it. See [Link gates](/security/link-gates). |
+| **Email Authentication** | A six-digit one-time code sent to the viewer's email. It requires Email Protection. The plan comparison lists it as Pro, but the link editor and API do not gate it by plan; group links are forced on, collect and upload links require it, and agreement and closed-group links require verified email at runtime. See [Link gates](/security/link-gates). |
 | **Password Protection** | A link password the viewer must supply. It is independent of email. See [Link gates](/security/link-gates). |
 | **Allow & Block Lists** | Email or domain lists checked after the viewer's email is known. A block match wins, and both lists require Email Protection. See [Link access and security](/sharing/access-control). |
 | **Expires At** | The exact date and time a link stops working. It is a lifecycle setting checked before the viewer gates, not a file permission. See [Link lifecycle](/sharing/link-lifecycle). |
@@ -116,13 +116,13 @@ Use this page when a term in the product or docs is unclear. Terms are grouped b
 | Term | Definition |
 | --- | --- |
 | **Activity** | The engagement record for a document, link, or room: views, unique viewers, time spent, downloads, device, location, and link-level events. See [Analytics overview](/analytics). |
-| **Time spent** | Measured dwell time on a page, sheet, or playback segment. Replays add time but not unique playback time. See [Metric glossary](/analytics/metric-glossary). |
+| **Time spent** | Measured dwell time on a page or sheet. For media, merged unique watch time; replays add playback hits, not time. See [Metric glossary](/analytics/metric-glossary). |
 | **Completion** | The average per-view share of a document or media file consumed, capped at 100%. See [Metric glossary](/analytics/metric-glossary). |
 | **Download** | One recorded download of a document, room file, or bulk export. The same file downloaded twice counts twice. Team downloads are recorded in the audit log. See [Metric glossary](/analytics/metric-glossary). |
 | **Internal view** | A visit from a team member, marked internal. Some analytics surfaces can exclude internal visits. See [Metric glossary](/analytics/metric-glossary). |
 | **Most visited** | The room table that ranks documents by views and distinct visitors. See [Data room analytics](/analytics/data-room-analytics). |
 | **Recent visits** | The room table that lists visit sessions with documents, downloads, uploads, and first and last visit times. See [Data room analytics](/analytics/data-room-analytics). |
-| **Audit record** | The durable, append-only history of viewer, team, system, and API actions. The room surface is **Audit Log**; **audit record** is the concept. See [Audit records](/security/audit-records). |
+| **Audit record** | The durable, append-only per-action history in a data room, covering viewer, team, and system actions (plus room-link gate denials and invitation sends). API activity and standalone document-link activity are reported at organization level and in analytics. The room surface is **Audit Log**; **audit record** is the concept. See [Audit records](/security/audit-records). |
 | **Actor** | The viewer, team member, system process, or API actor that performs an audit action. See [Audit records](/security/audit-records). |
 
 ## Plans, billing, and storage
@@ -134,7 +134,9 @@ Use this page when a term in the product or docs is unclear. Terms are grouped b
 | **Trial** | A time-limited use of a plan. Each workspace gets one trial, and adding a card can extend it. See [Plans and limits](/reference/plans-and-limits). |
 | **Plan gate** | The minimum plan required for a feature, such as data rooms on **Business** or groups on **Business+**. See [Plans and limits](/reference/plans-and-limits). |
 | **Hvelv-managed storage** | Hvelv-operated storage in the region selected for the workspace. See [Storage overview](/connect-s3). |
-| **Connected storage** | A customer-owned S3-compatible bucket connected to Hvelv. Also called connected S3 storage. See [Storage overview](/connect-s3). |
+| **Connected S3 storage** | A customer-owned S3-compatible bucket connected to Hvelv. Also called connected storage. See [Storage overview](/connect-s3). |
+| **Personal space** | A member's private document space, separate from **All Documents**. Available from **Business+**. See [Personal Documents](/documents/personal-space) and [Plans and limits](/reference/plans-and-limits). |
+| **Version restore** | Making an earlier document version primary again. Requires **Business** or above and the `library:restore_version` permission. See [Versions](/documents/versions). |
 | **Storage region** | The region for Hvelv-managed storage, or the region of a connected bucket. The managed-storage region is chosen at workspace creation. See [Data regions](/security/data-regions). |
 | **Bucket** | The S3-compatible container that holds objects in connected storage. See [Storage overview](/connect-s3). |
 | **Import** | Copying objects that already exist in a connected bucket into Hvelv. Connecting storage does not move existing objects; import is a separate opt-in. See [Import from S3](/connect-s3/import-from-s3). |
@@ -143,8 +145,8 @@ Use this page when a term in the product or docs is unclear. Terms are grouped b
 
 | Term | Definition |
 | --- | --- |
-| **API key** | An organization-scoped Bearer secret for the v1 API. It carries a role, scopes, optional data room or link narrowing, expiry, and an IP allowlist. See [API keys](/api-reference/guides/api-keys). |
-| **Scope** | A permission string such as `documents:read` or `links:write` that limits what an API key can call. A scope is not a workspace role. See [Scopes](/api-reference/guides/scopes). |
+| **API key** | An organization-scoped Bearer secret for the v1 API. It carries an assigned role, optional data room or link narrowing, expiry, and an IP allowlist. See [API keys](/api-reference/guides/api-keys). |
+| **Permission** | A capability a role grants, such as reading documents or managing links, checked per endpoint for API keys. See [API role permissions](/api-reference/guides/scopes). |
 | **API key narrowing** | An optional limit that restricts a key to selected data rooms or links. Out-of-scope resources return `404`. See [API authentication](/api-reference/guides/authentication). |
 | **Idempotency key** | The `Idempotency-Key` header that lets a client retry a write without duplicating it. Successful responses and `404` from `DELETE` replay for 24 hours. See [Idempotency](/api-reference/guides/idempotency). |
 | **Webhook** | A workspace endpoint that receives signed HTTP `POST` callbacks when subscribed events occur. See [Webhooks](/webhooks). |
@@ -193,5 +195,5 @@ Use this page when a term in the product or docs is unclear. Terms are grouped b
 - [Audit records](/security/audit-records): How Hvelv records viewer, team, system, and API actions.
 - [Notification kinds](/reference/notification-kinds): Notification categories, triggers, and retention.
 - [Event catalog](/webhooks/events): Webhook event names and payloads.
-- [API scopes](/api-reference/guides/scopes): The scope-to-endpoint mapping.
+- [API role permissions](/api-reference/guides/scopes): How endpoint permissions combine with narrowing.
 - [Link gates](/security/link-gates): Gate order, failure behavior, and re-entry rules.

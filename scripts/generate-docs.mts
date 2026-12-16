@@ -87,6 +87,8 @@ await generateFiles({
 
 const spec = JSON.parse(await readFile('./openapi.json', 'utf8'));
 
+const seenDescriptions = new Set<string>();
+
 async function addDescriptions(dir: string) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
@@ -100,9 +102,38 @@ async function addDescriptions(dir: string) {
     const operations = content.match(/operations=\{\[(.*?)\]\}/)?.[1];
     if (!operations) continue;
     const { path: route, method } = JSON.parse(`[${operations}]`)[0];
-    const description: string | undefined = spec.paths?.[route]?.[method]?.description;
-    if (!description) continue;
-    const safe = description.replace(/\s+/g, ' ').replace(/"/g, '\\"').trim();
+    const operation = spec.paths?.[route]?.[method];
+    const summary: string | undefined = operation?.summary;
+    const operationId: string | undefined = operation?.operationId;
+    const raw: string = (operation?.description ?? '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    // Stub descriptions ("trashNode.") carry no information; fall back to
+    // the operation summary with its route.
+    let text =
+      raw.length >= 30 && raw !== `${operationId}.`
+        ? raw
+        : summary
+          ? `${summary} (${method.toUpperCase()} ${route}) in the Hvelv API.`
+          : raw;
+    if (!text) continue;
+    const cap = (value: string, limit: number) => {
+      if (value.length <= limit) return value;
+      const cut = value.slice(0, limit);
+      const sentenceEnd = cut.lastIndexOf('. ');
+      return sentenceEnd > 60
+        ? cut.slice(0, sentenceEnd + 1)
+        : `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,;:—-]+$/, '')}.`;
+    };
+    // Cap first, then prefix repeats with the operation name so each meta
+    // description is unique, and track the FINAL text for duplicate
+    // detection (prefixing before truncation could re-duplicate).
+    text = cap(text, 155);
+    if (seenDescriptions.has(text) && summary) {
+      text = cap(`${summary}: ${text}`, 165);
+    }
+    seenDescriptions.add(text);
+    const safe = text.replace(/"/g, '\\"');
     await writeFile(
       path,
       content.replace(/^(title:[^\n]*\n)/m, `$1description: "${safe}"\n`),

@@ -8,8 +8,11 @@
     "getGroup",
     "updateGroup",
     "deleteGroup",
+    "getGroupDetail",
     "listGroupMembers",
     "addGroupMember",
-    "removeGroupMember"
+    "removeGroupMember",
+    "getGroupPermissions",
+    "updateGroupPermissions"
   ]
 }

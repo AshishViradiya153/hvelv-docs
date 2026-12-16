@@ -3,13 +3,13 @@ title: API authentication
 description: Authenticate v1 requests with an organization API key, understand key lifecycle, and handle auth errors.
 ---
 
-The Hvelv v1 API uses organization API keys over HTTPS. Send the key in the `Authorization` header with the `Bearer` scheme. Keys belong to one organization and can be scoped, narrowed, restricted by IP, and given an expiry.
+The Hvelv v1 API uses organization API keys over HTTPS. Send the key in the `Authorization` header with the `Bearer` scheme. Keys belong to one organization, act with their assigned role's permissions, and can be narrowed, restricted by IP, and given an expiry.
 
 ## Send the key
 
 Use the `Authorization` header with the `Bearer` scheme:
 
-```bash
+```bash title="Authenticated request"
 export HVELV_API_KEY="hv_live_..."
 
 curl -sS https://app.hvelv.io/api/v1/organizations/current \
@@ -18,7 +18,7 @@ curl -sS https://app.hvelv.io/api/v1/organizations/current \
 
 The response identifies the organization bound to the key:
 
-```json
+```json title="Organization response"
 {
   "data": {
     "id": "org_01J...",
@@ -53,30 +53,29 @@ A key belongs to one organization. The organization comes from the key record, n
 A key also carries:
 
 - **Owner type**: `organization` (default) uses the key's own role and outlives the creator; `personal` is capped by the creator's live role.
-- **Role**: copied from the creator at creation (`owner`, `admin`, or `member`). It is a ceiling and cannot be changed through the API.
-- **Scopes**: the granted scopes, including `*`.
+- **Role**: the role assigned at creation (`roleId`). It must be assignable to API keys and within your permissions. `PATCH` can change it to another role you can assign.
 - **Narrowing**: an optional `dataroomIds` or `linkIds` list of up to 100 IDs.
 - **Expiry**: an optional `expiresAt`.
 - **IP allowlist**: up to 20 IPv4 or IPv6 addresses and CIDR ranges.
 
 ### Role and membership changes
 
-For a `personal` key, the effective role is the lower of the key's role and the creator's current workspace role. A demotion takes effect immediately: the key role becomes `member` and its scopes become read-only. Removing the member deletes their personal keys.
+For a `personal` key, permissions are intersected with the creator's current role on each request. A demotion therefore takes effect immediately without rewriting the key. Removing the member deletes their personal keys.
 
 An `organization` key uses its own role and is unaffected by those membership changes; admins are alerted when its creator leaves. A promotion never raises an existing key.
 
-Some endpoints add a role requirement on top of the scope, such as group management and link permission changes. A key whose effective role does not meet it returns `403 forbidden`.
+Each operation checks the permissions of the key's assigned role. A key whose role lacks the required permission returns `403 forbidden`. There is no wildcard scope.
 
-### Scopes and narrowing
+### Permissions and narrowing
 
-A `*` key bypasses scope checks only. It still obeys role requirements, narrowing, plan gates, and session-only rules.
+A key acts only with its assigned role's permissions. It still obeys narrowing, plan checks, and session-only rules.
 
 - **Data room-scoped key**: link, document, folder, group, and viewer lists require `?dataroomId=`; missing it returns `400 bad_request`. The data-room list returns only allowed rooms.
 - **Link-scoped key**: cannot list resource collections, create links or data rooms, or upload. It can fetch or patch only its own link IDs. Link visits for allowed links remain available through `GET /links/{id}/visits`; room analytics and document visits return `404`.
 - `dataroomIds` and `linkIds` cannot both be set.
 - Resources outside the allowed rooms or links return the same `404` as missing resources.
 
-See [Scopes](/api-reference/guides/scopes) for the endpoint-to-scope mapping.
+See [API role permissions](/api-reference/guides/scopes) for how permissions combine with narrowing.
 
 ## Authentication check order
 
@@ -84,22 +83,18 @@ Hvelv checks the request in this order. The first failing check decides the resp
 
 1. `Hvelv-Version` pin. An unknown value returns `400 bad_request`.
 2. Declared body size. An oversized request is rejected before authentication.
-3. Pre-authentication rate limits, including the per-IP auth budget.
-4. Bearer header and secret format.
-5. Key lookup.
-6. Organization bound to the key.
-7. Key expiry.
-8. IP allowlist.
-9. Required scope.
-10. Creator membership in the organization.
-11. Organization plan gate.
-12. Endpoint role requirement.
+3. Bearer header and secret format. A malformed header returns `401` before the pre-authentication budget is charged.
+4. Key lookup, including creator membership for personal keys.
+5. Key expiry and IP allowlist.
+6. Role permission for the endpoint.
+7. Plan check. Key creation requires **Business+**; a bearer request is refused when the workspace has no usable plan.
+8. Rate budgets, then idempotency handling for writes.
 
 The endpoint handler then applies data room or link narrowing. Repeated authentication failures are throttled separately; see [Rate limits](/api-reference/guides/rate-limits).
 
 ### Plan requirement
 
-Every bearer request checks the organization's plan. API access requires **Business+**. If the organization drops below it, existing keys fail with `403 exceeded_limit` until the plan is restored. The dashboard API-key page also requires **Business+**.
+Creating and managing keys requires **Business+**. A bearer request is refused with `403 exceeded_limit` when the workspace has no usable plan; the gateway does not recheck the **Business+** tier on every request. The dashboard API-key page also requires **Business+**.
 
 ## Error responses
 
@@ -111,8 +106,7 @@ Authentication failures use the standard error envelope. Branch on `error.code`,
 | Unknown key, key with no organization, or creator no longer a member | `401` | `unauthorized` |
 | Expired key | `401` | `key_expired` |
 | Client IP outside the key's allowlist | `403` | `forbidden` |
-| Key lacks the endpoint scope | `403` | `invalid_scope` |
-| Effective role cannot perform the operation | `403` | `forbidden` |
+| The key's role lacks the endpoint permission | `403` | `forbidden` |
 | Organization plan does not include API access | `403` | `exceeded_limit` |
 | Resource outside the key's data room or link narrowing | `404` | `not_found` |
 | Data room-scoped list without `dataroomId` | `400` | `bad_request` |
@@ -120,11 +114,11 @@ Authentication failures use the standard error envelope. Branch on `error.code`,
 
 `401` means the credential is missing, unknown, expired, or no longer valid. `403` means the credential is valid but is not permitted to do this.
 
-```json
+```json title="Forbidden error response"
 {
   "error": {
-    "code": "invalid_scope",
-    "message": "API key lacks the required scope",
+    "code": "forbidden",
+    "message": "This API key's role cannot perform this operation",
     "requestId": "req_01JXYZ..."
   }
 }
@@ -155,13 +149,13 @@ API-key management is session-admin-only:
 - `PATCH /api/v1/api-keys/{id}`
 - `DELETE /api/v1/api-keys/{id}`
 
-A Bearer key cannot call these routes and receives `401 unauthorized`. Use the dashboard with a signed-in owner or admin. A signed-in member without one of those roles receives `403 forbidden`.
+A Bearer key cannot call these routes and receives `401 unauthorized`. Use the dashboard with a session holding `developers:api_keys`. A session without it receives `403 forbidden`.
 
 `POST /api/v1/api-keys` requires `Idempotency-Key`. The other methods accept it optionally.
 
 ## Public discovery
 
-`GET /api/v1/openapi.json`, `GET /api/v1/docs`, and `GET /api/v1/errors` are unauthenticated. The spec route is limited to 60 requests per minute per IP and cached for 300 seconds.
+`GET /api/v1/errors` is unauthenticated and cached. `GET /api/v1/openapi.json` returns only the base schema (`paths: {}`) without a dashboard session and the full spec with one; both are `private, no-store`. `GET /api/v1/docs` requires a session and returns `401 unauthorized` without one.
 
 ## Safe key handling
 
@@ -170,7 +164,7 @@ Treat the secret like a password:
 - Store it in a secret manager or environment variable, never in source control or client-side code.
 - Use HTTPS in production. Local development can use HTTP.
 - Use a separate key for each workload so rate limits and revocation stay isolated.
-- Grant the smallest scope list and narrow the key to the data rooms or links it needs.
+- Assign the least-permission role and narrow the key to the data rooms or links it needs.
 - Set an expiry with `expiresInDays` and an IP allowlist when the workload has a stable network.
 - Never log the full secret. Use `keyPrefix` or the key ID to identify a key in records.
 - Review `lastUsedAt` in the key list. It updates at most once per hour, so it is a usage signal, not a per-request log.
@@ -182,8 +176,8 @@ On self-hosted deployments with an IP allowlist, configure the trusted proxy hea
 
 ## Related
 
-- [API keys](/api-reference/guides/api-keys): Create, scope, narrow, expire, and revoke keys.
-- [Scopes](/api-reference/guides/scopes): Scope names and endpoint coverage.
+- [API keys](/api-reference/guides/api-keys): Create, assign a role, narrow, expire, and revoke keys.
+- [API role permissions](/api-reference/guides/scopes): How role permissions combine with narrowing, plan, and IP checks.
 - [Errors](/api-reference/guides/errors): Error envelope, statuses, and request IDs.
 - [Rate limits](/api-reference/guides/rate-limits): Per-key budgets and failed-auth throttling.
 - [Idempotency](/api-reference/guides/idempotency): Replay behavior for retried writes.

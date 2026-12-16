@@ -29,14 +29,14 @@ Audit history is retained for compliance continuity and is append-only during no
 | **Data room** | Open the room → **Audit Log** |
 | **API** | `GET /api/v1/datarooms/{id}/audit-logs` |
 
-The **Viewer** tab has an **Export** action. The **All** tab is view-only, and the `/v1` API returns JSON.
+Both tabs have an **Export** action. The `/v1` API returns JSON.
 
 ## What the audit record shows
 
 | Field | Meaning |
 | --- | --- |
 | **Actor** | The viewer, team member, or system actor that performed the action. Room audit focuses on room actors |
-| **Action** | What happened. The label set includes viewed, downloaded, uploaded, archived, deleted, created, updated, agreement signed, export lifecycle actions, link state changes, folder and section changes, content moves, and Q&A actions |
+| **Action** | What happened. The label set includes viewed, downloaded, uploaded, archived, deleted, created, updated, agreement signed, export lifecycle actions, link state changes, folder and section changes, content moves, Q&A and task actions, room invitation sends, and access-denied gate failures |
 | **Target** | The document, room, link, group, folder, section, question, user, or bulk download the action touched |
 | **Time** | When it happened, in your resolved user time zone |
 
@@ -57,15 +57,13 @@ The **Viewer** tab has **Viewer** and **Target** multi-selects and **Export**. T
 
 ### Export viewer activity
 
-On the `Viewer` tab, select `Export` to open `Export viewers`. Choose **Excel (.xlsx)**, **CSV**, or **JSON**. The export covers the currently filtered viewer sessions and follows the selected time range. The export focuses on viewer sessions and omits IP.
+On the `Viewer` tab, select `Export` to open `Export viewers`. Choose **Excel (.xlsx)**, **CSV**, or **JSON**. The export covers the currently filtered viewer sessions and follows the selected time range. The export focuses on viewer sessions and omits IP. The **All** tab has its own Export action in the same formats.
 
 ## Scope of the room record
 
 | Outside the room record | Why |
 | --- | --- |
-| Gate failures | A viewer who cannot pass email, password, allow-list, or agreement gates still sees the gate screen and is not recorded |
-| Staff previews | Preview embeds and staff tokens stay out of the audit record |
-| Room invitation sends | Invitation auditing is logged to the application console, not to `audit_logs__v1` |
+| Staff previews | Preview embeds and staff tokens stay out of the audit record. Gate failures on room links and room-link invitation sends are recorded. |
 | API downloads | API-actor document downloads are organization-level and carry no room ID |
 
 Internal team visits are labeled in the Viewer column. Filter by **Viewer** on the **Viewer** tab, or switch to **All** and filter by **Actor**, to focus on external viewers.
@@ -91,11 +89,11 @@ See [Privacy and IP handling](/analytics/privacy-and-ip) for the full list and y
 | View the room audit **Viewer** tab | Member with room access | All plans |
 | Export viewer activity | Member with room access | No separate analytics export gate |
 | View the room audit **All** tab | Member with room access | **Advanced** |
-| Call the audit API | API key with `audit:read` | API keys require **Business+**; `actorType=VIEWER` is the default and works without Advanced; `actorType=all` requires **Advanced** |
+| Call the audit API | API key whose role permits this endpoint | API keys require **Business+**; `actorType=VIEWER` is the default and works without Advanced; `actorType=all` requires **Advanced**, unless `verifiedOnly=true` is also passed |
 
 ## Audit API
 
-`GET /api/v1/datarooms/{id}/audit-logs` requires the `audit:read` scope. It defaults to `actorType=VIEWER` and returns JSON only. For parameters, pagination, plan gates, and error responses, see [List data room audit logs](/api-reference/analytics/listDataroomAuditLogs).
+`GET /api/v1/datarooms/{id}/audit-logs` requires an API key whose assigned role permits this endpoint. It defaults to `actorType=VIEWER` and returns JSON only. For parameters, pagination, plan gates, and error responses, see [List data room audit logs](/api-reference/analytics/listDataroomAuditLogs).
 
 ## Examples
 
@@ -111,10 +109,10 @@ The **Viewer** tab lists only viewers who accessed the room. When a team member 
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| An action is missing | It was a gate failure, a staff preview, a room invitation send, or an API download | Confirm the action writes to the room audit record |
+| An action is missing | It was a staff preview, an API download, or another organization-level action | Confirm the action writes to the room audit record |
 | The **All** tab asks for an upgrade | It requires **Advanced** | Upgrade, or use the **Viewer** tab and the API's default viewer actor |
 | API returns 403 for `actorType=all` | Full audit logs require **Advanced** | Use `actorType=VIEWER`, or upgrade |
-| `since` fails or returns a partial set | `since` caps at 2,000 events per window and cannot combine with `verifiedOnly` | Follow `nextCursor`, or remove the conflicting parameter |
+| `since` fails or returns a partial set | The cursor expired, or filters changed between pages | Follow `nextCursor` with the same range and filters, or restart the scan without `since` |
 | Counts do not match analytics | Audit includes actions outside engagement and is range-scoped; analytics aggregates live views | Align the time range and compare like-for-like actions |
 | Viewer export has no IP | No audit surface returns IP | Use the agreement activity register for acceptance evidence |
 

@@ -25,18 +25,7 @@ Every number in Hvelv analytics comes from a **view**. A view is one visit to a 
 
 ## What analytics shows
 
-| Metric | What it tells you |
-| --- | --- |
-| **Total views** | How many times content was opened. The unit depends on the surface: room KPIs count room or document-view events, while document analytics counts distinct views with measured dwell. Return visits can add a view; a playback replay adds time, not a view. |
-| **Unique viewers** | How many distinct identified recipients opened content. One email equals one viewer identity. |
-| **Documents viewed** | How many document-view events the room recorded. Repeated opens can add to the count. |
-| **Time spent** | How long viewers kept documents in view, measured as page, sheet, or playback dwell. Idle and hidden-tab time are excluded. |
-| **Downloads** | How many times a viewer downloaded a document. Team downloads are recorded in the audit log, not in viewer-download analytics. |
-| **Files uploaded** | How many files viewers uploaded through a link or room. |
-| **Device and location** | Browser, OS, device, city, and country for visits. The per-visit device and location drilldown requires **Pro** or above. The document-level **Devices · OS · Browsers** breakdown is not plan-gated. |
-| **Completion** | Average per-view share of a document or media file that was read or watched. |
-
-See [Metric glossary](/analytics/metric-glossary) for exact definitions, formulas, and what is not counted.
+Each surface counts views, unique viewers, time spent, and downloads differently. See [Metric glossary](/analytics/metric-glossary) for exact definitions. Media time merges each view's distinct watched segments once, so replays add playback hits, not time.
 
 ## Choose the right analytics surface
 
@@ -84,7 +73,6 @@ Anonymous views cannot be deduplicated into unique viewers. Enable **Email Prote
 | --- | --- |
 | **Time range filter** | Both room analytics tabs share one date filter. Choose **7 days**, **14 days**, **30 days**, or a custom range. |
 | **Time zone** | Dates render in your resolved user time zone. Exports use the same user or browser time zone; some API routes fall back to the organization time zone when no timezone is sent. Range values are sent as UTC wall-clock strings, so a self-managed analytics store must run in UTC for boundaries to line up. |
-| **Internal visitors** | Internal visits are recorded and marked internal. **Exclude internal visitors** exists on the document analytics chart and filters that chart's core metrics and device breakdown. |
 
 ## Retention
 
@@ -95,10 +83,6 @@ Notification rows expire after 90 days for view and download kinds and 180 days 
 ## Exports
 
 Some analytics tables have an **Export** button. Exports support Excel (.xlsx), CSV, and JSON and cap at 5,000 rows. Contacts exports apply the table's archived tab, verified, search, tag, date, downloaded, invitation, internal, and room filters. See [Exports](/analytics/exports) for formats, columns, and per-surface behavior.
-
-## Privacy and IP handling
-
-Analytics events never store an IP address, in any country. Audit records withhold IP in privacy-restricted countries (EU, EEA, UK, Switzerland, and their territories); unknown countries are treated as restricted. Country, device, and referer are still collected. See [Privacy and IP handling](/analytics/privacy-and-ip) for the full list and your controls.
 
 ## Roles and plans
 

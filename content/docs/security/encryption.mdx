@@ -26,7 +26,7 @@ This page describes what Hvelv does and what remains your responsibility. For ce
 | **Hvelv to managed storage** | TLS through the S3-compatible client |
 | **Hvelv to connected storage** | TLS where the provider endpoint supports it; Hvelv rejects non-HTTPS production endpoints |
 
-Production also sets `X-Content-Type-Options: nosniff`, a restrictive Content-Security-Policy, `Referrer-Policy`, and a Permissions-Policy that disables camera, microphone, and geolocation.
+Production also sets `X-Content-Type-Options: nosniff`, a restrictive Content-Security-Policy, `Referrer-Policy`, and a Permissions-Policy that disables camera, microphone, and geolocation, while allowing passkey credentials for the app origin itself.
 
 ## At rest: workspace data
 
@@ -40,11 +40,9 @@ Hvelv encrypts selected fields at the application layer with **AES-256-GCM**.
 | **Task comments and board text** | AES-256-GCM before storage |
 | **OAuth account tokens** | Encrypted by the authentication layer |
 | **Link and viewer passwords** | Argon2id with pepper |
-| **Account passwords** | Hashed by the authentication layer (scrypt) |
+| **Account passwords** | Hashed by the authentication layer |
 
-The application key is `DATA_ENCRYPTION_KEY`, a base64-encoded 32-byte value. Ciphertext uses the format `v1:<iv>.<tag>.<ciphertext>`, with a random 12-byte IV per value and an authentication tag.
-
-Plan key rotation with support so existing values are re-encrypted during the rotation.
+The application key is `DATA_ENCRYPTION_KEY`, a base64-encoded 32-byte value. Each field is encrypted with a fresh IV and carries an authentication tag, so tampering is detected on read.
 
 ## At rest: documents
 
@@ -54,34 +52,17 @@ Document bytes live in object storage, separate from the workspace database.
 | --- | --- |
 | **Hvelv-managed AWS S3** | SSE-KMS (`aws:kms`) on upload, using the AWS-managed key |
 | **Hvelv-managed non-AWS providers** | Provider or bucket-managed encryption |
-| **Connected AWS S3** | SSE-KMS requested on upload using the AWS-managed key |
+| **Connected AWS S3** | Your bucket's default encryption governs; Hvelv sends no per-object SSE-KMS header for customer buckets |
 | **Connected R2, Spaces, B2, Wasabi, MinIO, and similar** | Provider or bucket-managed encryption; configure it in your bucket |
 | **Self-hosted** | Your object store and your encryption policy |
 
-Hvelv sends `ServerSideEncryption: aws:kms` when the provider supports SSE-KMS. It uses the AWS-managed key for this path. Providers without SSE-KMS support use their own bucket encryption. Contact [security@hvelv.io](mailto:security@hvelv.io) if you require a customer-managed key.
+For Hvelv-managed AWS storage, Hvelv sends `ServerSideEncryption: aws:kms` on upload using the AWS-managed key. For connected buckets, Hvelv sends no per-object encryption header; your bucket's default encryption applies, including a customer-managed KMS key you configure with its key policy. Providers without SSE-KMS support use their own bucket encryption.
 
 Encryption at rest protects the storage medium. Hvelv decrypts content server-side so it can render previews, convert Office files, support search, and apply watermarks.
 
 ## Storage credentials in transit
 
-Storage credentials use a separate envelope-encryption flow between the browser and the server.
-
-1. The browser generates a fresh AES-256-GCM data key.
-2. It encrypts the credential with that key.
-3. It wraps the data key with the server's RSA public key using RSA-OAEP with SHA-256.
-4. It sends the envelope with a header bound to the organization, credential field, nonce, issue time, and expiry.
-5. The server checks the claims, unwraps the key, and authenticates the header as additional data.
-
-| Property | Value |
-| --- | --- |
-| **Envelope TTL** | 10 minutes by default |
-| **Maximum claimed window** | 15 minutes |
-| **Maximum age** | 15 minutes |
-| **Clock skew** | 60 seconds |
-| **Binding** | Organization ID and credential field |
-| **Replay protection** | Nonce, expiry, and organization binding |
-
-After storage, credentials are encrypted again with `DATA_ENCRYPTION_KEY`. The server never returns the secret to the browser.
+Storage credentials travel in a short-lived envelope between the browser and the server. Each envelope uses a fresh data key, is bound to your organization and the credential field, and expires within minutes, so a captured envelope has a brief replay window. After storage, credentials are encrypted again with `DATA_ENCRYPTION_KEY`, and the secret stays server-side. If an envelope is rejected, reload the page and save again.
 
 ## How server-side processing works
 
@@ -92,7 +73,7 @@ Hvelv uses server-side processing to deliver secure previews and protection.
 - Analytics and audit events use the retention and IP-redaction rules on this site.
 - Connected storage keeps the bucket under your control; Hvelv accesses it through the credentials you provide.
 
-For deployments with client-side key custody requirements, the security team can scope an architecture with you at [security@hvelv.io](mailto:security@hvelv.io).
+For connected storage, key custody stays with your bucket and provider. Send current-evidence and deployment questions to [security@hvelv.io](mailto:security@hvelv.io).
 
 ## Key management
 

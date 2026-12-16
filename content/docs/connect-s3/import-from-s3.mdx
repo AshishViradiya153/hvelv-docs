@@ -1,13 +1,13 @@
 ---
 title: Import from S3
-description: Scan and copy existing bucket objects into Hvelv.
+description: Scan an existing S3-compatible bucket and copy its objects into Hvelv as managed documents, with progress and limits.
 ---
 
 Connecting a bucket only affects new uploads. To bring objects that already exist in the bucket into Hvelv, enable import, choose the prefixes Hvelv may scan, then run an import.
 
 ## Before you start
 
-- You need a connected bucket and an admin role.
+- You need a connected bucket, the **Connect and rotate BYO storage** permission to enable import, and **Run bulk/storage imports** to run it.
 - Add read access to the prefixes you want Hvelv to scan. Put and Delete stay limited to the Hvelv prefix. The [setup guide](/connect-s3/permissions-and-cors#use-the-setup-guide) generates the policy and CORS rule. See [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions).
 - Decide whether to scan specific prefixes or the whole bucket. Whole-bucket scanning is not the default.
 
@@ -45,6 +45,8 @@ Changing or revoking import prefixes cancels an active import. Starting another 
     Start the job and track its state.
   </Step>
 </Steps>
+
+Expected result: the wizard shows **Copying into Hvelv…**, then **Import complete** with status `COMPLETED` and copied/skipped counts; items appear in the destination you chose and the originals stay unchanged. Enabling import first shows **Import enabled. Browse the bucket and pick what to bring in.**
 
 Hvelv copies selected objects into its own prefix so sharing, permissions, and viewer links work. The original objects are never deleted or overwritten. Re-importing the same source does not copy unchanged object bytes again, but the destination may still receive a new placement.
 

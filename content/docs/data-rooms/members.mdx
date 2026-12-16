@@ -1,14 +1,14 @@
 ---
 title: Room members
-description: Control which team members can open a data room.
+description: Control which workspace members can open a data room, including access changes and what happens when a member is removed.
 ---
 
-Room members are **team members** in your workspace, not viewers. Every workspace member can open a data room by default. The **Members** tab lets an owner or admin remove access for one person without changing their workspace role.
+Room members are **team members** in your workspace, not viewers. Workspace members can open a data room unless their visibility scope limits them or their access is removed. The **Members** tab lets a member with dataroom access remove access for one person without changing their workspace role.
 
 ## Before you start
 
 - Every workspace member can open a data room by default, regardless of workspace role.
-- Only an owner or admin can change room access.
+- Only members with dataroom access can change room access. An **Own only** scope limits you to rooms you own.
 - The room owner always has access and cannot be excluded.
 - Changing room access does not change the member's workspace role or seat.
 
@@ -88,10 +88,10 @@ Changing access writes an audit event and notifies the affected member and room 
 | --- | --- | --- |
 | The owner has no remove action | The owner always has access | Transfer workspace ownership first, if needed |
 | **Owners always have access and cannot be removed** | You tried to exclude the room owner | Transfer workspace ownership first, if needed |
-| A member still opens the room after removal | An admin exemption or another access path applies | Check the member's workspace role. Admins bypass room exclusions; confirm the member is not the owner |
+| A member still opens the room after removal | A visibility-scope bypass or another access path applies | Check the member's visibility scope. **All**-scope roles bypass room exclusions; confirm the member is not the owner |
 | A re-invited member shows **No access** | The earlier room exclusion still exists | Restore access in the Members table |
 | A pending invite is missing from the table | The invitation has not been accepted | Check workspace **Settings → Members** |
-| No access actions are visible | You are not an owner or admin, or the room is archived | Ask an owner or admin, or unarchive the room |
+| No access actions are visible | You lack dataroom access, or the room is archived | Ask a member with dataroom access, or unarchive the room |
 | **No members match your filters** | Search or filters exclude every row | Clear the search and filters |
 
 ## Related

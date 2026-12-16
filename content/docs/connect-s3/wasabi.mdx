@@ -39,6 +39,14 @@ Connect a Wasabi bucket. The endpoint region must match the bucket region.
   </Step>
 </Steps>
 
+## Set bucket permissions
+
+Attach a policy that maps to [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions), scoped to the bucket and the Hvelv prefix.
+
+## Add the CORS rule
+
+Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in **Wasabi Console → Buckets → [bucket] → CORS**.
+
 ## Connect in Hvelv
 
 | Field | Value |
@@ -54,14 +62,6 @@ For example, a bucket in `us-east-1` uses `https://s3.us-east-1.wasabisys.com`.
 <Callout type="important" title="Match the signing region to the endpoint">
   Hvelv prefills `us-east-1` in **Signing region**. Replace it with your bucket's region; the endpoint region and signing region must match.
 </Callout>
-
-## Permissions
-
-Attach a policy that maps to [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions), scoped to the bucket and the Hvelv prefix.
-
-## CORS
-
-Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in **Wasabi Console → Buckets → [bucket] → CORS**.
 
 ## Verify the connection
 

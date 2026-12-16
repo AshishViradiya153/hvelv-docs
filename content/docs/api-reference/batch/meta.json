@@ -1,0 +1,9 @@
+{
+  "title": "Batch",
+  "description": "Bulk create/update endpoints with per-item results.",
+  "pages": [
+    "createLinksBatch",
+    "createFoldersBatch",
+    "updateDocumentsBatch"
+  ]
+}

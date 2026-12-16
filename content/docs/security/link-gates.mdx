@@ -31,11 +31,11 @@ Hvelv checks link state before the viewer gates. Expired, inactive, archived, or
   <Step title="Allow and block lists">
     Hvelv evaluates the lists on the server after the password, so an email cannot be probed against them. The deny list is checked first. This is a server-side decision, not a form step.
   </Step>
-  <Step title="Agreement">
-    The viewer accepts the agreement before content loads. One-click agreements are the configured path; acceptance is recorded against the view.
-  </Step>
   <Step title="Email authentication">
     If enabled, Hvelv issues a six-digit code and verifies the code the viewer enters.
+  </Step>
+  <Step title="Agreement">
+    The viewer accepts the agreement before content loads. One-click agreements are the configured path; acceptance is recorded against the view.
   </Step>
   <Step title="Content permissions">
     After the gates, Hvelv applies the link's per-file and per-folder permissions.
@@ -83,8 +83,8 @@ An invitation can carry a recipient identity and a personal link.
 
 - Hvelv cannot show the password again after you save it.
 - A correct password admits the request.
-- When the link also uses **Email Authentication**, Hvelv sets a password proof cookie for up to 10 minutes so a code resend does not require the password again.
-- A password-only link does not mint that proof.
+- When the viewer must also pass an email code — because **Email Authentication** is on, or the link is a data room link with a password — Hvelv sets a password proof cookie for up to 10 minutes so a code resend does not require the password again.
+- A password-only document link does not mint that proof.
 - Changing the link password changes the policy hash and ends room and collect sessions.
 
 A link can require a password and email authentication together. The viewer must pass both.
@@ -107,7 +107,7 @@ Lists need **Email Protection** because the check uses the viewer's email.
 - The viewer accepts the agreement before content loads. One-click agreements are the configured path; acceptance is recorded against the view.
 - The agreement forces **Email Protection** on because acceptance is tied to an identity.
 - Turning the agreement off releases the email dependency.
-- An orphaned agreement link with no agreement document stays viewable; Hvelv does not block on a challenge that can never be completed.
+- An orphaned agreement link with no agreement document attached stays viewable; Hvelv does not block on a challenge that can never be completed. A link that references a missing or archived agreement instead blocks at the acceptance check.
 
 ### Email Authentication
 
@@ -117,7 +117,7 @@ Lists need **Email Protection** because the check uses the viewer's email.
 | --- | --- |
 | Code length | 6 digits |
 | Code lifetime | 10 minutes |
-| Attempt limit | 5 wrong attempts; the code is then deleted |
+| Attempt limit | 5 wrong attempts return an incorrect-code error; a further attempt deletes the code |
 | Resend cooldown | 60 seconds between codes |
 | Recipient budget | 5 codes per hour per recipient |
 | Per-link budget | 60 codes per hour per link |
@@ -127,8 +127,8 @@ Lists need **Email Protection** because the check uses the viewer's email.
 | Message | Cause | Status |
 | --- | --- | --- |
 | **Invalid verification code. Code must contain only numbers.** | The code includes non-numeric characters | 400 |
-| **Incorrect verification code. Please try again.** | Wrong code on attempts 1–4 (`OTP_INVALID`) | 401 |
-| **Too many attempts. Please request a new code.** | Fifth wrong attempt | 429 |
+| **Incorrect verification code. Please try again.** | Wrong code on attempts 1–5 (`OTP_INVALID`) | 401 |
+| **Too many attempts. Please request a new code.** | Any further attempt after five wrong attempts; the code is deleted | 429 |
 | **Verification code has expired. Please request a new code.** | The code is older than 10 minutes | 401 |
 | **Invalid verification code. Please request a new code.** | No active code exists for the link and email | 401 |
 
@@ -163,7 +163,7 @@ See [Document permissions](/documents/permissions) for the full table and exampl
 | Email Protection + Password | Viewer supplies an email, then the password |
 | Email Protection + Allow list | Viewer's email must match the allow list |
 | Email Protection + Block list | A blocked email is denied before content |
-| Email Authentication + Agreement | Email is required, the agreement is accepted, then the code is verified |
+| Email Authentication + Agreement | Email is required, the code is verified, then the agreement is accepted |
 | Invitation + Email Authentication off | Invitation proof can skip the code |
 | Invitation + Email Authentication on | Code is still required |
 
@@ -174,7 +174,7 @@ Passing a gate does not mean passing it on every request.
 - Room sessions last **2 hours (120 minutes)** and are bound to the link, organization, and room.
 - Collect sessions last **1 hour (60 minutes)** and are bound to the link and organization.
 - A password proof lasts up to **10 minutes**.
-- A one-time code lasts **10 minutes** and is deleted after 5 wrong attempts.
+- A one-time code lasts **10 minutes**. Five wrong attempts return an incorrect-code error; a further attempt deletes the code.
 - Changing a password, allow or block list, email setting, or agreement changes the session policy hash and ends room and collect sessions.
 - A new session for the same email on the same link replaces the previous one.
 
@@ -185,7 +185,7 @@ See [Viewer sessions and policy changes](/security/sessions-and-ip-binding) for 
 | Gate | Minimum plan |
 | --- | --- |
 | Email Protection | All plans |
-| Email Authentication | Pro and higher |
+| Email Authentication | Pro in the plan comparison; not gated in the editor |
 | Password Protection | All plans |
 | Allow & Block Lists | **Business** |
 | Expires At | **Pro** |
@@ -204,8 +204,8 @@ Screenshot deterrence is a post-admission client-side control, not an access gat
 | Viewer sees **You don't have permission to access this content.** | The email or domain hit the deny list, or missed the allow list | Update the lists, or use an allowed email |
 | Code never arrives | Email delivery failed, or the address is wrong | Check spam, resend, and confirm the email |
 | Viewer sees **Invalid verification code. Code must contain only numbers.** | The entry is not a 6-digit numeric code | Enter the code from the email |
-| Viewer sees **Incorrect verification code. Please try again.** | Wrong code on an attempt from 1 to 4 | Re-enter the code from the email |
-| Viewer sees **Too many attempts. Please request a new code.** | The fifth wrong attempt deleted the code | Request a new code |
+| Viewer sees **Incorrect verification code. Please try again.** | Wrong code on an attempt from 1 to 5 | Re-enter the code from the email |
+| Viewer sees **Too many attempts. Please request a new code.** | A further attempt after five wrong attempts deleted the code | Request a new code |
 | Viewer sees **Verification code has expired. Please request a new code.** | The code is older than 10 minutes | Request a new code |
 | Password is rejected | Wrong password, or the link password changed | Use the current password; ask the link owner if needed |
 | Agreement keeps returning | The acceptance was not recorded, or the link has no agreement document | Accept the agreement again, or attach an agreement document |

@@ -5,6 +5,8 @@ description: Upload a file, create a controlled link, share it with a recipient,
 
 Share a document with controlled access and see when recipients view, download, or return to it. This is the shortest path from a file in **All Documents** to a link you can send.
 
+<Screenshot title="Share a document — link settings" />
+
 ## Before you start
 
 - You need a workspace and permission to upload documents.
@@ -35,7 +37,7 @@ Share a document with controlled access and see when recipients view, download, 
     Select **Create link** (or press `C`). To create many links at once, use **Import from CSV**.
   </Step>
   <Step title="Review the defaults">
-    The **Create Link** sheet opens with default settings: **Email Protection** is on and **Allow Download** is off.
+    The **Create Link** sheet opens with default settings: **Email Protection** is on and **Allow Download** is off — unless the document is download-only, in which case viewers with access through the link can download it.
   </Step>
 </Steps>
 
@@ -48,7 +50,7 @@ Choose the gates you need. The full list, including every plan gate, is in [Link
 | **Domain** | Use a verified custom domain | **Pro** |
 | **Slug** | Customize the URL endpoint | **Pro** |
 | **Email Protection** | Require viewers to enter their email | All plans |
-| **Email Authentication** | Verify email with a one-time password | Pro and higher |
+| **Email Authentication** | Verify email with a one-time password | Any plan (listed as Pro in the comparison; the editor does not gate it) |
 | **Password** | Require a password to open the link | All plans |
 | **Allow & Block Lists** | Allow or block specific emails and domains | **Business** |
 | **Expires At** | Stop the link at a set date and time | **Pro** |
@@ -58,11 +60,21 @@ Choose the gates you need. The full list, including every plan gate, is in [Link
 | **Screenshot deterrence** | Discourage screenshots with overlays | **Business** |
 | **Screen Fencing** | Make screenshots and recordings less useful | **Business+** |
 
+Email Authentication appears as **Pro** in the plan comparison, but the link editor and API do not gate it by plan; any plan can enable it. It is forced on for group links, and collect and upload links require it. Agreement and closed-group links also require a verified email at runtime, even when the toggle is off. It requires **Email Protection**.
+
 ## Share the link
 
-1. Select **Create link** to generate the link. Hvelv adds it to the document's links table with its audience and status.
-2. Copy the link from the sheet or from the document's **Overview** links table.
-3. Share it with the recipient through your preferred channel. If you use a password or an allowlist, share those separately.
+<Steps>
+  <Step title="Create the link">
+    Select **Create link**. Hvelv adds it to the document's links table with its audience and status.
+  </Step>
+  <Step title="Copy the link">
+    Copy it from the sheet or the document's **Overview** links table.
+  </Step>
+  <Step title="Send it">
+    Share it through your preferred channel. Share any password or allowlist separately.
+  </Step>
+</Steps>
 
 ## Track engagement
 
@@ -80,11 +92,14 @@ Use the activity to decide when to follow up, revoke access, or share a new vers
 
 ## Verify before you send
 
-- **Use a personal link** when you need a per-person audit trail, such as a live deal or board pack.
-- **Test in a private window** to confirm gates behave as expected.
-- **Replacing a file** creates a new version. Previous versions keep their own engagement history.
-- **Revoke quickly** by deactivating or archiving the link when access changes.
-- **Use presets** to apply common settings consistently.
+Use a personal link when you need a per-person audit trail, such as a live deal or board pack.
+
+<Checklist label="Before you send">
+  <ChecklistItem>Opened the link in a private window; each gate prompts as set</ChecklistItem>
+  <ChecklistItem>**Download** is present or absent as intended for this recipient</ChecklistItem>
+  <ChecklistItem>Password or allowlist shared separately from the URL</ChecklistItem>
+  <ChecklistItem>**Expires At** set when the share is time-bound</ChecklistItem>
+</Checklist>
 
 ## Troubleshooting
 
@@ -98,7 +113,7 @@ Use the activity to decide when to follow up, revoke access, or share a new vers
 
 ## Next steps
 
-- [Invite your team](/getting-started/invite-your-team): Invite team members, assign roles, manage seats, and transfer ownership.
+- [Invite your team](/getting-started/invite-your-team): Invite team members, choose a role for each person, and check who has accepted.
 - [Create your first data room](/getting-started/create-a-data-room): Build a structured data room, organize content, scope access with groups, and send controlled links.
 
 ## Related

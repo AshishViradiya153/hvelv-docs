@@ -1,4 +1,7 @@
 import { ArrowUpRight } from 'lucide-react';
+import Image from 'next/image';
+
+const RASTER_IMAGE = /\.(png|jpe?g|webp|avif)$/i;
 
 export function Figure({
   src,
@@ -19,17 +22,30 @@ export function Figure({
   zoom?: boolean;
   loading?: 'lazy' | 'eager';
 }) {
-  const image = (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={src}
-      alt={alt}
-      width={width}
-      height={height}
-      loading={loading}
-      decoding="async"
-    />
-  );
+  // Raster captures go through next/image (responsive srcset, modern
+  // formats); SVGs and dimension-less usages keep the plain <img>, which
+  // preserves intrinsic size and therefore aspect ratio.
+  const image =
+    RASTER_IMAGE.test(src) && width && height ? (
+      <Image
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        sizes="(max-width: 768px) 100vw, 768px"
+        loading={loading}
+      />
+    ) : (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        loading={loading}
+        decoding="async"
+      />
+    );
 
   return (
     <figure className="docs-figure not-prose">
@@ -44,6 +60,7 @@ export function Figure({
           <span className="docs-figure__zoom" aria-hidden="true">
             <ArrowUpRight />
           </span>
+          <span className="sr-only">(opens in a new tab)</span>
         </a>
       ) : (
         <div className="docs-figure__media">{image}</div>

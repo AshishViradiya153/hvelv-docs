@@ -60,7 +60,7 @@ Open the **Versions** tab on the document detail page. The table shows **Version
 
 Select an earlier version and choose **Restore** to make it the primary version. The previous primary stays in **Versions**, and links keep working. This action requires **Business** or above.
 
-Restore uses only fully processed versions and applies to standard documents. Agreement documents, documents tied to an agreement, and viewer-submitted documents under review keep their current primary version.
+Restore applies to fully processed versions and to types that do not run a processing task — images, spreadsheets, CSV files, download-only files, and external documents stay pending by design and can be restored. Agreement documents, documents with accepted agreements, and viewer-submitted documents keep their current primary version. Restore is also unavailable when the version has no rendered pages, the document is attached to an agreement link, or the version is a board submission awaiting review or approved. Restoring also requires the `library:restore_version` permission.
 
 ## Version limits
 
@@ -81,18 +81,6 @@ Versions follow the document's access rules. A viewer who can view the document 
 
 A manual **Download only** setting carries over to the new primary version. When you add a version to a viewable document, it stays viewable; when the document is already download-only, the new version is download-only too. A file whose profile has no browser viewer, or a spreadsheet larger than 20 MiB, is download-only automatically. Check the **Download only** badge after processing if the setting matters for your workflow.
 
-## Troubleshooting
-
-| Symptom | Cause | Fix |
-| --- | --- | --- |
-| **Add Version** is locked | Version limit reached | Delete the document and upload a new one, or upgrade |
-| **New version must match the original file type** | The new file category does not match the document | Upload the same category, such as a PDF for a PDF document |
-| New version did not replace the old one | Upload failed or processing has not finished | Refresh and check **Versions**; retry if the upload failed |
-| Viewer still sees the old file | Processing has not finished, or the viewer has an old preview open | Wait for processing, then ask the viewer to refresh |
-| Downloaded file has the wrong name | You downloaded an earlier version | Download the **Primary** version instead |
-| Version preview is blank | The file type has no browser viewer | Download it, or upload a previewable format |
-| **Add Version** asks for a URL | The document is a link document | Enter a new public URL; no file is uploaded |
-
 ## Examples
 
 ### Replace a board deck before the meeting
@@ -106,6 +94,19 @@ The document is manually set to **Download only**. That setting carries over whe
 ### Reach the version limit
 
 A **Business** document already has 50 versions. **Add Version** is locked and shows the upgrade dialog. Upgrade, or download the versions you need and upload a new document to start a new history.
+
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Add Version** is locked | Version limit reached | Delete the document and upload a new one, or upgrade |
+| **New version must match the original file type** | The new file category does not match the document | Upload the same category, such as a PDF for a PDF document |
+| New version did not replace the old one | Upload failed or processing has not finished | Refresh and check **Versions**; retry if the upload failed |
+| Viewer still sees the old file | Processing has not finished, or the viewer has an old preview open | Wait for processing, then ask the viewer to refresh |
+| Downloaded file has the wrong name | You downloaded an earlier version | Download the **Primary** version instead |
+| Version preview is blank | The file type has no browser viewer | Download it, or upload a previewable format |
+| **Add Version** asks for a URL | The document is a link document | Enter a new public URL; no file is uploaded |
 
 ## Related
 

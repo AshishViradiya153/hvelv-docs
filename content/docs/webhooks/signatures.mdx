@@ -24,6 +24,8 @@ For example, a valid secret has the form `whsec_` followed by base64 of 24 to 64
 | `webhook-id` | Delivery ID (`spwh_…`). Stable across retries; use it for deduplication. |
 | `webhook-timestamp` | Unix time in seconds when the signature was created. |
 | `webhook-signature` | Space-separated `v1,<base64>` tokens, one per active signing secret. |
+| `Idempotency-Key` | The delivery ID, same as `webhook-id`. Stable across retries. |
+| `Hvelv-Webhook-Version` | The endpoint's pinned API contract version, when one is set. |
 | `Content-Type` | `application/json` |
 | `User-Agent` | `hvelv-webhooks/1.0` |
 
@@ -31,11 +33,13 @@ Header names are case-insensitive. Read them from your framework's header map ra
 
 ## Verification checklist
 
-1. Require `webhook-id`, `webhook-timestamp`, and `webhook-signature` to be present.
-2. Reject timestamps more than 5 minutes from your server clock. Keep the clock synchronized with NTP.
-3. Decode the secret and compute the HMAC over `id.timestamp.rawBody`.
-4. Compare each provided `v1,` token with a constant-time comparison. Accept the request if any token matches.
-5. Only after the signature passes, deduplicate on `webhook-id`.
+<Checklist label="Signature verification checklist">
+  <ChecklistItem>Require `webhook-id`, `webhook-timestamp`, and `webhook-signature` to be present.</ChecklistItem>
+  <ChecklistItem>Reject timestamps more than 5 minutes from your server clock. Keep the clock synchronized with NTP.</ChecklistItem>
+  <ChecklistItem>Decode the secret and compute the HMAC over `id.timestamp.rawBody`.</ChecklistItem>
+  <ChecklistItem>Compare each provided `v1,` token with a constant-time comparison. Accept the request if any token matches.</ChecklistItem>
+  <ChecklistItem>Only after the signature passes, deduplicate on `webhook-id`.</ChecklistItem>
+</Checklist>
 
 Ignore signature schemes you do not recognize. Compare only `v1,` tokens.
 
@@ -127,9 +131,9 @@ export function verifyHvelvWebhook(
 
 ## Secret rotation
 
-`POST /webhooks/{id}/rotate-secret` generates a new secret and returns it once. The previous secret stays valid for 24 hours. During that overlap, `webhook-signature` contains two `v1,` tokens: one for the current secret and one for the previous secret. They use the same `webhook-id`, `webhook-timestamp`, and raw body.
+`POST /webhooks/{id}/rotate-secret` generates a new secret and returns it once. Hvelv keeps up to two previous secrets, each valid for 24 hours from its own rotation. During an overlap, `webhook-signature` contains one `v1,` token per active secret — up to three tokens. They use the same `webhook-id`, `webhook-timestamp`, and raw body.
 
-Accept a delivery when **any** token matches a secret you hold. After 24 hours, remove the old secret from your verifier. See [Secret rotation](/webhooks/secret-rotation).
+Accept a delivery when **any** token matches a secret you hold. After a previous secret's 24 hours expire, remove it from your verifier. See [Secret rotation](/webhooks/secret-rotation).
 
 ## Troubleshooting
 
@@ -139,7 +143,7 @@ Accept a delivery when **any** token matches a secret you hold. After 24 hours, 
 | Signature matches locally but not in production | A proxy changed or decoded the body | Read the body before any middleware rewrites it. |
 | Requests fail as stale | The timestamp is in milliseconds, or your clock drifted | Compare seconds; synchronize your clock with NTP. |
 | Duplicate side effects after a retry | You processed the same delivery twice | Store `webhook-id` and return `2xx` for a duplicate. |
-| Signatures fail during rollout | The verifier holds only one secret | Keep both secrets for the 24-hour overlap. |
+| Signatures fail during rollout | The verifier holds only one secret | Keep every active secret (the current secret plus any previous secrets still in their overlap) in the verifier. |
 
 ## Related
 

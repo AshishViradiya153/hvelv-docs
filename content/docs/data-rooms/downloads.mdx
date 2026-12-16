@@ -72,7 +72,7 @@ The export dock shows active exports and completed exports waiting to download.
 | --- | --- |
 | **Cancel export** | Stop a queued or preparing export |
 | **Recreate export** | Rebuild a failed, expired, cancelled, or revoked export |
-| **Extend expiry (3 days)** | Reset a completed export to 3 days from now, if it has not expired |
+| **Extend expiry (3 days)** | Reset a completed export to 3 days from now, capped at 30 days from creation, if it has not expired |
 | **Revoke export** | Immediately remove access to a completed or active export |
 | **Delete** | Permanently remove an export you own |
 
@@ -84,6 +84,7 @@ Hvelv confirms these actions with **Export cancelled**, **Export restarted**, **
 - For viewer exports, access can end sooner if the link expires first.
 - Only the export owner can cancel, recreate, extend, revoke, or delete an export. Other members can view the job and its status.
 - A completed export can be extended only before it expires.
+- Repeated extends never pass 30 days from creation; at the cap Hvelv refuses with a maximum-lifetime message — recreate the export.
 
 If the export is no longer downloadable, the viewer sees one of these messages:
 

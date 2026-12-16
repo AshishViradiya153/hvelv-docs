@@ -7,6 +7,8 @@ Hvelv applies four kinds of limits. Plan limits come from your subscription, and
 
 This page lists the exact values, the scope each limit uses, and what happens when you reach it.
 
+Plan entitlements, seats, and feature gates live in [Plan limits and entitlements](/reference/plans-and-limits). This page owns fixed ceilings and per-workflow caps.
+
 ## How limits combine
 
 | Type | Set by | Scope | Examples |
@@ -44,30 +46,7 @@ Plan capacity applies to one workspace. Adding a second workspace does not raise
 
 ## Plan ceilings
 
-| Limit | Personal | Pro | Business | Business+ | Advanced |
-| --- | --- | --- | --- | --- | --- |
-| Library documents | 300 | 1,000 | Not metered | Not metered | Not metered |
-| Documents per data room | Not available | Not available | 1,500 | 3,500 | 4,500 |
-| Data rooms | Not available | Not available | 50 | Unlimited | Unlimited |
-| Versions per file | 5 | 25 | 50 | Unlimited | Unlimited |
-| Maximum file upload | 2 GiB | 10 GiB | 10 GiB | 15 GiB | 25 GiB |
-| Library folders | 50 | Unlimited | Unlimited | Unlimited | Unlimited |
-| Tags | 25 | Unlimited | Unlimited | Unlimited | Unlimited |
-| Link presets | 25 | Unlimited | Unlimited | Unlimited | Unlimited |
-
-Plan upload sizes are binary gibibytes. The dashboard displays them as GB. See [Uploads and processing](#uploads-and-processing) for the hard ceiling and processing limits.
-
-### What counts against each limit
-
-| Limit | What counts |
-| --- | --- |
-| **Library documents** | Active document placements in **All Documents**. Trashed or removed placements do not count. |
-| **Data room documents** | Active document placements in that room. The same document placed in two rooms counts against both rooms. |
-| **Data rooms** | Non-archived rooms. Archiving a room frees a slot. |
-| **Library folders** | Active library folder nodes. Data room folders do not count against the library folder cap. |
-| **Tags and link presets** | Every tag and preset in the workspace. |
-| **Versions** | Every stored version of a document, including the primary version. |
-| **Seats** | Active team members plus pending, unexpired invitations. |
+Plan capacity values live on [Plans and limits](/reference/plans-and-limits#capacity-by-plan); what counts against each cap lives on [How limits are counted](/reference/plans-and-limits#how-limits-are-counted). Plan upload sizes are binary gibibytes; the dashboard displays them as GB. See [Uploads and processing](#uploads-and-processing) for the hard ceiling and processing limits.
 
 Limits are checked on the server. The dashboard can show a cap before you start an action, and the API returns `403 exceeded_limit` when a write would cross a plan cap.
 
@@ -96,10 +75,11 @@ To recover, archive or delete content, move documents out of the capped room, or
 | Upload chunk size | 4 MiB | Transfer granularity | A large file uses many chunks; this value does not cap file size |
 | PDF pages per document | 1,000 | Per document | Processing fails with the page-limit message |
 | Page image size | 8,000 px per side or 32,000,000 pixels | Per rendered page | Hvelv reduces the render scale instead of failing |
-| PDF page pre-scan | Skipped above 100 MiB | Per file | The server still enforces the 1,000-page cap |
+| PDF preview processing | 64 MiB input | Per file | Processing fails above 64 MiB; the original file remains available to download |
 | Spreadsheet preview | 20 MiB | Per file for in-browser viewing | The file is available as a download |
 | XLSX viewer | 50 MiB | Per file | The file opens as a download |
 | CSV viewer | 25 MiB or 25,000,000 characters | Per file | The file opens as a download |
+| CAD preview | 50 MiB | Per file | The file is available as a download |
 | Audio and video transcoding input | 500 MiB | Per version | Transcoding is skipped and the original file is served |
 
 A file above the plan upload size returns an upgrade message. A file above 40 GiB is rejected regardless of plan.
@@ -171,7 +151,7 @@ Automatic extraction is available on **Advanced**.
 | Entries per archive | 10,000 |
 | Uncompressed size | 20 GiB |
 | Bytes per entry | 2 GiB |
-| Compression ratio | 1,000:1, checked after the first 100 MiB compressed |
+| Compression ratio | 1,000:1 on output, checked after the first 100 MiB of output |
 | Path depth | 50 |
 | Path length | 400 characters |
 | Parallel uploads | 4 |
@@ -191,7 +171,7 @@ See [Upload documents](/documents/upload#extract-an-archive).
 | Files per viewer per link | 500 |
 | Uploaded bytes per viewer per link | 5 GiB |
 | Files per viewer upload batch | 100 |
-| Collect upload session | 1 hour, fixed |
+| Collect upload session | 1 hour, renewed by upload chunks |
 | Session scope | One link and viewer email; the client IP is recorded |
 
 Collect quotas follow the viewer email and the link, not the workspace or destination folder. A different email or a different collect link starts a separate quota.
@@ -201,14 +181,14 @@ Collect quotas follow the viewer email and the link, not the workspace or destin
 | Upload a new file | Uses one file slot and the file size |
 | Replace a file or add a version | Does not add a file; all retained versions count toward storage |
 | Permanently delete a submission | Frees the file slot and its storage |
-| Move a submission to trash | Keeps consuming the quota until the file is permanently purged |
+| Move a submission to trash | Frees the file slot; its bytes keep counting until permanently deleted from trash |
 | Rename or move to a folder | No change |
 | Same person uses a different email | A separate viewer and a separate quota |
 | Use a different collect link | A separate quota for that link |
 
 Quota checks return `429` with `code` set to `quota_files` or `quota_bytes`. The messages are `Upload limit reached: this link allows 500 files per viewer (N uploaded).` and `Storage limit reached: this link allows 5 GB per viewer (X uploaded).`
 
-The per-link allowance is fixed. To give a viewer a fresh allowance, open a new collect link. Deleting a submission moves it to the destination trash; permanent deletion frees the quota.
+The per-link allowance is fixed. To give a viewer a fresh allowance, open a new collect link. Deleting a submission moves it to the destination trash and frees its file slot; its bytes keep counting until the team permanently deletes it from trash.
 
 See [Quotas and sessions](/collect-documents/quotas-and-sessions).
 
@@ -269,10 +249,10 @@ API request budgets belong to the API contract, not the workspace plan.
 | JSON request body | 1,000,000 bytes (about 0.95 MiB) |
 | List page size | 1 to 100 items, default 25 |
 | Cursor length | 512 characters |
-| Audit `since` delta scan | 2,000 matching events per window |
+| Audit `since` delta scan | No fixed event window; follow `nextCursor` (see [Audit logs](/api-reference/guides/audit-logs)) |
 | Idempotency key | 1 to 256 characters from `A-Z`, `a-z`, `0-9`, `-`, `_` |
 | Idempotency record | 24 hours |
-| Presigned upload URL | 1 hour for a single PUT, 6 hours for a part, 24 hours for the upload record |
+| Presigned upload URL | 1 hour for a single PUT, 24 hours for a part, 24 hours for the upload record |
 | Presigned upload part size | 100 MiB, or one PUT for a file up to 100 MiB |
 
 Lists use `limit` and `cursor`. Pass the `nextCursor` from the previous page as `cursor`. A cursor from another list returns `400 bad_request` with `Invalid cursor`.
@@ -291,7 +271,7 @@ See [API rate limits](/api-reference/guides/rate-limits), [API pagination](/api-
 | Header name length | 64 characters |
 | Header value length | 1,024 characters |
 | Secret format | `whsec_` + base64 of 24 to 64 bytes |
-| Test sends | 10 per rolling hour per endpoint |
+| Test sends | 10 per team member per workspace per hour, across all endpoints |
 | Delivery attempts | 8 |
 | Delivery timeout | 15 seconds |
 | Response body | 256 KiB |
@@ -299,12 +279,12 @@ See [API rate limits](/api-reference/guides/rate-limits), [API pagination](/api-
 | Event payload retention | 90 days, matching delivery history |
 | Retry schedule | 60 seconds base, factor 3, 6-hour cap, with jitter |
 | Retry window | About 12 hours |
-| Auto-disable | 5 days of continuous failure |
+| Auto-disable | 5 days of continuous failure and at least 5 consecutive failed deliveries (both) |
 | Manual retry budget | 8 additional attempts |
 
-A `2xx` response within 15 seconds acknowledges the delivery. Redirects and most `4xx` responses are not retried. `429`, `5xx`, timeouts, and network errors are retried. A response body above 256 KiB is a non-retryable failure.
+A `2xx` response within 15 seconds acknowledges the delivery. Redirects and most `4xx` responses are not retried. `408`, `409`, `425`, `429`, `5xx` except `501`, timeouts, and network or DNS errors are retried. A response body above 256 KiB is truncated for storage; the HTTP status still decides the outcome.
 
-After 5 days of continuous failure, Hvelv disables the endpoint and sends an email and in-app notification. Test sends and retries return `409` while the endpoint is disabled. A manual retry after the payload is purged returns `404 Event payload expired`.
+After 5 days of continuous failure with at least 5 consecutive failed deliveries, Hvelv disables the endpoint and sends an email and in-app notification. Test sends and retries return `409` while the endpoint is disabled. A manual retry after the payload is purged returns `404 Event payload expired`.
 
 To re-enable an endpoint, save it with delivery on, patch `enabled` to `true`, or change the target URL or operations to a different value. A secret-only PATCH or a secret rotation does not re-enable it. A successful re-enable clears the failure counter.
 
@@ -330,11 +310,11 @@ See [Notification kinds](/reference/notification-kinds) and [Notifications](/wor
 | Limit | Value |
 | --- | --- |
 | Question length | 2,000 characters |
-| Answer length | 5,000 characters |
+| Answer length | 10,000 characters |
 | Task and submission counts | No fixed count |
 | Agreement acceptance rows | No fixed count |
 
-A question above 2,000 characters or an answer above 5,000 characters is refused with a character-limit message. Shorten the text and submit again.
+A question above 2,000 characters or an answer above 10,000 characters is refused with a character-limit message. Shorten the text and submit again.
 
 Task counts, submission counts, and agreement acceptance rows are bounded by workspace access and storage rather than a fixed product cap.
 
@@ -356,7 +336,7 @@ See [Q&A](/collaboration/q-and-a), [Tasks](/collaboration/tasks), and [Agreement
 
 OTP limits follow the recipient email and link. A new code replaces the earlier code for that email and link. A wrong-code lockout returns `429` and asks for a new code.
 
-A data room session expires after 2 hours and a collect session after 1 hour. Both use a fixed window; activity does not extend either. An IP change is logged and viewer sessions continue.
+A data room session lasts 2 hours and a collect session 1 hour. An upload chunk sent in the second half of the window renews the session to a full window from that chunk; ordinary viewing does not extend either session. An IP change does not end the session: uploads continue, but file-management writes are re-checked from the new network.
 
 File-management writes on submitted files, such as replace, version, and delete, require the original IP and ask the viewer to verify again. A password, agreement, email requirement, or allow and block list change also ends the session and asks the viewer to verify again.
 

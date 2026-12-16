@@ -9,24 +9,24 @@ Idempotency makes a write safe to retry. Send an `Idempotency-Key` with a `POST`
 
 Every route in this table requires `Idempotency-Key`. All of them are `POST` routes.
 
-| Route | Auth | Scope | First success |
+| Route | Auth | Required permission | First success |
 | --- | --- | --- | --- |
-| `POST /uploads` | Bearer | `documents:write` | `201` (30-minute replay) |
-| `POST /links` | Bearer | `links:write` | `201` |
-| `POST /documents` | Bearer | `documents:write` | `201` |
-| `POST /documents/{id}/restore` | Bearer | `documents:write` | `200` |
-| `POST /documents/{id}/versions` | Bearer | `documents:write` | `201` |
-| `POST /documents/{id}/versions/{versionId}/restore` | Bearer | `documents:write` | `200` |
-| `POST /datarooms` | Bearer | `datarooms:write` | `201` |
-| `POST /folders` | Bearer | `folders:write` | `201` |
-| `POST /folders/{id}/restore` | Bearer | `folders:write` | `200` |
-| `POST /groups` | Bearer | `groups:write` | `201` |
-| `POST /groups/{id}/members` | Bearer | `groups:write` | `201` |
-| `POST /links/{id}/invitations` | Bearer | `links:write` | `201` |
-| `POST /webhooks` | Bearer | `webhooks:write` | `201` |
-| `POST /webhooks/{id}/rotate-secret` | Bearer | `webhooks:write` | `200` |
-| `POST /webhooks/{id}/deliveries/{deliveryId}/retry` | Bearer | `webhooks:write` | `202` |
-| `POST /webhooks/{id}/test` | Bearer | `webhooks:write` | `202` |
+| `POST /uploads` | Bearer | `library:upload` | `201` (30-minute replay) |
+| `POST /links` | Bearer | `links:create` | `201` |
+| `POST /documents` | Bearer | `library:upload` | `201` |
+| `POST /documents/{id}/restore` | Bearer | `library:delete` | `200` |
+| `POST /documents/{id}/versions` | Bearer | `library:versions` | `201` |
+| `POST /documents/{id}/versions/{versionId}/restore` | Bearer | `library:restore_version` | `200` |
+| `POST /datarooms` | Bearer | `datarooms:create` | `201` |
+| `POST /folders` | Bearer | `library:upload` | `201` |
+| `POST /folders/{id}/restore` | Bearer | `library:delete` | `200` |
+| `POST /groups` | Bearer | `contacts:groups` | `201` |
+| `POST /groups/{id}/members` | Bearer | `contacts:groups` | `201` |
+| `POST /links/{id}/invitations` | Bearer | `links:invite` | `201` |
+| `POST /webhooks` | Bearer | `developers:webhooks` | `201` |
+| `POST /webhooks/{id}/rotate-secret` | Bearer | `developers:webhooks` | `200` |
+| `POST /webhooks/{id}/deliveries/{deliveryId}/retry` | Bearer | `developers:webhooks` | `202` |
+| `POST /webhooks/{id}/test` | Bearer | `developers:webhooks` | `202` |
 | `POST /api-keys` | Session admin | — | `201` |
 
 `POST /api-keys` uses a dashboard session, not a Bearer key. Authentication, role, and plan checks still apply before the idempotency layer runs.
@@ -48,7 +48,7 @@ Other write routes accept the header optionally. When you send one, the same rep
 
 ## Key rules
 
-```http
+```http title="Idempotency-Key header"
 Idempotency-Key: create-series-b-link-2026-11-05
 ```
 
@@ -85,7 +85,7 @@ Headers other than `Idempotency-Key` are not fingerprinted. A replay with a diff
 
 ## Replay lifecycle
 
-```text
+```text title="Replay lifecycle"
 Request with Idempotency-Key
             |
             v
@@ -131,17 +131,15 @@ Replays include the original status, body, and most headers. They also carry:
 
 - `Idempotency-Replayed: true`
 - `Idempotency-Key` with the submitted value
-- `Idempotency-Redacted: true` when a shown-once secret was removed
+- `422 idempotency_key_reuse` when a shown-once secret response is repeated (secret-bearing responses are never replayed)
 
 A replay drops `content-length`, `content-encoding`, `transfer-encoding`, `set-cookie`, `set-cookie2`, `Retry-After`, and `X-RateLimit-*` from the stored headers. A `204` or `205` replay has no body.
 
 ## Shown-once secrets
 
-Credential-like fields are removed before a response is stored. Names are normalized by case and punctuation, so `secret`, `clientSecret`, `token`, `apiKey`, and `downloadUrl` are all redacted. This covers `POST /api-keys`, `POST /webhooks`, and `POST /webhooks/{id}/rotate-secret`.
+Secret-bearing responses (`POST /api-keys`, `POST /webhooks`, and `POST /webhooks/{id}/rotate-secret`) are never replayed. The first response includes the secret once. Repeating the same key and body returns `422 idempotency_key_reuse` with no secret instead of a replayed response.
 
-The first response still includes the secret. A replay omits the field and sets `Idempotency-Redacted: true`; the field is absent, not `null`.
-
-If the first response is lost, the secret cannot be recovered from a replay. Revoke the API key and create a new one, or rotate the webhook secret again.
+If the first response is lost, the secret cannot be recovered. Revoke the API key and create a new one, or rotate the webhook secret again with a new idempotency key.
 
 ## Concurrent requests
 
@@ -169,17 +167,11 @@ A `409 idempotency_key_conflict` is safe to retry with the same key and body. St
 | `422` | `idempotency_key_reuse` | The key already completed with a different query or body | Use the original request or a new key for a different request |
 | `429` | `rate_limit_exceeded` | A request budget or the webhook test-send cap is exhausted | Wait for `Retry-After` when present, or for a test-send slot, then retry with the same key and body |
 | `500` | `internal_server_error` | The shared store is missing in production, or a store read, claim, or write failed | Retry. A retry can repeat a write whose response was not recorded |
-| `503` | `service_unavailable` | No limiter store in fail-closed production. A Bearer write can see this before idempotency runs | Restore the store or allow fail-open. Honor `Retry-After: 30` |
+| `503` | `service_unavailable` | No limiter store in fail-closed production. A Bearer write can see this before idempotency runs | Restore the store. Honor `Retry-After: 30` |
 
 ## Rate limits and preconditions
 
-Replay lookup runs after authentication and before the key's resource and key-wide budgets. A replay:
-
-- Returns the stored response without consuming those budgets.
-- Carries no `X-RateLimit-*` or `Retry-After` headers.
-- Still counts against the pre-auth IP budget.
-
-An invalid key or a reuse mismatch is rejected during replay lookup, before the key budgets. On Bearer routes, a `409 idempotency_key_conflict` is reached after the rate check, so an in-flight waiter consumes the request budget.
+Rate budgets run before replay lookup. A replay returns the stored response and carries fresh `X-RateLimit-*` headers for the current window, and it still counts against the pre-auth IP budget. Key validation happens inside the idempotency layer, after budgets. On Bearer routes, a `409 idempotency_key_conflict` is reached after the rate check, so an in-flight waiter consumes the request budget.
 
 `If-Match` is not part of the fingerprint. A `412 precondition_failed` releases the key, so you can re-read and retry with the same key. A completed `2xx` replay does not re-evaluate `If-Match` or the current resource state. For a fresh precondition check, read the resource again and start a new write with a new key.
 
@@ -189,7 +181,10 @@ The webhook test-send cap is checked in the handler. A replay of a completed tes
 
 This request creates a link. If the response is lost, run the same request with the same `key` and `body`.
 
-```bash
+<Tabs label="Create a link with idempotency">
+  <Tab title="cURL">
+
+```bash title="Create link request"
 key="create-series-b-link-2026-11-05"
 body='{"documentId":"doc_018f...","name":"Series B"}'
 
@@ -202,9 +197,12 @@ curl -X POST https://app.hvelv.io/api/v1/links \
 
 If the server processed the first request, the retry returns the stored `201` with `Idempotency-Replayed: true` instead of creating a second link.
 
+  </Tab>
+  <Tab title="fetch">
+
 Use a bounded retry loop for automated clients. Keep the same key and the exact same body bytes on every attempt.
 
-```ts
+```ts title="Retry loop"
 const key = crypto.randomUUID();
 const body = JSON.stringify({ documentId: "doc_018f...", name: "Series B" });
 
@@ -250,6 +248,9 @@ for (let attempt = 0; attempt < 5; attempt++) {
 
 if (!response) throw new Error("No response");
 ```
+
+  </Tab>
+</Tabs>
 
 Change the key only when the method, path, query, or body changes. Do not reuse a key across different logical requests.
 

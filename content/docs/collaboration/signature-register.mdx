@@ -25,14 +25,16 @@ The tab appears when the document is an agreement, or when a link that shares th
 | **Viewer** | The viewer's name and email, or **Anonymous viewer** when neither was recorded |
 | **Accepted at** | When the viewer accepted |
 | **Link** | The link used, or **Direct link** when no link name was recorded |
+| **Version** | The agreement version the viewer accepted, shown as `v1`, `v2`, and so on |
+| **Room** | The data room the acceptance came through, or `—` when none applies |
 | **Agreement** | The agreement document name |
 
 The register shows one row per acceptance, not one row per person. A viewer who returns in a new view can create another row.
 
 ## What the register shows
 
-- One row per acceptance, with the viewer, accepted time, link, and agreement document.
-- The agreement version and view are stored with each acceptance. The table does not show them as columns.
+- One row per acceptance, with the viewer, accepted time, link, version, room, and agreement document.
+- The view is stored with each acceptance but is not shown as a column.
 
 If there are no acceptances, the table shows **No agreement activity yet** and **Agreement acceptances appear here when a viewer accepts an agreement.**
 
@@ -46,7 +48,7 @@ If there are no acceptances, the table shows **No agreement activity yet** and *
 | A link name is missing | The acceptance was recorded without a link name |
 | The acceptance is missing | The viewer has not accepted, or you are looking at the wrong agreement document |
 
-The register is the acceptance record for one-click agreements, with the viewer, accepted time, link, and agreement for each entry.
+The register is the acceptance record for one-click agreements, with the viewer, accepted time, link, version, room, and agreement for each entry. Only members with the `agreements:manage` permission see the tab, and restricted members see acceptances for rooms they can access.
 
 ## Troubleshooting
 
@@ -56,11 +58,11 @@ For a missing **Agreement activity** tab, missing rows, and fallback labels, see
 
 Opening `Mutual NDA.pdf` and selecting **Agreement activity** can show:
 
-| Viewer | Accepted at | Link | Agreement |
-| --- | --- | --- | --- |
-| Jordan Lee · jordan@northwind.example | Mar 4, 2026, 10:14 | Project Atlas room | Mutual NDA |
-| Sam Rivera · sam@northwind.example | Mar 4, 2026, 11:02 | Project Atlas room | Mutual NDA |
-| Alex Chen | Mar 5, 2026, 09:40 | **Direct link** | Mutual NDA |
+| Viewer | Accepted at | Link | Version | Room | Agreement |
+| --- | --- | --- | --- | --- | --- |
+| Jordan Lee · jordan@northwind.example | Mar 4, 2026, 10:14 | Project Atlas room | v2 | Project Atlas | Mutual NDA |
+| Sam Rivera · sam@northwind.example | Mar 4, 2026, 11:02 | Project Atlas room | v2 | Project Atlas | Mutual NDA |
+| Alex Chen | Mar 5, 2026, 09:40 | **Direct link** | v1 | — | Mutual NDA |
 
 Two rows for the same link mean two separate acceptances, not necessarily two people. **Anonymous viewer** and **Direct link** are fallbacks when the name, email, or link name was not stored.
 

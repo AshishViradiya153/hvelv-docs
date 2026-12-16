@@ -4,8 +4,11 @@
   "description": "People who viewed shared content.",
   "pages": [
     "listViewers",
+    "createViewer",
     "getViewer",
     "updateViewer",
-    "deleteViewer"
+    "deleteViewer",
+    "listViewerVisits",
+    "listViewerInvitations"
   ]
 }

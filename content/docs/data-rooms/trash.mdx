@@ -69,7 +69,7 @@ Directly deleted sections cannot be restored. A section inside a trashed folder 
 
 Select **Delete permanently** to remove items for good.
 
-- Only admins and owners can permanently delete.
+- Only members with **Manage dataroom structure, content and settings** (`datarooms:manage`) and **Permanently delete content** (`library:permanent_delete`) can permanently delete.
 - Deleting a folder removes the folder and every descendant placement.
 - A room-only document is purged with its stored files when no active placement remains.
 - A library-visible document loses only this room placement; the library copy remains.
@@ -102,12 +102,12 @@ Permanent delete removes the selected items explicitly. Trash keeps items until 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | Trash is locked | Plan is below **Pro** | Upgrade to **Pro** or above |
-| **Restore** is locked | Plan is below **Pro**, or you lack role permission | Upgrade, or ask an owner or admin |
+| **Restore** is locked | Plan is below **Pro**, or you lack `datarooms:manage` | Upgrade, or ask a member with `datarooms:manage` |
 | Cannot find a trashed folder | It was trashed inside an active folder | Filter by name, tag, or date to widen the list |
 | Restore fails with a missing location | The original parent was deleted | Permanently delete the item instead |
 | Restore fails at the document limit | The room is at capacity | Free space or upgrade, then retry |
 | Cannot move an agreement to trash | Agreements must be archived first | Archive it in Agreements, then delete it from Archived |
-| Cannot delete permanently | You are not an admin or owner | Ask an admin or owner |
+| Cannot delete permanently | You lack `datarooms:manage` or `library:permanent_delete` | Ask a member with both permissions |
 | Document link stopped working | The document has no active placement | Restore it to the room or another placement |
 | Section disappeared after trashing a folder | The folder is still in trash | Restore the folder to bring its sections back |
 

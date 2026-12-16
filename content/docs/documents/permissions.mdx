@@ -5,7 +5,9 @@ description: Control view and download through links, groups, folders, and per-f
 
 A document can be opened through several links and can be placed in more than one data room, but only once per room. Hvelv resolves permissions for each link separately, then applies the result to the viewer: the document is either listed or hidden, and **Download** is either available or hidden.
 
-## Scope and plan gates
+## Before you start
+
+- The document is placed in a data room. Without a placement, the **Permissions** tab shows **Not in a dataroom** and **Add to dataroom**.
 
 Team members are not restricted by link permissions. This page describes what a viewer gets through a link.
 
@@ -57,10 +59,10 @@ Hvelv checks these layers in order:
 
 | Order | Rule | **Viewer access** source |
 | --- | --- | --- |
-| 1 | Per-link permission for the document. View off hides it. Download-only forces download when view is on. | Link permission for this document / Download-only document |
-| 2 | Group permission, only for group links with no per-link permission. | Group permission for this document |
-| 3 | Download-only document with no permission row: viewable and downloadable. | Download-only document |
-| 4 | No permission row: viewable, and download follows **Allow Download**. | Link allows download (no link or group permissions set) / Default (view only) |
+| 1 | Nearest per-link row (the item, or its nearest ancestor folder with a row). Link and group rows are found independently; a link row always wins. | Link permission for this document / Download-only document |
+| 2 | Nearest group row, only for group links. | Group permission for this document |
+| 3 | Download-only override: a viewable download-only document downloads even if the winning row sets Download off (preview excluded). | Download-only document |
+| 4 | No row in either chain: viewable, and download follows **Allow Download**. | Link allows download (no link or group permissions set) / Default (view only) |
 
 Only group links use group permissions. Links that are not group links ignore them.
 
@@ -112,7 +114,7 @@ Granular permissions let one link see some folders and files but not others.
   height={420}
 />
 
-Toggling a folder applies that view and download state to everything inside the folder for that link. Parent folders adjust to show a partial state when children differ.
+Toggling a folder applies that view and download state to everything inside the folder for that link. A child row set later overrides the folder for that item. Parent folders adjust to show a partial state when children differ.
 
 The **New files on this link** panel controls what happens to files added later. See [New files on links](/data-rooms/new-content-policy). The panel appears in the default view, below the default permissions summary. If you are editing permissions, select **Back** to return to the default view.
 
@@ -171,7 +173,7 @@ A document can be placed in more than one data room, but only once in each room.
 - A document-level toggle applies to the document's placement in that data room.
 - To fully hide the document for a link, turn **view** off at the document level in that room.
 
-Adding the same document to the same room again returns **All selected documents are already in the destination dataroom**.
+Adding the same document to the same room again returns **All selected documents are already in this dataroom**.
 
 ## Troubleshooting
 

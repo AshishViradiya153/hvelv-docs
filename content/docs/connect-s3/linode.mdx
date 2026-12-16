@@ -39,6 +39,16 @@ Connect an Akamai Cloud (Linode) Object Storage bucket. Use the cluster endpoint
   </Step>
 </Steps>
 
+## Set bucket permissions
+
+Use a per-bucket access key. If you use a policy, map it to [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions).
+
+The endpoint host selects the cluster, so keep the signing region at `us-east-1`.
+
+## Add the CORS rule
+
+Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in **Akamai Cloud Manager → Object Storage → [bucket] → CORS**.
+
 ## Connect in Hvelv
 
 | Field | Value |
@@ -50,16 +60,6 @@ Connect an Akamai Cloud (Linode) Object Storage bucket. Use the cluster endpoint
 | Prefix | `hvelv/` |
 
 For example, a bucket in the `us-east-1` cluster uses `https://us-east-1.linodeobjects.com`.
-
-## Permissions
-
-Use a per-bucket access key. If you use a policy, map it to [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions).
-
-The endpoint host selects the cluster, so keep the signing region at `us-east-1`.
-
-## CORS
-
-Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in **Akamai Cloud Manager → Object Storage → [bucket] → CORS**.
 
 ## Verify the connection
 

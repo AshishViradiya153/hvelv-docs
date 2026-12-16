@@ -5,20 +5,27 @@ description: Receive signed HTTP callbacks when documents, links, data rooms, an
 
 Webhooks send your server a signed HTTPS `POST` when a link is viewed, a document is downloaded, a viewer asks a question, or another tracked event occurs in your workspace.
 
-## Choose a webhook task
+## Quickstart
 
-<Cards columns={3}>
-  <Card icon="api" title="Verify signatures" description="Check the signature against the raw body before parsing it." href="/webhooks/signatures" />
-  <Card icon="collaborate" title="Browse event types" description="See the tracked event names and the delivery payload." href="/webhooks/events" />
-  <Card icon="data-room" title="Track deliveries and retries" description="Read delivery history, retry rules, and endpoint health." href="/webhooks/deliveries-and-retries" />
-  <Card icon="workspace" title="Rotate a signing secret" description="Replace a secret without dropping deliveries." href="/webhooks/secret-rotation" />
-  <Card icon="share" title="Test a receiver locally" description="Expose a local server over HTTPS and send a test ping." href="/webhooks#test-a-receiver-locally" />
-  <Card icon="api" title="Diagnose webhook failures" description="Fix missing deliveries, signature errors, and disabled endpoints." href="/troubleshooting/api-and-webhooks" />
-</Cards>
+Webhooks require **Business+**. Managing endpoints and delivery history requires the `developers:webhooks` permission, in the dashboard and through the API. See [API authentication](/api-reference/guides/authentication).
 
-Webhooks require **Business+**. Owners and admins manage endpoints in the dashboard. With the API, `webhooks:read` covers reads and `webhooks:write` covers writes; `*` grants both.
-
-Endpoint management and delivery history also require an owner or admin key, while the event catalog needs only `webhooks:read`. Narrowed keys cannot manage webhooks.
+<Steps>
+  <Step title="Confirm the destination">
+    Use a public HTTPS URL on port `443`. Hvelv rejects `localhost`, credentialed URLs, and private or reserved addresses. See [Destination and custom headers](#destination-and-custom-headers).
+  </Step>
+  <Step title="Create the endpoint and store the secret">
+    Open **Settings → Developers → Webhooks** or call `POST /webhooks`, subscribe to event patterns, and store the signing secret when Hvelv returns it once. See [Create an endpoint](#create-an-endpoint).
+  </Step>
+  <Step title="Verify the raw body">
+    Verify the Standard Webhooks signature against the exact raw body before you parse it. See [Receive a delivery](#receive-a-delivery) and [Verify signatures](/webhooks/signatures).
+  </Step>
+  <Step title="Deduplicate and acknowledge">
+    Deduplicate on `webhook-id` in a persistent store, process work asynchronously, and return `2xx` within 15 seconds. See [Delivery contract](#delivery-contract).
+  </Step>
+  <Step title="Send a test and inspect the delivery">
+    Expose a local server through an HTTPS tunnel, select **Send test** to send a real `test.ping`, then open **Outbound calls** on the endpoint page. See [Test a receiver locally](#test-a-receiver-locally) and [Deliveries and retries](/webhooks/deliveries-and-retries).
+  </Step>
+</Steps>
 
 ## Delivery contract
 
@@ -61,18 +68,20 @@ Every delivery includes these system headers.
 | `webhook-id` | Delivery ID (`spwh_…`), stable across retries. Deduplicate on this value. |
 | `webhook-timestamp` | Unix time in **seconds** when the signature was created. |
 | `webhook-signature` | Space-separated `v1,<base64>` tokens. One token per active signing secret. |
+| `Idempotency-Key` | The delivery ID, same as `webhook-id`. Stable across retries; deduplicate on either header. |
+| `Hvelv-Webhook-Version` | The endpoint's pinned API contract version, when one is set. |
 | `Content-Type` | `application/json` |
 | `User-Agent` | `hvelv-webhooks/1.0` |
 
-During the 24-hour rotation overlap, `webhook-signature` carries two tokens: one for the current secret and one for the previous secret. Both sign the same `webhook-id`, `webhook-timestamp`, and body.
+During a rotation overlap, `webhook-signature` carries one token per active secret — the current secret plus up to two previous secrets, each valid for 24 hours from its own rotation, so up to three tokens. Every token signs the same `webhook-id`, `webhook-timestamp`, and body. See [Rotate a signing secret](/webhooks/secret-rotation).
 
 ## Destination and custom headers
 
-Endpoint URLs must use HTTPS in production. Hvelv rejects URLs that contain credentials, use localhost, or resolve to private and reserved IP addresses.
+Endpoint URLs must use HTTPS on port `443`. Hvelv rejects URLs that contain credentials, use localhost, or resolve to private and reserved IP addresses.
 
 You can add up to 10 custom headers per endpoint. Names are 1 to 64 characters from `A-Z`, `a-z`, `0-9`, and `-`. Values are 1 to 1,024 characters and cannot contain control characters other than tab. System headers take precedence.
 
-Hvelv reserves `Content-Type`, `Content-Length`, `User-Agent`, `Host`, the connection and proxy headers, and all six signing aliases (`webhook-id`, `webhook-timestamp`, `webhook-signature`, `svix-id`, `svix-timestamp`, `svix-signature`). See [custom headers](/troubleshooting/api-and-webhooks#custom-headers) for the full rule.
+Hvelv reserves `Content-Type`, `Content-Length`, `User-Agent`, `Host`, `Idempotency-Key`, `Hvelv-Webhook-Version`, `TE`, `Trailer`, `Upgrade`, and `Expect`, the connection and proxy headers, and all six signing aliases (`webhook-id`, `webhook-timestamp`, `webhook-signature`, `svix-id`, `svix-timestamp`, `svix-signature`). See [custom headers](/troubleshooting/api-and-webhooks#custom-headers) for the full rule.
 
 ## Receive a delivery
 
@@ -83,11 +92,19 @@ import { Webhook } from 'standardwebhooks';
 
 const wh = new Webhook(process.env.HVELV_WEBHOOK_SECRET!);
 
+const seenDeliveries = new Set<string>();
+
+async function handleEvent(payload: { type: string; data: Record<string, unknown> }) {
+  // Process the event here, after deduplication. Queue durable work and
+  // acknowledge quickly; the checks above have already decided to act.
+  void payload;
+}
+
 export async function POST(request: Request) {
   const rawBody = await request.text();
   const headers = Object.fromEntries(request.headers);
 
-  let payload: { type: string; eventId: string; data: Record<string, unknown> };
+  let payload: { id: string; type: string; data: Record<string, unknown> };
   try {
     payload = wh.verify(rawBody, headers) as typeof payload;
   } catch {
@@ -95,8 +112,12 @@ export async function POST(request: Request) {
   }
 
   const deliveryId = headers['webhook-id'];
-  // Store deliveryId with a TTL longer than the retry window. If it already
-  // exists, return 200 without repeating side effects.
+  // Deduplicate on the delivery ID. In production, store it with a TTL
+  // longer than the retry window instead of using an in-memory set.
+  if (seenDeliveries.has(deliveryId)) {
+    return new Response('ok', { status: 200 });
+  }
+  seenDeliveries.add(deliveryId);
 
   // Queue the work and acknowledge immediately.
   void handleEvent(payload);
@@ -115,14 +136,11 @@ Endpoint URLs must be publicly reachable over HTTPS. Hvelv rejects `localhost` a
 3. Select **Send test** on the endpoint page. Hvelv sends a real `test.ping` through signing, retries, and history.
 4. Open **Outbound calls** on the endpoint page to inspect the request and response, then trigger a real event in Hvelv.
 
-Test sends are limited to 10 per rolling hour per endpoint. See [Event catalog](/webhooks/events#test-pings) and [Deliveries and retries](/webhooks/deliveries-and-retries#test-deliveries).
+Test sends are limited to 10 per team member per workspace per hour, across all endpoints. See [Event catalog](/webhooks/events#test-pings) and [Deliveries and retries](/webhooks/deliveries-and-retries#test-deliveries).
 
 ## Delivery behavior
 
-- **Retries.** Timeouts, network errors, `429`, and `5xx` responses are retried up to 8 attempts (7 retries) with exponential backoff over roughly 12 hours. Other `4xx` responses and redirects are not retried. Each retry gets a new timestamp and signature; the `webhook-id` stays the same.
-- **Endpoint health.** A successful delivery resets the failure counter. When deliveries fail continuously for 5 days, Hvelv disables the endpoint and notifies workspace owners and admins. See [Deliveries and retries](/webhooks/deliveries-and-retries).
-- **Test deliveries.** Send a real `test.ping` from the endpoint page or [`POST /webhooks/{id}/test`](/api-reference/webhooks/sendTestEvent). Test sends are limited to 10 per rolling hour per endpoint.
-- **Retention.** Delivery records are kept for 90 days. A manual retry after the payload expires returns `404 Event payload expired`.
+Retryable outcomes, the 8-attempt backoff, endpoint auto-disable, test-send limits, and 90-day retention are covered once in [Deliveries and retries](/webhooks/deliveries-and-retries).
 
 ## Related
 

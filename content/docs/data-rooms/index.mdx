@@ -24,7 +24,7 @@ A folder stores files. A data room adds sections, groups, links, permissions, an
 
 | Audience | How they reach the room | What they see |
 | --- | --- | --- |
-| **Team member** | Invited to the workspace; every member has room access unless an owner or admin excludes them in **Members**. Admins bypass room exclusions; see [Room members](/data-rooms/members). | The room's content, settings, and team tools according to their role |
+| **Team member** | Invited to the workspace; room access follows visibility scope and exclusions in **Members**. **All**-scope roles bypass room exclusions; see [Room members](/data-rooms/members). | The room's content, settings, and team tools according to their role and permissions |
 | **Viewer** | Opens a link | Only the folders and files the link and group allow |
 | **Group member** | Added to a room group, then opens a group link | The folders and files granted to that group |
 
@@ -71,7 +71,7 @@ Access has two layers:
 1. **Who gets in.** A link controls the audience and the gates: email, password, expiry, agreement, watermark, allow and block lists, and download rules.
 2. **What they see after entry.** Group and per-folder or per-file permissions decide which content each link can expose.
 
-Use a separate link per audience so access and activity stay traceable. A per-link permission always beats a group permission.
+Use a separate link per audience so access and activity stay traceable. The nearest per-link row always wins over a group row. See [How Hvelv resolves access](/documents/permissions#how-hvelv-resolves-access).
 
 - [Document permissions](/documents/permissions)
 - [Link access and security](/sharing/access-control)

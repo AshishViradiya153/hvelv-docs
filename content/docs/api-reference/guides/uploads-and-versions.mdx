@@ -26,15 +26,15 @@ Uploads go directly to storage. `POST /uploads` declares the file and returns pr
   </Step>
 </Steps>
 
-| Route | Scope | Purpose |
+| Route | Required permission | Purpose |
 | --- | --- | --- |
-| `POST /uploads` | `documents:write` | Declare a file and get presigned PUT URLs |
-| `POST /documents` | `documents:write` | Finalize an upload as a library document |
-| `POST /documents/{id}/versions` | `documents:write` | Finalize an upload as a new version |
-| `GET /documents/{id}/versions` | `documents:read` | List versions |
-| `GET /documents/{id}/versions/{versionId}` | `documents:read` | Read one version |
-| `GET /documents/{id}/download` | `documents:read` | Get a grant for the primary version |
-| `GET /documents/{id}/versions/{versionId}/download` | `documents:read` | Get a grant for any version |
+| `POST /uploads` | `library:upload` | Declare a file and get presigned PUT URLs |
+| `POST /documents` | `library:upload` | Finalize an upload as a library document |
+| `POST /documents/{id}/versions` | `library:versions` | Finalize an upload as a new version |
+| `GET /documents/{id}/versions` | None beyond a valid key | List versions |
+| `GET /documents/{id}/versions/{versionId}` | None beyond a valid key | Read one version |
+| `GET /documents/{id}/download` | `library:download` | Get a grant for the primary version |
+| `GET /documents/{id}/versions/{versionId}/download` | `library:download` | Get a grant for any version |
 
 `POST /uploads` and both finalize routes require `Idempotency-Key`. Use one key per logical upload and finalize, and reuse a key only for retries of the same request. See [Idempotency](/api-reference/guides/idempotency).
 
@@ -48,7 +48,7 @@ Uploads go directly to storage. `POST /uploads` declares the file and returns pr
 | **contentType** | Yes | 1 to 255 characters. A MIME type such as `application/pdf`. Hvelv normalizes the value and rechecks image and scriptable types against the bytes and extension. |
 | **size** | Yes | Exact size in bytes, at least 1. Storage signs this length, so a different number of bytes is rejected. |
 
-```bash
+```bash title="Declare upload request"
 curl -X POST https://app.hvelv.io/api/v1/uploads \
   -H "Authorization: Bearer $HVELV_API_KEY" \
   -H "Idempotency-Key: upload-board-pack-2026-11-05" \
@@ -64,7 +64,7 @@ A retry with the same key and body replays the original target for 30 minutes. A
 
 The `201` response returns one part for a file up to 100 MiB. A file of exactly 100 MiB still uses one part.
 
-```json
+```json title="Upload target response"
 {
   "data": {
     "uploadId": "upl_01J8Z6K2W3",
@@ -100,24 +100,24 @@ Part numbers start at 1 and increase in byte order. Upload them in any order or 
 | --- | --- | --- |
 | Upload record | 24 hours | The `uploadId` can finalize until `expiresAt` |
 | Single PUT URL | 1 hour | Use the URL before it expires; start a new upload if it does |
-| Multipart part URL | 6 hours | Use each part URL before it expires; start a new upload if it does |
+| Multipart part URL | 24 hours | Use each part URL before it expires; start a new upload if it does |
 | Single PUT headers | `Content-Type` from the response | Send this header with the PUT |
 | Multipart part headers | Empty object | Send no extra headers; `Content-Length` is still signed from `part.size` |
 
-The `expiresAt` value is the upload record's expiry, not the PUT URL's expiry. PUT URLs stop working earlier. Hvelv signs `Content-Length`, so send a fixed-length body that matches `part.size`. A chunked upload without a known length fails signature validation.
+For a single-part upload, `expiresAt` is the PUT URL deadline (1 hour). For multipart, it is the upload record expiry (24 hours); part URLs also expire at 24 hours. Hvelv signs `Content-Length`, so send a fixed-length body that matches `part.size`. A chunked upload without a known length fails signature validation.
 
 ## PUT the bytes
 
 Send each part's exact byte range to its URL. Do not add the API `Authorization` header; the signature authorizes the PUT.
 
-```bash
+```bash title="Single-part PUT"
 # Single part (file up to 100 MiB)
 curl -X PUT "https://hvelv-storage.s3.eu-central-1.amazonaws.com/org_01J8/upload_01J8.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=..." \
   -H "Content-Type: application/pdf" \
   --data-binary @board-pack.pdf
 ```
 
-```bash
+```bash title="Multipart part PUT"
 # Multipart part (file above 100 MiB)
 curl -X PUT "https://hvelv-storage.s3.eu-central-1.amazonaws.com/org_01J8/upload_01J8.pdf?partNumber=1&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=..." \
   --data-binary @part-001.bin
@@ -134,9 +134,9 @@ A failed PUT can be retried with the same URL until that URL expires. Storage ov
 | **uploadId** | Yes | The ID returned by `POST /uploads` |
 | **name** | No | 1 to 255 characters. Defaults to the upload's `fileName`. |
 | **folderId** | No | Library folder ID, or `null` for the root |
-| **tagIds** | No | Up to 50 tag IDs that belong to the workspace |
+| **tagIds** | No | Up to 500 tag IDs that belong to the workspace |
 
-```bash
+```bash title="Finalize document request"
 curl -X POST https://app.hvelv.io/api/v1/documents \
   -H "Authorization: Bearer $HVELV_API_KEY" \
   -H "Idempotency-Key: finalize-board-pack-2026-11-05" \
@@ -151,7 +151,7 @@ curl -X POST https://app.hvelv.io/api/v1/documents \
 
 The `201` response returns the same document shape as `GET /documents/{id}` and sets `Location: /api/v1/documents/{id}`.
 
-```json
+```json title="Document response"
 {
   "data": {
     "id": "doc_01J8Z7P4T6",
@@ -186,7 +186,7 @@ If `name` is already used in the same placement, Hvelv keeps names unique by add
 | **uploadId** | Yes | The ID returned by `POST /uploads` |
 | **versionName** | No | 1 to 255 characters. A label for the version. |
 
-```bash
+```bash title="Add version request"
 curl -X POST https://app.hvelv.io/api/v1/documents/doc_01J8Z7P4T6/versions \
   -H "Authorization: Bearer $HVELV_API_KEY" \
   -H "Idempotency-Key: add-board-pack-v2-2026-11-05" \
@@ -197,7 +197,7 @@ curl -X POST https://app.hvelv.io/api/v1/documents/doc_01J8Z7P4T6/versions \
   }'
 ```
 
-```json
+```json title="Version response"
 {
   "data": {
     "id": "ver_01J8Z9R6W1",
@@ -280,7 +280,7 @@ An idempotency key is 1 to 256 characters from `A-Z`, `a-z`, `0-9`, `-`, and `_`
 
 `GET /documents/{id}/versions` returns newest first by `versionNumber`. Use `limit` (1 to 100, default 25) and the opaque `pagination.nextCursor` as `cursor`; `page` and `perPage` are not v1 parameters.
 
-```json
+```json title="Version list response"
 {
   "data": [
     {
@@ -325,12 +325,12 @@ A `FAILED` version keeps its record, and its original file stays available for d
 
 Both download routes return a short-lived presigned URL as JSON, not file bytes.
 
-```bash
+```bash title="Download grant request"
 curl https://app.hvelv.io/api/v1/documents/doc_01J8Z7P4T6/versions/ver_01J8Z9R6W1/download \
   -H "Authorization: Bearer $HVELV_API_KEY"
 ```
 
-```json
+```json title="Download grant response"
 {
   "data": {
     "downloadUrl": "https://hvelv-storage.s3.eu-central-1.amazonaws.com/org_01J8/doc_01J8.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=...",
@@ -360,7 +360,7 @@ The v1 API requires the **Business+** plan or higher, so API uploads use the Bus
 | Versions per document | Unlimited | Unlimited |
 | Upload record | 24 hours | 24 hours |
 | Single PUT URL | 1 hour | 1 hour |
-| Multipart part URL | 6 hours | 6 hours |
+| Multipart part URL | 24 hours | 24 hours |
 | Part size | 100 MiB, or one PUT up to 100 MiB | 100 MiB, or one PUT up to 100 MiB |
 
 The plan size applies first: a file above the plan size returns `403 exceeded_limit`; it is not a JSON body-size error. The JSON request body itself is capped at 1,000,000 bytes and returns `413 payload_too_large`. Upload bytes do not pass through the JSON body.
@@ -385,8 +385,7 @@ An expired upload target returns `422` until the sweep removes the record, then 
 | `400` | `bad_request` | Malformed JSON, invalid cursor, or invalid request structure | Fix the request body or query |
 | `401` | `unauthorized` | Missing, malformed, unknown, or revoked API key | Send a valid Bearer key |
 | `401` | `key_expired` | The key's expiry has passed | Create a replacement key |
-| `403` | `invalid_scope` | The key lacks `documents:write` or `documents:read` | Grant the scope |
-| `403` | `forbidden` | Role or plan gate, IP allowlist, or a data-room-narrowed key creating a library document | Use a key and role that can perform the action |
+| `403` | `forbidden` | The key's role lacks the required permission, or a role or plan gate, IP allowlist, or a data-room-narrowed key creating a library document applies | Use a key whose role permits the action |
 | `403` | `exceeded_limit` | Upload size, file-type gate, or API plan access is outside the plan | Reduce the file, use an allowed type, or upgrade |
 | `404` | `not_found` | Upload, document, version, folder, or tag is missing or outside the key's narrowing | Check the ID and the key's reach |
 | `409` | `conflict` | The upload was already finalized | Use a new upload, or replay the original finalize with the same idempotency key |
@@ -407,7 +406,7 @@ Useful recovery details:
 
 ## TypeScript outline
 
-```ts
+```ts title="Upload client outline"
 type UploadTarget = {
   uploadId: string;
   expiresAt: string;
@@ -532,7 +531,7 @@ Slice the file into the returned `part.size` values, send each part with a fixed
 ## Related
 
 - [API reference](/api-reference): Endpoint index and conventions.
-- [Scopes](/api-reference/guides/scopes): `documents:read` and `documents:write` coverage.
+- [API role permissions](/api-reference/guides/scopes): Role permissions and narrowing for upload operations.
 - [Idempotency](/api-reference/guides/idempotency): Finalize retries and replay behavior.
 - [Errors](/api-reference/guides/errors): Error envelope, statuses, and validation details.
 - [Rate limits](/api-reference/guides/rate-limits): Upload and download request budgets.

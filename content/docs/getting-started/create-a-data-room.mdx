@@ -8,54 +8,79 @@ A data room helps you share multiple files with different audiences, each seeing
 ## Before you start
 
 - Data rooms require **Business** or above.
-- You need access to the workspace to create a room. Changing folder and file permissions requires an owner or admin.
+- You need access to the workspace to create a room. Changing folder and file permissions requires the **Manage per-file sharing permissions** (`links:permissions`) permission.
 - Groups and group links require **Business+**. Per-folder and per-file permissions are available on data room links; data rooms require **Business**.
 - Q&A and tasks require **Advanced**. Agreements require **Business**.
 - Have the documents you want to share ready in **All Documents**, or upload them when adding to the room.
 
 ## Create the data room
 
-1. Open your workspace and select **Create New** (or press `D`).
-2. In **Create Data Room**, enter **Data Room Name**, **Purpose**, and **Purpose Type**, then select **Create**.
-3. Hvelv creates the room and shows **Data room created** with an **Open** action. Add structure and content next.
+<Steps>
+  <Step title="Start a new room">
+    Open your workspace and select **Create New** (or press `D`).
+  </Step>
+  <Step title="Create the room">
+    In **Create Data Room**, enter **Data Room Name**, **Purpose**, and **Purpose Type**, then select **Create**. Expected: Hvelv shows **Data room created** with an **Open** action. Add structure and content next.
+  </Step>
+</Steps>
 
 ## Structure the room
 
 Add sections and folders to guide recipients through the content.
 
-1. In the room, select **Add Section** or **Create Folder**.
-2. Create a logical structure (for example, Corporate, Financials, Legal, Commercial).
-3. Add documents from **All Documents** with **Add to room**, upload files directly into a folder, or use **Move to folder** for content already in the room. Room uploads stay in the room by default; turn off **Room-only uploads** in room settings when you want them in All Documents too. See [Room-only uploads](/data-rooms/room-only-uploads).
-4. Reorder sections and folders as needed.
+<Steps>
+  <Step title="Add the structure">
+    In the room, select **Add Section** or **Create Folder**, then build a logical structure (for example, Corporate, Financials, Legal, Commercial).
+  </Step>
+  <Step title="Add content">
+    Add documents from **All Documents** with **Add to dataroom**, upload files directly into a folder, or use **Move to folder** for content already in the room. Room uploads stay in the room by default; turn off **Room-only uploads** in room settings when you want them in All Documents too. See [Room-only uploads](/data-rooms/room-only-uploads).
+  </Step>
+  <Step title="Reorder">
+    Reorder sections and folders as needed.
+  </Step>
+</Steps>
 
-## Verify the index
+## Check what each audience sees
 
-Preview a link as a viewer to confirm exactly what one audience sees. The team-generated index lists all room content and is intended for internal use.
+Preview a link as a viewer to confirm exactly what one audience sees. A team-generated index (**Business+**) is generated for a chosen link and follows that link's effective permissions; a viewer index lists only what that viewer can see and also requires **Business+** and **Enable index file download** on the link. See [Room index file](/data-rooms/index-file) for both workflows.
 
 ## Create groups and set permissions
 
 Groups let you give different audiences different views of the same room.
 
-1. Open **Groups** in the data room and select **Create Group**.
-2. Name the group (for example, "Buyers", "Counsel", "Board").
-3. Add viewers, or turn on **Allow all members** so anyone with the group link can join. An empty group with **Allow all members** off admits nobody.
-4. Open a folder or file's permissions and grant **View** and/or **Download** to the group.
-5. Hvelv scopes permissions per folder and file. If a group can't see a folder, it can't see files inside it.
+<Steps>
+  <Step title="Create the group">
+    Open **Groups** in the data room and select **Create Group**. Name it (for example, "Buyers", "Counsel", "Board").
+  </Step>
+  <Step title="Add viewers">
+    Add viewers, or turn on **Allow all members** so anyone with the group link can join. An empty group with it off admits nobody.
+  </Step>
+  <Step title="Grant permissions">
+    Open a folder or file's permissions and grant **View** and/or **Download** to the group. Permissions scope per folder and file; a group that can't see a folder can't see files inside it.
+  </Step>
+</Steps>
 
 <Callout type="tip" title="View vs Download">
-  **View** and **Download** are independent toggles. **View** allows reading in the browser; **Download** allows saving a copy. Download-only is a document-level state, not a third permission option.
+  **View** and **Download** are independent toggles. **View** allows reading in the browser; **Download** allows saving a copy. Download-only is a document-level state, not a third permission option: a viewable download-only document downloads even when Download is off for other items. See [Document permissions](/documents/permissions).
 </Callout>
 
 ## Create links for each audience
 
 Create a separate link per audience so access and activity stay traceable.
 
-1. Open **Links & Permissions** in the room and select **Create link** for a general link. To create a group link, open the group and use **Create group link** there.
-2. Configure gates: email verification, password, allowlist, expiration, agreement, watermark, or download rules.
-3. Select **Create link**. Hvelv creates the link and shows it in the **Dataroom and Groups Links** table with its audience and status.
-4. Copy the link and share it with its intended audience.
+<Steps>
+  <Step title="Create the link">
+    Open **Links & Permissions** in the room and select **Create link** for a general link. To create a group link, open the group and use **Create group link** there.
+  </Step>
+  <Step title="Configure gates">
+    Set email verification, password, allowlist, expiration, agreement, watermark, or download rules, then select **Create link**. Expected: the link appears in the **Dataroom and Groups Links** table with its audience and status.
+  </Step>
+  <Step title="Share it">
+    Copy the link and share it with its intended audience.
+  </Step>
+</Steps>
 
-For high-stakes deals, send a separate link per recipient to track activity per person.
+See [Data room links](/data-rooms/links) for general and group audience links.
 
 ## Add collaboration (optional)
 
@@ -97,7 +122,7 @@ The **Audit Log** tab has a **Viewer** view on every plan and an **All** view on
 
 ## Next steps
 
-- [Invite your team](/getting-started/invite-your-team): Invite team members, assign roles, manage seats, and transfer ownership.
+- [Invite your team](/getting-started/invite-your-team): Invite team members, choose a role for each person, and check who has accepted.
 - [Share your first document](/getting-started/share-a-document): Upload a file, create a controlled link, share it with a recipient, and track engagement.
 
 ## Related

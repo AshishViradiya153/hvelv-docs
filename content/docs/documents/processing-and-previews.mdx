@@ -13,6 +13,7 @@ Processing prepares the document for the viewer:
 - Counts pages for PDFs and converted documents.
 - Builds preview pages and metadata.
 - Detects the file type and viewer category.
+- Checks each upload against its declared file type before processing. If the content does not match, Hvelv removes the upload; re-upload the original file.
 - Marks files as download-only when they have no browser preview.
 
 A document appears in the list before processing finishes. The document detail header shows a progress indicator until the preview is ready.
@@ -28,6 +29,7 @@ A document appears in the list before processing finishes. The document detail h
 | Images | PNG and JPEG render in the image viewer; other image formats are download only |
 | Audio | Played in the audio viewer |
 | Video | Played in the video viewer |
+| DXF (CAD) | CAD viewer up to 50 MiB; download only above 50 MiB |
 | Everything else | No in-browser preview; download only |
 
 When a file has no browser preview, viewers see a clean download view with the original file.
@@ -39,7 +41,6 @@ When a file has no browser preview, viewers see a clean download view with the o
 | **Queued...** | The file is uploaded and waiting for processing to start |
 | **Processing...** | Hvelv is converting the file and building the preview |
 | **Processing failed - click to retry** | Conversion failed; retry without uploading again |
-| Preview available | The document renders in the viewer |
 
 Retry restarts processing from the uploaded file. It does not create a new version or count as a new upload.
 
@@ -61,6 +62,7 @@ When a team member previews a link, download is always off, even for a download-
 | --- | --- | --- |
 | Preview stays on processing | Large file or conversion backlog | Wait, then refresh; retry if it fails |
 | **Processing failed - click to retry** | Conversion failed for this file | Select the message to retry processing |
+| `Too large to process previews (limit 64 MiB). The original file remains available to download.` | PDF is over the 64 MiB processing limit | Split or reduce the PDF; retrying processing does not bypass the cap |
 | Preview is blank | File format has no in-browser viewer | Download the file, or convert it to PDF before uploading |
 | Preview shows an old version | Processing has not finished for the new version | Wait for processing, then refresh |
 | Spreadsheet opens as download-only | The file is larger than 20 MiB | Use the sheet viewer for smaller files, or download it |

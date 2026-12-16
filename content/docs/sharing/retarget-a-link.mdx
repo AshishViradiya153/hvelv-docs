@@ -3,7 +3,7 @@ title: Retarget a link
 description: Point an existing document link at a different document without changing its URL.
 ---
 
-Retargeting changes the document behind a link while keeping the same public URL, access gates, and link settings. Use it when you replace a proposal, deck, or board pack and don't want to resend a new URL.
+Retargeting changes the document behind a link while keeping the same public URL. Access gates stay, but download, watermark, search, and custom-field settings are re-checked against the new document, so check the preview after you retarget. Use it when you replace a proposal, deck, or board pack and don't want to resend a new URL.
 
 ## Before you start
 
@@ -35,16 +35,17 @@ If the link has invitation child links that still point to the previous document
 
 - The public URL, including the custom domain and slug
 - The link name
-- Access gates: email, password, allow and block lists, expiry, watermark, and agreement
-- Download settings and custom meta tags
-- Tags and link analytics
+- Access gates: email, password, allow and block lists, expiry, and agreement
+- Custom meta tags, tags, and link analytics
+- If your plan no longer includes your custom domain or a gate feature, retargeting strips the locked domain or feature (for example **Expires At**, notifications, or the allow and block lists). Check the preview after you retarget.
 
 Past views keep the previous document in their history. New opens show the new document.
 
 ## What changes
 
 - The document link count moves from the old document to the new one.
-- A `link.updated` webhook fires with `documentId` in the updated fields.
+- Download follows the new document's download-only state. Watermark, Screen Fencing, in-document search, and custom fields are cleared when they do not apply to the new document type; clearing custom fields also deletes their saved responses.
+- A `link.retargeted` webhook fires with `documentId` in the updated fields.
 
 ## Requirements for the new document
 

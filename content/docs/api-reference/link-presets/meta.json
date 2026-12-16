@@ -1,0 +1,11 @@
+{
+  "title": "Link Presets",
+  "description": "Reusable link settings templates applied at creation.",
+  "pages": [
+    "listLinkPresets",
+    "createLinkPreset",
+    "getLinkPreset",
+    "updateLinkPreset",
+    "deleteLinkPreset"
+  ]
+}

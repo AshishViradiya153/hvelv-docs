@@ -18,13 +18,13 @@ Connect an Amazon S3 bucket to Hvelv. Create the bucket, create an IAM access ke
     Open **AWS Console → S3 → Buckets**.
   </Step>
   <Step title="Create the bucket">
-    Create a bucket in your chosen region.
+    Create a bucket in your chosen region. Expected: the bucket appears in S3 with **Block all public access** on.
   </Step>
   <Step title="Block public access">
     Keep **Block all public access** enabled.
   </Step>
   <Step title="Choose default encryption">
-    Choose default encryption. Hvelv writes with SSE-KMS and sends no key id, so AWS uses the bucket default. For a customer-managed key, configure the bucket default and key policy and grant Hvelv `kms:GenerateDataKey` and `kms:Decrypt`.
+    Confirm the bucket's default encryption. Hvelv sends no per-object encryption header for connected buckets, so the bucket default applies. For a customer-managed KMS key, configure the bucket default and key policy and grant Hvelv `kms:GenerateDataKey` and `kms:Decrypt` on that key.
   </Step>
 </Steps>
 
@@ -35,7 +35,7 @@ Connect an Amazon S3 bucket to Hvelv. Create the bucket, create an IAM access ke
     Open **AWS Console → IAM → Users**.
   </Step>
   <Step title="Create a user">
-    Create a user for Hvelv, or use an existing service user.
+    Create a user for Hvelv, or use an existing service user. Expected: the user appears in IAM → Users; you create its access key next.
   </Step>
   <Step title="Create an access key">
     Open **Security credentials → Access keys** and create an access key.
@@ -44,6 +44,24 @@ Connect an Amazon S3 bucket to Hvelv. Create the bucket, create an IAM access ke
     AWS shows the secret access key once. Store it before leaving the AWS page; Hvelv does not return stored secrets.
   </Step>
 </Steps>
+
+## Set bucket permissions
+
+Attach the policy from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions) to the IAM user or role. Replace the bucket and organization ID with the values shown in Hvelv.
+
+The important parts:
+
+- `s3:ListBucket` must be restricted with an `s3:prefix` condition. Do not grant bucket-wide listing.
+- `GetObject`, `PutObject`, `DeleteObject`, `AbortMultipartUpload`, and `ListMultipartUploadParts` must be limited to the Hvelv prefix.
+- If you enable import, add `ListBucket` and `GetObject` for the scan prefixes only. When you enable whole-bucket scanning, the generated policy grants `ListBucket` and `GetObject` on the whole bucket instead of on individual scan prefixes.
+- For connected buckets, Hvelv sends no per-object encryption header; your bucket's default encryption applies. A customer-managed KMS key also needs `kms:GenerateDataKey` and `kms:Decrypt`.
+- **Test connection** checks bucket access and signing region, prefix listing, a write/read-back/copy/delete round-trip, and multipart create and abort under the prefix. It does not test KMS grants or listing multipart parts. Test a real download and a large upload after connecting to confirm browser CORS and KMS.
+
+Do not grant `s3:*` on the bucket.
+
+## Add the CORS rule
+
+Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in **S3 → [bucket] → Permissions → Cross-origin resource sharing (CORS)**.
 
 ## Connect in Hvelv
 
@@ -61,27 +79,9 @@ Leave **Endpoint** empty. Hvelv uses the standard regional S3 endpoint.
   Hvelv fills `us-east-1` in **Signing region**. Replace it with the region of your bucket before you select **Test connection**. A region mismatch sends the request to the wrong S3 endpoint.
 </Callout>
 
-## Permissions
-
-Attach the policy from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions) to the IAM user or role. Replace the bucket and organization ID with the values shown in Hvelv.
-
-The important parts:
-
-- `s3:ListBucket` must be restricted with an `s3:prefix` condition. Do not grant bucket-wide listing.
-- `GetObject`, `PutObject`, `DeleteObject`, `AbortMultipartUpload`, and `ListMultipartUploadParts` must be limited to the Hvelv prefix.
-- If you enable import, add `ListBucket` and `GetObject` for the scan prefixes only. When you enable whole-bucket scanning, the generated policy grants `ListBucket` and `GetObject` on the whole bucket instead of on individual scan prefixes.
-- Hvelv writes with SSE-KMS and sends no key id. A customer-managed KMS key also needs `kms:GenerateDataKey` and `kms:Decrypt`.
-- **Test connection** does not verify `GetObject`, multipart, or KMS permissions. Test a real download and a large upload after connecting.
-
-Do not grant `s3:*` on the bucket.
-
-## CORS
-
-Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in **S3 → [bucket] → Permissions → Cross-origin resource sharing (CORS)**.
-
 ## Verify the connection
 
-On AWS, confirm a real download and a large upload to exercise `GetObject`, multipart, and SSE-KMS, then follow [Connect a bucket](/connect-s3#connect-a-bucket). For credential-only changes, use [Rotate credentials](/connect-s3/rotate-credentials).
+On AWS, confirm a real download and a large upload to exercise download, multipart upload, and your bucket's default encryption, then follow [Connect a bucket](/connect-s3#connect-a-bucket). For credential-only changes, use [Rotate credentials](/connect-s3/rotate-credentials).
 
 ## Troubleshooting
 

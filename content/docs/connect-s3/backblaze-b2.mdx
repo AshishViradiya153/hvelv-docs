@@ -25,7 +25,7 @@ Connect a Backblaze B2 bucket through the S3-compatible endpoint, not the native
   </Step>
 </Steps>
 
-## Create an application key
+## Create access keys
 
 <Steps>
   <Step title="Open application keys">
@@ -42,6 +42,16 @@ Connect a Backblaze B2 bucket through the S3-compatible endpoint, not the native
   </Step>
 </Steps>
 
+## Set bucket permissions
+
+Scope the application key to your bucket and the Hvelv prefix. Use the policy shape in [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions) as a reference, and map the actions to the B2 key capabilities.
+
+Scope the key to this bucket only.
+
+## Add the CORS rule
+
+Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in **Backblaze Console → Buckets → [bucket] → CORS rules**, or through the S3-compatible API.
+
 ## Connect in Hvelv
 
 | Field | Value |
@@ -55,22 +65,12 @@ Connect a Backblaze B2 bucket through the S3-compatible endpoint, not the native
 For example, a bucket in `us-west-004` uses `https://s3.us-west-004.backblazeb2.com`.
 
 <Callout type="note" title="Check the pre-filled region">
-  Hvelv prefills `us-east-1` in **Signing region**. Replace it with the B2 bucket region before you connect.
+  Hvelv prefills `us-east-1` in **Signing region**. Replace it with the B2 bucket region before you connect. The region must use the B2 format, for example `us-west-004` (two letters, a word, and three digits).
 </Callout>
 
 <Callout type="important" title="Use the S3-compatible endpoint">
   Do not use the native B2 API endpoint. Hvelv connects through the S3-compatible API.
 </Callout>
-
-## Permissions
-
-Scope the application key to your bucket and the Hvelv prefix. Use the policy shape in [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions) as a reference, and map the actions to the B2 key capabilities.
-
-Scope the key to this bucket only.
-
-## CORS
-
-Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in **Backblaze Console → Buckets → [bucket] → CORS rules**, or through the S3-compatible API.
 
 ## Verify the connection
 

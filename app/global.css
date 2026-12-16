@@ -6,8 +6,8 @@
 
 @theme inline {
   --font-sans:
-    var(--font-google-sans), system-ui, -apple-system, 'Segoe UI', Roboto,
-    sans-serif;
+    var(--font-google-sans), var(--font-google-sans-italic), system-ui,
+    -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 :root {

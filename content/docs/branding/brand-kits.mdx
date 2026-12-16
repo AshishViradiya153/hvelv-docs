@@ -11,7 +11,7 @@ Brand kits apply to document links, data room links, and upload links. A link ca
 
 | Requirement | Detail |
 | --- | --- |
-| **Role** | You need the **admin** or **owner** role to create, edit, or delete a kit. |
+| **Role** | You need the `branding:manage` permission to create, edit, or delete a kit. |
 | **Plan** | Brand kits have no separate plan gate. Watermarking, custom domains, and custom slugs have their own plan gates. |
 | **Access** | You need workspace settings access to open **Settings → Brand Kits**. |
 | **Assets** | A wide banner works best at 1600×400. A logo can be an emoji, an uploaded image, or an HTTPS image URL. |
@@ -84,6 +84,8 @@ For how each setting renders on the auth gate, data room, and document viewer, s
 | **Unset default** | Removes the default flag. Links without a kit then fall back to Hvelv branding until another kit is made default |
 | **Delete** | Removes the kit after confirmation. Links using it fall back to the org default kit if one exists |
 
+Edits are live: saving a kit updates every link using it on the next viewer load, with no per-link copy. Preview a default or active kit before saving changes to it.
+
 Deleting the default kit promotes the oldest remaining kit. If you unset the default without choosing another, unassigned links use Hvelv branding.
 
 <Callout type="warning" title="Deleting a kit changes live links">
@@ -125,7 +127,7 @@ For banner, theme, and logo rendering, see [Viewer appearance troubleshooting](/
 
 | Capability | Required role | Plan |
 | --- | --- | --- |
-| Create, edit, delete, or set a default kit | **Admin** or **owner** | No brand-kit-specific gate |
+| Create, edit, delete, or set a default kit | `branding:manage` permission | No brand-kit-specific gate |
 | Assign a kit to a link | Member with link access | No brand-kit-specific gate |
 | Use a custom domain in the link | Member with link access | **Pro** or above for document links; **Business+** for data room links |
 | Enable a watermark | Member with link access | **Business** or above |

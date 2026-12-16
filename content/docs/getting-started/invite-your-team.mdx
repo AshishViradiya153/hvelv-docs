@@ -1,32 +1,41 @@
 ---
 title: Invite your team
-description: Invite team members, assign roles, manage seats, and transfer ownership.
+description: Invite team members to a workspace and check who has accepted.
 ---
 
 Team members are the people you invite to your workspace. They sign in to Hvelv and work with documents, data rooms, and settings according to their role. Viewers are different: they receive a link and don't need an account.
 
+## Before you start
+
+- Your role needs **Invite members and manage invitations** (`members:invite`). Owners and Admins have it by default.
+- You need a free seat; see [Seats](#seats) below.
+
 ## Roles
 
-Hvelv has three roles.
+Assign a role to each person when you invite them; the role controls what they can do in this workspace. Hvelv seeds three system roles — **Owner**, **Admin**, and **Member** — and you can also create custom roles from templates, each with its own permission keys and visibility scope. Only **Admin**, **Member**, and custom roles are assignable. Ownership is transferred, never assigned.
 
-| Role | What they can do |
-| --- | --- |
-| **Owner** | Everything, including deleting the workspace, transferring ownership, and elevating roles. There is one owner per workspace. |
-| **Admin** | Manage members and invitations, general settings, groups, link presets, link permissions, and invite templates. Admins can change roles and remove members, but not other admins or the owner. Owners and admins can open **Settings → Billing and invoice**, manage trials, payment details, and seats. Developer features such as webhooks and API keys require **Business+**. |
-| **Member** | Standard workspace participation: work with documents and data rooms. |
-
-Only **admin** and **member** are assignable. You can't assign the owner role. Ownership is transferred, never assigned.
+See [Members and roles](/workspace/members-and-roles) for seeded permissions, custom roles, changing roles, and removing members.
 
 ## Invite a team member
 
 Open **Settings → Members**, then select **Add Member** (or press `M`).
 
-1. Enter the email address in the first field.
-2. Choose a role: **Admin** or **Member**.
-3. Select the **+** button to add another row, up to the number of seats remaining on your plan.
-4. Select **Send Invitation** (or **Send Invitations** when more than one row is filled).
+<Steps>
+  <Step title="Enter the email">
+    Enter the email address in the first field.
+  </Step>
+  <Step title="Choose a role">
+    Select the workspace **Default role**, **Admin**, **Member**, or a custom role you are permitted to assign.
+  </Step>
+  <Step title="Add more rows">
+    Select the **+** button to add another row, up to the seats remaining in the dialog.
+  </Step>
+  <Step title="Send the invitation">
+    Select **Send Invitation** (or **Send Invitations** when more than one row is filled). If every seat is already taken, **Add Member** opens the seat flow: buy more seats or remove pending invitations, then retry.
+  </Step>
+</Steps>
 
-   If every seat is already taken, **Add Member** opens the seat flow. When extra seats can be purchased, Hvelv opens **Add seats**; when they cannot, it shows **All seats are in use**. Buy more seats or remove pending invitations, then retry.
+Expected: each invitation appears under **Pending**. Invitations expire after 48 hours.
 
 <Figure
   src="/docs/dialogs/add-member.svg"
@@ -38,31 +47,15 @@ Open **Settings → Members**, then select **Add Member** (or press `M`).
 
 Hvelv sends an invitation email. The recipient accepts it to join the workspace. Invitations expire after 48 hours.
 
-If you need more rows than your seats allow, select **Add seats** or **Add Member** at capacity. Extra seats can be purchased for any workspace with an active subscription, and on trials with a card.
+If you need more rows than your seats allow, select **Add seats** or **Add Member** at capacity. Extra seats can be purchased on an active subscription; during a trial, adding seats does not charge until billing starts.
 
 ## Seats
 
-Each plan includes a number of seats.
-
-| Plan | Seats included |
-| --- | --- |
-| Personal | 1 |
-| Pro | 2 |
-| Business | 2 |
-| Business+ | 3 |
-| Advanced | 5 |
-
-The owner occupies one seat. The invite dialog shows how many seats remain, and the number of rows you can add matches the seats left. Hvelv enforces the seat cap server-side: members plus non-expired pending invitations count against the subscription seats. Expired invitations do not hold a seat.
-
-Extra seats can be purchased for any workspace with an active subscription, and on trials with a card. The plan determines the included seats shown above.
+The owner occupies one seat, and the invite dialog limits rows to the seats left in its calculation: current members plus pending, unexpired invitations. Expired invitations stop counting as pending. Seat counts by plan and seat purchase rules: see [Seat management](/workspace/seat-management).
 
 ## Change a role
 
-In **Settings → Members**, use the role dropdown in a member's row. You can switch between **Admin** and **Member**.
-
-- You must be an owner or admin to change roles.
-- You cannot change the owner's role.
-- Admins can change the role of members, but not of other admins or the owner.
+In **Settings → Members**, use the role dropdown in a member's row to switch between **Admin**, **Member**, and custom roles you are permitted to assign. You cannot change your own role, the owner's role, or the role of an unrestricted peer. See [Guards that always apply](/workspace/members-and-roles#guards-that-always-apply).
 
 ## Remove a member
 
@@ -77,9 +70,9 @@ Select the remove icon in a member's row. A confirmation dialog appears: **Remov
 />
 
 - Owners cannot be removed.
-- You must be an owner or admin to remove members.
+- Removing members requires the `members:remove` permission (hierarchy limits still apply).
 - Removing yourself leaves the workspace. Hvelv ends your membership, but does not delete your Hvelv account.
-- Admins and owners can select multiple members and remove them together.
+- Members with `members:remove` can select multiple members and remove them together.
 
 ## Transfer ownership
 
@@ -89,29 +82,20 @@ Hvelv refreshes the session so you see the new role immediately.
 
 ## Pending and incoming invitations
 
-Owners and admins see three tabs: **Members**, **Pending**, and **Incoming**. Other members see **Members** and **Incoming**.
+The **Members** page has four tabs: **Members**, **Roles**, **Pending**, and **Incoming**.
 
 - **Members**: current members.
-- **Pending**: invitations you sent that have not been accepted. Shows a count badge when invitations are pending. Owners and admins can cancel a pending invitation.
-- **Incoming**: invitations sent to you by other workspaces. Shows a count badge when invitations are waiting.
+- **Roles**: seeded system roles and custom roles.
+- **Pending**: invitations you sent that have not been accepted, with a count badge when invitations are pending. Members with the member-management permission can cancel a pending invitation.
+- **Incoming**: invitations sent to you by other workspaces, with a count badge when invitations are waiting.
 
-Invitation emails can bounce or expire. A bounced invitation raises a notification so you can follow up, and expired invitations show **Expired** based on their expiry time.
+Invitations expire after 48 hours and stop counting as pending. See [Team invitations](/workspace/invitations) for pending and incoming invitation management.
 
 ## Invitation templates
 
 In **Settings → Email invitations**, admins can create reusable invitation templates with a name, subject, and message. Templates resolve per link type: document, data room, or file request. Each context can have a default template and default subject. Invitation templates and campaigns require **Advanced**.
 
-## Permissions
-
-| Action | Owner | Admin | Member |
-| --- | --- | --- | --- |
-| Invite members | Yes | Yes | No |
-| Change member roles | Yes | Yes, members only | No |
-| Remove members | Yes | Yes, members only | No |
-| Transfer ownership | Yes | No | No |
-| Manage invitations | Yes | Yes | No |
-
-Admins cannot change or remove the owner.
+What each role can do follows its permission keys, including for custom roles. See [Members and roles](/workspace/members-and-roles) for the seeded-defaults table and the guards that always apply.
 
 ## Troubleshooting
 

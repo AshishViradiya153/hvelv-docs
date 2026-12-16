@@ -12,14 +12,15 @@ Hvelv previews common document formats in the browser. Formats without a browser
 | **PDF** | `.pdf` | PDF viewer |
 | **Documents** | `.doc`, `.docx`, `.odt` | Converted to PDF, then rendered |
 | **Slides** | `.ppt`, `.pptx`, `.odp` | Converted to PDF, then rendered |
-| **Spreadsheets** | `.xls`, `.xlsx`, `.xlsm`, `.csv`, `.tsv`, `.ods` | Sheet or CSV viewer |
+| **Spreadsheets** | `.xls`, `.xlsx`, `.xlsm` | Sheet viewer |
+| **CSV and TSV** | `.csv`, `.tsv` | CSV viewer |
 | **Images** | `.png`, `.jpg`, `.jpeg` | Image viewer |
 | **Video** | `.mp4`, `.mov`, `.webm`, `.avi`, `.mkv` | Video viewer |
 | **Audio** | `.mp3`, `.wav`, `.m4a`, `.flac`, `.ogg` | Audio viewer |
 | **Archives** | `.zip`, `.7z`, `.rar`, `.tar`, `.gz`, `.bz2` | Download only |
 | **Maps** | `.kml`, `.kmz` | Download only |
 | **Email** | `.msg` | Download only |
-| **CAD** | `.dwg`, `.dxf` | DWG is download-only; DXF renders in the CAD viewer |
+| **CAD** | `.dwg`, `.dxf` | DWG is download-only; DXF renders in the CAD viewer up to 50 MiB and is download-only above 50 MiB |
 | **Notion pages** | Linked page | No file; excluded from ZIP exports |
 | **Link documents** | Public `http` or `https` URL | Link page with **Open link**; no file or preview |
 
@@ -34,8 +35,8 @@ Hvelv marks these as **Download only** regardless of link permission:
 | **Text and scriptable files** | `.txt`, `.rtf`, `.html`, `.htm`, `.xml`, `.xhtml`, `.svg` |
 | **Download-only documents** | Pages, WordPerfect, InDesign (`.indd`, `.idml`) |
 | **Download-only office files** | Numbers, Keynote, `.otp` |
-| **Large spreadsheets** | Spreadsheets, CSV, and TSV files larger than 20 MiB |
-| **CAD and 3D** | DWG, OBJ, STL |
+| **Large spreadsheets** | `.ods` at any size, and spreadsheets, CSV, and TSV files larger than 20 MiB |
+| **CAD and 3D** | DWG, OBJ, STL, and DXF larger than 50 MiB |
 | **Images delivered as downloads** | BMP, GIF, WebP, HEIC, HEIF, TIFF, PSD, EPS, AI, PS, DNG, CR2, NEF, ARW |
 | **Download-only video** | FLV, SWF |
 | **Download-only audio** | AAC, AMR, AU, RA |
@@ -75,14 +76,13 @@ Upload size also depends on your plan:
 
 The hard ceiling for a single upload is 40 GiB, so the lower plan limit always applies first. For the full set of plan limits, see [Limits](/reference/limits).
 
-Documents are limited to 1,000 pages. Auto-unzip requires **Advanced** and archives are limited to 1.5 GiB. Only `.zip`, `.zipx`, `.jar`, `.war`, and `.cbz` auto-extract; `.7z`, `.rar`, `.tar`, and `.gz` upload as download-only archives.
+Documents are limited to 1,000 pages. PDFs over 64 MiB fail processing and remain available to download. Auto-unzip requires **Advanced** and archives are limited to 1.5 GiB. Only `.zip`, `.zipx`, `.jar`, `.war`, and `.cbz` auto-extract; `.7z`, `.rar`, `.tar`, and `.gz` upload as download-only archives.
 
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| File is download-only | Format has no browser viewer | Convert it to PDF, or accept the download-only file |
-| Spreadsheet is download-only | File is larger than 20 MiB | Split the workbook or upload a smaller file |
+| File or spreadsheet opens as download-only | Format has no browser viewer, or a spreadsheet is over 20 MiB | Convert to PDF, split the workbook, or accept the download |
 | Upload is rejected | Format or size is outside your plan | Check the format and the file size limit |
 | Office file looks different after conversion | Fonts or layout are not available in the preview | Upload a PDF for exact layout |
 | Archive contents are missing | The archive does not auto-extract or is over 1.5 GiB | Use `.zip`, `.zipx`, `.jar`, `.war`, or `.cbz`, or upload the files directly |
