@@ -1,0 +1,154 @@
+---
+title: Invitations
+description: Email a link to named recipients and track each invitation.
+---
+
+Invitations send a link by email to specific recipients. Hvelv records who was invited, whether the email was delivered, whether the link was opened, and whether the recipient uploaded files.
+
+Invitations are optional. You can always copy a link and send it yourself. Use invitations when you need a recipient list and per-person activity.
+
+## Before you start
+
+- Email invitations require **Advanced**.
+- The link must be active and not archived.
+- You need at least one recipient email.
+- To use a template, create it first in **Settings → Email invitations**.
+- Data room invitations always restrict access to the recipients you enter.
+
+## Send an invitation
+
+<Steps>
+  <Step title="Open the link">
+    Open the link's actions and select **Send via email**. You can also start from the **Link created** card.
+  </Step>
+  <Step title="Add recipients">
+    Enter email addresses, or select **Import CSV** to add a list. The CSV import skips duplicates.
+  </Step>
+  <Step title="Choose distribution">
+    Turn on **Unique link per recipient** for a private link per person. Leave it off to send one shared link.
+  </Step>
+  <Step title="Write the message">
+    Select a **Template** or **Custom message**, set the **Subject**, and add a **Personal message**.
+  </Step>
+  <Step title="Review">
+    Check recipients, distribution, access, and **When to send**.
+  </Step>
+  <Step title="Send">
+    Select **Send now**, **Save as draft**, or **Schedule send**.
+  </Step>
+</Steps>
+
+**Send me a copy** sends the same invitation to your own inbox so you can check the result.
+
+## Distribution
+
+| Mode | What recipients get | Access |
+| --- | --- | --- |
+| **Single shared link** | One URL for everyone | Anyone with the URL, unless you restrict it |
+| **Unique link per recipient** | A private child link per person | Each link is locked to that recipient's email |
+| **Restrict to recipients only** | One URL, limited to the recipient list | Recipient emails are added to the allow list and require a verification code; existing exact emails and domains remain |
+
+The default distribution is **Single shared link**. **Restrict to recipients only** defaults on when the link has no allow-list emails, and is available with a single shared link. Data room and file-request invitations force restriction and enable email protection and authentication.
+
+Hvelv clones a per-recipient link from the parent link when you send the invitation. For a unique link, revoking or deleting the recipient deactivates that child link. For a single shared link, both **Revoke access** and **Delete record** block the recipient's email on the parent link when no other active invitation for that email remains.
+
+## Send timing
+
+- **Send now** delivers immediately.
+- **Save as draft** stores recipients and message without sending.
+- **Schedule send** sends at a chosen date and time at least 5 minutes and at most 14 days from now.
+
+Scheduled campaigns appear under **Pending campaigns** until they send.
+
+## Templates
+
+Open **Settings → Email invitations** to manage message templates.
+
+| Setting | What it does |
+| --- | --- |
+| **Template name** | Internal name |
+| **Applies to** | **All link types**, **Documents**, **Data rooms**, or **File requests** |
+| **Subject** | Email subject |
+| **Message** | Email body, up to 2,500 characters |
+| **Default template** | Used when a new invitation opens |
+
+Templates support these variables:
+
+- `{organizationName}`
+- `{contentName}`
+- `{senderName}`
+
+## Track invitations
+
+Open the link and select the **Invitations** tab.
+
+| Section | What it shows |
+| --- | --- |
+| **Email invitations** | Send action and summary |
+| **Pending campaigns** | Drafts and scheduled sends waiting to go out |
+| **Campaign history** | Sent campaigns and their recipients |
+
+The recipient table shows **Recipient**, **Status**, **Last sent**, **Viewed**, **Follow-ups**, and actions.
+
+| Status | Meaning |
+| --- | --- |
+| **Pending** | Not sent yet |
+| **Sending** | Delivery in progress |
+| **Sent** | Email delivered |
+| **Clicked** | Recipient opened the link |
+| **Viewed** | Recipient viewed the content |
+| **Uploaded** | Recipient submitted files on a collect or upload link |
+| **Revoked** | Access removed |
+| **Expired** | The invitation or link expired |
+| **Failed** | Delivery failed |
+
+## Manage campaigns and recipients
+
+| Action | What it does |
+| --- | --- |
+| **Send now** | Sends a draft or scheduled campaign immediately |
+| **Edit** | Changes recipients, message, or schedule |
+| **Send again** | Opens the composer with the campaign copied for review and a new send |
+| **Cancel** | Stops a scheduled campaign |
+| **Delete** | Deletes the campaign and deactivates its personal links |
+| **Retry** | Retries failed deliveries |
+| **Resend invitation** | Resends to an expired invite or a failed pending delivery |
+| **Send reminder** | Sends a reminder to a delivered but unviewed recipient |
+| **Revoke access** | Deactivates a unique child link, or blocks the email on a single shared link. If another active invite still exists for the same email and link, the block waits until that invite is revoked. |
+| **Delete record** | Removes the recipient from history, deactivates a child link if one exists, and blocks the email on a single shared link when no other active invitation for that email remains |
+
+Resend and reminder are throttled to once every 30 minutes per recipient. Resend is not available for a delivered or viewed invitation.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Send via email** is locked | The plan is below **Advanced**, or the link is inactive | Upgrade or activate the link |
+| A recipient did not receive the email | Delivery failed, the address is wrong, or the invite is in spam | Check **Status**, then resend or correct the address |
+| A recipient is missing from the campaign | The address was already invited on this link | Revoke or resend the existing invite instead |
+| **Resend invitation** is disabled | The invite is not expired or failed, or less than 30 minutes passed | Use **Send reminder** for a delivered invite, or wait |
+| A recipient still has access after delete record | Another active invitation for the same email remains, or the link has an allowed domain | Revoke the remaining invitation and remove the allowed domain, or archive the parent link |
+| A scheduled campaign did not send | The schedule is in the past, or the campaign was cancelled | Check **Pending campaigns** and reschedule |
+| The wrong template is used | Another template is set as default for that link type | Choose a template in the **Message** step, or change the default |
+
+## Examples
+
+### One shared link for a client team
+
+Turn **Unique link per recipient** off and add the client's team emails. Leave **Restrict to recipients only** on. The recipient emails are added to the allow list, and existing exact emails and allowed domains still open the link. Remove those entries first if only the listed recipients should have access.
+
+### A private link for each investor
+
+Turn **Unique link per recipient** on and add the investor emails. Each investor gets a separate URL, and the parent link is locked to those emails with verification required. Revoking one investor does not affect the others.
+
+### A data room invitation
+
+Add the recipients and send. Data room invitations always restrict access to the recipients and enable email verification, regardless of the distribution mode.
+
+## Related
+
+- [Link lifecycle](/sharing/link-lifecycle): Activate, deactivate, expire, and archive a link without deleting its history.
+- [Sessions and access gates](/sharing/sessions-and-gates): How a viewer session starts, how long it lasts, and how link gates combine.
+- [Link access and security](/sharing/access-control): Control who can open a link with email, one-time codes, passwords, lists, expiry, watermark, and agreements.
+- [Bulk link creation](/sharing/bulk-link-creation): Create many document, data room, group, or collect links from a CSV file.
+- [Data room links](/data-rooms/links): Create one link per audience, configure access, and maintain each link.

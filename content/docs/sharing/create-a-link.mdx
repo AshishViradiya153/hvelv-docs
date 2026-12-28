@@ -1,0 +1,264 @@
+---
+title: Create a link
+description: Set up a document, data room, group, or collect link and send it.
+---
+
+Create a link from the content you want to share. Hvelv opens one sheet with **Email Protection** on and **Allow Download** off, then lets you set the audience, access gates, and content controls before the link exists.
+
+## Before you start
+
+- You need access to the document or data room you are sharing.
+- Data rooms require **Business**; group links and collect links require **Business+**.
+- Sending the link by email requires **Advanced**.
+- Managing groups and changing link file permissions require the **Admin** or **Owner** role.
+- If you want a custom domain, verify it first in **Settings → Domain**.
+- Decide the link type before you start. The dashboard does not switch an existing link from one type to another. See [Link types](/sharing/link-types).
+
+## Choose where to create the link
+
+| Surface | Create action | Sheet title |
+| --- | --- | --- |
+| Document | **Create link** in the header, or press `C` | **Create link** |
+| Data room | **Create link** above **Dataroom and Groups Links** | **Create link** |
+| Group | **Create group link**, or press `G` | **Create group link** |
+| Collect documents | **Create link** in **Collect documents** | **Create collect link** |
+
+The sheet title confirms the type you are creating. See [Link types](/sharing/link-types) for what each type opens and which controls it supports.
+
+## Create a document link
+
+<Steps>
+  <Step title="Open the document">
+    Open the document in **All Documents** or in its data room.
+  </Step>
+  <Step title="Start the link">
+    Select **Create link** in the document header.
+  </Step>
+  <Step title="Name the link">
+    Enter **Link name**. The name is optional, up to 255 characters, and appears in the links table, notifications, and watermark placeholders.
+  </Step>
+  <Step title="Set the URL">
+    Keep the default domain and leave the slug blank, or choose a verified domain and enter a custom slug.
+  </Step>
+  <Step title="Apply a preset or brand kit">
+    Optionally select a **Preset** to fill common settings, and a **Brand Kit** for the auth and share pages.
+  </Step>
+  <Step title="Set access and content">
+    Configure **Access Control**, **Security**, and the content controls you need. Leave the defaults when you are unsure.
+  </Step>
+  <Step title="Create">
+    Select **Create link**. Hvelv shows **Link created successfully**.
+  </Step>
+</Steps>
+
+The **Link created** card shows the URL and offers **Send via email**, **Preview link**, and **Done**.
+
+## Create a data room link
+
+<Steps>
+  <Step title="Open the room links">
+    Open the data room and select **Links & Permissions**.
+  </Step>
+  <Step title="Start the link">
+    Select **Create link** above **Dataroom and Groups Links**.
+  </Step>
+  <Step title="Set identity and access">
+    Enter a name, URL, preset, brand kit, and tags, then set the gates and content controls.
+  </Step>
+  <Step title="Create">
+    Select **Create link**. Hvelv creates the link and opens **File Permissions**.
+  </Step>
+  <Step title="Set permissions">
+    Customize view and download per folder and file, or close the panel to keep the default view-only state. See [Link permissions](/sharing/link-permissions).
+  </Step>
+</Steps>
+
+When you save or close the permissions panel, Hvelv shows **Dataroom link created** with the URL and send options.
+
+## Create a group link
+
+<Steps>
+  <Step title="Open the group">
+    Open the data room group you want to share with.
+  </Step>
+  <Step title="Start the link">
+    Select **Create group link** (or press `G`).
+  </Step>
+  <Step title="Confirm the group">
+    The group is preselected in **Group**. Change it if you are creating the link for a different group.
+  </Step>
+  <Step title="Create">
+    Select **Create link**. Hvelv opens **File Permissions** for the new link.
+  </Step>
+</Steps>
+
+**Email Protection** is locked on for group links so Hvelv can match the viewer to the group. The new link uses group permissions where the link has no row of its own.
+
+## Create a collect link
+
+<Steps>
+  <Step title="Open Collect documents">
+    Open **Collect documents** in the workspace.
+  </Step>
+  <Step title="Start the link">
+    Select **Create link**. The sheet title is **Create collect link**.
+  </Step>
+  <Step title="Describe the request">
+    Enter **Link name** and **Description**. The description appears on the upload page, so state what you need.
+  </Step>
+  <Step title="Choose where uploads go">
+    Under **Where uploads are stored**, select **All Documents** or **Data room**, then choose an optional folder.
+  </Step>
+  <Step title="Set upload options">
+    Turn on **Folder uploads** to accept folder trees. Turn on **Manage submissions** to let uploaders replace, version, or delete their files.
+  </Step>
+  <Step title="Create">
+    Select **Create collect link**. Hvelv shows **Collect link created**.
+  </Step>
+</Steps>
+
+Collect links always require email verification so uploaders can be identified. **Manage submissions** requires **Advanced**. See [Collect documents overview](/collect-documents).
+
+## Set link options
+
+### Identity and presentation
+
+| Section | What it controls | Notes |
+| --- | --- | --- |
+| **Link name** | Label shown in the links table, notifications, and watermark placeholders | Optional, up to 255 characters |
+| **Link URL** | Domain and optional custom slug | A custom slug needs **Pro**; a custom domain needs **Pro** for document links and **Business+** for room links |
+| **Group** | Group audience for a group link | Only shown for group links |
+| **Preset** | Fills common access and content settings | Preserves the name, group, domain, slug, and tags you already entered |
+| **Brand Kit** | Branding on the auth and share pages | Blank uses the workspace default |
+| **Tags** | Workspace labels for filtering | Optional |
+
+### Access and protection
+
+| Section | What it controls |
+| --- | --- |
+| **Access Control** | **Email Protection**, **Email Authentication**, **Allow Download**, and **Enable Notifications** |
+| **Allow & Block Lists** | Allow only, or block, specific emails and domains |
+| **Security** | **Password Protection** and **Screenshot deterrence** |
+| **Screen Fencing** | Masks the reading area to make captures less useful |
+| **Expiration** | Stops the link at **Expires At** |
+| **Agreement** | Requires one-click acceptance of a selected agreement before content loads |
+
+Gates have their own plan requirements. See [Link access and security](/sharing/access-control).
+
+### Content and media
+
+| Section | Applies to | What it controls |
+| --- | --- | --- |
+| **Index file download** | Data room links | Shows the **Index** button for viewers |
+| **Viewer uploads** | Data room links | Lets viewers upload into a chosen room folder |
+| **Viewer tasks** | Data room links | Connects board sections so viewers get a **Tasks** tab |
+| **Where uploads are stored** | Collect links | Sends uploads to **All Documents** or a **Data room**, plus an optional folder |
+| **Folder uploads** | Collect links and viewer uploads | Accepts folder trees and creates the folders |
+| **Manage submissions** | Collect links and viewer uploads | Lets uploaders replace, version, or delete their files |
+| **Viewing options** | Data rooms and page-based documents | Adds **In-document text search** |
+| **Custom Meta Tags** | All link types | Controls the title, description, image, and favicon shown when shared |
+| **Embedding** | All link types | Turns on **Enable embedding** so the link can render in an iframe. Off by default. |
+| **Watermarking and Custom Fields** | Watermarking on document and data room links; custom fields only on document links to PDF, Word, and slides | Adds a watermark and collects up to 3 custom fields before access |
+| **Media Player Settings** | Video and audio documents | Controls pause when muted, playback speed, and fast forward. Requires **Pro** and higher. |
+
+Watermarking and Screen Fencing are hidden for document links to media, Notion pages, or link documents, and for collect links. On download-only document links, both settings are forced off when the link is saved.
+
+**Minimal view** at the top of the sheet hides section titles and descriptions. It does not change any value you set.
+
+## Defaults and forced values
+
+| Setting | Default | Forced |
+| --- | --- | --- |
+| **Email Protection** | On | On for group links, collect links, viewer uploads, tasks, and links with an agreement |
+| **Email Authentication** | Off | On for group links, collect links, viewer uploads, and tasks |
+| **Allow Download** | Off | On and hidden for download-only document links; hidden for document links to link documents or Notion pages, and for collect links |
+| **Enable Notifications** | Off | None |
+| **Password Protection** | Off | None |
+| **Screenshot deterrence** | Off | Off for collect links |
+| **Screen Fencing** | Off | Hidden for document links to media, Notion pages, or link documents, and for collect links |
+| **Expiration** | No expiry | None |
+| **Index file download** | Off | None |
+| **Viewer uploads and tasks** | Off | None |
+
+Defaults keep a new link view-only unless the document is download-only. Turn on **Allow Download** or set a download permission when the viewer needs a copy.
+
+## Preview before you send
+
+**Preview** creates the link and opens it with a 1-hour preview token so you can check the gate and content before you send it. The link stays in the table, ready to share when you are.
+
+- The preview token expires after 1 hour.
+- Download is disabled in preview, even for a download-only document.
+- Use a private window to confirm the gates and content before you send the real URL.
+
+## After you create
+
+| Action | What it does |
+| --- | --- |
+| **Copy** | Copies the final URL, including the domain and slug |
+| **Send via email** | Opens the invitation flow; requires **Advanced** |
+| **Preview link** | Opens a new preview session with a fresh 1-hour token |
+| **Done** | Closes the card |
+| **Permissions** (sheet footer) | Opens **File Permissions** on a data room link |
+
+For a data room link, set permissions before you send. The default is view only with no per-item downloads.
+
+## Edit or duplicate a link
+
+- **Edit** opens the same sheet with **Update link**. A blank password keeps the current password.
+- **Duplicate** copies the settings, tags, and per-link node permissions. It does not copy task-board attachments or invitation campaigns.
+- Changing a link type is not available in the dashboard. Create the new type from its matching surface.
+
+## Validation and errors
+
+| Message | Cause | Fix |
+| --- | --- | --- |
+| **This key is already in use** | The custom slug is taken | Choose another slug, or leave it blank |
+| **Invalid slug format** | The slug uses unsupported characters or starts with an underscore | Use letters, numbers, hyphens, underscores, dots, or emoji. A slug cannot start with an underscore or contain a slash. |
+| **… is a reserved slug and cannot be used** | The slug matches an app route such as `api`, `docs`, or `view` | Choose another slug |
+| **… is a reserved path and cannot be used as a short link.** | The slug is a reserved global path such as `robots.txt` or `manifest.json` | Choose another slug |
+| **Slug must be 100 characters or fewer** | The slug is too long | Shorten it |
+| **A link with this key already exists** | Another link claimed the slug while you were saving | Choose another slug |
+| **Password is required when password protection is enabled** | **Password Protection** is on with an empty password | Enter a password |
+| **Please select an agreement** | **Require Agreement** is on with no agreement selected | Select an agreement |
+| **Agreement requires email protection so viewers can be identified** | Email Protection is off while an agreement is required | Turn Email Protection on |
+| **Please select a watermark config, enter watermark text, or upload an image** | Watermarking is on with no watermark content | Choose a config or enter text |
+| **The same email or domain cannot be in both allow and block lists** | The lists overlap | Remove the address from one list |
+| **Select a data room** | A collect link targets **Data room** but none is selected | Choose a data room or switch to **All Documents** |
+
+## Roles and plans
+
+| Capability | Plan |
+| --- | --- |
+| Document links | All plans |
+| Data room links | Business and higher |
+| Group links | Business+ |
+| Collect links | Business+ |
+| Custom slug | Pro and higher |
+| Custom domain on a document link | Pro and higher |
+| Custom domain on a data room link | Business+ |
+| Email invitations | Advanced |
+| Viewer-managed submissions | Advanced |
+
+Per-link gates have their own requirements. See [Link access and security](/sharing/access-control) and [Link types](/sharing/link-types).
+
+## Example: send a pricing proposal
+
+1. Create a **Document link** to the pricing PDF.
+2. Set **Link name** to `Pricing proposal - Northwind`.
+3. Turn on **Email Protection** and **Email Authentication**.
+4. Set **Expires At** to 14 days from now.
+5. Leave **Allow Download** off and turn on **Enable Watermark**.
+6. Add custom fields for **Company** and **Role**.
+7. Create the link, copy it, and open it in a private window to test the gates.
+8. Send the URL through your usual channel.
+
+The recipient verifies their email, answers the questions, and reads the proposal without downloading it. Engagement appears per visit and is tied to the verified email.
+
+## Related
+
+- [Link types](/sharing/link-types): Choose between document, personal, data room, group, and collect links.
+- [Link access and security](/sharing/access-control): Configure gates, download rules, and viewing options.
+- [Link presets](/sharing/presets): Save a bundle of link settings and apply it when you create links.
+- [Custom fields](/sharing/custom-fields): Ask viewers up to three questions before they read a document.
+- [Manage links](/sharing/manage-links): Find links, filter them, and use row and bulk actions.
+- [Link lifecycle](/sharing/link-lifecycle): Activate, deactivate, expire, and archive a link without deleting its history.

@@ -1,0 +1,122 @@
+---
+title: How links work
+description: Understand how links control access, content, and engagement before you send one.
+---
+
+Use links to give people outside your workspace access to a document or data room. Choose the audience, set the access gates and content permissions, then send one URL and track how recipients engage.
+
+## Start with a task
+
+<Cards columns={3}>
+  <Card icon="share" title="Create a link" description="Set up a document, room, group, or collect link and send it." href="/sharing/create-a-link" />
+  <Card icon="share" title="Manage your links" description="Find links, filter them, and use row and bulk actions." href="/sharing/manage-links" />
+  <Card icon="share" title="Control who opens a link" description="Add email, password, agreement, and expiry gates." href="/sharing/access-control" />
+  <Card icon="share" title="Set link permissions" description="Choose which folders and files each link exposes." href="/sharing/link-permissions" />
+  <Card icon="share" title="Track link engagement" description="Review views, viewers, time spent, and downloads." href="/analytics/link-analytics" />
+  <Card icon="collaborate" title="Preview the viewer experience" description="See the gates, tabs, and download states recipients get." href="/sharing/viewer-experience" />
+</Cards>
+
+## What a link controls
+
+| Layer | Question it answers | Where to set it |
+| --- | --- | --- |
+| **Audience** | Is the link for anyone with the URL, a named group, or one recipient? | Link creation, group, or invitation |
+| **Access gates** | What must the viewer pass before content loads? | Link settings |
+| **Content permissions** | Which folders and files can the viewer see and download? | File permissions |
+| **Presentation** | What URL, watermark, and page metadata does the viewer see? | Link settings and branding |
+| **Lifecycle** | Is the link active, inactive, expired, or archived? | Links table |
+
+Access gates and content permissions are separate on purpose. A viewer can pass every gate and still see nothing if the link's permissions hide the content. The reverse also matters: a viewer with permission cannot reach the content until they pass the gates.
+
+## Link types
+
+Hvelv has four underlying link types: document, personal, data room, and collect. A group link is a data room link with a group audience. The type comes from where you create the link and controls what the viewer opens, which controls the link supports, and which plan you need.
+
+- A **document link** opens one document directly, without the room tab set.
+- A **personal link** is a document link for one recipient, locked by email.
+- A **data room link** opens the room with **Content** and any enabled tabs. A **group link** is a data room link scoped to a group, and it uses the group's permissions where the link has no row of its own.
+- A **collect link** shows an upload request instead of your content.
+
+Data room links support per-folder and per-file permissions. Document links use the link-level **Allow Download** toggle plus the document's download-only state. See [Link types](/sharing/link-types) for the full comparison and [Document permissions](/documents/permissions) for the permission model.
+
+## Decide what the viewer must pass
+
+A link can require one or more of these before content loads:
+
+| Gate | What the viewer does | Plan |
+| --- | --- | --- |
+| **Email Protection** | Enters an email address. On by default. | All plans |
+| **Email Authentication** | Enters a one-time password sent to that email | **Pro** |
+| **Password Protection** | Enters the password you set | All plans |
+| **Allow & Block Lists** | Enters an email; Hvelv checks the lists after the password, then verifies the address with a one-time code | **Business** or higher |
+| **Require Agreement** | Opens and accepts an agreement | **Business** or higher |
+
+Gates are for identity and consent, not for hiding folders. To hide folders or files, set link or group permissions.
+
+**Expires At** is a lifecycle control, not a gate. It ends access at a fixed time and requires **Pro** or higher.
+
+Email Authentication requires **Pro** and **Email Protection**; collect and upload links require it on every plan.
+
+See [Link access and security](/sharing/access-control) for the full behavior, defaults, and plan gates.
+
+## Decide what the viewer can see
+
+Resolution runs link row → group row → download-only → **Allow Download** → view only. See [Link permissions](/sharing/link-permissions) for the link-side workflow and [Document permissions](/documents/permissions) for the full model.
+
+## Where to manage links
+
+The links table lives inside the document, data room, group, or collect link it belongs to. Hvelv has no global links list. See [Manage links](/sharing/manage-links) for each entry point, the table controls, and the detail tabs.
+
+## More sharing guides
+
+- [Link presets](/sharing/presets): reuse a bundle of link settings.
+- [Invitations](/sharing/invitations): email a link to named recipients.
+- [Bulk link creation](/sharing/bulk-link-creation): create many links from a CSV file.
+- [Embed a link](/sharing/embed): put a link inside your website or app.
+- [Custom fields](/sharing/custom-fields): ask viewers questions before they read.
+- [Custom meta tags](/sharing/meta-tags): control the preview when a link is shared.
+- [Link index file](/sharing/index-file): let viewers export the room index.
+- [Viewer media types](/sharing/viewer-media-types): see how each file type renders.
+- [Retarget a link](/sharing/retarget-a-link): point an existing URL at a new document.
+
+## What viewers experience
+
+Viewers don't need a Hvelv account. They open the link, pass its gates, and see the content the link allows, with tabs for uploads, tasks, and downloads when enabled. See [Viewer experience](/sharing/viewer-experience) for the gate screen, tabs, export states, and link error messages.
+
+## Track engagement
+
+Every link records activity that you can review:
+
+- **Views** and unique viewers
+- Time spent
+- Downloads
+- Device and location, where available
+- Link-level activity and per-viewer activity
+
+Open the link's **Analytics** tab for link activity, the document's **Analytics** tab for document activity, or the room's **Analytics** for room-level engagement. Full audit logs require **Advanced**.
+
+## Link states and lifecycle
+
+A link is active, inactive, expired, or archived, and each state sets whether it opens and where it appears. Link actions do not delete links; archiving a parent room, group, or custom domain also blocks its links until restored. See [Link lifecycle](/sharing/link-lifecycle) for states, actions, and recovery.
+
+## Roles and plans
+
+Creating a document link is available on every plan. **Custom slug** and a custom domain on a document link require **Pro** and higher. Data rooms and room links, group links, collect links, invitations, viewer index download, and full audit logs have higher plan minimums. Check the lock on the setting, or see [Plans and limits](/reference/plans-and-limits) and [Link access and security](/sharing/access-control) for details.
+
+## Before you send
+
+1. Confirm the audience: anyone with the URL, a group, or one recipient.
+2. Open the link in a private window and pass the gates yourself.
+3. Confirm what the viewer can view and download, including any hidden folders.
+4. Set **Expires At** when access should end.
+5. Share a password or allow-list requirement separately from the link.
+6. Archive or deactivate the link when the conversation ends.
+
+## Related
+
+- [Create a link](/sharing/create-a-link): Set up a document, data room, group, or collect link and send it.
+- [Manage links](/sharing/manage-links): Find the links table, filter links, and use row and bulk actions.
+- [Link types](/sharing/link-types): Choose between document, personal, data room, group, and collect links.
+- [Link access and security](/sharing/access-control): Control who can open a link with email, one-time codes, passwords, lists, expiry, watermark, and agreements.
+- [Sessions and access gates](/sharing/sessions-and-gates): How a viewer session starts, how long it lasts, and how link gates combine.
+- [Viewer experience](/sharing/viewer-experience): What recipients see from the first gate to content, downloads, uploads, and tasks.

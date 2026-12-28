@@ -1,0 +1,110 @@
+---
+title: Link access and security
+description: Control who can open a link with email, one-time codes, passwords, lists, expiry, watermark, and agreements.
+---
+
+Access controls decide who can reach a link before they see any content. Set them when you create or edit a link. They are separate from [Document permissions](/documents/permissions), which decide what an admitted viewer can open and download.
+
+Every new link starts with **Email Protection** on. **Allow Download** starts off, except on download-only documents, which viewers can always download. Tighten the rest only when the file or the audience needs it.
+
+## Before you start
+
+- You need permission to create or edit links in the workspace.
+- Plan gates apply per control. Business controls include screenshot deterrence, watermarking, agreements, and allow and block lists.
+- Expiration and Notifications need Pro or higher.
+- Screen Fencing and Index file download need Business+.
+- An enabled, populated allow or block list forces **Email Protection** on and requires a verified email (a one-time code, unless an emailed invitation already proves the address).
+- **Require Agreement** also needs **Email Protection** on. Hvelv keeps Email Protection on until you turn the agreement off.
+
+## Open the link controls
+
+<Steps>
+  <Step title="Create or edit the link">
+    Select **Create Link** on a document or data room, or open a link's actions in the **Links** table and select **Edit**.
+  </Step>
+  <Step title="Set identity and access">
+    Use the **Access** settings in the link form. Each control has a toggle, and locked controls show the plan you need.
+  </Step>
+  <Step title="Save and test">
+    Save the link, open it in a private window, and confirm each gate behaves as expected.
+  </Step>
+</Steps>
+
+After saving, the link shows the resolved gates on the **Preview**.
+
+## Email and identity gates
+
+| Control | What it does | Plan |
+| --- | --- | --- |
+| **Email Protection** | Asks for an email address before the link opens. On by default. | All plans |
+| **Email Authentication** | Sends a one-time password to that email and verifies it. | **Pro** |
+| **Allow & Block Lists** | Uses **Enable Allow List** or **Enable Block List** with emails or domains such as `@example.com`. | Business and higher |
+
+Only one email is needed even when several identity gates are on. Enabling **Email Authentication** or **Enable Notifications** turns on **Email Protection** automatically. Email Authentication requires **Pro** and **Email Protection**; collect and upload links require it on every plan.
+
+## Password, screenshots, and expiry
+
+| Control | What it does | Plan |
+| --- | --- | --- |
+| **Password Protection** | Requires a password before the link opens. Store the password when you set it; Hvelv keeps it hidden after save and never displays it in the dashboard. | All plans |
+| **Screenshot deterrence** | Adds overlays and blocks common capture shortcuts. Pair with watermarking and agreements for high-risk material. | Business and higher |
+| **Screen Fencing** | Covers the page and reveals only a band around the pointer, so screenshots and recordings show little. | Business+ |
+| **Expiration** | Sets **Expires At**, the exact date and time the link stops working. | Pro and higher |
+
+Deactivating a link stops it immediately. Activating it again does not clear an **Expires At** value that has passed; extend the date or create a new link.
+
+## Agreements, watermarks, and notifications
+
+| Control | What it does | Plan |
+| --- | --- | --- |
+| **Require Agreement** | Makes the viewer accept a selected agreement before content loads. Choose the agreement in the same section. | Business and higher |
+| **Enable Watermark** | Adds a saved watermark configuration or manual text with position, color, opacity, and tiling. | Business and higher |
+| **Enable Notifications** | Emails you when someone opens the link or uploads files through a collect or viewer-upload link. | Pro and higher |
+
+**Require Agreement** records one-click acceptance before access and links the agreement to the viewer session.
+
+## Save and reuse watermark configurations
+
+**Enable Watermark** can use a saved configuration or manual text. Saved configurations live in **Settings → Watermark**: set the text or image, position, color, opacity, rotation, and tiling once, then select the configuration on any link or link preset. They are unlimited on every plan, though applying a watermark still requires **Business** and higher.
+
+See [Watermarking](/branding/watermarking) for placeholders and configuration details.
+
+## Check the resolved result
+
+Access controls and file permissions meet on the viewer's gate screen. After a viewer passes the gates, Hvelv applies the link's file permissions. To confirm what a viewer gets, open the document's **Permissions** tab and read **Viewer access** in the **Dataroom links** table.
+
+Hvelv evaluates gates on the server in this order: the link resolves, then it checks the password, the block and allow lists, and whether the agreement is available. It verifies the one-time code next, and the viewer accepts the agreement after that. Checking the lists after the password keeps an email address from being probed against them without it.
+
+The on-screen form shows the name field (when an agreement is attached), email, password, and agreement in sequence. When **Email Authentication** is on, the one-time code screen replaces the form after the viewer submits it. Allow and block lists are not a form field; Hvelv checks the address against the lists after the password and before the one-time code.
+
+For the full sequence, see [Link gates](/security/link-gates).
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Viewer is asked for an email or a code unexpectedly | **Email Protection**, **Email Authentication**, or **Enable Notifications** is on | Turn the control off, or ask the viewer to complete verification. Notifications require an email. |
+| Allowed viewer is blocked | The allow list is on without their email or domain, or they are on the block list | Add their email or `@domain`, or remove them from the block list. |
+| Viewer cannot open an expired link | **Expires At** has passed | Extend **Expires At** or create a new link. Reactivating does not clear an expired date. |
+| An agreement control cannot be turned off | **Require Agreement** is on and it depends on Email Protection | Turn off **Require Agreement** first. |
+| Control is locked | The workspace plan does not include it | Upgrade to the plan shown on the lock. |
+
+## Example: protect a board pack
+
+For a board pack sent to five directors:
+
+- **Email Protection** and **Email Authentication** to verify each director.
+- **Password Protection** shared separately.
+- **Expires At** set to the meeting date plus seven days.
+- **Enable Watermark** with the viewer's email and date.
+- **Screenshot deterrence** on.
+- **Allow Download** off unless the directors need a copy.
+
+Open the link in a private window and pass every gate before sending it.
+
+## Related
+
+- [Document permissions](/documents/permissions): Control view and download through links, groups, folders, and per-file permissions, and see exactly what each viewer gets.
+- [Link permissions](/sharing/link-permissions): Choose what one data room link can view and download, and what happens to files added later.
+- [Viewer experience](/sharing/viewer-experience): What recipients see from the first gate to content, downloads, uploads, and tasks.
+- [Create your first data room](/getting-started/create-a-data-room): Build a structured data room, organize content, scope access with groups, and send controlled links.

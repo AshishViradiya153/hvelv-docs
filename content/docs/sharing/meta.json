@@ -1,0 +1,25 @@
+{
+  "title": "Sharing",
+  "icon": "Link",
+  "description": "Send documents through controlled links and see how recipients engage.",
+  "pages": [
+    "index",
+    "link-types",
+    "create-a-link",
+    "access-control",
+    "sessions-and-gates",
+    "link-permissions",
+    "manage-links",
+    "presets",
+    "invitations",
+    "bulk-link-creation",
+    "viewer-experience",
+    "viewer-media-types",
+    "embed",
+    "custom-fields",
+    "meta-tags",
+    "index-file",
+    "retarget-a-link",
+    "link-lifecycle"
+  ]
+}
