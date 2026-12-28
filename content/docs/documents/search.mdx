@@ -1,0 +1,80 @@
+---
+title: Search inside documents
+description: Find text in a PDF, Word, or slide document, jump to each match, and enable search on a link.
+---
+
+In-document text search finds words and phrases in the page text of one document version. Viewers get the control when the link enables **In-document text search**, the plan allows it, and the document has a searchable page-based preview.
+
+Search requires **Pro** or higher and is off by default on new links.
+
+## Enable search on a link
+
+1. Create or edit a document link or a data room link.
+2. Open **Viewing options**.
+3. Turn on **In-document text search**.
+4. Save the link.
+
+The control appears on documents that get a page-based preview and on data room links. It does not appear on collect links. Viewers search the active version of each document. See [Link access and security](/sharing/access-control).
+
+<Callout type="important" title="Search reads page text">
+  Hvelv indexes the text layer of each page. Scanned pages and text drawn into images have no text layer, so they return no matches even though the page is visible.
+</Callout>
+
+## Search as a viewer
+
+The search control depends on the document:
+
+- Page-based documents open the **Search Document** dialog with `Cmd+K` or `Ctrl+K`. Enter at least 3 characters and select a result.
+- Spreadsheets and CSV files open the grid find bar with `Cmd+F` or `Ctrl+F`. Press `Enter` to run the search or move to the next match, and `Shift+Enter` for the previous match.
+
+Results in the PDF dialog group by page and show the page number, a heading when one is found, and the matching line. The dialog reports **N of M results**, with **across P pages** added when matches span more than one page. Selecting a result moves the viewer to that page and highlights the match.
+
+Queries run from 3 to 200 characters. A query shorter than 3 characters shows **Type at least 3 characters to search** and sends no request. A single query returns at most 200 matches. See [Keyboard shortcuts](/reference/keyboard-shortcuts).
+
+## Move between matches
+
+- Select a result, or press `Enter`, to jump to its page.
+- Use the up and down arrow keys in the PDF dialog to preview matches. Navigation wraps at the end.
+- Press `Escape` to close the dialog or find bar.
+
+The highlight stays on the active match until you move to another result.
+
+## What gets indexed
+
+Hvelv builds the search index from the extracted page text while it processes the document, then stores it with that document version. Search is available after processing finishes. Indexing uses a text budget, so very text-heavy documents can have later pages without indexed text; scanned pages and images have no text layer at all.
+
+- Native PDFs and PDFs converted from Word or slide files are searchable.
+- A new version gets its own index. Search follows the version the viewer is reading.
+- Matching is case insensitive and literal. Operators and wildcards are not interpreted.
+- Page-based preview supports documents up to 1,000 pages. Larger files are rejected during processing. See [Limits](/reference/limits).
+
+Replacing a document creates a new version with its own index, and search follows the version being read. Through a link, viewers read and search the primary version; earlier versions remain in version history for team download. See [Versions](/documents/versions).
+
+## Where search is not available
+
+- Spreadsheet and CSV files use their own grid search in the sheet viewer.
+- Images, audio, video, CAD, maps, and email files have no page text to search.
+- Download-only documents, link documents, and Notion pages have no searchable page preview.
+- The library and room name filters search names, not document text.
+- Team members use the **Search text** control in the document preview. That control highlights the active page in the browser preview and is separate from the viewer's in-document search.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The viewer has no search control | **In-document text search** is off, or the plan is below **Pro** | Enable the setting on the link, or upgrade |
+| A search finds no matches | The document is scanned, has no text layer, or is still processing | Wait for processing, or use a document with selectable text |
+| **Search is not available on this plan** | The workspace plan does not include the feature | Upgrade to **Pro** or higher |
+| **Link not found or search is not enabled** | The link was changed, archived, or no longer enables search | Check the link state and the setting, then reload |
+| **View session has expired** | The viewer session ended | Reload the link and pass the gates again |
+| Results are missing for a newer file | The document is not page-based, or the index is not ready | Confirm the format and that processing finished |
+| Search worked on the old version | Each version has its own index | Open the version you want to search |
+
+## Related
+
+- [Choose a file format](/documents/file-types): Pick a format that previews, converts, or downloads as expected.
+- [Processing and previews](/documents/processing-and-previews): Understand when a page-based preview and its search index are ready.
+- [Access control](/sharing/access-control): Configure viewer gates and viewing options on a link.
+- [Viewer media types](/sharing/viewer-media-types): See how each file type renders in the viewer.
+- [Keyboard shortcuts](/reference/keyboard-shortcuts): All viewer and workspace shortcuts.
+- [Versions](/documents/versions): Replace a document while keeping earlier versions and their history.

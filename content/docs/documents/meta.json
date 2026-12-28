@@ -1,0 +1,24 @@
+{
+  "title": "Documents",
+  "icon": "FileText",
+  "description": "Upload, organize, version, and find documents in All Documents and Personal Documents.",
+  "pages": [
+    "index",
+    "upload",
+    "link-documents",
+    "notion-pages",
+    "processing-and-previews",
+    "folders",
+    "personal-space",
+    "versions",
+    "tags",
+    "document-detail",
+    "search",
+    "permissions",
+    "file-types",
+    "trash",
+    "bulk-actions",
+    "downloads-and-exports",
+    "workbench-and-shortcuts"
+  ]
+}

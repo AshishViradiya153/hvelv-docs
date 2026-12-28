@@ -1,0 +1,100 @@
+---
+title: Choose a file format
+description: Pick a format that previews, converts, or downloads as expected.
+---
+
+Hvelv previews common document formats in the browser. Formats without a browser preview are marked **Download only**, so viewers still get the original file.
+
+## Formats and preview behavior
+
+| Category | Common formats | What viewers get |
+| --- | --- | --- |
+| **PDF** | `.pdf` | PDF viewer |
+| **Documents** | `.doc`, `.docx`, `.odt` | Converted to PDF, then rendered |
+| **Slides** | `.ppt`, `.pptx`, `.odp` | Converted to PDF, then rendered |
+| **Spreadsheets** | `.xls`, `.xlsx`, `.xlsm`, `.csv`, `.tsv` | Sheet or CSV viewer |
+| **Images** | `.png`, `.jpg`, `.jpeg` | Image viewer |
+| **Video** | `.mp4`, `.mov`, `.webm`, `.avi`, `.mkv` | Video viewer |
+| **Audio** | `.mp3`, `.wav`, `.m4a`, `.flac`, `.ogg` | Audio viewer |
+| **Archives** | `.zip`, `.7z`, `.rar`, `.tar`, `.gz`, `.bz2` | Download only |
+| **Maps** | `.kml`, `.kmz` | Download only |
+| **Email** | `.msg` | Download only |
+| **CAD** | `.dwg`, `.dxf` | DWG is download-only; DXF renders in the CAD viewer |
+| **Notion pages** | Linked page | No file; excluded from ZIP exports |
+| **Link documents** | Public `http` or `https` URL | Link page with **Open link**; no file or preview |
+
+Some formats inside a previewable category are still download-only; the tables below list them.
+
+## Formats that are always download-only
+
+Hvelv marks these as **Download only** regardless of link permission:
+
+| Category | Always download-only |
+| --- | --- |
+| **Text and scriptable files** | `.txt`, `.rtf`, `.html`, `.htm`, `.xml`, `.xhtml` |
+| **Download-only documents** | Pages (`.pages`), WordPerfect (`.wpd`), InDesign (`.indd`, `.idml`) |
+| **Download-only office files** | Numbers (`.numbers`), Keynote (`.key`), ODS (`.ods`), `.otp` |
+| **Large spreadsheets** | Spreadsheets, CSV, and TSV files larger than 20 MiB in the link viewer (the dashboard preview allows larger XLSX and CSV files) |
+| **CAD and 3D** | DWG, OBJ, STL, and CAD files larger than 50 MiB |
+| **Images delivered as downloads** | BMP, GIF, WebP, HEIC, HEIF, TIFF, PSD, EPS, AI, PS, DNG, CR2, NEF, ARW |
+| **Download-only video** | FLV, SWF |
+| **Download-only audio** | AAC, AMR, AU, RA |
+| **Maps and email** | KML, KMZ, MSG |
+| **Other formats delivered as downloads** | Formats without a browser viewer |
+
+Download-only files still respect view permission. If a viewer can view the document, they can download it. SVG is outside the upload allowlist; export SVG artwork as PNG or PDF before uploading.
+
+## Choose a format for sharing
+
+- **Use PDF** when you need the most reliable preview and exact layout.
+- **Use DOCX or PPTX** when recipients need editable files or when Hvelv's conversion is acceptable.
+- **Use XLSX or CSV** for data. CSV opens faster; very large workbooks become download-only.
+- **Zip a folder** when you need to send many files at once.
+- **Avoid archive-only delivery** when you want in-browser review; archives download as a whole.
+- **Use a link document** when the content already lives on a public web page. Hvelv tracks each open without hosting a copy. See [Add a link as a document](/documents/link-documents).
+
+## Upload limits
+
+Available file categories depend on your plan:
+
+| Plan | File categories |
+| --- | --- |
+| **Personal** | PDF, documents, slides, images |
+| **Pro** | Adds spreadsheets, audio, and video |
+| **Business** and higher | All categories, including archives, maps, email, and CAD |
+
+Upload size also depends on your plan:
+
+| Plan | Maximum file size |
+| --- | --- |
+| **Personal** | 2 GiB |
+| **Pro** | 10 GiB |
+| **Business** | 10 GiB |
+| **Business+** | 15 GiB |
+| **Advanced** | 25 GiB |
+
+The hard ceiling for a single upload is 40 GiB, so the lower plan limit always applies first. For the full set of plan limits, see [Limits](/reference/limits).
+
+Page-based previews cover up to 1,000 pages for PDF, Word, and slide files; spreadsheets and media have no page cap. **Advanced** adds auto-unzip for `.zip`, `.zipx`, `.jar`, `.war`, and `.cbz` archives up to 1.5 GiB; `.7z`, `.rar`, `.tar`, `.gz`, and `.bz2` upload as download-only archives.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| File is download-only | Format has no browser viewer | Convert it to PDF, or accept the download-only file |
+| Spreadsheet is download-only | File is larger than 20 MiB, or it is an ODS file | Split the workbook, save it as XLSX, or upload a smaller file |
+| CAD file is download-only | The file is DWG, OBJ, or STL, or it is larger than 50 MiB | Use a DXF under 50 MiB for in-browser CAD review, or download the file |
+| Upload is rejected | Format or size is outside your plan | Check the format and the file size limit |
+| Email file is rejected | Hvelv accepts Outlook `.msg`, not `.eml` | Convert the `.eml` file to `.msg` or PDF before upload |
+| Office file looks different after conversion | Fonts or layout are not available in the preview | Upload a PDF for exact layout |
+| Archive contents are missing | The archive does not auto-extract or is over 1.5 GiB | Use `.zip`, `.zipx`, `.jar`, `.war`, or `.cbz`, or upload the files directly |
+| Notion page is missing from a ZIP | Notion pages are excluded from ZIP exports | Share the Notion page directly |
+| Link document has no file preview | Link documents open an external site | Select **Open link** on the link page |
+
+## Related
+
+- [Upload documents](/documents/upload): Add files to All Documents or a data room, retry failures, and control room-only placement.
+- [Add a link as a document](/documents/link-documents): Share a public web URL as a document and see who opens it.
+- [Processing and previews](/documents/processing-and-previews): Understand how Hvelv prepares files, renders previews, and delivers formats as downloads.
+- [Document permissions](/documents/permissions): Control view and download through links, groups, folders, and per-file permissions, and see exactly what each viewer gets.
+- [Data room downloads](/data-rooms/downloads): Run and monitor ZIP export jobs for folders and data rooms.
