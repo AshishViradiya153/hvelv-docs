@@ -1,0 +1,263 @@
+---
+title: Plan limits and entitlements
+description: Plan entitlements, included seats, trials, feature gates, and what changes on upgrade, downgrade, or trial end.
+---
+
+Hvelv has five self-serve plans: **Personal**, **Pro**, **Business**, **Business+**, and **Advanced**. Personal and Pro cover document sharing, while Business and higher add data rooms and collaboration. Every plan includes unlimited viewers and unlimited document links; collect links require **Business+** and link expiry requires **Pro**.
+
+Plan capacity applies per workspace. Each workspace has its own plan, seats, and billing, and a person can hold a seat in more than one workspace.
+
+This page is the canonical source for plan entitlements. Fixed ceilings and per-workflow caps are in [Limits](/reference/limits).
+
+## Capacity by plan
+
+| Capacity | Personal | Pro | Business | Business+ | Advanced |
+| --- | --- | --- | --- | --- | --- |
+| **Included seats** | 1 | 2 | 2 | 3 | 5 |
+| **Plan scope** | Document sharing | Document sharing | Document sharing + data rooms | Document sharing + data rooms | Document sharing + data rooms |
+| **Document cap** | 300 library documents | 1,000 library documents | 1,500 per data room | 3,500 per data room | 4,500 per data room |
+| **Metering pool** | Library | Library | Each data room | Each data room | Each data room |
+| **Data rooms** | — | — | 50 | Unlimited | Unlimited |
+| **Versions per file** | 5 | 25 | 50 | Unlimited | Unlimited |
+| **Maximum file upload** | 2 GiB | 10 GiB | 10 GiB | 15 GiB | 25 GiB |
+| **Library folders** | 50 | Unlimited | Unlimited | Unlimited | Unlimited |
+| **Tags** | 25 | Unlimited | Unlimited | Unlimited | Unlimited |
+| **Link presets** | 25 | Unlimited | Unlimited | Unlimited | Unlimited |
+
+Each plan includes an analytics history window: **1 year** on Personal, **2 years** on Pro and Business, **3 years** on Business+, and **5 years** on Advanced. Contact support for a longer window or earlier erasure; backup copies follow the backup lifecycle. See [Privacy and retention](/security/privacy-and-retention).
+
+Unlimited means the plan has no cap. Fixed product ceilings still apply. See [Limits](/reference/limits).
+
+On Business and higher, the document library is unmetered. The document cap applies inside each data room, and each room has its own pool.
+
+## Included on every plan
+
+- Unlimited viewers.
+- Email protection, password protection, download control, and custom fields. A link can have up to 3 custom fields.
+- Passkey sign-in, storage-region choice, and 25+ supported languages.
+- Notion link sharing.
+- Multiple-file upload.
+- PDF, document, presentation, and image files.
+- Exclude internal visits from analytics.
+- Create as many workspaces as you need. Each workspace has its own plan, seats, and billing.
+- Extra seats, billed at the plan's extra-seat rate.
+
+## Feature gates by minimum plan
+
+A minimum plan means the feature is included on that plan and every higher plan. These minimums follow the published plan comparison. Capacity values are in the table above, and support entitlements are in the support table below.
+
+### Sharing and link controls
+
+| Feature | Minimum plan |
+| --- | --- |
+| Create document links | All plans |
+| Email OTP authentication for viewers | **Pro**; required for collect and upload links |
+| Link expiry | Pro |
+| Visit notifications | Pro |
+| Custom link slugs | Pro |
+| Custom domain for document links | Pro |
+| Custom domain for data room links | Business+ |
+| Custom Open Graph meta tags (title, description, image, and favicon) | Pro |
+| Search in documents and in-document text search | Pro |
+| Trash recovery | Pro |
+| Viewer location and device details | Pro |
+| Media player controls (pause when muted, disable speed change, and disable fast forward) | Pro |
+| Email allow list | Business |
+| Email block list | Business |
+| Change link document (link retargeting) | Business |
+| Watermarking | Business |
+| Screenshot deterrence | Business |
+| One-click agreement acceptance | Business |
+| Screen Fencing | Business+ |
+| Room index file download | Business+ |
+| Collect files from viewers | Business+ |
+| Viewer-managed uploads | Advanced |
+| Email link invitations | Advanced |
+| Email invitation templates and defaults | Advanced |
+| Scheduled email invitation campaigns | Advanced |
+
+Email Authentication requires **Pro**; collect and upload links require it on every plan.
+
+### Data rooms and groups
+
+| Feature | Minimum plan |
+| --- | --- |
+| Data rooms | Business |
+| Data room analytics | Business |
+| Data room viewer log (audit **Viewer** tab) | Business |
+| Auto granular permissions | Business |
+| Dual view (table and grid) | Business |
+| Data room groups | Business+ |
+| Group links | Business+ |
+| Group global permissions | Business+ |
+| Group analytics | Business+ |
+| Full data room audit logs | Advanced |
+| Q&A | Advanced |
+| Tasks, document requests, and submission review | Advanced |
+| Duplicate data room | Advanced |
+
+### Files and storage
+
+| Feature | Minimum plan |
+| --- | --- |
+| Spreadsheets | Pro |
+| Audio | Pro |
+| Video | Pro |
+| Folder upload with nested folders | Pro |
+| CAD files | Business |
+| Archives (download only) | Business |
+| Maps (download only) | Business |
+| Outlook email files (download only) | Business |
+| Automatic archive extraction | Advanced |
+
+### Integrations
+
+| Feature | Minimum plan |
+| --- | --- |
+| REST API and webhooks | Business+ |
+
+## Support
+
+| Support | Personal | Pro | Business | Business+ | Advanced |
+| --- | --- | --- | --- | --- | --- |
+| **Email support** | Included | Included | Included | Included | Included |
+| **1:1 onboarding tour** | Included | Included | Included | Included | Included |
+| **Response-time target** | 48 hours | 48 hours | 24 hours | 24 hours | 24 hours |
+| **Migration support** | — | — | Included | Included | Included |
+| **Virtual support** | — | — | — | Included | Included |
+| **Feature-request support** | — | — | — | Included | Included |
+
+Full white-labeling and single sign-on (SAML/OAuth) are enterprise offerings arranged with Hvelv; contact support@hvelv.io to confirm availability for your deployment. Personal Documents, a private per-member area, is included on **Business+** and **Advanced**.
+
+## Seats and invitations
+
+A seat is a slot for a team member. Seats are not viewer access, data room access, or link access. Viewers never consume a seat.
+
+- Included seats are 1, 2, 2, 3, and 5.
+- Extra seats can be added up to 10,000 per workspace and are billed at the plan's extra-seat rate.
+- Seat usage follows active members plus pending invitations. Sending enough invitations can add billed extra seats before they are accepted.
+- The owner occupies one seat. When a plan includes more than 1 seat, the onboarding invitation step offers one fewer invitation than the included seat count.
+- A person who belongs to two workspaces consumes a seat in each one.
+- Removing a member or cancelling an invitation frees a membership slot, but the automatic sync does not reduce paid seats. Use **Reduce seats** in Billing to lower the quantity.
+
+During a trial, you can add seats only when a payment method is on file. The charge is deferred until billing starts.
+
+See [Seat management](/workspace/seat-management) and [Team invitations](/workspace/invitations).
+
+## Trials
+
+Every workspace gets one trial. A person can run trials in up to three workspaces at once: the current workspace plus two others. A checkout past that limit runs without a trial. A trial uses the selected plan's features and limits.
+
+| Plan | Trial without a card | Trial with a card |
+| --- | --- | --- |
+| Personal | 10 days | 30 days |
+| Pro | 10 days | 30 days |
+| Business | 10 days | 30 days |
+| Business+ | 10 days | 30 days |
+| Advanced | 10 days | 30 days |
+
+Adding a card extends the trial to the with-card length for that plan, measured from the start of the trial. It never shortens the current end date.
+
+When the trial ends:
+
+- With a card and no cancellation, the subscription becomes active and billing starts.
+- Without a card, or with cancellation, the workspace is canceled and its data is retained for 14 days.
+- After the 14-day retention window, the workspace and its stored files are deleted. Analytics and audit history are removed with the workspace, or on a support request. If the owner belongs to no other workspace, the owner's Hvelv account is deleted too.
+
+Cancelling a trial keeps access until the trial ends and does not charge. A workspace can use its trial once. After the trial ends, start a subscription to continue.
+
+## How limits are counted
+
+| Limit | What counts |
+| --- | --- |
+| **Library documents** | Active document placements in the library. Trashed or removed placements do not count. This limit is metered on Personal and Pro. |
+| **Data room documents** | Active document placements in that data room. The same document placed in two rooms counts against both rooms. |
+| **Data rooms** | Non-archived data rooms. Archiving a room frees a slot. |
+| **Library folders** | Active library folder nodes. Data room folders do not count against the library folder cap. |
+| **Tags** | All tags in the workspace. |
+| **Link presets** | All link presets in the workspace. |
+| **Versions** | All stored versions of a document, including the primary version. |
+| **Seats** | Active team members, including the owner. |
+
+Limits are checked on the server. The dashboard can show a limit reached before you start an action. Plan-cap writes return `403 exceeded_limit`; some feature gates return `403 forbidden` with the required plan in the message.
+
+## How limits combine
+
+The lower applicable limit wins.
+
+- Maximum file size is the lower of the plan limit and the 40 GiB hard ceiling.
+- On Personal and Pro, the document cap covers the library. Folders, tags, and link presets have separate caps.
+- On Business and higher, each data room has its own document cap. Library placements are unmetered.
+- Versions count per file and do not consume another document slot.
+- Collect-link and viewer-upload quotas are per viewer per link. They are separate from plan document counts.
+- Connected storage keeps your provider's quotas and billing. Hvelv meters plan capacity by document count and maximum file size.
+
+| Situation | How the limit applies |
+| --- | --- |
+| Personal library with 300 documents | The cap covers the whole library. Folders and tags do not add document slots, but they have their own caps. |
+| Business data room with 1,500 documents | Each data room has its own 1,500-document pool. A document placed in two rooms counts once in each. Library placements are unmetered. |
+| New version on Pro | The version counts against the 25-version limit for that file, not the 1,000-document library cap. |
+| Upload a 3 GiB file on Personal | The 2 GiB plan ceiling rejects it before the 40 GiB hard ceiling applies. |
+| Team of 5 on Business | 2 included seats plus 3 extra seats. The owner uses 1 seat, and 4 other people hold seats. |
+
+## Upload limits
+
+Plan maximums apply per file: 2 GiB on Personal, 10 GiB on Pro and Business, 15 GiB on Business+, and 25 GiB on Advanced. The hard ceiling is 40 GiB per file. The lower limit wins.
+
+Plan values are binary gibibytes. The dashboard labels them as GB. A file above the plan ceiling returns an upgrade message. A file above 40 GiB is rejected even when the plan allows a larger value.
+
+## Storage
+
+Hvelv meters plan capacity as document counts and maximum file size. Total storage follows the underlying bucket.
+
+Actual bucket capacity depends on where files are stored:
+
+- **Hvelv-managed storage** uses Hvelv-operated buckets in the workspace's selected region.
+- **Connected storage** uses your own S3-compatible bucket. Your provider's account limits and billing apply.
+
+See [Storage overview](/connect-s3).
+
+## Changing plans
+
+Upgrades and month-to-year interval changes apply immediately. Downgrades and year-to-month interval changes are scheduled for the end of the current period. An active immediate change uses a prorated charge. A plan change during a trial applies without a charge. Purchased extra seats carry over.
+
+- You can switch between monthly and annual billing when the target plan offers that interval.
+- The currency is fixed once a subscription exists, including during a trial.
+- Continue a scheduled cancellation before you change plans.
+- On a downgrade, higher-plan features become unavailable when the scheduled change takes effect. Existing documents, versions, and data rooms stay in place. New writes above the lower caps are blocked until you free capacity or upgrade.
+- Link settings that require a higher plan are cleared when the link is next saved.
+
+| Change | Behavior |
+| --- | --- |
+| Upgrade | Applies immediately. New capacity and feature gates apply. Active subscriptions use a prorated charge. |
+| Downgrade | Scheduled for the end of the current period. The current plan stays active until then, after which higher-plan features become unavailable and lower caps apply to new writes. |
+| Month-to-year interval change | Applies immediately with proration. |
+| Year-to-month interval change | Scheduled for the end of the current period. |
+| Cancel an active plan | The plan stays active until the end of the current billing period, then ends. |
+| Cancel a trial | Access continues until the trial ends, with no charge. |
+
+For the billing steps, see [Billing and plans](/workspace/billing-and-plans).
+
+## What happens at a limit
+
+A blocked action returns a message that names the cap and the next step.
+
+| Action | Result |
+| --- | --- |
+| Add a document above the cap | `Document limit reached (<cap>) for your document library. Upgrade to add more documents.` On Business and higher, the message names the data room. |
+| Create a data room above the Business cap | `Dataroom limit reached (50). Upgrade to create more.` |
+| Create a folder, tag, or link preset above the cap | `Folder limit reached (50). Upgrade to create more.` and matching tag and link preset messages. |
+| Add a version above the version cap | `Version limit reached (<cap>). Upgrade to add more versions.` |
+| Upload a file above the plan size | `File size exceeds the plan limit (<size>). Upgrade to upload larger files.` |
+| Use a feature above the current plan | `exceeded_limit` from the API, or a feature-specific upgrade message in the dashboard. |
+| Invite beyond the included seats | Hvelv includes pending invitations in the automatic seat target and adds paid seats asynchronously. No action is needed; confirm the seat count in Billing after the sync. |
+| Add content with no active plan or trial | `Adding documents requires an active plan or trial. Start a trial to add more documents.` Similar messages cover folders, tags, link presets, data rooms, and uploads. |
+
+## Related
+
+- [Limits](/reference/limits): Fixed limits for uploads, pages, imports, exports, archives, viewer uploads, and background jobs.
+- [Supported file types](/reference/supported-file-types): Formats accepted on each plan.
+- [Seat management](/workspace/seat-management): Add, remove, and understand seats.
+- [Team invitations](/workspace/invitations): Invite, cancel, and accept invitations.
+- [Billing and plans](/workspace/billing-and-plans): Change plans, view invoices, and manage payment.
+- [Organizations](/workspace/organizations): How plans and seats work across workspaces.
