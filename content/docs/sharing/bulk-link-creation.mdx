@@ -1,0 +1,125 @@
+---
+title: Bulk link creation
+description: Create many document, data room, group, or collect links from a CSV file.
+---
+
+Bulk link creation turns a CSV file into links. Use it for campaign rollouts, per-client links, or a set of audience links that share the same settings.
+
+Bulk links carry the same plan capabilities as links created in the dashboard, so every link type keeps its plan features and gates.
+
+Bulk creation does not send invitations and does not retarget existing links. Send invitations separately after the links exist.
+
+## Before you start
+
+- You need access to the document, data room, or group that will own the links.
+- Prepare the settings you want every row to inherit. A preset makes this faster.
+- Keep the file under 5 MB and at most 50 data rows.
+- Use the template for the link type. The sample columns change for documents, data rooms, groups, and collect links.
+
+## Open bulk creation
+
+| Context | Open |
+| --- | --- |
+| Document links | The document's links table → **Import from CSV**, or the create split button |
+| Data room links | **Links & Permissions** → **Import from CSV** |
+| Group links | The group's links table → **Import from CSV** |
+| Collect links | **Collect documents** → **Import from CSV** |
+
+The sheet steps are **Defaults**, **Upload**, **Review**, and **Done**.
+
+## Step 1: Defaults
+
+Choose a **Link preset** to fill settings for every row. Rows inherit the selected preset, or the default link settings when you don't choose one.
+
+For collect links, also choose **Where uploads are stored** before reviewing.
+
+## Step 2: Upload
+
+1. Select **Download template** to get a CSV with example rows.
+2. Drop the CSV into the upload area, or select it from your device.
+3. Or select **Or start manually** to enter rows in the editor.
+
+The template includes columns for the link type. Empty cells inherit the preset or default settings.
+
+### CSV columns
+
+| Column | Value |
+| --- | --- |
+| `name` | Link name (optional) |
+| `allow_list` | Comma-separated emails or domains |
+| `deny_list` | Comma-separated emails or domains |
+| `email_protection` | `true` or `false` |
+| `email_authentication` | `true` or `false` |
+| `view_notifications` | `true` or `false` |
+| `password` | Link password |
+| `expires_at` | `YYYY-MM-DD` |
+| `allow_download` | `true` or `false` |
+| `pause_when_muted` | `true` or `false` |
+| `disable_playback_speed` | `true` or `false` |
+| `disable_fast_forward` | `true` or `false` |
+| `allow_folder_uploads` | `true` or `false` |
+| `manage_replace` | `true` or `false` |
+| `manage_version` | `true` or `false` |
+| `manage_delete` | `true` or `false` |
+| `custom_slug` | Custom URL slug |
+
+`manage_replace`, `manage_version`, and `manage_delete` control [Manage submissions](/collect-documents/manage-submissions) on collect links. The upload and manage columns are collect-only, so do not add them to a data-room or document row.
+
+A filled column that does not apply to the link type makes the row invalid. Hvelv shows **Not available for this resource type** and excludes the row. On a group page, every row becomes a group link; there is no audience column.
+
+### Values
+
+- Booleans accept `true` or `false`.
+- Dates use `YYYY-MM-DD`.
+- Emails and domains are comma-separated.
+- Passwords are hashed when the links are created. They are not stored in the CSV on Hvelv's servers.
+- `expires_at` is applied at the end of that day in the workspace timezone.
+- Collect and data-room upload rows force `email_protection` and `email_authentication` to `true`.
+- Set either `manage_replace` or `manage_version`, never both.
+- Columns for gated features, such as `custom_slug` or `view_notifications`, apply only when the plan includes the feature.
+
+## Step 3: Review
+
+The review table shows valid and invalid rows. Invalid rows are excluded; valid rows are created.
+
+- Fix row errors, or continue and create only the valid rows.
+- The create button shows how many links will be created.
+- For collect links, select a data room destination first when the rows require one.
+
+## Step 4: Done
+
+The results view lists the created URLs and the rows that failed.
+
+| Action | What it does |
+| --- | --- |
+| **Copy all URLs** | Copies every created URL |
+| **Download CSV** | Downloads the result list |
+| **Create more** | Starts another batch |
+| **Done** | Closes the sheet |
+
+## Limits
+
+- Maximum file size: 5 MB.
+- Maximum data rows: 50. Extra rows are truncated with a warning; only the first 50 are imported.
+- Bulk creation does not send invitations, schedule emails, or retarget links.
+- Link features still follow their plan gates. Group links require **Business+**, collect links require **Business+**, and data room links require **Business**.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Only the first 50 rows were imported** | The file has more than 50 data rows | Split the file or remove extra rows |
+| A row was skipped | A required value is invalid, or a boolean or date is malformed | Fix the row in the review step |
+| A setting did not apply | The column does not apply to the link type, or the plan does not include it | Check the template columns and plan gates |
+| Every row failed | The link type or destination is missing | Check the context and the collect destination |
+| Passwords are missing | The `password` cell is empty | Enter a password in the row or apply a preset |
+| Links were created but no emails arrived | Bulk creation does not send invitations | Use **Send via email** on each link |
+| A custom slug failed | The slug is taken or invalid | Change the `custom_slug` value |
+
+## Related
+
+- [Create a link](/sharing/create-a-link): Set up a document, data room, group, or collect link and send it.
+- [Link presets](/sharing/presets): Save a bundle of link settings and apply it when you create links.
+- [Invitations](/sharing/invitations): Email a link to named recipients and track each invitation.
+- [Link types](/sharing/link-types): Choose between document, personal, data room, group, and collect links.
+- [Data room links](/data-rooms/links): Create one link per audience, configure access, and maintain each link.

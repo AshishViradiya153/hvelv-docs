@@ -1,0 +1,103 @@
+---
+title: Link presets
+description: Save a bundle of link settings and apply it when you create links.
+---
+
+A link preset stores link settings you use often: access gates, download rules, watermark, index, meta tags, and more. Apply a preset when you create a link instead of setting every option again.
+
+Presets are copied into the link at creation. Editing or deleting a preset does not change links that already use it.
+
+## Before you start
+
+- Managing presets requires the **Admin** or **Owner** role.
+- Link presets are available on all plans. **Personal** includes 25 presets; **Pro** and higher are unlimited.
+- Some settings inside a preset have their own plan gates. A locked setting stays off when the plan does not include it.
+- Decide which settings should be shared and which should stay per link, such as the name, group, domain, and slug.
+
+## Create a preset
+
+<Steps>
+  <Step title="Open Link Presets">
+    Open **Settings → Link Presets**.
+  </Step>
+  <Step title="Start a preset">
+    Select **Create Link Preset**.
+  </Step>
+  <Step title="Name it">
+    Enter **Preset Name**. Optionally choose **Default Tags** and a **Brand Kit**.
+  </Step>
+  <Step title="Configure the settings">
+    Set **Access Control**, **Allow & Block Lists**, **Security**, **Screen Fencing**, **Viewing options**, **Expiration**, **Agreement**, **Index file download**, **Custom Meta Tags**, **Watermarking and Custom Fields**, and **Media Player Settings**.
+  </Step>
+  <Step title="Save">
+    Save the preset. It appears in the **Link Presets** table.
+  </Step>
+</Steps>
+
+The form title is **Create Link Preset** for a new preset and **Edit Link Preset** when you change one.
+
+## What a preset can contain
+
+| Group | Examples |
+| --- | --- |
+| **Basic Information** | Preset name, default tags, brand kit |
+| **Access Control** | Email Protection, Email Authentication, Allow Download, notifications |
+| **Allow & Block Lists** | Allow list, block list |
+| **Security** | Password, screenshot deterrence |
+| **Screen Fencing** | Reading-band protection |
+| **Viewing options** | In-document text search |
+| **Expiration** | A fixed expiry date |
+| **Agreement** | Require an agreement |
+| **Index file download** | Viewer index setting |
+| **Viewer uploads** | Whether viewers can upload into a room link |
+| **Custom Meta Tags** | Title, description, image, favicon |
+| **Watermarking and Custom Fields** | Watermark and up to 3 custom fields |
+| **Media Player Settings** | Pause when muted, playback speed, fast forward |
+
+A preset does not store the link name, group, custom domain, slug, room task sections, per-link file permissions, or manage-submission settings. Those stay with each link.
+
+## Set a default preset
+
+Open the preset's actions and select **Set as Default**. Hvelv applies a default preset automatically when you create a new link. Only one preset can be the default.
+
+To stop using it, select **Remove Default**. Existing links do not change.
+
+## Apply a preset to a link
+
+In the create or edit sheet, select a preset in **Preset**. Hvelv fills the settings from the preset.
+
+- Applying a preset does not overwrite the **Link name**, **Group**, **Domain**, **Slug**, or tags you already entered.
+- You can change any setting after the preset fills it.
+- The preset is copied into the link. Later preset edits do not update the link.
+
+For bulk creation, choose a preset in the **Defaults** step. Every row inherits that preset unless the CSV row sets a value.
+
+## Manage presets
+
+| Action | What it does |
+| --- | --- |
+| **Set as Default** | Uses the preset automatically for new links |
+| **Remove Default** | Stops applying it automatically |
+| **Edit** | Changes the preset for future links |
+| **Delete** | Removes the preset; existing links keep their settings |
+
+Deleting a preset does not delete or change links created with it.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Preset does not apply on create | Another preset is set as default, or the form still has older values | Select the preset in **Preset**; confirm which preset is default |
+| A setting stays off after applying | The workspace plan does not include it | Check the lock on the setting and upgrade if needed |
+| **Create Link Preset** is unavailable | You are not an owner or admin | Ask an owner or admin |
+| Cannot create another preset | The plan limit is reached | Delete unused presets or upgrade |
+| Editing a preset did not update old links | Presets are copied at creation | Apply the new settings to each link |
+| Agreement warning on a preset | The selected agreement was archived or removed | Pick another agreement or turn the requirement off |
+
+## Related
+
+- [Create a link](/sharing/create-a-link): Set up a document, data room, group, or collect link and send it.
+- [Link access and security](/sharing/access-control): Control who can open a link with email, one-time codes, passwords, lists, expiry, watermark, and agreements.
+- [Link permissions](/sharing/link-permissions): Choose what one data room link can view and download, and what happens to files added later.
+- [Custom fields](/sharing/custom-fields): Ask viewers up to three questions before they read a document.
+- [Custom meta tags](/sharing/meta-tags): Control the title, description, image, and favicon shown when a link is shared.

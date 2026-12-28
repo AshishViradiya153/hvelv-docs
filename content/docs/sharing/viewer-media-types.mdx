@@ -1,0 +1,131 @@
+---
+title: Viewer media types
+description: How Hvelv renders each file type in the viewer and which controls apply.
+---
+
+The link type decides who can open the content. The file type decides what the viewer renders. A PDF opens in the page viewer, a video opens in the media player, and an unsupported file opens a download prompt.
+
+## Viewer by file type
+
+| File type | Viewer | Common controls |
+| --- | --- | --- |
+| PDF | Page viewer | Page navigation, zoom, in-document search, download |
+| Word, slides | Converted to PDF, then page viewer | Page navigation, zoom, in-document search, download |
+| Spreadsheet | Grid viewer | Sheet tabs, cell navigation, download |
+| CSV, TSV | CSV viewer | Grid, download |
+| Image (PNG, JPEG) | Image viewer | Zoom and pan, download |
+| Video | Video player | Play, seek, volume, speed, fullscreen |
+| Audio | Audio player | Play, seek, volume, speed |
+| DXF | CAD canvas | Pan and zoom |
+| Notion | Notion renderer | Page navigation; no download |
+| Link | Link page | **Open link**; click tracking only |
+| Download-only | Download prompt | Download |
+
+## Page documents
+
+PDF, Word, and slides use the page viewer.
+
+- **Page navigation** moves between pages.
+- **Zoom** changes the page scale.
+- **In-document text search** appears when the link enables it and the plan includes it.
+- **Download** appears when the link allows it.
+- A watermark, screenshot deterrence, or screen fencing can apply.
+- Custom fields and agreements can appear before the document.
+
+Hvelv converts Word and slide files to PDF so they open consistently in the page viewer on any device. For pixel-exact layout, upload a PDF as the source file.
+
+## Spreadsheets and CSV
+
+Spreadsheets open in a grid viewer with sheet tabs. CSV and TSV files open in a CSV viewer.
+
+- Spreadsheets and CSV files over **20 MiB** are download-only.
+- A workbook with many tabs can take longer to open.
+- In-document text search does not apply to the grid viewer.
+
+## Images
+
+Images open in the image viewer with zoom and pan.
+
+- Watermarks can apply to images.
+- Screen fencing can apply to PDFs and images.
+- Screenshot deterrence can apply.
+- PNG and JPEG open in the image viewer with zoom and pan. Other image formats, including GIF, WebP, HEIC, TIFF, and PSD, are delivered as download-only files so recipients still get the original.
+
+## Video and audio
+
+Video and audio open in the media player.
+
+Media player settings require **Pro** and higher. They can:
+
+- Pause playback when the viewer mutes the audio.
+- Turn off playback speed changes.
+- Turn off fast forward.
+
+Media links keep the same gates, expiry, and download controls as document links. Watermarking and screen fencing apply to page-based content and images.
+
+## Notion
+
+A Notion page opens in the Notion viewer.
+
+- Notion links do not expose **Allow Download**.
+- Notion pages are excluded from ZIP exports.
+- Watermarking and screen fencing are hidden for Notion links.
+
+## Link documents
+
+A link document opens a link page instead of a file preview. The viewer selects **Open link** to open the external site; that click is the only engagement event. Link documents do not expose **Allow Download**, watermarking, or screen fencing. See [Add a link as a document](/documents/link-documents).
+
+## Download-only and unsupported files
+
+Hvelv marks a file **Download only** when the browser cannot render it or when someone sets it manually. The viewer then shows a download prompt instead of a blank page.
+
+Common download-only files:
+
+- Archives, maps, and email files
+- Plain text, RTF, HTML, XML, and SVG
+- Pages, WordPerfect, InDesign, Numbers, and Keynote
+- Large spreadsheets over 20 MiB
+- DWG, OBJ, STL, and CAD files over 50 MiB
+- GIF, WebP, BMP, and unsupported image, video, or audio formats
+
+A viewer who can view a download-only file can download it. Download-only still respects view permission: a viewer who cannot view the document cannot open the download.
+
+## Limits
+
+- Page-based preview supports documents up to 1,000 pages. Hvelv rejects larger files during processing.
+- Very large PDFs can skip client-side page counting.
+- Spreadsheets over 20 MiB are download-only.
+- CAD files over 50 MiB are download-only.
+- File size and allowed categories depend on the plan. See [Choose a file format](/documents/file-types).
+
+## Keyboard and power-user controls
+
+The viewer includes shortcuts for a faster review:
+
+| Shortcut | Action |
+| --- | --- |
+| `⌘K` / `Ctrl K` | Open the search palette |
+| `⌘L` / `Ctrl L` | Open the PDF links panel |
+
+Page thumbnails stay available while the viewer is active. Screen Fencing withholds the page grid on protected content. Video playback supports play and pause, seek, and speed controls when the link's **Media Player Settings** allow them.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Preview is blank | The file type has no browser viewer | Download it, or convert it to PDF |
+| Word or slide layout looks different | The conversion does not have the original fonts | Upload a PDF for exact layout |
+| Spreadsheet opens as a download | The file is larger than 20 MiB | Split the workbook or upload a smaller file |
+| Video controls are limited | Media player settings disable speed or fast forward | Change the link's **Media Player Settings** |
+| No **Download** on a Notion page | Notion links do not expose downloads | Share the Notion page directly |
+| No preview on a link document | Link documents open an external site | Select **Open link** on the link page |
+| Search finds nothing | In-document text search is off, or the format is not page-based | Enable search, or use a PDF |
+| Image is download-only | The format has no safe browser viewer | Convert it to PNG or JPEG |
+
+## Related
+
+- [Viewer experience](/sharing/viewer-experience): What recipients see from the first gate to content, downloads, uploads, and tasks.
+- [Choose a file format](/documents/file-types): Pick a format that previews, converts, or downloads as expected.
+- [Processing and previews](/documents/processing-and-previews): Understand how Hvelv prepares files, renders previews, and handles files it cannot display.
+- [Create a link](/sharing/create-a-link): Set up a document, data room, group, or collect link and send it.
+- [Link access and security](/sharing/access-control): Control who can open a link with email, one-time codes, passwords, lists, expiry, watermark, and agreements.

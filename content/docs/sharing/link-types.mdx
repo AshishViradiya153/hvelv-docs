@@ -1,0 +1,139 @@
+---
+title: Link types
+description: Choose between document, personal, data room, group, and collect links.
+---
+
+Hvelv has four underlying link types: document, personal, data room, and collect. A group link is not a fifth type; it is a data room link with a group audience. The type comes from where you create the link, and it controls what the viewer opens and which settings the link supports.
+
+## Compare link types
+
+| Type | What the viewer opens | Main controls | Create from | Plan |
+| --- | --- | --- | --- | --- |
+| **Document link** | One document | Gates, **Allow Download**, watermark, expiry, embed | Document → **Create link** | All plans |
+| **Personal link** | One document, locked to one recipient | Everything a document link has, plus a recipient allow list | **Send via email** with **Unique link per recipient**, or a link to a Personal Documents-only document | Advanced for email invitations; Business+ for Personal Documents |
+| **Data room link** | A whole data room | File permissions, groups, new-files policy, index, uploads, tasks | Room → **Links & Permissions** → **Create link** | Business and higher |
+| **Group link** (data room variant) | A data room with group permissions | Group permission rows plus per-link overrides | Group → **Create group link** | Business+ |
+| **Collect link** | An upload request | Destination, folder uploads, manage submissions | **Collect documents** → **Create link** | Business+ |
+
+Creating a document link is available on every plan. **Email Authentication**, custom slugs, and custom domains on document links require **Pro** or higher. See [Plans and limits](/reference/plans-and-limits) for the full gate table.
+
+A link's type is separate from the file format. A document link to a video uses the video viewer, and a data room can contain PDFs, sheets, images, and video. See [Choose a file format](/documents/file-types) for viewer behavior by format.
+
+The word **link** also names a kind of document. A [link document](/documents/link-documents) is a public web URL stored as a document; the link is the access grant that opens it. A document link that points to a link document shows a link page and records each external open.
+
+Embedding does not create a new link type. **Get embed code** wraps an existing link in an iframe and uses its settings.
+
+## Choose by goal
+
+| Goal | Use |
+| --- | --- |
+| Share one proposal or board pack | **Document link** |
+| Attribute views to one recipient | **Personal link** |
+| Share a deal room with one audience | **Data room link** |
+| Give two audiences different folders | **Group links**, one per group |
+| Collect files from a client or vendor | **Collect link** |
+| Show a video or document on a landing page | **Document link** with **Get embed code** |
+
+## Document links
+
+A document link points to one document. The viewer opens the document directly and does not see the room tab set.
+
+- **Allow Download** controls whether the viewer can download. It is hidden when the document is download-only, a Notion page, or a link document, because the document already behaves as download-only or has no downloadable file.
+- Per-file permissions do not apply. There is only one document, and the link-level toggle is the control.
+- **Change document** points the same URL at another document. It keeps the access settings and is available on **Business** and higher.
+- A document link can be embedded in an iframe with **Get embed code**.
+
+A document link that targets a Notion page opens the Notion viewer. A link document opens a link page with an **Open link** action. Media documents expose playback controls, and watermarking is hidden for media, Notion, and link documents. On download-only document links, watermarking and Screen Fencing are forced off when the link is saved.
+
+## Personal links
+
+A personal link is a document link created for one recipient. Hvelv creates it when you send a document link invitation with **Unique link per recipient**, or when you create a link for a document that lives only in Personal Documents.
+
+- An invitation child link keeps the parent link's settings and adds the recipient's email to the allow list.
+- Every recipient gets a separate URL, so views and downloads are attributable to one person.
+- The link appears under the **Personal links** filter.
+- Personal links apply to documents only. Data room invitations create additional data room links, not personal links.
+
+Bulk CSV creates standard document, data room, collect, or group links for each row's context. An allow list on a row does not make the link personal, and if it lists several emails, one URL admits all of them. A row targeting a document that lives only in Personal Documents creates a personal link. Use **Send via email** with **Unique link per recipient** when each person needs a separate URL.
+
+Use a personal link for a live deal or board pack where you need a per-person audit record and a way to revoke one recipient without changing the others.
+
+## Data room links
+
+A data room link points to a room and is the only link type with per-folder and per-file permissions.
+
+- **File permissions** set view and download per folder and document. Without a row, an item follows the link-level **Allow Download** or the group permission.
+- **New files on this link** controls what happens to files added after the link exists.
+- **Index file download** adds the **Index** button for viewers (Business+). Selecting a format also needs **Allow Download** and a downloadable item.
+- **Viewer uploads** lets recipients upload into a chosen room folder (Business+).
+- **Tasks** exposes connected task board sections (Advanced).
+- **Generate index** and **Get embed code** are available from the link actions.
+
+A data room link opens **Content**, plus any tabs the link enables. Create one link per audience so access and activity stay traceable. See [Data room links](/data-rooms/links) for the full workflow.
+
+## Group links
+
+A group link is a data room link with a group audience. Create it from the group, not from the room's **Create link** button.
+
+- Group permission rows apply where the link has no row of its own. A link row always wins.
+- Links that are not group links ignore group rows.
+- A group link shows the group name in the link detail header.
+- You can change the group on an existing group link, but you cannot turn a general link into a group link in **Edit**.
+- Archiving the group blocks its group links until you restore it.
+
+See [Groups and permissions](/data-rooms/groups) for the group model and [Document permissions](/documents/permissions) for precedence.
+
+## Collect links
+
+A collect link is a file request. It does not show your content; the recipient sees an upload surface.
+
+- **Destination** sets **All Documents** or a **Data room**, plus an optional folder.
+- Recipients can upload files. **Folder uploads** lets them send a folder tree.
+- **Manage submissions** lets uploaders replace, version, or delete files they submitted. It requires **Advanced**.
+- Collect links hide **Allow Download** because there is no shared content to download.
+- The link appears under the **File request links** filter.
+
+Use a collect link when you need documents from a client, vendor, or candidate and do not want to share a room. See [Collect documents overview](/collect-documents).
+
+## Find links by type
+
+The type filter in a links table uses these labels:
+
+| Filter | Shows |
+| --- | --- |
+| **Document links** | Standard document links |
+| **Personal links** | Per-recipient document links |
+| **Dataroom links** | Data room links, including group links |
+| **File request links** | Collect links |
+
+The table title also changes with context: **Dataroom and Groups Links** in a room, **Group Links** on a group page, and **Collect links** on the collect page.
+
+## What you can change later
+
+- **Type:** set at creation so the URL and permission model stay predictable. To use a different type, create it from the matching surface.
+- **Settings:** edit gates, download, watermark, expiry, and tags on any link; custom fields apply to supported document links.
+- **Content:** use **Change document** on a document link, or manage content in the data room for a room link.
+- **Access:** change file permissions on a data room link, or replace the group on a group link.
+- **Lifecycle:** activate, deactivate, or archive any link. Link actions do not delete links; deleting the parent room or group does.
+
+## Roles and plans
+
+- Creating a group and managing group permissions require the **Admin** or **Owner** role.
+- Changing link file permissions requires the **Admin** or **Owner** role.
+- Data rooms require **Business**; groups and group links require **Business+**.
+- Collect links require **Business+**.
+- Email invitations, and the personal links they create, require **Advanced**. Personal Documents requires **Business+**.
+- **Change document** requires **Business** and higher.
+- Viewer index download requires **Business+**.
+- Viewer-managed submissions require **Advanced**.
+
+Per-link gates have their own requirements. See [Link access and security](/sharing/access-control).
+
+## Related
+
+- [Create a link](/sharing/create-a-link): Set up a document, data room, group, or collect link and send it.
+- [Manage links](/sharing/manage-links): Find the links table and use its filters and actions.
+- [Link access and security](/sharing/access-control): Configure gates, download rules, and viewing options.
+- [Data room links](/data-rooms/links): Create one link per audience and maintain each link.
+- [Groups and permissions](/data-rooms/groups): Create room groups and scope their folder and file access.
+- [Retarget a link](/sharing/retarget-a-link): Point an existing document link at a different document without changing its URL.

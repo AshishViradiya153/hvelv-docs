@@ -1,0 +1,122 @@
+---
+title: Manage links
+description: Find the links table, filter and sort links, and use row and bulk actions from the surface where each link lives.
+---
+
+Hvelv has no global links list. The links table appears inside the resource the links belong to, and each surface shows only its own links. Open a link from the table to see its detail view.
+
+## Find the links table
+
+| Resource | Where to open it | Table title |
+| --- | --- | --- |
+| Document | The document's **Overview** tab, or **Create link** in the document header | **Links** |
+| Data room | **Links & Permissions** | **Dataroom and Groups Links** |
+| Group | Open the group, then the **Group Links** tab | **Group Links** |
+| Collect | **Collect documents** | **Collect links** |
+
+A group link is a data room link scoped to one group. You create it from the group and manage it in **Group Links**. See [Link types](/sharing/link-types).
+
+## Search, filter, and sort links
+
+| Control | What it does |
+| --- | --- |
+| **Search links...** | Finds links by name or URL key |
+| **Filter links** | Opens filters for created date, custom domain, download allowed, expiry date and state, status, tags, and advanced allow and block lists. Data room tables also filter by **General links** or **Group links** |
+| **Archive Links** / **Show Active Links** | Switches between archived and active links. Archived links appear in the **Archive Links** view |
+| **Sort** | Sorts by **Name**, **Activity**, or **Updated At**. The default is most recently updated |
+| Columns | **Name**, **Link**, **Security**, **Activity**, **Tags**, and **Updated At**. **Security** shows up to two gates with a `+N` tooltip for the rest |
+| Pagination | 10 rows per page by default. Choose 10, 20, 30, 40, or 50 rows per page |
+
+Active filters appear as removable chips above the rows.
+
+Select the **Link** cell to copy the URL. The cell shows **Inactive link** or **Archived data room** when the link cannot be opened.
+
+### Advanced link filters
+
+Open **Filter links → Advanced** to narrow the table by a link's security settings. Each option is a checkbox with a readable label. Selected options appear as removable chips above the rows, and the URL stores them in the `lAdv` array using the tokens below.
+
+| Option | Token | Matches links with |
+| --- | --- | --- |
+| Has password | `pwd:has` | A password set |
+| No password | `pwd:none` | No password |
+| Email required on | `email:on` | Email required |
+| Email required off | `email:off` | Email not required |
+| Email authentication on | `email_auth:on` | Email authentication on |
+| Email authentication off | `email_auth:off` | Email authentication off |
+| Agreement on | `agr:on` | An agreement attached |
+| Agreement off | `agr:off` | No agreement attached |
+| Watermark on | `wm:on` | Watermark on |
+| Watermark off | `wm:off` | Watermark off |
+| Screenshot protection on | `scr:on` | Screenshot protection on |
+| Screenshot protection off | `scr:off` | Screenshot protection off |
+
+Select more than one option to require all of them. Advanced options combine with other filters, such as status and tags, in the same query.
+
+For example, selecting **Has password** and **Watermark on** keeps only links with both settings:
+
+```text
+?lAdv=pwd:has&lAdv=wm:on
+```
+
+Selecting both options for one setting, such as **Has password** and **No password**, removes that setting's restriction.
+
+## Row actions
+
+Open the actions menu on a row to:
+
+- **Open** the link detail view.
+- **Edit** its settings.
+- **Deactivate** or **Activate** it.
+- **Send via email** when invitations are available on your plan.
+- **Change document** on a retargetable document link.
+- **Duplicate** it.
+- **Generate index** on a data room link.
+- Manage **File permissions** or **New files on this link** on a data room link.
+- **Get embed code**, **Assign tags**, and **Archive** or **Unarchive** it.
+
+**Preview** opens the link without sending it. Preview is hidden for collect links and disabled for inactive rows. Inactive links disable most row actions until you activate them. See [Link lifecycle](/sharing/link-lifecycle).
+
+## Bulk actions
+
+Select rows to run two bulk actions:
+
+- **Assign tags** to all selected links.
+- **Archive selected links** or **Unarchive selected links**.
+
+Activation is a row action, not a bulk action. Bulk archive shows a confirmation, archives the links, and reports any that failed.
+
+## Link detail view
+
+A link's detail view has three tabs:
+
+| Tab | What it shows |
+| --- | --- |
+| **Overview** | Views, invitations, creation date, expiry, linked content, and settings |
+| **Analytics** | Engagement and a visit table for that link |
+| **Invitations** | Email campaigns and recipient activity |
+
+The header offers **Preview**, **Send via email**, **Permissions** on room links, and **Activate** or **Deactivate**. See [Link analytics](/analytics/link-analytics) and [Invitations](/sharing/invitations).
+
+## Permissions and plans
+
+The table follows the surface it appears in, and the links it shows follow their own gates.
+
+| Capability | Minimum plan |
+| --- | --- |
+| Create a link | All plans |
+| Change link document | Business |
+| Generate index | Business+ |
+| Collect links | Business+ |
+| Send email invitations | Advanced |
+
+Creating a document link is available on every plan. **Email Authentication**, custom slugs, and custom domains on document links require **Pro** or higher. See [Plans and limits](/reference/plans-and-limits) for the full gate table.
+
+You can manage links on any resource you can access, subject to its access rules. A data room excludes members who are not in the room, and an archived room makes its link table read-only. See [Plans and limits](/reference/plans-and-limits).
+
+## Related
+
+- [Link types](/sharing/link-types): Choose between document, personal, data room, group, and collect links.
+- [Create a link](/sharing/create-a-link): Set up a link and its gates.
+- [Link lifecycle](/sharing/link-lifecycle): Activate, deactivate, expire, and archive a link.
+- [Data room links](/data-rooms/links): Configure links and permissions for one room.
+- [Bulk link creation](/sharing/bulk-link-creation): Create many links from a CSV file.

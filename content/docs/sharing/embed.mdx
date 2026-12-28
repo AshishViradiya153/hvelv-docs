@@ -1,0 +1,105 @@
+---
+title: Embed a link
+description: Put a document, data room, or collect link inside your website with an iframe.
+---
+
+Embedding puts a link inside your website, Notion page, or app. The iframe loads a dedicated embed URL, and the link keeps its gates, permissions, and analytics.
+
+Embedding doesn't create another link, and it doesn't bypass access. A viewer still passes the gates and sees only the content the link allows.
+
+## Before you start
+
+- The link must exist. You can embed any link type.
+- **Enable embedding** must be on in the link settings. It is off by default, the embed viewer refuses to render while it is off, and the dialog disables the URL and code.
+- The link's access gates still apply inside the iframe.
+- If you use a custom domain, the embed URL uses that domain.
+- Your site must allow iframes from the Hvelv domain. A Content Security Policy or `X-Frame-Options` on your site can block the embed.
+
+## Get the embed code
+
+<Steps>
+  <Step title="Turn on embedding">
+    Open the link's settings, find **Embedding**, and turn on **Enable embedding**. Save the link.
+  </Step>
+  <Step title="Open the link actions">
+    Open the document or data room links table and select **Get embed code**.
+  </Step>
+  <Step title="Copy the URL or code">
+    Copy **Embed URL** for your own iframe, or copy **Embed code** for the ready-made iframe.
+  </Step>
+  <Step title="Paste it">
+    Paste the snippet into your website, Notion page, or app.
+  </Step>
+</Steps>
+
+The dialog title uses the link name, for example **Embed “Board pack”**, or **Embed link** when the link has no name.
+
+## Embed URL formats
+
+| Link address | Embed URL |
+| --- | --- |
+| Custom domain with a slug | `https://<domain>/embed/<key>` |
+| Hvelv app with a slug | `https://<app>/view/<key>/embed` |
+| Hvelv app without a custom slug | `https://<app>/view/<link-id>/embed` |
+
+Use the exact URL from the dialog. Do not build it by hand when a custom domain or slug is involved.
+
+## Iframe snippet
+
+Hvelv generates a titled iframe with an 800 × 600 default size, a no-referrer policy, and fullscreen, picture-in-picture, and autoplay allowed:
+
+```html
+<iframe
+  src="https://<domain>/embed/<key>"
+  title="Hvelv embed: <link name>"
+  referrerpolicy="no-referrer"
+  allow="fullscreen; picture-in-picture; autoplay"
+  allowfullscreen
+  loading="lazy"
+  width="800"
+  height="600"
+  style="width: 100%; max-width: 100%; height: 600px; border: none; border-radius: 12px;"
+></iframe>
+```
+
+The title is **Hvelv embed** when the link has no name. The dialog also adds a `<noscript>` link and a small script that swaps the frame for a plain link when the embed viewer reports an error.
+
+Adjust the height for your layout. The width is fluid and the iframe keeps the link's viewer behavior.
+
+## What the iframe shows
+
+The iframe renders the same viewer as the link:
+
+- A document link opens the document viewer.
+- A data room link opens the room viewer with the tabs the link enables.
+- A collect link opens the upload page.
+
+If the link requires email, a password, or an agreement, the gate appears inside the iframe. A viewer who cannot pass the gate cannot see the content.
+
+## Limits
+
+- Embedding does not add a plan gate; the link's own features and gates apply.
+- A custom domain must be verified before its embed URL works.
+- Embed pages are `noindex`; they do not add search results.
+- Some hosts block iframes. Adjust your site's CSP or iframe policy if the frame stays blank.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The dialog says embedding is turned off | **Enable embedding** is off for the link | Turn it on under **Embedding** in the link settings and save |
+| The iframe is blank | Your site's CSP, `X-Frame-Options`, or a sandbox blocks the frame | Allow the Hvelv domain in your frame policy |
+| The iframe shows a gate | The link requires email, a password, or an agreement | Complete the gate, or remove it from the link |
+| **Link inactive** or **Link archived** in the frame | The link state blocks access | Activate or unarchive the link |
+| The embed URL returns not found | The custom domain or slug changed | Copy a fresh embed URL from the dialog |
+| The frame is too short | The default height is 600 px | Increase the iframe height in your CSS |
+| Fullscreen does not work | The iframe is missing `allowfullscreen` | Keep the generated attribute |
+| The embed looks different from the link | Your site styles the iframe or its container | Remove inherited styles and keep the generated snippet |
+
+## Related
+
+- [Create a link](/sharing/create-a-link): Set up a document, data room, group, or collect link and send it.
+- [Link types](/sharing/link-types): Choose between document, personal, data room, group, and collect links.
+- [Viewer experience](/sharing/viewer-experience): What recipients see from the first gate to content, downloads, uploads, and tasks.
+- [Custom domains](/branding/custom-domains): Serve links from your own domain, configure DNS, and manage domains for your workspace.
+- [Link access and security](/sharing/access-control): Control who can open a link with email, one-time codes, passwords, lists, expiry, watermark, and agreements.
