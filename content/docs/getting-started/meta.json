@@ -1,0 +1,17 @@
+{
+  "title": "Getting started",
+  "icon": "Rocket",
+  "description": "Create a workspace, invite your team, and share your first document or data room.",
+  "defaultOpen": true,
+  "pages": [
+    "index",
+    "introduction",
+    "concepts",
+    "create-a-workspace",
+    "invite-your-team",
+    "share-a-document",
+    "create-a-data-room",
+    "onboarding-checklist",
+    "migrate-to-hvelv"
+  ]
+}

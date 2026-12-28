@@ -1,0 +1,82 @@
+---
+title: Migrate to Hvelv
+description: Bring existing documents, folder trees, and links into a new workspace without losing structure.
+---
+
+Bring your files, folder structure, and recipient links into a new Hvelv workspace with the import routes below, then verify them before switching your audience. Migration support is included on **Business** and higher; you can also migrate yourself on any plan.
+
+## Before you start
+
+- Create the workspace first. Its URL and storage region are fixed at creation, so choose them for the long term. See [Create a workspace](/getting-started/create-a-workspace).
+- Decide where files land: Hvelv-managed storage, or an S3-compatible bucket you control. See [Storage overview](/connect-s3).
+- Check the limits that shape a migration: 100 files per upload batch, the 40 GiB hard upload ceiling, plan upload sizes, and the 1,000-page limit for page-based documents. See [Limits](/reference/limits).
+- Keep the source system read-only during the cutover. Do not delete it until you have verified the import.
+
+## Choose a route
+
+| Source | Route | What it preserves |
+| --- | --- | --- |
+| Local files and folders | **Upload** in All Documents, including folder drag-and-drop on **Pro** and higher | File names and the folder tree |
+| An existing S3-compatible bucket | Connect the bucket, then [Import from S3](/connect-s3/import-from-s3) | Object bytes and prefixes; the source is never deleted |
+| A large or scripted set | [API](/api-reference): `POST /uploads`, then `POST /documents` or `POST /documents/{id}/versions` | Whatever metadata you send; use batch endpoints for volume |
+| A folder tree described in a spreadsheet | [Import a structure from CSV or Excel](/documents/folders#import-a-structure-from-csv-or-excel) | The folder hierarchy before files arrive |
+| Public web pages | [Add a link as a document](/documents/link-documents) | A live page reference, not a copy |
+| An existing link list | [Bulk link creation](/sharing/bulk-link-creation) from CSV | One link per row with its settings |
+| Notion pages | [Notion pages](/documents/notion-pages) | A linked page, not the Notion file |
+
+Most migrations combine routes: import the folder skeleton, upload the files, then recreate links.
+
+## What carries over
+
+- Files, names, and folder structure.
+- Versions you upload for a document.
+- Metadata you set in Hvelv: description, tags, and download-only intent.
+- Links you create in Hvelv, with their gates, permissions, and branding.
+- New viewer activity in Hvelv analytics and the audit record.
+
+## Bring historical records separately
+
+Export viewers, visit history, analytics, audit records, and agreement acceptances from the source system before you cancel it. Recreate agreements in Hvelv and send recipients the new links. For compliance history you want to keep alongside active sharing, import exported files as archive documents.
+
+## Cutover checklist
+
+<Steps>
+  <Step title="Inventory the source">
+    Count files, folders, total size, and active links. Identify anything over the upload or page limits and anything with a legal retention requirement.
+  </Step>
+  <Step title="Create the workspace">
+    Choose the URL, region, and plan. Invite the team and set up roles. See [Invite your team](/getting-started/invite-your-team).
+  </Step>
+  <Step title="Import the structure">
+    Create the top-level folders first, or import a folder-index spreadsheet. Mirror the tree your recipients expect.
+  </Step>
+  <Step title="Upload in batches">
+    Upload 100 files at a time or per folder. Watch processing failures and retry them before moving on. See [Upload documents](/documents/upload).
+  </Step>
+  <Step title="Verify">
+    Compare counts per folder, spot-check the largest and oldest files, and confirm previews for the formats you share most.
+  </Step>
+  <Step title="Rebuild access">
+    Create groups, then links, then per-folder permissions. Test each link in a private window as a viewer.
+  </Step>
+  <Step title="Notify and cut over">
+    Send the new links, keep the old provider read-only for an agreed window, then revoke the old links and cancel it.
+  </Step>
+</Steps>
+
+## Verify an import
+
+- Count documents per folder against the source.
+- Open the largest PDF, the oldest Office file, and one archive.
+- Confirm download-only files download and previewable files preview.
+- Generate an index file and compare it with the source structure.
+- Search for a file you know is nested and confirm its path.
+
+## Related
+
+- [Create a workspace](/getting-started/create-a-workspace): Set up the destination workspace.
+- [Upload documents](/documents/upload): Upload files and folder trees in batches.
+- [Import from S3](/connect-s3/import-from-s3): Copy existing bucket objects into Hvelv.
+- [Folders](/documents/folders): Build and import the folder structure.
+- [Storage overview](/connect-s3): Choose managed or connected storage.
+- [Limits](/reference/limits): Upload, page, and batch ceilings.

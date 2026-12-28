@@ -1,0 +1,107 @@
+---
+title: Invite your team
+description: Invite team members, assign roles, manage seats, and transfer ownership.
+---
+
+Team members are the people you invite to your workspace. They sign in to Hvelv and work with documents, data rooms, and settings according to their role. Viewers are different: they receive a link and don't need an account.
+
+## Roles
+
+Every workspace starts with three built-in roles.
+
+| Role | What they can do |
+| --- | --- |
+| **Owner** | Everything, including deleting the workspace, transferring ownership, and managing roles. There is one owner per workspace. |
+| **Admin** | Everything the owner can do except deletion and ownership transfer, including members, settings, billing, and developer settings where the plan allows. Admins cannot change or remove the owner or another admin. |
+| **Member** | Standard workspace participation: work with documents and data rooms. |
+
+The role control offers **Admin** and **Member**. Leave the role unselected to use the organization's default role. You can't assign the owner role; ownership is transferred, never assigned. See [Roles](/workspace/roles) for the capability table.
+
+## Invite a team member
+
+Open **Settings → Members**, then select **Add Member** (or press `M`).
+
+1. Enter the email address in the first field.
+2. Choose **Admin** or **Member**, or leave the role unselected to use the organization's default role.
+3. Select the **+** button to add another row. The dialog does not limit rows by seats.
+4. Select **Send Invitation** (or **Send Invitations** when more than one row is filled).
+
+   Invitations are blocked when the workspace subscription has lapsed, access is denied, or the workspace already has 1,000 pending invitations. Restore billing or cancel old invitations, then retry.
+
+Hvelv sends an invitation email. The recipient accepts it to join the workspace. Invitations expire after 48 hours.
+
+## Seats
+
+Each plan includes a number of member seats; [Plans and trials](/workspace/billing-and-plans#plans-and-trials) lists them per plan.
+
+Invitations are not blocked by purchased seats, but pending invitations are included in the automatic seat-quantity sync. Inviting beyond your included seats can add billed extra seats before invitations are accepted. See [Seat management](/workspace/seat-management).
+
+## Change a role
+
+In **Settings → Members**, use the role dropdown in a member's row. It lists every role assignable to members.
+
+- Only owners and admins can change a member's role.
+- You cannot change the owner's role.
+- Admins can change the role of members, but not of other admins or the owner.
+
+## Remove a member
+
+Select the remove icon in a member's row. A confirmation dialog appears: **Remove Member**, or **Leave Organization** when you remove yourself. The member loses access to all workspace resources, and the action cannot be undone. If the member owns content, Hvelv offers to transfer that content to another member before removing them.
+
+- Owners cannot be removed.
+- Only owners and admins can remove members.
+- Removing yourself leaves the workspace. Hvelv ends your membership, but does not delete your Hvelv account.
+- You can select multiple members and remove them together.
+
+## Transfer ownership
+
+Only the owner can transfer ownership. Select the crown icon next to a member. A **Transfer ownership** confirmation dialog appears: the selected member becomes the owner and you become an admin. Select **Transfer ownership** to confirm, or **Cancel** to keep your role.
+
+Hvelv refreshes the session so you see the new role immediately.
+
+## Pending and incoming invitations
+
+The page has three tabs: **Members**, **Incoming**, and **Pending**. **Pending** appears for people who can manage members; every member sees **Members** and **Incoming**.
+
+- **Members**: current members.
+- **Pending**: invitations that have not been accepted. Shows a count badge when invitations are pending. Owners and admins can change the role or cancel a pending invitation.
+- **Incoming**: invitations sent to you by other workspaces. Shows a count badge when invitations are waiting.
+
+See [Roles](/workspace/roles) for the role definitions and capability table.
+
+Invitation emails can bounce or expire. A bounced invitation raises a notification so you can follow up. Expired invitations drop out of the **Pending** and **Incoming** lists; if one expires while the page is open, its expiry cell shows **Expired** until the list refreshes.
+
+## Invitation templates
+
+In **Settings → Email invitations**, admins can create reusable invitation templates with a name, subject, and message. Templates resolve per link type: document, data room, or file request. Each context can have a default template, whose subject and message prefill the send dialog. Invitation templates and campaigns require **Advanced**.
+
+## Permissions
+
+| Action | Owner | Admin | Member |
+| --- | --- | --- | --- |
+| Invite members | Yes | Yes | No |
+| Change member roles | Yes | Yes, members only | No |
+| Remove members | Yes | Yes, members only | No |
+| Transfer ownership | Yes | No | No |
+| Manage invitations | Yes | Yes | No |
+
+Admins cannot change or remove the owner.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Add Member** is hidden | You are not an owner or admin | Ask an owner or admin to invite the person |
+| Invitations are blocked | The subscription lapsed or access was denied | Restore billing, or ask an owner or admin |
+| Invitations are blocked with active billing | The workspace has 1,000 pending invitations | Cancel old pending invitations |
+| Cannot change a role | The target is the owner, another admin, or you are not an owner or admin | Ask an owner, or transfer ownership |
+| Invitation not received | Email bounced or expired after 48 hours | Re-invite the address or check the email address |
+| No eligible member can receive removed content | No other member has the required role or access | Promote a member first, then remove the member |
+
+## Related
+
+- [Create a workspace](/getting-started/create-a-workspace): Create an organization, choose its URL and storage region, and finish onboarding.
+- [Share your first document](/getting-started/share-a-document): Upload a file, create a controlled link, share it with a recipient, and track engagement.
+- [Create your first data room](/getting-started/create-a-data-room): Build a structured data room, organize content, scope access with groups, and send controlled links.
+- [Members and roles](/workspace/members-and-roles): Manage members, roles, and ownership.
+- [Seat management](/workspace/seat-management): How seats follow members.
