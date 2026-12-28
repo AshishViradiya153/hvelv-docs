@@ -1,0 +1,120 @@
+---
+title: Room trash and restore
+description: Recover deleted room content or remove it permanently.
+---
+
+Room trash is per data room. It holds documents and folders you remove from that room so you can restore them or delete them permanently. It is separate from [All Documents trash](/documents/trash) and from archiving the room.
+
+## Move content to trash
+
+Room trash requires **Pro** or higher. Trashing a single item from its row actions and restoring items require room access; bulk trash from the selection bar requires the **Admin** or **Owner** role.
+
+<Steps>
+  <Step title="Select the content">
+    In the room, select one or more documents or folders.
+  </Step>
+  <Step title="Move to trash">
+    Use **Move to trash** from the row actions or bulk bar.
+  </Step>
+  <Step title="Confirm">
+    Confirm **Move to trash?**.
+  </Step>
+</Steps>
+
+- Trashing a folder moves its folders, documents, and sections into trash with it.
+- Trashing a document removes its room placement. A document placed in another room or in **All Documents** stays active there.
+- A room-only document is soft-trashed when its last active placement is trashed.
+- Trashing a folder includes any sections inside it.
+- You cannot select a section directly for trash. Deleting a section from its row actions removes it permanently.
+- Agreements cannot be moved to trash. Archive them from the Agreements section first.
+- Bulk selection is limited to 500 items. Mixed selections exclude sections; only standalone section selections open permanent delete.
+
+The confirmation explains that you can restore items from trash and that moving to trash does not remove underlying files from **All Documents**.
+
+## Open trash
+
+Select **Trash** in the room sidebar, or press `Cmd+Backspace` on Mac and `Delete` on Windows. Press `Esc` to close trash.
+
+The trash table shows **Name**, **Tags**, **Links**, **Views**, **Deleted At**, and **Actions**. Folder rows show their folder and document counts under the name. The table replaces **Created At** with **Deleted At** and removes **Added By**.
+
+By default, trash shows items removed from the room root. Use a name, tag, or date filter to find items that were trashed inside a folder.
+
+Empty states:
+
+- **Trash is empty** with **Back to content**.
+- **No content matches these filters.** when filters match nothing.
+
+## Restore content
+
+<Steps>
+  <Step title="Select the content">
+    Select one or more items in trash.
+  </Step>
+  <Step title="Restore">
+    Select **Restore**, then confirm **Restore items?**.
+  </Step>
+</Steps>
+
+- Restore returns items to their original parent folder in the room.
+- Restoring a folder restores its entire subtree.
+- Restored items are appended to the end of the parent and receive a new index position.
+- A name conflict becomes `Name (1)`, `Name (2)`, and so on.
+- If the original parent is in trash, restore fails with **Cannot restore: original parent folder is in trash. Restore the parent folder first.** If the parent is gone, restore fails with **Cannot restore: original parent folder is missing or not an active folder**; permanently delete the item instead.
+- Restoring room placements re-checks the room's document limit.
+- Restore completes immediately: the dialog closes and the list refreshes with the restored items.
+
+Directly deleted sections cannot be restored. A section inside a trashed folder returns when you restore the folder.
+
+## Delete permanently
+
+Select **Delete permanently** to remove items for good.
+
+- Only admins and owners can permanently delete.
+- Deleting a folder removes the folder and every descendant placement.
+- A room-only document is purged with its stored files when no active placement remains.
+- A library-visible document loses only this room placement; the library copy remains.
+- Shared documents keep their other active placements.
+- Deleting a section permanently removes the section heading only. Folders and documents in the room remain and become unsectioned or join the previous section. Nothing is deleted from the library.
+- Agreements must be archived and deleted from the Agreements section.
+
+Permanent delete removes the selected items explicitly. Trash keeps items until you restore or permanently delete them.
+
+## What changes elsewhere
+
+- **Links:** a room link cannot open a document without an active placement; the viewer sees **Document is not in this dataroom**. A direct document link also fails if the document has no active placement.
+- **Tabs:** moving items to trash closes their open tabs. Restoring does not reopen them.
+- **Plan counts:** trashed placements do not count against the room's document limit. Restoring re-claims the slot.
+- **Versions and tags:** versions and placement tags are retained. Tags are not editable from trash.
+- **Analytics:** document lists exclude trashed items. Room-level totals may still include historical activity from before the trash.
+- **Audit:** trash, restore, and permanent delete actions are recorded.
+
+## Room trash compared
+
+| Action | Content | Viewer links | Recoverable |
+| --- | --- | --- | --- |
+| **Room trash** | Selected documents and folders | Fail if the document has no active placement | Yes, while the original parent exists |
+| **All Documents trash** | Library placements | Depends on other placements | Yes, with **Pro** |
+| **Archive room** | Keeps all content | Blocked for the whole room | Unarchive the room |
+| **Delete room** | Removes the room and its placements | Stop working | No |
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Trash is locked | Plan is below **Pro**, or you lack **Admin** or **Owner** for bulk trash | Upgrade, or ask an owner or admin |
+| **Restore** is locked | Plan is below **Pro** | Upgrade to **Pro** or higher |
+| Cannot find a trashed folder | It was trashed inside an active folder | Filter by name, tag, or date to widen the list |
+| Restore fails with a missing location | The original parent is in trash or was deleted | Restore the parent folder first; if it is gone, permanently delete the item |
+| Restore fails at the document limit | The room is at capacity | Free space or upgrade, then retry |
+| Cannot move an agreement to trash | Agreements must be archived first | Archive it in Agreements, then delete it from Archived |
+| Cannot delete permanently | You are not an admin or owner | Ask an admin or owner |
+| Document link stopped working | The document has no active placement | Restore it to the room or another placement |
+| Section disappeared after trashing a folder | The folder is still in trash | Restore the folder to bring its sections back |
+
+## Related
+
+- [Sections, folders, and content](/data-rooms/structure): Organize the room tree, order the room, and manage the content viewers see.
+- [Room-only uploads](/data-rooms/room-only-uploads): Keep files uploaded into a room out of All Documents.
+- [Duplicate, archive, and delete](/data-rooms/duplicate-archive-delete): Reuse a room as a template, retire it safely, or remove it permanently.
+- [Data room links](/data-rooms/links): Create one link per audience, configure access, and maintain each link.
+- [Documents overview](/documents): Use All Documents as the workspace library for uploads, versions, permissions, and sharing.

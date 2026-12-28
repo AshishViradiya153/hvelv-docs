@@ -1,0 +1,179 @@
+---
+title: "Data room settings"
+description: "Rename a room, control room uploads, manage access, and retire the room safely."
+---
+
+Room settings control how a data room is named, described, and operated. Open the room and select **Settings** to manage **General**, **Members**, and lifecycle actions.
+
+Changing member access is restricted to owners and admins.
+
+## Open room settings
+
+<Steps>
+  <Step title="Open the room">
+    Open the data room from the room list.
+  </Step>
+  <Step title="Select Settings">
+    Select **Settings** in the room navigation.
+  </Step>
+  <Step title="Choose a tab">
+    Select **General** for details, tags, and lifecycle. Select **Members** for access.
+  </Step>
+</Steps>
+
+## Edit room details
+
+The **General** tab contains the room details, tags, and lifecycle cards.
+
+| Field | Required | Limits | What it does |
+| --- | --- | --- | --- |
+| **Dataroom Name** | Yes | Up to 255 characters; unique in the workspace, ignoring case, including archived rooms | Shown in the room list, room header, and exports |
+| **Description** | No | Up to 1,000 characters | Optional context for the team |
+| **Room-only uploads** | — | On by default | Keeps new room uploads out of **All Documents** |
+| **Tags** | No | Workspace tags; creation limit depends on plan | Groups the room for filtering |
+| **Created At** | — | Read-only | Shows when the room was created in the organization time zone |
+
+Saving name or description shows **Settings updated successfully**. A duplicate name shows **A data room with this name already exists**.
+
+### Change the name or description
+
+<Steps>
+  <Step title="Edit the field">
+    Change **Dataroom Name** or **Description** and save.
+  </Step>
+  <Step title="Check the result">
+    Hvelv shows **Settings updated successfully** and updates the room header.
+  </Step>
+</Steps>
+
+Renaming a room does not change its URL or existing links.
+
+You can also rename inline from the room header. It edits the same field and has the same effect: it does not change the URL or existing links.
+
+### Room-only uploads
+
+**Room-only uploads** controls whether files uploaded inside the room also appear in **All Documents**. New rooms start with it on, and the setting affects new uploads only.
+
+See [Room-only uploads](/data-rooms/room-only-uploads) for the full upload matrix.
+
+### Tags
+
+**Tags** assigns existing workspace tags to the room.
+
+- Select **Select tags (optional)**, choose tags, then select **Save changes**.
+- Hvelv shows **Assigning tags**, then **Tags updated**.
+- If no tags exist, select **Create tags** and create them in organization settings first.
+- Select **Manage** to open the workspace tag list.
+
+The room tag card assigns tags only. It does not create, rename, or delete them. See [Tags](/documents/tags).
+
+## Purpose and purpose type
+
+**Purpose** and **Purpose Type** are chosen when the room is created. To apply a different purpose, create a new room or duplicate this one.
+
+Common purposes include **Mergers & Acquisitions**, **Fundraising & Capital Raising**, **Due Diligence**, **Board & Corporate Governance**, **Investor Relations & Reporting**, and **Secure Document Repository**. When the type is **Other**, you must enter a **Custom Purpose** of 2 to 255 characters.
+
+## Members
+
+**Members** lists workspace team members and whether they can open the room. It does not list viewers, who reach the room through links.
+
+Remove or restore access in the **Actions** column. The workspace owner always has access and cannot be removed. See [Room members](/data-rooms/members) for the full table, filters, and edge cases.
+
+Everyone with room access can open the Members tab and see the table. Only owners and admins can remove or restore access.
+
+## Duplicate, archive, and delete
+
+| Action | What it does | Who can do it | Plan |
+| --- | --- | --- | --- |
+| **Duplicate** | Creates a new room from selected structure, documents, settings, groups, and optionally links, Q&A, or tasks | Any member with room access | **Advanced** |
+| **Archive** | Blocks viewer access and makes the room read-only for the team | Owner or admin | No extra gate |
+| **Delete Dataroom** | Permanently removes the room, links, groups, Q&A, tasks, and room-only content | Owner or admin | No extra gate |
+
+### Duplicate
+
+In the **Duplicate** card, select **Duplicate**. The name field is prefilled with **Copy of …** (the room name). Choose **Recommended**, **All**, or **Custom**, then select **Duplicate**. Hvelv creates the room and opens it.
+
+Duplicate requires **Advanced** and an available room slot. It is unavailable for archived rooms.
+
+See [Duplicate, archive, and delete](/data-rooms/duplicate-archive-delete#duplicate-a-data-room) for the full copy matrix.
+
+### Archive
+
+In the **Archive** card, select **Archive** and confirm. Hvelv shows **Data room archived successfully**.
+
+Archiving blocks viewer access, makes the room read-only for the team, and frees a room slot. Unarchive to restore access; unarchiving re-claims a slot and can fail at the room limit.
+
+See [Duplicate, archive, and delete](/data-rooms/duplicate-archive-delete#archive-and-unarchive).
+
+### Delete
+
+In **Danger Zone**, select **Delete Dataroom**, type `delete`, and confirm.
+
+Deleting a room removes its placements, links, groups, Q&A, tasks, and settings. Library-visible documents remain in **All Documents**; room-only documents are removed, except agreement documents. If the room has agreement acceptance history, deletion is refused with **Cannot delete a data room with agreement acceptance history. These records must be retained.** Archive the room instead. There is no room-level restore, so an archived room is the recoverable option.
+
+Hvelv shows **Delete Dataroom completed successfully** and returns you to the room list.
+
+See [Duplicate, archive, and delete](/data-rooms/duplicate-archive-delete#delete-a-data-room).
+
+## Archived room behavior
+
+An archived room shows **This data room is archived. Viewer links are disabled and changes are read-only.**
+
+| Area | While archived |
+| --- | --- |
+| **Name, description, room-only uploads** | Disabled |
+| **Tags** | Hidden |
+| **Duplicate** | Hidden |
+| **Members** | Read-only |
+| **Archive card** | Shows **Unarchive** |
+| **Danger Zone** | Delete remains available to owners and admins |
+| **Viewers** | Cannot open any room link |
+
+Unarchive from **Settings → General → Archive**.
+
+## Where to find other room controls
+
+| Setting | Where it lives |
+| --- | --- |
+| **Purpose** | Set when you create the room. To change it, create or duplicate the room. |
+| **Q&A** | Enabled from the [Q&A](/collaboration/q-and-a) page, not Settings |
+| **Tasks** | Managed on the [Tasks](/collaboration/tasks) page |
+| **Watermark, brand kits, link presets, storage, notifications** | Workspace settings or the link itself |
+| **Analytics** | Room → **Analytics** (read-only; no settings) |
+
+## Roles and plans
+
+Any member with room access can edit the room name, description, room-only uploads, and tags, unless the room is archived.
+
+| Capability | Required role | Plan |
+| --- | --- | --- |
+| Edit name, description, room-only uploads, tags | Any member with room access | Room plan |
+| Duplicate | Any member with room access | **Advanced** |
+| View Members access | Any member with room access | Room plan |
+| Change Members access | Owner or admin | Room plan |
+| Archive or unarchive | Owner or admin | Room plan |
+| Delete | Owner or admin | Room plan |
+
+The **Danger Zone** is visible to every member. Only an owner or admin can complete the delete; other members can view the Danger Zone but cannot confirm deletion.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **A data room with this name already exists** | Another room, including an archived room, uses the name | Choose a different name |
+| Settings controls are disabled | The room is archived | Unarchive the room |
+| **Duplicate** is locked | Plan is below **Advanced**, or the room limit is reached | Upgrade, or archive or delete a room |
+| **Unarchive** fails | The room limit is reached by active rooms | Archive another room, or upgrade |
+| **Dataroom access could not be loaded** | The access list request failed, or your role cannot load it | Retry; if it persists, check your room access or ask an owner or admin |
+| **Delete Dataroom** fails | You are not an owner or admin, or the room has agreement acceptance history | Ask an owner or admin, or archive the room instead |
+| Old files are missing from **All Documents** after turning off room-only uploads | The setting affects new uploads only | Use **Show in All Documents** on each file |
+| Purpose is missing from settings | Purpose is set only at creation | Create a new room if the purpose must change |
+
+## Related
+
+- [Room members](/data-rooms/members): Control which team members can open a data room.
+- [Room-only uploads](/data-rooms/room-only-uploads): Keep files uploaded into a room out of All Documents.
+- [Duplicate, archive, and delete](/data-rooms/duplicate-archive-delete): Reuse a room as a template, retire it safely, or remove it permanently.
+- [Room trash and restore](/data-rooms/trash): Recover deleted room content or remove it permanently.
+- [Tags](/documents/tags): Label documents and other content, then filter by tag across the workspace.
+- [Data rooms overview](/data-rooms): Stage documents for different audiences with structure, groups, links, and an audit record.

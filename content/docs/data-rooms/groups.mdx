@@ -1,0 +1,207 @@
+---
+title: Groups and permissions
+description: Create room groups, add viewers, and scope their folder and file access.
+---
+
+A group is a named audience inside one data room. Create one group per audience, add the viewers who should share access, and grant the group view or download on the content it needs. A group link then exposes only that content.
+
+## Groups, team members, and viewers
+
+Groups scope room content. They do not grant workspace access and they are not a team-member role.
+
+| Concept | What it is | How it reaches the room | Access comes from |
+| --- | --- | --- | --- |
+| **Team member** | Person invited to the workspace | Signs in to Hvelv | Workspace role and room access |
+| **Viewer** | External recipient of a link | Opens a link; no Hvelv account required | Link gates and permissions |
+| **Group** | Named audience inside one room | Not a person; it groups viewers | Group permissions plus a group link |
+| **Group member** | Viewer added to the group | Opens the group link | The group's permissions and the link |
+
+## How groups fit the access model
+
+| Layer | What it decides | Where to manage it |
+| --- | --- | --- |
+| **Group** | Which viewers belong to the audience | Room → **Groups** |
+| **Group link** | Who can open the room and which gates apply | Group → **Create group link** |
+| **Group permission** | Default view and download for that group | Document → **Permissions → Group defaults** |
+| **Per-link permission** | Override for one link | Link → **File permissions** |
+
+For each viewer, Hvelv checks group membership in this order:
+
+1. **Allow all members** is on.
+2. An allow-list entry matches the viewer's email or `@domain`.
+3. An existing membership row exists.
+
+A viewer who matches none of these is denied. The first match wins.
+
+For each document, Hvelv then resolves access in this order:
+
+1. A per-link permission for the document.
+2. A group permission, only when the link audience is that group and no per-link permission exists.
+3. Download-only status.
+4. The link-level **Allow Download** toggle.
+
+Links that are not group links ignore group permissions. For the full order and viewer states, see [Document permissions](/documents/permissions).
+
+## Create a group
+
+<Steps>
+  <Step title="Open Groups">
+    Open the data room and select **Groups**.
+  </Step>
+  <Step title="Create the group">
+    Select **Create Group** or press `G`.
+  </Step>
+  <Step title="Name the audience">
+    Enter **Group Name** and an optional **Description**. Use an audience name such as Investors or Counsel, not a person's name.
+  </Step>
+  <Step title="Create">
+    Select **Create Group**. Hvelv shows **Group created successfully** and adds the group to the list.
+  </Step>
+</Steps>
+
+Group names are unique within the room, ignoring case, among active groups. The name can be up to 255 characters and the description up to 500.
+
+Creating and managing groups requires **Business+** and the **Admin** or **Owner** role. Group links scope viewer access; group membership and permissions are managed by owners and admins.
+
+## Add viewers to the group
+
+Open the group and go to **Members**.
+
+### Allow all members
+
+Turn on **Allow all members** when anyone who can open the group link should join the group. This is an access bypass, not a member list: it does not create individual membership records.
+
+When **Allow all members** is on, the email field is disabled. Turn it off to add specific viewers.
+
+### Add specific viewers
+
+1. Enter an email address or an `@domain` entry.
+2. Press Enter after each entry, or paste a comma-separated list.
+3. Save.
+
+Domains use the `@` prefix, for example `@example.com`.
+
+The **Members** field saves the whole allow list: entries you add admit those viewers, and entries you remove are revoked when you save, along with their membership rows. The Groups list count reflects viewer membership records.
+
+An empty group with **Allow all members** off admits nobody through its group links. Add viewers, or turn on **Allow all members**.
+
+## Grant permissions to the group
+
+### Group defaults for a document
+
+<Steps>
+  <Step title="Open the document">
+    Open the document and select **Permissions**.
+  </Step>
+  <Step title="Choose the room">
+    Select the data room if the document is in more than one.
+  </Step>
+  <Step title="Set the group default">
+    In **Group defaults**, set **View** and **Download** for the group. Changes save immediately.
+  </Step>
+</Steps>
+
+Only active groups appear in **Group defaults**. Archived groups keep their permissions but are hidden until unarchived.
+
+A group permission applies only to group links. A per-link permission always wins.
+
+### Per-folder and per-file group permissions
+
+Open the group and select **Permissions** to set view and download on individual folders and files.
+
+- Changes save automatically after a short delay.
+- Folder toggles cascade to descendants, and parent folders show a partial state when children differ.
+- To return items to inheritance, use **Reset** in the link's file permissions panel.
+- The group permissions tab is read-only when the group or room is archived, or when you are not an owner or admin.
+
+A view-only permission (View on, Download off) is saved as an explicit row. A saved row overrides the link's **Allow Download** toggle. Only items without a row inherit that toggle, so use **Reset** in the link's file permissions panel to return items to inheritance.
+
+## Create a group link
+
+1. Open the group and select **Create group link**.
+2. The group is preselected; you can change it in the **Group** dropdown.
+3. Configure the gates and content options, then create the link.
+
+The link form locks **Email Protection** and **Email Authentication** on for group links. A general link cannot be converted into a group link by editing it; create the link from the group instead.
+
+If the group is archived or missing, the group link fails closed. A group link stays a group link when edited; to stop admitting viewers, deactivate or archive the link.
+
+See [Data room links](/data-rooms/links) for the full link workflow and [Link access and security](/sharing/access-control) for gates.
+
+## Worked example
+
+A fundraising room has three groups:
+
+| Group | Folders visible | Download | What the viewer sees |
+| --- | --- | --- | --- |
+| **Lead investor** | Corporate, Financials, Product | On | Three sections; **Download** available |
+| **Observer** | Corporate | Off | One section; no **Download** button |
+| **Legal counsel** | Corporate, Legal | On | Two sections; **Download** available |
+
+If the Lead investor link turns off Financials in **File permissions**, that link hides the section even though the group default allows it. The per-link permission wins.
+
+A viewer in more than one group still opens one link at a time. That link uses its own audience group; permissions are not combined across groups.
+
+## Archive, restore, and delete
+
+| Action | What happens |
+| --- | --- |
+| **Archive** | Hides the group from the active list, blocks viewer access through its links, and preserves members, links, and permissions. It does not archive the links. |
+| **Unarchive** | Restores the group. If another active group now uses the same name, unarchive fails with a name-conflict error. |
+| **Delete permanently** | Available only after archiving. Permanently deletes the group, its members, its permissions, and **every link assigned to it**. This cannot be undone. |
+
+Archiving a group preserves its links for later. Deleting an archived group permanently removes every link assigned to it. Confirm the link list before deleting.
+
+Use **Active** and **Archived** above the group list to switch views.
+
+## New files and groups
+
+Group permissions do not automatically cover files added later. Group folder permissions are used only when a link inherits permissions for new content. Group-only permissions do not create per-link permission rows.
+
+The link's **New files on this link** policy still applies. **Don't include them** and **Let me approve each file** hide or quarantine new files even when the link has no per-link permission row. See [New files on links](/data-rooms/new-content-policy).
+
+## Analytics and sidebar
+
+- **Group Analytics** shows **Most Visited Documents** and **Recent Visits** for the group's links.
+- **Viewers** lists audit sessions for those links.
+- **Pin** adds the group to the room sidebar. Pins are local to your user and room; archiving a group unpins it.
+
+## States and read-only behavior
+
+| State | What you can do |
+| --- | --- |
+| **Active** | Edit the group, members, links, and permissions |
+| **Empty** | Edit the group; group links admit nobody until you add viewers or enable **Allow all members** |
+| **Archived** | View the group; unarchive or delete it. Group links remain but fail for viewers |
+| **Room archived** | Group surfaces and links are read-only; unarchive the room first |
+| **Deleted** | The group and its links are gone; this cannot be undone |
+
+## Plans and roles
+
+- Creating a group requires **Business+**, room access, and the **Admin** or **Owner** role.
+- Managing a group's details in the dashboard requires the **Admin** or **Owner** role.
+- Saving member, allow-list, or permission changes requires the **Admin** or **Owner** role.
+- Creating a group link requires room access; group links are available on **Business+**.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| A group cannot see a folder | The group lacks **View** on that folder or an ancestor | Grant **View** to the group on the folder |
+| A group permission is ignored | The link is not a group link, or a per-link permission exists | Use a group link, or change the per-link permission |
+| An empty group link admits nobody | **Allow all members** is off and no viewers are added | Add viewers or enable **Allow all members** |
+| Viewer sees more than expected | The group default is too broad, or another link grants access | Narrow the group permission and check other links |
+| Viewer sees fewer files than expected | A per-link override or the new-files policy hid them | Check **Viewer access** and **New files on this link** |
+| Download is still allowed for a view-only group | The item has no saved permission row and inherits the link's **Allow Download** | Add a view-only permission row on the link |
+| Cannot unarchive a group | Another active group uses the same name | Rename the active group or choose a different name |
+| Cannot delete a group | Groups must be archived first | Archive the group, then select **Delete permanently** |
+| Group page is read-only | The group or room is archived, or you are not an owner or admin | Unarchive the group or room, or ask an owner or admin |
+| A removed viewer can still open the group link | **Allow all members** is on, or the entry is still in the saved allow list | Turn off **Allow all members**, or remove the entry from the group's **Members** field and save |
+
+## Related
+
+- [Document permissions](/documents/permissions): Control view and download through links, groups, folders, and per-file permissions, and see exactly what each viewer gets.
+- [Data room links](/data-rooms/links): Create one link per audience, configure access, and maintain each link.
+- [New files on links](/data-rooms/new-content-policy): Choose whether files added after a link exists are hidden, included automatically, or approved per link.
+- [Link access and security](/sharing/access-control): Control who can open a link with email, one-time codes, passwords, lists, expiry, watermark, and agreements.
+- [Data rooms overview](/data-rooms): Stage documents for different audiences with structure, groups, links, and an audit record.

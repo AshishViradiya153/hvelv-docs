@@ -1,0 +1,133 @@
+---
+title: Data room ZIP exports
+description: Run, monitor, and renew ZIP exports for folders and data rooms.
+---
+
+Use a ZIP export when you need many files at once. Hvelv prepares the ZIP in the background, then lists it in **Downloads**. Exports are available for 3 days; for one file, see [Downloads and exports](/documents/downloads-and-exports).
+
+## What an export includes
+
+An export contains the downloadable copies in the selected folder or data room:
+
+- Only files Hvelv can package for download; Notion pages are excluded.
+- Folders that contain at least one downloadable file are recreated; folders with nothing downloadable are omitted.
+- For viewer links, the ZIP includes only files that the viewer session can view and download.
+
+Viewer exports show **There are no downloadable items in this dataroom** when nothing is downloadable. Team exports show the specific server message, such as **No downloadable documents found** or **No downloadable documents in folder**. A folder with nothing downloadable shows **This folder has no downloadable items**.
+
+## Start an export as a team member
+
+You need permission to download from the folder or room.
+
+<Steps>
+  <Step title="Open the export dialog">
+    In a data room, select **Download Zip**. For one library folder, open the folder actions menu and select **Download**.
+  </Step>
+  <Step title="Choose email updates">
+    Optionally select **Notify me by email**. Hvelv sends a reminder when the export is ready.
+  </Step>
+  <Step title="Start the export">
+    Select **Start export**.
+  </Step>
+  <Step title="Track progress">
+    Hvelv shows **Export started - track progress in Downloads** and opens the export dock. If the same export is already preparing, it shows **Export already preparing - opened Downloads**.
+  </Step>
+</Steps>
+
+Open **Downloads** from the workspace or data room navigation to see all export jobs.
+
+## Start an export as a viewer
+
+A viewer can export only when the link allows download and at least one item is downloadable.
+
+<Steps>
+  <Step title="Open Downloads">
+    Open the link, then open **Downloads**.
+  </Step>
+  <Step title="Start the export">
+    Select **Download** or **Download zip**, then select **Start export**.
+  </Step>
+  <Step title="Choose an email reminder">
+    Optionally select **Notify me by email** and enter the reminder address. The ZIP appears in **Downloads** for that link.
+  </Step>
+</Steps>
+
+Viewers see that exports expire after 3 days and that Notion pages are excluded from ZIP files. If the link has nothing downloadable, Hvelv reports **There are no downloadable items in this dataroom**.
+
+## Monitor export jobs
+
+The **Downloads** table shows:
+
+| Column | Meaning |
+| --- | --- |
+| **Export** | ZIP name, with a **Download** button when the job is complete |
+| **Status** | Current state, such as **Ready**, **Preparing**, **Cancelling**, **Failed**, **Expired**, **Revoked**, or **Cancelled** |
+| **Files** | Number of files in the export |
+| **Expires** | Remaining access time for a completed export |
+| **Created** | When Hvelv created the job |
+
+The export dock shows active exports and completed exports waiting to download.
+
+| Action | When to use it |
+| --- | --- |
+| **Cancel export** | Stop a queued or preparing export |
+| **Recreate export** | Rebuild a failed, expired, cancelled, or revoked export |
+| **Extend expiry (3 days)** | Reset a completed export to 3 days from now, if it has not expired. Extensions stop at 30 days after the export was created. |
+| **Revoke export** | Immediately remove access to a completed or active export |
+| **Delete** | Permanently remove an export you own |
+
+Hvelv confirms these actions with **Export cancelled**, **Export restarted**, **Expiry extended**, **Export revoked**, or **Export deleted**. A bulk delete shows **N exports deleted**.
+
+## Expiry and access
+
+- Completed exports are available for 3 days.
+- You can extend a completed export repeatedly, but never beyond 30 days from its creation.
+- For viewer exports, access can end sooner if the link expires first.
+- Only the export owner can cancel, recreate, extend, revoke, or delete an export. Other members can view the job and its status.
+- A completed export can be extended only before it expires.
+
+If the export is no longer downloadable, the viewer sees one of these messages:
+
+| State | Message |
+| --- | --- |
+| Revoked | **This download was revoked** |
+| Expired | **This download has expired** |
+| Cancelled | **This download was cancelled** |
+| Still preparing | **Download is still preparing** |
+| Failed | The export's error message |
+| Source gone | **The source content is no longer available** |
+
+## Generate a data room index file
+
+An index file is a separate, immediate export of the room's folders and documents as Excel, CSV, or JSON. See [Room index file](/data-rooms/index-file) for the team and viewer workflows, columns, formats, and compatibility notes.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Export has no files | Notion-only content, unavailable files, hidden items, or no downloadable permission | Check permissions and use a folder or room with downloadable files |
+| Export failed | Source files changed or became unavailable during preparation | Select **Recreate export** |
+| Export expired | The 3-day access window ended | Extend it before expiry if eligible, or recreate it |
+| Export was revoked or cancelled | Access was removed or preparation was stopped | Recreate the export |
+| Viewer cannot open an old ZIP | Session, link, email identity, expiry, or source changed | Open the link again, check **Downloads**, and recreate the export if needed |
+| No email reminder arrived | Email updates were off or the address was missing | Start the export with **Notify me by email** selected and a valid address |
+
+## Examples
+
+### A viewer exports only the financials
+
+The link allows download, and its permission row grants **Download** on `Financials` but only **View** on `Legal`. The viewer selects **Download zip**. The ZIP contains the downloadable financial files; the legal files are not included. The viewer can open the export for 3 days, or sooner if the link expires first.
+
+### A team member exports the whole room
+
+A team member selects **Download Zip** and turns on **Notify me by email**. The job appears in **Downloads** as **Preparing**, then **Ready**. Notion pages are excluded, folders with no downloadable files are omitted, and the ZIP expires after 3 days.
+
+### Revoke an export before it is opened
+
+The recipient shared the ZIP link more widely than intended. The export owner selects **Revoke export**. The viewer now sees **This download was revoked**. Recreate the export only if the recipient should get a new copy.
+
+## Related
+
+- [Downloads and exports](/documents/downloads-and-exports): Download document copies as a team member or viewer, and understand download-only files.
+- [Document permissions](/documents/permissions): Control view and download through links, groups, folders, and per-file permissions, and see exactly what each viewer gets.
+- [Data room links](/data-rooms/links): Create one link per audience, configure access, and maintain each link.
