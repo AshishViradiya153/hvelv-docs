@@ -1,0 +1,117 @@
+---
+title: Collect analytics
+description: See who opened each collect link, when they opened it, and what they uploaded.
+---
+
+Collect analytics shows visits to your collect links and the files uploaded during each visit. Use it to confirm a recipient opened the link, see how many files they sent, and export the visit record.
+
+## Where to find it
+
+| Location | What it shows |
+| --- | --- |
+| **Collect documents** → **Visits** | All collect links in the workspace |
+| Link detail → **Analytics** | The same visit table scoped to one link |
+
+The **Collect documents** page shows the visits table above the **Collect links** table.
+
+## Visits table
+
+Each row is one visit to a collect link.
+
+| Column | Meaning |
+| --- | --- |
+| **Viewer** | The person who opened the link, with name and email |
+| **Collect link** | The link they opened; hidden when the table is scoped to one link |
+| **Files uploaded** | Number of files uploaded during that visit; expand the row to see the files. Shows `-` when the visit has no uploads |
+| **Opened at** | When the visit started |
+
+### Expand a visit
+
+Select the expand control in **Files uploaded** to see the files uploaded during that visit.
+
+| Column | Meaning |
+| --- | --- |
+| **Name** | File name, with a link to the document |
+| **Type** | File type |
+| **Added By** | The uploader's email |
+| **Uploaded** | Upload time |
+
+The folder path appears under the file name. A file at the destination root shows **Root**.
+
+## Filter and sort
+
+- **Viewer** filters by name or email.
+- **Verified viewer** shows only verified uploaders.
+- **Opened at** sorts newest or oldest first.
+- **Collect link** sorts by link name when the table shows all links.
+- Pagination controls move through longer histories.
+- **Collect documents** → **Visits** refreshes while the page is open.
+
+With no visits, the table shows **No visits yet** and **Visit data will appear here once viewers start accessing your content.** With filters that match nothing, it shows **No visits match your filters.**
+
+## What counts as a file
+
+**Files uploaded** is the number of new documents created during that visit.
+
+- Replacing a file or adding a version does not add a document, so it does not increase the count.
+- A valid 1-hour session reuses the same view, so reopening the link during the session does not create a new row. A new authentication creates a new row, and uploads in a reused session stay on the original row.
+- Deleting or archiving a submission removes it from the visit's active uploads, so the count and expanded list can shrink later.
+- Archived links and archived views are excluded from the table.
+
+The same viewer can appear in several rows. Each row is a separate visit, not a separate person.
+
+## Export visits
+
+Select **Export** on the **Collect documents** visits table. The dialog title is **Export visits**.
+
+| Setting | Options |
+| --- | --- |
+| **Format** | **Excel (.xlsx)**, **CSV (.csv)**, **JSON (.json)** |
+| **Columns** | **Default**, **All columns**, **Custom** |
+| **Date range** | Presets or a custom range |
+| **Timezone** | Your resolved personal timezone, shown as an abbreviation; the dialog does not offer a picker |
+
+Default columns are **Viewer Name**, **Viewer Email**, **Email Verified**, **Collect Link Name**, **Files Uploaded**, and **Opened At**. All columns add IDs, internal status, agreement status, and ISO timestamps.
+
+The export respects the current **Viewer** and **Verified viewer** filters. It exports visit rows, not the expanded file list.
+
+The export defaults to all dates, matching the table. Use the date range to narrow it. Exports are capped at 20,000 rows; an empty export returns an error instead of a file.
+
+## Interpret the numbers
+
+| Observation | Meaning |
+| --- | --- |
+| A viewer appears more than once | They authenticated in more than one view |
+| **Files uploaded** is `-` | They opened the link but uploaded nothing during that visit |
+| Count is lower than expected | Uploads happened in another view, or submissions were deleted or archived |
+| Link is missing from the table | The link is archived |
+| Export has fewer rows than expected | The date range or filters exclude them |
+
+## Plans and retention
+
+Collect links require **Business+**. Collect visit history follows your [plan window](/reference/plans-and-limits); contact support for a longer window or earlier erasure.
+
+Deleting a submission removes it from active upload analytics immediately.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **No visits yet** | No one has opened a collect link | Share the link and confirm the recipient opens it |
+| **No visits match your filters** | The viewer or verified filter excludes every row | Clear the filters |
+| **Files uploaded** shows `-` | The visit had no uploads | Expand another visit, or check the uploader's **Your uploads** page |
+| Upload is missing from a visit | It was uploaded in a different view, or the document was archived | Check the other rows and the document state |
+| Upload disappeared after deletion | Deleted or trashed submissions are excluded | Restore the document from trash if needed |
+| Link is missing from the table | The link is archived | Unarchive the link |
+| Export is empty | The date range, viewer, or verified filter excludes the rows | Widen the range or clear filters |
+| Export lacks file details | The export is visit-level | Expand the visit to see its files |
+| Time looks wrong | The export used your profile timezone, which differs from what you expected | Change your profile timezone before exporting |
+
+## Related
+
+- [Collect documents overview](/collect-documents): Request files with a controlled upload link and review what recipients submit.
+- [Quotas and sessions](/collect-documents/quotas-and-sessions): How collect upload sessions work and how per-viewer file and storage limits apply.
+- [Uploader experience](/collect-documents/uploader-experience): What recipients see and can do when they open a collect link.
+- [Manage submissions](/collect-documents/manage-submissions): Let uploaders correct, version, or remove the files they submitted.
+- [Link lifecycle](/sharing/link-lifecycle): Activate, deactivate, expire, and archive a link without deleting its history.
+- [Security and trust](/security): How Hvelv protects documents, controls access, and keeps a record you can audit.

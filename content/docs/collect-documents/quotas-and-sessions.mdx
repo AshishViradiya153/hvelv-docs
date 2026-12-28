@@ -1,0 +1,102 @@
+---
+title: Quotas and sessions
+description: How collect upload sessions work and how per-viewer file and storage limits apply.
+---
+
+Every collect uploader gets a session and a quota. The session controls how long they can upload without verifying again. The quota controls how many files and how much data one viewer can send through one collect link.
+
+Both are tied to the viewer's email and the link, not to the workspace or the destination folder.
+
+## Sessions
+
+A collect session starts after the uploader verifies their email and Hvelv creates the visit. It lasts **1 hour**, and upload activity in the second half of that window renews it.
+
+| Behavior | Detail |
+| --- | --- |
+| **Duration** | 1 hour |
+| **Extends with activity** | Yes; upload activity in the second half of the window resets the 1-hour expiry |
+| **Scope** | One link and one viewer email. The client IP is recorded on the session |
+| **New verification** | Replaces the earlier session for that email and link |
+| **IP change** | Recorded on the session. Uploads continue, but **Replace**, **Add version**, and **Delete** require the same IP; after a change the uploader verifies again |
+| **Policy change** | A change to the link's security gates ends the session: password, email protection, one-time password requirement, or allow and block lists |
+| **Link state change** | Deactivation, archive, or expiry blocks upload |
+
+### When the session expires
+
+The upload page shows **Your upload session expired. Refresh the page and verify your email again.**
+
+- Completed uploads remain in **Your uploads**. The list belongs to the viewer email, not the session.
+- Uploads that were in progress can fail. Refresh, verify, and retry them.
+- The quota does not reset. It follows the viewer email and link.
+
+### Session and link changes
+
+- If the link is deactivated, archived, or expired, the uploader cannot create a new session.
+- If you change the password, email protection or authentication, or allow and block lists, Hvelv ends the existing session and asks for verification again.
+- Changing the destination, folder uploads, or manage submissions does not end the session. The new settings apply to the next upload or page load.
+
+## Quotas
+
+Each viewer can upload up to:
+
+| Limit | Value |
+| --- | --- |
+| **Files** | 500 |
+| **Storage** | 5 GiB |
+
+<Callout type="important">
+A deleted or trashed submission frees its file slot, but its storage stays charged until the team purges it from the destination trash.
+</Callout>
+
+These limits apply **per viewer email per collect link**. Submissions also count against the destination's plan document and storage limits; the viewer quota is a separate cap.
+
+| Situation | Effect on quota |
+| --- | --- |
+| Upload a new file | Uses one file slot and the file size |
+| Replace a file | Does not add a file; all retained versions count toward storage |
+| Version update | Does not add a file; all retained versions count toward storage |
+| Delete a submission | Moves it to the destination trash. The file slot frees once no active placement remains; storage stays charged until the workspace purges it |
+| Team moves a file to trash | Moves it to the destination trash. The file slot frees once no active placement remains; storage stays charged until the workspace purges it |
+| Rename or move to a folder | No change |
+| Same person uses a different email | A separate viewer and a separate quota |
+| Use a different collect link | A separate quota for that link |
+
+The upload dialog shows usage as **X of Y files · A of B**. A single upload batch is limited to 100 files.
+
+### When the quota is full
+
+| Message | Meaning |
+| --- | --- |
+| **Upload limit reached** | The viewer reached 500 files on this link |
+| **Storage limit reached** | The viewer reached 5 GiB on this link |
+| **This link has reached its document limit. Ask the sender to free up space or upgrade.** | The destination's workspace or data room plan capacity is full, not the viewer quota |
+
+Each collect link has a fixed 500-file and 5 GiB allowance per viewer. Use another collect link when you need a fresh allowance.
+
+## What the team can do
+
+- Open the destination trash and purge submissions that no longer need to be retained.
+- Change the link's manage-submission settings to let uploaders correct or remove files.
+- Use a new collect link when a fresh 500-file and 5 GiB allowance is needed.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Your upload session expired. Refresh the page and verify your email again.** | The 1-hour session ended | Refresh and verify again |
+| Upload fails during a session | The session expired or the network dropped | Refresh, verify, and retry |
+| **Upload limit reached** | The viewer reached 500 files on this link | Delete files (file slots free) or use another link |
+| **Storage limit reached** | The viewer reached 5 GiB on this link | Purge deleted files from trash, or use another link; deleting alone does not free storage |
+| Quota still full after deleting | Storage stays charged after a delete, or the file belonged to a different viewer email | Purge the trashed file, or check the uploader email |
+| Same person has a different quota | They used a different email | Quotas follow the viewer email |
+| Session asks for verification again | The session expired or a gate policy changed | Complete the gate; the new session uses the updated policy |
+
+For email verification issues, see [Uploader experience](/collect-documents/uploader-experience).
+
+## Related
+
+- [Uploader experience](/collect-documents/uploader-experience): What recipients see and can do when they open a collect link.
+- [Manage submissions](/collect-documents/manage-submissions): Let uploaders correct, version, or remove the files they submitted.
+- [Collect analytics](/collect-documents/collect-analytics): See who opened each collect link, when they opened it, and what they uploaded.
+- [Sessions and access gates](/sharing/sessions-and-gates): How a viewer session starts, how long it lasts, and how link gates combine.
+- [Collect documents overview](/collect-documents): Request files with a controlled upload link and review what recipients submit.

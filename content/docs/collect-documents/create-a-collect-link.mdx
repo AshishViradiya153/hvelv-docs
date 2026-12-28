@@ -1,0 +1,168 @@
+---
+title: Create a collect link
+description: Choose a destination, set upload rules, and share a controlled file request.
+---
+
+A collect link asks a recipient to upload files into a destination you choose. Configure it in the create sheet, then test what the recipient sees in [Uploader experience](/collect-documents/uploader-experience). For limits and analytics, see [Collect documents overview](/collect-documents).
+
+## Before you start
+
+- Collect links require **Business+**.
+- Decide whether uploads should land in **All Documents** or a **Data room**.
+- Prepare a description that tells the recipient what to send.
+- Collect links always require email verification. **Email Protection** and **Email Authentication** are locked on.
+
+## Open the create sheet
+
+Open **Collect documents** and select **Create link**, or press `C`. The sheet title is **Create collect link**.
+
+## Create the link
+
+<Steps>
+  <Step title="Name the link">
+    Enter **Link name**. The name is for your team and appears in the **Collect links** table.
+  </Step>
+  <Step title="Describe the request">
+    Enter **Description**. It appears on the upload page, so state exactly what you need.
+  </Step>
+  <Step title="Set the URL">
+    Keep the default domain and leave the slug blank, or choose a verified domain and enter a custom slug.
+  </Step>
+  <Step title="Choose a destination">
+    Under **Where uploads are stored**, keep **All Documents** or select **Data room**. Then choose an optional folder.
+  </Step>
+  <Step title="Set upload rules">
+    Turn on **Allow folder uploads** if recipients may send folders. Set **Update files** and **Allow deleting uploads** if they may correct their submissions.
+  </Step>
+  <Step title="Set access">
+    Set a password, allow or block list, expiry, notifications, or meta tags if you need them. Email verification is already on.
+  </Step>
+  <Step title="Create">
+    Select **Create collect link**. Hvelv shows **Collect link created**.
+  </Step>
+</Steps>
+
+The result card shows the URL and offers **Send via email**, **Preview link**, and **Done**.
+
+## Fields
+
+| Field | Required | What it does |
+| --- | --- | --- |
+| **Link name** | Optional | Internal label in the **Collect links** table |
+| **Description** | Optional | Shown on the upload page; up to 500 characters |
+| **Link URL** | Optional | Domain and custom slug; a custom domain and slug need **Pro** |
+| **Preset** | Optional | Fills access and content settings |
+| **Brand Kit** | Optional | Branding on the auth and upload pages |
+| **Tags** | Optional | Workspace labels for filtering |
+| **Destination** | Yes | **All Documents** or **Data room** |
+| **Folder (optional)** | Optional | Library folder, or room folder after you select a room |
+| **Allow folder uploads** | Optional | Lets the uploader send a folder tree |
+| **Update files** | Optional | **Not allowed**, **Replace**, or **Version update** |
+| **Allow deleting uploads** | Optional | Lets the uploader delete files they submitted |
+
+The destination defaults to **All Documents** at the library root. If you select **Data room**, choose a room before you create the link.
+
+## Destination
+
+| Choice | Result |
+| --- | --- |
+| **All Documents** + no folder | Uploads land at the library root |
+| **All Documents** + folder | Uploads land in that folder |
+| **Data room** + no folder | Uploads land at the room root |
+| **Data room** + folder | Uploads land in that room folder |
+
+You cannot target a library folder and a data room at the same time. Uploads into a data room stay in the room and do not appear in **All Documents**.
+
+## Upload rules
+
+### Allow folder uploads
+
+When on, the uploader can drop a folder tree. Hvelv creates the folders in the destination. When off, the uploader can send individual files only.
+
+### Update files
+
+| Value | What the uploader can do |
+| --- | --- |
+| **Not allowed** | Cannot change an uploaded file |
+| **Replace** | Swaps the file for a corrected copy |
+| **Version update** | Adds a new version and keeps the file name |
+
+Replace and version are mutually exclusive. **Update files** and **Allow deleting uploads** require **Advanced**; **Update files** also requires email authentication. See [Manage submissions](/collect-documents/manage-submissions).
+
+### Allow deleting uploads
+
+Lets the uploader remove files they submitted. Deleted files move to the destination's trash.
+
+A plain collect link has no approval step; files enter the destination when the upload completes. A data room task request adds review: the file starts as **Pending review**.
+
+## Access and protection
+
+| Setting | Notes |
+| --- | --- |
+| **Email Protection** | Locked on |
+| **Email Authentication** | Locked on |
+| **Password Protection** | Available on all plans |
+| **Allow & Block Lists** | **Business** and higher |
+| **Expiration** | **Pro** and higher |
+| **Require Agreement** | Not available on collect links; Hvelv rejects an agreement attached to a collect link |
+| **Enable Notifications** | **Pro** and higher; one email per upload batch |
+| **Custom Meta Tags** | **Pro** and higher |
+
+The notification goes to workspace recipients and summarizes the batch, including replaces, versions, and deletes.
+
+Collect links combine access gates with upload rules and accept submissions without exposing library or room content. When you need download controls, watermarking, viewer tasks, or custom fields, create a [document link](/sharing/create-a-link#create-a-document-link) or a [data room link](/data-rooms/links) instead.
+
+## After you create
+
+- The link appears in the **Collect links** table.
+- Share the URL, or use **Send via email**. When you send invitations for a collect link, **Restrict to recipients only** is always on: recipient emails are added to the allow list, while existing exact emails and allowed domains remain permitted.
+- Uploads appear in the destination as documents.
+- Review activity in the **Collect documents** visits table or the link's **Analytics** tab.
+- Edit the link with **Edit**, duplicate it, or archive and deactivate it from the table.
+
+A collect link keeps its link type. Edit the link to change its destination or settings. To change the link type, create a new link.
+
+## Create collect links from CSV
+
+Use **Import from CSV** on the **Collect documents** page to create many collect links at once. Choose the destination in the import sheet; the template includes upload columns such as `manage_replace`, `manage_version`, and `manage_delete`. See [Bulk link creation](/sharing/bulk-link-creation) for the template, column names, and limits.
+
+## Preview
+
+**Preview** creates the link first, then opens the page with a 1-hour token. Upload is disabled in preview. Use the real link to test an upload.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Select a data room** | **Destination** is **Data room** with no room selected | Choose a room, or switch to **All Documents** |
+| Create is disabled | A data room destination is incomplete | Complete the destination |
+| An upgrade prompt appears | The plan is below **Business+** | Upgrade to create collect links |
+| Uploader cannot send a folder | **Allow folder uploads** is off | Turn it on and save the link |
+| Uploader cannot replace a file | **Update files** is **Not allowed** | Set **Replace** |
+| **Update files** is locked | The workspace plan is below **Advanced** | Upgrade to use replace or version |
+| Uploads went to the wrong place | The destination or folder was wrong | Edit the link and change the destination |
+| Uploads are missing from **All Documents** | The destination is a data room | Open the data room |
+| Upload is disabled on the page | You are in preview | Open the real active link |
+| Invitations are locked | The plan is below **Advanced** | Upgrade, or share the URL directly |
+
+## Example: collect Q1 invoices
+
+To collect invoices from ten vendors:
+
+- **Destination:** **All Documents**, folder `Finance/2026/Q1`
+- **Description:** "Upload your Q1 invoice as a PDF. Include your company name in the file name."
+- **Allow folder uploads:** off
+- **Update files:** **Replace**, so vendors can correct a wrong upload
+- **Expiration:** a date after your accounting close
+- **Send via email:** invite the ten vendors
+
+Each vendor verifies their email and sees only their own uploads. Files land in the Finance folder as documents.
+
+## Related
+
+- [Collect documents overview](/collect-documents): Request files with a controlled upload link and review what recipients submit.
+- [Create a link](/sharing/create-a-link): Set up a document, data room, group, or collect link and send it.
+- [Invitations](/sharing/invitations): Email a link to named recipients and track each invitation.
+- [Sessions and access gates](/sharing/sessions-and-gates): How a viewer session starts, how long it lasts, and how link gates combine.
+- [Link lifecycle](/sharing/link-lifecycle): Activate, deactivate, expire, and archive a link without deleting its history.
+- [Bulk link creation](/sharing/bulk-link-creation): Create many document, data room, group, or collect links from a CSV file.
