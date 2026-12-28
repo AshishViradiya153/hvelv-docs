@@ -1,0 +1,76 @@
+---
+title: Agreement acceptance register
+description: Review who accepted an agreement, when, and through which link.
+---
+
+The agreement acceptance register lists agreement acceptances for a document. On an agreement document it shows who accepted that agreement; on a shared content document it shows the acceptances collected on that document's views. Use it to confirm who accepted, when, and through which link.
+
+## Open the register
+
+<Steps>
+  <Step title="Open the document">
+    Open the document in **All Documents** or its data room.
+  </Step>
+  <Step title="Open Agreement activity">
+    Select the **Agreement activity** tab.
+  </Step>
+</Steps>
+
+The tab appears when the document is an agreement, or when a link that shares this document requires an agreement. You need the **Admin** or **Owner** role to see it.
+
+## Columns
+
+| Column | Meaning |
+| --- | --- |
+| **Viewer** | The viewer's name and email, or **Anonymous viewer** when neither was recorded |
+| **Accepted at** | When the viewer accepted |
+| **Link** | The link used, or **Direct link** when no link name was recorded |
+| **Version** | The agreement version the viewer accepted, shown as `v<number>` |
+| **Room** | The data room the link belongs to, or `—` for a document link outside a room |
+| **Agreement** | The agreement document name |
+
+The register shows one row per acceptance, not one row per person. A viewer who returns in a new view can create another row.
+
+## What the register shows
+
+- One row per acceptance, with the viewer, accepted time, link, room, agreement version, and agreement document.
+- The view is stored with each acceptance, but the table does not show it as a column.
+
+If there are no acceptances, the table shows **No agreement activity yet** and **Agreement acceptances appear here when a viewer accepts an agreement.**
+
+## Interpret a row
+
+| Observation | Meaning |
+| --- | --- |
+| **Direct link** | The view has no named link, such as a direct view or a link without a name |
+| **Anonymous viewer** | No name or email was stored on the acceptance |
+| The **Room** cell shows `—` | The view came from a document link, not a data room link |
+| The same email appears more than once | The viewer accepted in more than one view |
+| No rows, but the viewer accepted | You may be looking at a different document, or the accepting room is outside your visibility |
+
+The register is the acceptance record for one-click agreements, with the viewer, accepted time, link, room, version, and agreement for each entry.
+
+## Troubleshooting
+
+For a missing **Agreement activity** tab, missing rows, and fallback labels, see [Troubleshooting agreements and signing](/troubleshooting/agreements-and-signing).
+
+## Example register
+
+Opening `Mutual NDA.pdf` and selecting **Agreement activity** can show:
+
+| Viewer | Accepted at | Link | Version | Room | Agreement |
+| --- | --- | --- | --- | --- | --- |
+| Jordan Lee · jordan@northwind.example | Mar 4, 2026, 10:14 | Project Atlas room | v2 | Project Atlas | Mutual NDA |
+| Sam Rivera · sam@northwind.example | Mar 4, 2026, 11:02 | Project Atlas room | v2 | Project Atlas | Mutual NDA |
+| Alex Chen | Mar 5, 2026, 09:40 | **Direct link** | v1 | — | Mutual NDA |
+
+Two rows for the same link mean two separate acceptances, not necessarily two people. **Anonymous viewer** and **Direct link** are fallbacks when the name, email, or link name was not stored.
+
+## Related
+
+- [Accept an agreement](/collaboration/agreement-signing): What a viewer does to accept an agreement before content loads.
+- [Agreements and NDAs](/collaboration/agreements): Upload an agreement document, attach it to a link, and require acceptance.
+- [Document detail](/documents/document-detail): Rename a document, add versions, create links, and review its placements, tags, and activity.
+- [Sessions and access gates](/sharing/sessions-and-gates): How a viewer session starts, how long it lasts, and how link gates combine.
+- [Security and trust](/security): How Hvelv protects documents, controls access, and keeps a record you can audit.
+- [List agreement acceptances](/api-reference/agreements/listAgreementAcceptances): Read the register from the API.
