@@ -1,0 +1,22 @@
+{
+  "title": "Hvelv docs",
+  "description": "Product guides, security, storage, API reference, and webhooks.",
+  "pages": [
+    "getting-started",
+    "documents",
+    "sharing",
+    "data-rooms",
+    "collect-documents",
+    "collaboration",
+    "analytics",
+    "branding",
+    "connect-s3",
+    "security",
+    "workspace",
+    "api-reference",
+    "sdk",
+    "webhooks",
+    "reference",
+    "troubleshooting"
+  ]
+}

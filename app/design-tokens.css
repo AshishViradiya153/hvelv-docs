@@ -1,0 +1,218 @@
+/* Shared design tokens for the marketing site and docs. */
+:root {
+  color-scheme: light;
+  --color-midnight-ink: #080b12;
+  --color-paper: #ffffff;
+  --color-fog: #f6f7f8;
+  --color-pearl: #edeef1;
+  --color-stone: #d9d9d9;
+  --color-lavender-mist: #dbdbee;
+  --color-mist: #b5b9c4;
+  --color-steel: #848a9c;
+  --color-smoke: #acacae;
+  --color-ash: #9d9ea1;
+  --color-iron: #606167;
+  --color-graphite: #6c6d73;
+  --color-slate: #4f535e;
+  --color-charcoal: #2b2b2c;
+  --color-electric-iris: #0a33ff;
+  --color-periwinkle: #7f90ce;
+  --gradient-hero-dawn: linear-gradient(
+    180deg,
+    #010b18 0%,
+    #010818 16%,
+    #103b91 47%,
+    #4c7de8 72%,
+    #bad0ff 86%,
+    #ffffff 100%
+  );
+  --gradient-hero-compact: linear-gradient(
+    180deg,
+    #010b18 0%,
+    #010818 28%,
+    #061c4a 56%,
+    #0a2a68 76%,
+    #0f3484 92%,
+    #103b91 100%
+  );
+  --color-plan-frame: #7b95c4;
+  --color-plan-frame-end: #dfecff;
+  --gradient-plan-frame: linear-gradient(
+    135deg,
+    var(--color-plan-frame) 0%,
+    var(--color-plan-frame-end) 100%
+  );
+  --gradient-plan-frame-featured: linear-gradient(
+    135deg,
+    var(--color-electric-iris) 0%,
+    #b8c8ff 100%
+  );
+  --color-sky-whisper: #e2efff;
+  --color-sapphire-ink: #061353;
+  --color-mint-whisper: #e4f3e2;
+  --color-forest-ink: #03350f;
+  --color-saffron-whisper: #faeed1;
+  --color-amber-ink: #423301;
+  --color-blossom-whisper: #ffe6f7;
+  --color-mulberry-ink: #600537;
+  --color-plum-ink: #21034d;
+  --color-crimson-ink: #580101;
+  --color-apricot-whisper: #fee8dd;
+  --color-russet-ink: #581c01;
+
+  /* Shared solution tone pairs */
+  [data-tone='deals'] {
+    --tone-ink: var(--color-sapphire-ink);
+    --tone-wash: var(--color-sky-whisper);
+    --tone-light: var(--color-sky-whisper);
+    --tone-deep: var(--color-sapphire-ink);
+  }
+
+  [data-tone='capital'] {
+    --tone-ink: var(--color-forest-ink);
+    --tone-wash: var(--color-mint-whisper);
+    --tone-light: var(--color-mint-whisper);
+    --tone-deep: var(--color-forest-ink);
+  }
+
+  [data-tone='commercial'] {
+    --tone-ink: var(--color-russet-ink);
+    --tone-wash: var(--color-apricot-whisper);
+    --tone-light: var(--color-apricot-whisper);
+    --tone-deep: var(--color-russet-ink);
+  }
+
+  [data-tone='governance'] {
+    --tone-ink: var(--color-plum-ink);
+    --tone-wash: var(--color-blossom-whisper);
+    --tone-light: var(--color-blossom-whisper);
+    --tone-deep: var(--color-plum-ink);
+  }
+
+  /* Shared category tones for use-case and rail icon chips */
+  .tone-sapphire {
+    --tone-ink: var(--color-sapphire-ink);
+    --tone-wash: var(--color-sky-whisper);
+    --tone-light: var(--color-sky-whisper);
+    --tone-deep: var(--color-sapphire-ink);
+  }
+
+  .tone-forest {
+    --tone-ink: var(--color-forest-ink);
+    --tone-wash: var(--color-mint-whisper);
+    --tone-light: var(--color-mint-whisper);
+    --tone-deep: var(--color-forest-ink);
+  }
+
+  .tone-amber {
+    --tone-ink: var(--color-amber-ink);
+    --tone-wash: var(--color-saffron-whisper);
+    --tone-light: var(--color-saffron-whisper);
+    --tone-deep: var(--color-amber-ink);
+  }
+
+  .tone-plum {
+    --tone-ink: var(--color-plum-ink);
+    --tone-wash: var(--color-blossom-whisper);
+    --tone-light: color-mix(in srgb, var(--color-blossom-whisper) 55%, var(--color-plum-ink));
+    --tone-deep: var(--color-plum-ink);
+  }
+
+  .tone-steel {
+    --tone-ink: var(--color-slate);
+    --tone-wash: var(--color-paper);
+    --tone-light: var(--color-paper);
+    --tone-deep: var(--color-steel);
+  }
+
+  .tone-blossom {
+    --tone-ink: var(--color-plum-ink);
+    --tone-wash: var(--color-blossom-whisper);
+    --tone-light: var(--color-blossom-whisper);
+    --tone-deep: var(--color-plum-ink);
+  }
+
+  .tone-russet {
+    --tone-ink: var(--color-russet-ink);
+    --tone-wash: var(--color-apricot-whisper);
+    --tone-light: var(--color-apricot-whisper);
+    --tone-deep: var(--color-russet-ink);
+  }
+
+  --text-micro: 11px;
+  --text-caption: 12px;
+  --text-body-sm: 14px;
+  --leading-body-sm: 1.5;
+  --tracking-body-sm: -0.14px;
+  --text-body: 16px;
+  --leading-body: 1.5;
+  --tracking-body: -0.16px;
+  --text-subheading: 18px;
+  --leading-subheading: 1.4;
+  --tracking-subheading: -0.18px;
+  --text-heading-sm: 21px;
+  --leading-heading-sm: 1.3;
+  --tracking-heading-sm: -0.21px;
+  --text-heading-lg: 44px;
+  --leading-heading-lg: 1.1;
+  --tracking-heading-lg: -2.6px;
+  --text-display: 54px;
+  --leading-display: 1;
+  --tracking-display: -2.7px;
+
+  --font-weight-w370: 400;
+  --font-weight-regular: 400;
+  --font-weight-w450: 450;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  --spacing-2: 2px;
+  --spacing-4: 4px;
+  --spacing-5: 5px;
+  --spacing-6: 6px;
+  --spacing-8: 8px;
+  --spacing-10: 10px;
+  --spacing-12: 12px;
+  --spacing-14: 14px;
+  --spacing-16: 16px;
+  --spacing-20: 20px;
+  --spacing-24: 24px;
+  --spacing-32: 32px;
+  --spacing-40: 40px;
+  --spacing-60: 60px;
+  --spacing-120: 120px;
+
+  --page-max-width: 1512px;
+  --page-max-width-wide: 1680px;
+  --page-gutter: clamp(24px, 2.5vw, 48px);
+  --nav-height: 64px;
+
+  /* One radius for UI surfaces, matching the product button radius. */
+  --radius-ui: var(--btn-radius);
+  --radius-md: var(--radius-ui);
+  --radius-xl: var(--radius-ui);
+  --radius-2xl: var(--radius-ui);
+  --radius-cards: var(--radius-ui);
+  --radius-badges: var(--radius-ui);
+  --radius-full: 100px;
+
+  --shadow-lg: rgb(255, 255, 255) 0px 0px 24px 0px inset;
+  --shadow-subtle: rgba(0, 0, 0, 0.06) 0px 1px 3px 0px;
+  --shadow-subtle-2: rgba(0, 0, 0, 0.04) 0px 1px 3px 0px;
+  --shadow-xl: rgba(0, 0, 0, 0.09) 0px 4px 40px 0px;
+
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Button tokens — ported from @hvelv/ui (packages/ui/src/styles/globals.css) */
+  --btn-primary: #1269cf;
+  --btn-primary-foreground: #ffffff;
+  --btn-background: oklch(0.985 0.004 250);
+  --btn-foreground: oklch(0.22 0.018 250);
+  --btn-muted: oklch(0.96 0.008 250);
+  --btn-border: oklch(0.9 0.01 250);
+  --btn-destructive: oklch(0.58 0.19 25);
+  --btn-radius: 0.54rem;
+  --btn-radius-md: var(--btn-radius);
+  --btn-shadow-xs: 0 1px 2px 0 oklch(0 0 0 / 0.035);
+  --btn-shadow-md: 0 2px 5px -1px oklch(0 0 0 / 0.07);
+}

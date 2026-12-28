@@ -1,0 +1,13 @@
+node_modules/
+.next/
+.source/
+.openapi-generated-check/
+*.tsbuildinfo
+pnpm-lock.yaml
+next-env.d.ts
+# MDX content is excluded from formatting so prose edits stay reviewable.
+content/
+# Synced from the upstream OpenAPI spec by scripts/sync-openapi.mjs;
+# formatting it would break the sync check.
+openapi.json
+public/

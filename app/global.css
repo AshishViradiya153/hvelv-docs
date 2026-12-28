@@ -1,0 +1,93 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+@import 'fumadocs-openapi/css/preset.css';
+@import './marketing.css';
+
+@theme inline {
+  --font-sans: var(--font-google-sans), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Neutral docs surfaces: black, white, and grayscale only. */
+  --color-fd-background: #ffffff;
+  --color-fd-foreground: #0a0a0a;
+  --color-fd-muted: #f5f5f5;
+  --color-fd-muted-foreground: #525252;
+  --color-fd-popover: #ffffff;
+  --color-fd-popover-foreground: #0a0a0a;
+  --color-fd-card: #ffffff;
+  --color-fd-card-foreground: #0a0a0a;
+  --color-fd-border: #e5e5e5;
+  --color-fd-primary: #0a0a0a;
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-secondary: #f5f5f5;
+  --color-fd-secondary-foreground: #0a0a0a;
+  --color-fd-accent: #f5f5f5;
+  --color-fd-accent-foreground: #0a0a0a;
+  --color-fd-ring: #0a0a0a;
+  --color-fd-overlay: rgb(0 0 0 / 0.2);
+
+  /* One radius for UI surfaces, matching the marketing site. */
+  --radius-sm: 0.4rem;
+  --radius-md: 0.54rem;
+  --radius-lg: 0.54rem;
+  --radius-xl: 0.54rem;
+  --radius-2xl: 0.54rem;
+  --radius-3xl: 0.54rem;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --color-fd-background: #0a0a0a;
+  --color-fd-foreground: #fafafa;
+  --color-fd-muted: #171717;
+  --color-fd-muted-foreground: #a3a3a3;
+  --color-fd-popover: #141414;
+  --color-fd-popover-foreground: #fafafa;
+  --color-fd-card: #141414;
+  --color-fd-card-foreground: #fafafa;
+  --color-fd-border: #262626;
+  --color-fd-primary: #fafafa;
+  --color-fd-primary-foreground: #0a0a0a;
+  --color-fd-secondary: #171717;
+  --color-fd-secondary-foreground: #fafafa;
+  --color-fd-accent: #1f1f1f;
+  --color-fd-accent-foreground: #fafafa;
+  --color-fd-ring: #fafafa;
+  --color-fd-overlay: rgb(0 0 0 / 0.65);
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0px !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
+
+body {
+  font-family: var(--font-sans);
+  letter-spacing: -0.01em;
+}
+
+/* Marketing headings run lighter than the Fumadocs default. */
+#nd-docs-layout h1 {
+  font-weight: 450;
+  letter-spacing: -0.025em;
+}
+
+#nd-docs-layout h2 {
+  font-weight: 450;
+  letter-spacing: -0.02em;
+}
+
+#nd-docs-layout h3,
+#nd-docs-layout h4 {
+  font-weight: 450;
+  letter-spacing: -0.015em;
+}
