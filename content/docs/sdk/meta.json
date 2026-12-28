@@ -1,0 +1,12 @@
+{
+  "title": "TypeScript SDK",
+  "icon": "CodeXml",
+  "description": "Install and use the official @hvelv/sdk for typed API calls, pagination, uploads, and webhook verification.",
+  "pages": [
+    "index",
+    "client",
+    "resources-and-pagination",
+    "uploads-and-webhooks",
+    "errors-and-retries"
+  ]
+}

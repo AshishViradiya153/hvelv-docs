@@ -1,0 +1,71 @@
+---
+title: Uploads and webhooks
+description: Upload documents with the SDK helpers and verify Standard Webhooks signatures.
+---
+
+The SDK includes helpers for the two flows that need more than a JSON request: presigned uploads and inbound webhook verification.
+
+## Upload a document
+
+`uploadDocument` runs the full flow: declare the upload, PUT each part to storage with the returned headers, then finalize the document.
+
+```ts title="Create a document"
+import { readFile } from "node:fs/promises";
+import { HvelvClient } from "@hvelv/sdk";
+
+const hvelv = new HvelvClient({ apiKey: process.env.HVELV_API_KEY! });
+
+const document = await hvelv.uploadDocument({
+  data: await readFile("pitch.pdf"),
+  fileName: "pitch.pdf",
+  name: "Investor pitch",
+  folderId: "folder_123",
+});
+```
+
+To replace the primary version, call `uploadDocumentVersion`:
+
+```ts title="Add a version"
+await hvelv.uploadDocumentVersion(document.id, {
+  data: await readFile("pitch-v2.pdf"),
+  fileName: "pitch-v2.pdf",
+  versionName: "Q4 update",
+});
+```
+
+`data` accepts `Uint8Array`, `ArrayBuffer`, `Blob`, or `{ stream: ReadableStream<Uint8Array>, size: number }`. In-memory data uploads parts in parallel with `concurrency` (default `3`); streams upload sequentially because they can only be read forward.
+
+| Upload option | Default | Purpose |
+| --- | --- | --- |
+| `concurrency` | `3` | Parallel presigned PUTs for in-memory data |
+| `fetch` | Client `fetch` | Custom fetch for presigned PUTs |
+| `timeout` | None | Override the per-attempt timeout for storage PUTs and the upload's API calls |
+
+<Callout type="important" title="Upload size follows the plan">
+  The maximum upload is 2 GiB on Personal, 10 GiB on Pro and Business, 15 GiB on Business+, and 25 GiB on Advanced. A single hard ceiling of 40 GiB applies to every plan. See [Limits](/reference/limits).
+</Callout>
+
+## Verify a webhook
+
+`verifyWebhook` checks the Standard Webhooks signature and returns the typed `WebhookEvent`. Pass the exact raw request body, never re-serialized JSON.
+
+```ts title="Verify a webhook in Node"
+import { verifyWebhook } from "@hvelv/sdk";
+
+const event = await verifyWebhook({
+  payload: rawBody,
+  headers: request.headers,
+  secret: process.env.HVELV_WEBHOOK_SECRET!,
+});
+```
+
+`isValidWebhookSignature` returns a boolean when you only need the check. Signatures with timestamps older than 300 seconds are rejected by default; change that with `toleranceSeconds`. Verification uses Web Crypto, available in Node.js 22.12 and later.
+
+The current secret and up to two previous secrets sign deliveries during the 24-hour overlap after a rotation, so accept a delivery when any active token matches. See [Webhooks](/webhooks) for header details and [Deliveries and retries](/webhooks/deliveries-and-retries) for retry and dedupe behavior.
+
+## Related
+
+- [Quick start](/sdk): Install the SDK and create a client.
+- [Errors and retries](/sdk/errors-and-retries): Handle upload failures and transport retries.
+- [API uploads and versions](/api-reference/guides/uploads-and-versions): Presigned upload contract and finalization routes.
+- [Verify signatures](/webhooks/signatures): Raw-body verification without a dependency.

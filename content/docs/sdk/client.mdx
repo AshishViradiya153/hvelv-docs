@@ -1,0 +1,113 @@
+---
+title: Configure the client
+description: Set the API root, timeouts, retries, hooks, and contract version on HvelvClient.
+---
+
+`HvelvClient` accepts one options object at construction. Only `apiKey` is required.
+
+```ts title="Client with options"
+import { HvelvClient } from "@hvelv/sdk";
+
+const hvelv = new HvelvClient({
+  apiKey: process.env.HVELV_API_KEY!,
+  baseUrl: "https://app.hvelv.io/api/v1",
+  timeout: 30_000,
+  maxRetries: 3,
+  hooks: {
+    onRetry: ({ attempt, delayMs, error }) => {
+      console.warn("Retrying", attempt, delayMs, error.code);
+    },
+  },
+});
+```
+
+## Constructor options
+
+| Option | Default | Purpose |
+| --- | --- | --- |
+| `apiKey` | Required | Organization API key sent as a Bearer token |
+| `baseUrl` | `https://app.hvelv.io/api/v1` | API root |
+| `apiVersion` | Server current | Pin the `Hvelv-Version` request header; pass `null` to omit it |
+| `timeout` | `60000` | Per-attempt timeout in milliseconds |
+| `maxRetries` | `2` | Retries after the first attempt |
+| `retryBaseDelay` | `500` | Exponential backoff base in milliseconds |
+| `maxRetryDelay` | `30000` | Backoff and `Retry-After` ceiling in milliseconds |
+| `fetch` | Global `fetch` | Custom fetch implementation for proxies or runtimes |
+| `headers` | None | Extra headers sent on every request |
+| `hooks` | None | `onRequest`, `onResponse`, and `onRetry` observers |
+
+The client also sets `X-Hvelv-Client: hvelv-sdk-typescript/<version>` on requests unless you supply that header yourself.
+
+## Per-call options
+
+Every resource method accepts a final `options` argument that overrides client defaults for that call:
+
+| Option | Purpose |
+| --- | --- |
+| `signal` | `AbortSignal` to cancel the request |
+| `timeout` | Per-attempt timeout in milliseconds |
+| `maxRetries` | Retry count for this call |
+| `headers` | Additional headers for this call |
+| `idempotencyKey` | Custom key, or `false` to disable the automatic key |
+| `ifMatch` | `ETag` write token for optimistic concurrency |
+| `ifNoneMatch` | `ETag` for conditional GETs |
+| `hvelvVersion` | Per-call version pin, or `null` to omit the header |
+
+```ts title="Per-call overrides"
+const link = await hvelv.links.get("lnk_123", {
+  timeout: 10_000,
+  hvelvVersion: "2026-11-01",
+});
+```
+
+## Observe and cancel requests
+
+Use `hooks` to log or instrument requests, responses, and retries. `onRequest`, `onResponse`, and `onRetry` receive structured events including the method, URL, attempt number, and error.
+
+```ts title="Logging hooks"
+const hvelv = new HvelvClient({
+  apiKey: process.env.HVELV_API_KEY!,
+  hooks: {
+    onResponse: ({ method, url, status, requestId }) => {
+      console.log(method, url, status, requestId);
+    },
+    onRetry: ({ attempt, delayMs, error }) => {
+      console.warn("Retry", attempt, "in", delayMs, "ms", error.code);
+    },
+  },
+});
+```
+
+Pass an `AbortSignal` on a call to cancel it, combined with `timeout` if you need a shorter deadline than the client default:
+
+```ts title="Cancel a request"
+const controller = new AbortController();
+setTimeout(() => controller.abort(), 2_000);
+
+const page = await hvelv.documents.list(
+  { limit: 25 },
+  { signal: controller.signal },
+);
+```
+
+## Authentication and scope
+
+Create an organization key under **Settings → Developers → API keys** on **Business+**. The SDK exposes the API-key surface only; dashboard-session-only routes such as API key management are not available on `HvelvClient`.
+
+Keys are narrowable to data rooms or links. A data-room-narrowed key must pass `dataroomId` on supported list calls, and resources outside the key's reach return `404 not_found`, the same response as a missing resource:
+
+```ts title="List documents in an allowed room"
+const page = await hvelv.documents.list({ dataroomId: "dr_123", limit: 25 });
+```
+
+See [API keys](/api-reference/guides/api-keys) and [API permissions](/api-reference/guides/scopes).
+
+## Contract versioning
+
+The SDK follows the server's current `Hvelv-Version` by default. Pin `apiVersion` only when you need exact response behavior across spec republishes. An unknown version returns `400 bad_request`. See [API versioning](/api-reference/guides/versioning).
+
+## Related
+
+- [Quick start](/sdk): Install the package and make your first call.
+- [Resources and pagination](/sdk/resources-and-pagination): Explore typed resource namespaces and cursor iteration.
+- [Errors and retries](/sdk/errors-and-retries): Backoff, idempotency, and error handling.
