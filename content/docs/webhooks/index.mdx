@@ -1,0 +1,123 @@
+---
+title: Webhooks
+description: Receive signed HTTP callbacks when documents, links, data rooms, and viewers change.
+---
+
+Webhooks send your server a signed HTTPS `POST` when a link is viewed, a document is downloaded, a viewer asks a question, or another tracked event occurs in your workspace.
+
+## Choose a webhook task
+
+<Cards columns={3}>
+  <Card icon="api" title="Verify signatures" description="Check the signature against the raw body before parsing it." href="/webhooks/signatures" />
+  <Card icon="collaborate" title="Browse event types" description="See the tracked event names and the delivery payload." href="/webhooks/events" />
+  <Card icon="data-room" title="Track deliveries and retries" description="Read delivery history, retry rules, and endpoint health." href="/webhooks/deliveries-and-retries" />
+  <Card icon="workspace" title="Rotate a signing secret" description="Replace a secret without dropping deliveries." href="/webhooks/secret-rotation" />
+  <Card icon="share" title="Test a receiver locally" description="Expose a local server over HTTPS and send a test ping." href="/webhooks#test-a-receiver-locally" />
+  <Card icon="api" title="Diagnose webhook failures" description="Fix missing deliveries, signature errors, and disabled endpoints." href="/troubleshooting/api-and-webhooks" />
+</Cards>
+
+Webhooks require **Business+**. Endpoint management is restricted to **Owner** and **Admin** roles in the dashboard. Read-only webhook API endpoints require the **Admin** minimum role, and narrowed keys cannot call them.
+
+## Delivery contract
+
+- **At least once.** A delivery can arrive more than once. Deduplicate on the `webhook-id` header.
+- **No ordering guarantee.** Deliveries run concurrently. Use the body `timestamp` to order events, and fetch the current object through the API when state matters.
+- **Fast acknowledgment.** Return any `2xx` within 15 seconds. Process work asynchronously.
+- **Signed with Standard Webhooks.** Verify the signature against the raw body before you parse it. See [Verify signatures](/webhooks/signatures).
+
+## Create an endpoint
+
+1. Open **Settings → Developers → Webhooks** in the dashboard.
+2. Enter the HTTPS destination URL and a description.
+3. Subscribe to event patterns: an exact name (`link.created`), every action on an object (`link.*`), one action across objects (`*.downloaded`), or all events (`*.*`).
+4. Supply a Standard Webhooks signing secret or let Hvelv generate one. Store the secret when Hvelv returns it; Hvelv shows it once.
+5. Save the endpoint.
+
+The endpoint appears in **Settings → Developers → Webhooks** with its status and event filters. Open it to review its [delivery history](/webhooks/deliveries-and-retries#delivery-history).
+
+A workspace can have up to 500 webhook endpoints. Creating another returns `422` with `Webhook limit reached (500 endpoints)`.
+
+Read-only endpoints are available in the [API reference](/api-reference/webhooks/listWebhooks); creating, editing, testing, rotating secrets, retrying, and replaying deliveries are dashboard actions for owners and admins.
+
+## Delivery headers
+
+Every delivery includes these system headers.
+
+| Header | Description |
+| --- | --- |
+| `webhook-id` | Delivery ID (`spwh_…`), stable across retries. Deduplicate on this value. |
+| `webhook-timestamp` | Unix time in **seconds** when the signature was created. |
+| `webhook-signature` | Space-separated `v1,<base64>` tokens. One token per active signing secret. |
+| `Idempotency-Key` | Same value as `webhook-id`. Deduplicate on either header. |
+| `Hvelv-Webhook-Version` | Payload contract version, for example `2026-11-01`. |
+| `Content-Type` | `application/json` |
+| `User-Agent` | `hvelv-webhooks/1.0` |
+
+During the 24-hour rotation overlap, `webhook-signature` carries one token per active secret: the current secret plus up to two previous secrets. All tokens sign the same `webhook-id`, `webhook-timestamp`, and body.
+
+## Destination and custom headers
+
+Endpoint URLs must use HTTPS on the default port 443. Hvelv rejects URLs that contain credentials, use localhost, resolve to private and reserved IP addresses, or target another port.
+
+You can add up to 10 custom headers per endpoint. Names are 1 to 64 characters from `A-Z`, `a-z`, `0-9`, and `-`. Values are 1 to 1,024 characters and cannot contain control characters other than tab. System headers take precedence.
+
+Hvelv reserves `Content-Type`, `Content-Length`, `User-Agent`, `Host`, `Idempotency-Key`, `Hvelv-Webhook-Version`, the connection and proxy headers, and all six signing aliases (`webhook-id`, `webhook-timestamp`, `webhook-signature`, `svix-id`, `svix-timestamp`, `svix-signature`). See [custom headers](/troubleshooting/api-and-webhooks#custom-headers) for the full rule.
+
+## Receive a delivery
+
+Verify the signature against the exact raw body, then parse the JSON. Branch on `type`, read event details from `data`, and deduplicate on `webhook-id`.
+
+```ts
+import { Webhook } from 'standardwebhooks';
+
+const wh = new Webhook(process.env.HVELV_WEBHOOK_SECRET!);
+
+export async function POST(request: Request) {
+  const rawBody = await request.text();
+  const headers = Object.fromEntries(request.headers);
+
+  let payload: { type: string; eventId: string; data: Record<string, unknown> };
+  try {
+    payload = wh.verify(rawBody, headers) as typeof payload;
+  } catch {
+    return new Response('invalid signature', { status: 401 });
+  }
+
+  const deliveryId = headers['webhook-id'];
+  // Store deliveryId with a TTL longer than the retry window. If it already
+  // exists, return 200 without repeating side effects.
+
+  // Queue the work and acknowledge immediately.
+  void handleEvent(payload);
+  return new Response('ok', { status: 200 });
+}
+```
+
+For a dependency-free verifier and the full checklist, see [Verify signatures](/webhooks/signatures). For event-specific fields, see [Event catalog](/webhooks/events).
+
+## Test a receiver locally
+
+Endpoint URLs must be publicly reachable over HTTPS. Hvelv rejects `localhost` addresses, so expose your local server through a tunneling service and use the public HTTPS URL as the destination. A request bin such as `webhook.site` also works when you only need to inspect the raw request.
+
+1. Open **Settings → Developers → Webhooks** and select **Setup guide** for the in-app walkthrough.
+2. Create the endpoint with the public HTTPS URL and subscribe to the events you want to check. A test send ignores the event filter.
+3. Select **Send test** on the endpoint page. Hvelv sends a real `test.ping` through signing, retries, and history.
+4. Open **Outbound calls** on the endpoint page to inspect the request and response, then trigger a real event in Hvelv.
+
+Test sends are limited to 10 per rolling hour per organization member. See [Event catalog](/webhooks/events#test-pings) and [Deliveries and retries](/webhooks/deliveries-and-retries#test-deliveries).
+
+## Delivery behavior
+
+- **Retries.** Timeouts, network errors, `408`, `409`, `425`, `429`, and `5xx` except `501` are retried up to 8 attempts (7 retries) with exponential backoff over roughly 12 hours. Other `4xx` responses, `501`, and redirects are not retried. Each retry gets a new timestamp and signature; the `webhook-id` stays the same.
+- **Endpoint health.** A successful delivery resets the failure counter. When an endpoint has failed continuously for 5 days with at least 5 consecutive failures, Hvelv disables it and notifies owners and admins. See [Deliveries and retries](/webhooks/deliveries-and-retries).
+- **Test deliveries.** Send a real `test.ping` from the endpoint page. Test sends are limited to 10 per rolling hour per organization member.
+- **Retention.** Delivery records are kept for 90 days. A manual retry after the payload expires returns `404 Event payload expired`.
+
+## Related
+
+- [Webhooks API endpoints](/api-reference/webhooks/listWebhooks): Inspect endpoints, events, and deliveries.
+- [Event catalog](/webhooks/events): Every event name and its payload fields.
+- [Verify signatures](/webhooks/signatures): Verify the raw body before parsing it.
+- [Deliveries and retries](/webhooks/deliveries-and-retries): Retry rules, endpoint health, and dead letters.
+- [API authentication](/api-reference/guides/authentication): Keys, permissions, and request IDs for API calls.
+- [Troubleshoot webhooks](/troubleshooting/api-and-webhooks): Diagnose missing deliveries and signature failures.

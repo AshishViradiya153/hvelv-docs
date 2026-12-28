@@ -1,0 +1,222 @@
+---
+title: Event catalog
+description: Look up every webhook event name and the payload fields it carries.
+---
+
+Events are named `{object}.{action}`. Subscribe to an exact name (`link.created`), every action on an object (`link.*`), one action across objects (`*.downloaded`), or all events (`*.*`). Hvelv defines 60 concrete events across 13 objects.
+
+## Event names
+
+| Object | Actions |
+| --- | --- |
+| `link` | `created`, `updated`, `viewed`, `duplicated`, `archived`, `unarchived`, `activated`, `deactivated`, `retargeted`, `downloaded` |
+| `document` | `created`, `updated`, `trashed`, `restored`, `permanently_deleted`, `downloaded`, `version_added`, `version_restored` |
+| `folder` | `created`, `updated`, `trashed`, `restored`, `permanently_deleted`, `downloaded` |
+| `dataroom` | `created`, `updated`, `deleted`, `downloaded`, `archived`, `unarchived`, `question_asked`, `question_answered`, `task_submitted`, `task_approved`, `task_rejected`, `task_waived`, `task_closed` |
+| `viewer` | `created`, `updated`, `archived`, `unarchived` |
+| `group` | `created`, `updated`, `deleted`, `archived`, `unarchived` |
+| `member` | `invited`, `joined`, `role_changed`, `removed` |
+| `subscription` | `created`, `updated`, `canceled`, `past_due` |
+| `export` | `ready` |
+| `file` | `uploaded` |
+| `agreement` | `accepted` |
+| `domain` | `verified`, `deleted` |
+| `test` | `ping` |
+
+You can retrieve this catalog with [`GET /webhooks/events`](/api-reference/webhooks/listWebhookEvents). `test.ping` is in the catalog, but only the test endpoint emits it; no product activity produces it.
+
+Patterns are trimmed, deduplicated, and sorted when you save an endpoint. An unknown object or action is rejected with `422 unprocessable_entity`.
+
+## Payload envelope
+
+Every delivery uses the same envelope. The `type` field selects the shape of `data`.
+
+```json
+{
+  "id": "01900000-0000-7000-8000-000000000000",
+  "type": "link.updated",
+  "eventId": "01900000-0000-7000-8000-000000000000",
+  "timestamp": "2026-11-09T00:00:00.000Z",
+  "occurredAt": "2026-11-09T00:00:00.000Z",
+  "apiVersion": "2026-11-01",
+  "organization": { "id": "01900000-0000-7000-8000-000000000001", "slug": "acme", "name": "Acme Inc" },
+  "actor": { "type": "USER", "id": "01900000-0000-7000-8000-000000000005" },
+  "organizationId": "01900000-0000-7000-8000-000000000001",
+  "webhookId": "01900000-0000-7000-8000-000000000002",
+  "data": {
+    "link": {
+      "id": "01900000-0000-7000-8000-000000000003",
+      "documentId": "01900000-0000-7000-8000-000000000004",
+      "dataroomId": null,
+      "linkType": "DOCUMENT_LINK"
+    }
+  },
+  "workspace": { "slug": "acme", "name": "Acme Inc" },
+  "userId": "01900000-0000-7000-8000-000000000005",
+  "updatedFields": ["name"]
+}
+```
+
+Required fields are `id`, `type`, `eventId`, `timestamp`, `occurredAt`, `apiVersion`, `organization`, `actor`, `organizationId`, `webhookId`, and `data`. `workspace`, `userId`, and `updatedFields` are omitted when they have no value.
+
+## Envelope fields
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | UUID string | Alias of `eventId`, for Standard Webhooks-style consumers. |
+| `type` | string | Event name, for example `link.created`. Branch on this field. |
+| `eventId` | UUID string | Stable for one event across every endpoint that receives it. |
+| `timestamp` | ISO 8601 string | When the change happened, not when the delivery was attempted. |
+| `occurredAt` | ISO 8601 string | Alias of `timestamp`. |
+| `apiVersion` | string | Contract version of the payload, currently `2026-11-01`. Matches the REST API version and the `Hvelv-Webhook-Version` header. |
+| `organization` | object | `{ id, slug, name }` of the workspace that owns the event. |
+| `actor` | object or null | `{ type, id }` where `type` is `USER` or `API_KEY`. Null when no team member triggered the event, such as viewer or system actions. |
+| `organizationId` | string | Workspace that owns the event. |
+| `webhookId` | string | Endpoint that received the delivery. |
+| `data` | object | Event-specific fields, in camelCase. Shape is selected by `type`. |
+| `workspace` | object, optional | `{ slug, name }` when the event carries workspace context. |
+| `userId` | string, optional | Team member or API-key user who caused the change. Absent when the event has no acting user. |
+| `updatedFields` | string array, optional | camelCase API field names that changed. Present on some update events. |
+
+The delivery ID is **not** in the body. Read it from the `webhook-id` header and use it for deduplication. `eventId` identifies the event; one event fans out to many deliveries. See [Delivery contract](/webhooks#delivery-contract).
+
+## Data by object
+
+Nested keys are camelized on the wire. A stored field such as `document_ids` arrives as `documentIds`. Ignore unknown fields so additive changes do not break your parser. Optional fields appear only when the row carries them.
+
+| Object | Base `data` | Action-specific fields |
+| --- | --- | --- |
+| `link` | `link` | `link.viewed` adds `viewer`, `agreement`, and `dataroom` for a room view. `link.retargeted` adds `link.previousDocumentId`. `link.downloaded` has two shapes: a document download carries `link`, `viewer`, and `document`; a bulk or room download carries `link { id }`, `download { id }`, and `dataroomId`. |
+| `document` | `document` | `document.downloaded` adds `viewer`, an optional `link`, an optional `dataroom`, and `documentIds` for a folder or room ZIP. `document.version_added` and `document.version_restored` add version fields inside `document` (see below). |
+| `folder` | `folder` | `folder.downloaded` adds `viewer`, an optional `link`, an optional `dataroom`, and `documentIds` for a folder ZIP. |
+| `dataroom` | `dataroom` | `dataroom.downloaded` adds `viewer`, an optional `link`, and `documentIds`. `dataroom.question_asked` adds `question`, `askedBy`, and an optional `link`. `dataroom.question_answered` adds `question`, `answer`, and `answeredBy`. Task events add `item { id }`, `submission { id }`, and `document { id }`/`viewer { id }` for submissions, or `reviewer { id }` for reviews, waivers, and closures. |
+| `viewer` | `viewer` | None. |
+| `group` | `group` | None. |
+| `member` | `member` | Each action carries a different member shape. |
+| `subscription` | `subscription` | None. |
+| `export` | `export` | None. |
+| `file` | `file`, `document`, `uploader`, `destination` | None. |
+| `agreement` | `agreement`, `viewer`, `view` | None. |
+| `domain` | `domain` | None. |
+| `test` | `test` | None. |
+
+## Nested fields
+
+| Field | Shape |
+| --- | --- |
+| `link` | `{ id, documentId, dataroomId, linkType, name?, isActive?, isArchived?, allowDownload?, audienceType?, groupId?, domainId?, expiresAt?, hasPassword?, previousDocumentId? }`. Optional fields appear only when the row has them. `documentId` and `dataroomId` are nullable. |
+| `link` on view events | `{ id, documentId, dataroomId, linkType }`. |
+| `link` on document or folder downloads | `{ id, linkType }`. |
+| `link` on bulk or room downloads | `{ id }`. |
+| `link.previousDocumentId` | string. Present only on `link.retargeted`, with the previous target document. |
+| `viewer` on view and download events | `{ id, email, name }`. All three are nullable. |
+| `viewer` on record events | `{ id, email, name? }`. |
+| `viewer` on agreement acceptance | `{ email, name }`; it has no `id`. |
+| `viewer` on task events | `{ id }`. |
+| `agreement` on `link.viewed` | `{ enabled, accepted, documentId }`. `documentId` is nullable. |
+| `agreement` on acceptance | `{ id, documentId }`. |
+| `document` | `{ id, nodeId?, name, description?, ownerId?, isArchived?, downloadOnly?, dataroomId?, primaryVersion? }`. `primaryVersion` is `{ id, versionNumber }` or null. |
+| `document` on download events | `{ id, name }`. |
+| `document` on version events | `version_added`: `{ id, name, versionId, versionNumber }`. `version_restored`: `{ id, name, versionId, fromVersionNumber, toVersionNumber, operationId }`. |
+| `folder` | `{ id, nodeId?, name, parentId? }`. |
+| `dataroom` | `{ id, name, description?, isArchived?, enableQa?, purposeType? }`. Task events carry only `{ id }`. |
+| `dataroom` on view and download events | `{ id }` on `link.viewed`; `{ id, name }` on downloads. |
+| `group` | `{ id, name, description?, dataroomId?, allowForEveryone?, memberCount? }`. |
+| `question` | `{ id, text }`. |
+| `answer` | `{ id, text }`. |
+| `askedBy` | `{ type, id, email?, name? }`. `type` is `USER` or `VIEWER`. |
+| `answeredBy` | `{ id, email?, name? }`. |
+| `member` invited | `{ invitationId, email, role }`. `role` is `owner`, `admin`, or `member`. |
+| `member` joined | `{ id, role }`. |
+| `member` role changed | `{ id, role, previousRole }`. |
+| `member` removed | `{ id, role }`. |
+| `subscription` | `{ id, status, plan, currentPeriodEnd, cancelAtPeriodEnd, trialEnd }`. |
+| `export` | `{ id, type, expiresAt }`. |
+| `file` | `{ id, name }`. |
+| `uploader` | `{ id }`, nullable. |
+| `destination` | `{ dataroomId, folderId, boardItemId }`. All three are nullable. |
+| `download` | `{ id }`. |
+| `item`, `submission`, `reviewer` | `{ id }`. |
+| `view` | `{ id }`. |
+| `domain` | `{ id, slug }`. |
+| `test` | `{ webhookId, requestedBy }`. |
+
+## Test pings
+
+A test send produces a real `test.ping` delivery through the signing, retry, and history pipeline. It goes only to the endpoint you test and ignores that endpoint's `operations` filter. Test sends are limited to 10 per rolling hour per organization member.
+
+A `test.ping` body has `type: "test.ping"` and `data: { test: { webhookId, requestedBy } }`. It can also carry a top-level `workspace: { slug, name }` and `userId` for the team member who triggered the send.
+
+## Example event data
+
+The envelope is the same for every event. These examples show only the `data` object. All values are illustrative.
+
+**`link.viewed`**
+
+```json
+{
+  "link": {
+    "id": "01900000-0000-7000-8000-000000000003",
+    "documentId": "01900000-0000-7000-8000-000000000004",
+    "dataroomId": null,
+    "linkType": "DOCUMENT_LINK"
+  },
+  "viewer": { "id": "01900000-0000-7000-8000-000000000006", "email": "alex@example.com", "name": "Alex Chen" },
+  "agreement": { "enabled": true, "accepted": false, "documentId": null }
+}
+```
+
+A view from a data room link also includes `dataroom: { id }`.
+
+**`document.downloaded`**
+
+```json
+{
+  "document": { "id": "01900000-0000-7000-8000-000000000004", "name": "Board pack.pdf" },
+  "link": { "id": "01900000-0000-7000-8000-000000000003", "linkType": "DATAROOM_LINK" },
+  "viewer": { "id": "01900000-0000-7000-8000-000000000006", "email": "alex@example.com", "name": "Alex Chen" },
+  "dataroom": { "id": "01900000-0000-7000-8000-000000000007", "name": "Series B" }
+}
+```
+
+A download from a data room link adds `dataroom`.
+
+**`dataroom.question_answered`**
+
+```json
+{
+  "dataroom": { "id": "01900000-0000-7000-8000-000000000007", "name": "Series B" },
+  "question": { "id": "01900000-0000-7000-8000-000000000008", "text": "What is the renewal date?" },
+  "answer": { "id": "01900000-0000-7000-8000-000000000009", "text": "March 2027" },
+  "answeredBy": { "id": "01900000-0000-7000-8000-000000000005", "email": "sam@example.com", "name": "Sam Lee" }
+}
+```
+
+**`file.uploaded`**
+
+```json
+{
+  "file": { "id": "01900000-0000-7000-8000-000000000010", "name": "Tax return.pdf" },
+  "document": { "id": "01900000-0000-7000-8000-000000000011", "name": "Tax return.pdf" },
+  "uploader": { "id": "01900000-0000-7000-8000-000000000006" },
+  "destination": { "dataroomId": "01900000-0000-7000-8000-000000000007", "folderId": "01900000-0000-7000-8000-000000000012", "boardItemId": null }
+}
+```
+
+**`test.ping`**
+
+```json
+{
+  "test": {
+    "webhookId": "01900000-0000-7000-8000-000000000002",
+    "requestedBy": "01900000-0000-7000-8000-000000000005"
+  }
+}
+```
+
+## Related
+
+- [Webhooks](/webhooks): Delivery contract, setup, and headers.
+- [Verify signatures](/webhooks/signatures): Verify the raw body before parsing it.
+- [Deliveries and retries](/webhooks/deliveries-and-retries): Retry rules and delivery history.
+- [Webhooks API](/api-reference/webhooks/listWebhookEvents): Read the event catalog.
