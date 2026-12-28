@@ -1,0 +1,134 @@
+---
+title: Billing and plans
+description: Manage the workspace plan, trial, seats, payment method, invoices, cancellation, and renewal.
+---
+
+**Billing and invoice** is where you manage the workspace plan, trial, seats, payment, and invoices. Anyone in the workspace can open the page. Management actions appear only for owners and admins; members see the page read-only. Only owners can delete the workspace or transfer ownership.
+
+Which actions are available also depends on the plan and subscription state. See [Plans and limits](/reference/plans-and-limits) for what each plan includes.
+
+Open **Settings → Billing and invoice**.
+
+## What the page shows
+
+| Section | What it does |
+| --- | --- |
+| **Trial banner** | Trial end date, card status, and the action to add a card or continue the plan |
+| **Plan summary** | Current plan, billing interval, renewal or cancellation date, and plan actions |
+| **Add-ons** | Total seats, extra seats, the extra-seat rate, and **Add seats**. Included seats appear in the Add seats dialog. Connected-storage billing is managed in **Settings → Storage** |
+| **Payment** | Opens Stripe to update payment details |
+| **Invoices** | Invoice history with a year filter |
+| **Cancel / Continue plan** | Schedules cancellation or restores renewal |
+
+## Plans and trials
+
+| Plan | Included seats | Trial without a card | Trial with a card |
+| --- | --- | --- | --- |
+| **Personal** | 1 | 10 days | 30 days |
+| **Pro** | 2 | 10 days | 30 days |
+| **Business** | 2 | 10 days | 30 days |
+| **Business+** | 3 | 10 days | 30 days |
+| **Advanced** | 5 | 10 days | 30 days |
+
+Every plan gets a 10-day trial without a card and a 30-day trial with a card.
+
+For document caps, data rooms, Q&A and tasks, and upload limits, see [Plans and limits](/reference/plans-and-limits).
+
+The trial banner shows the plan label, end date, and whether a card is on file. Adding a card can extend the trial.
+
+If a trial ends without a plan, the workspace is retained for **14 days** so you can subscribe, then the workspace and its stored files are permanently deleted. Analytics and audit history are removed with the workspace, or on a support request. If the owner belongs to no other workspace, the owner's Hvelv account is deleted too. Subscribe before the retention window ends to keep the content.
+
+### Trial actions
+
+| Action | Result |
+| --- | --- |
+| **Add card** | Opens Stripe to save a payment method and extend the trial. Hidden when the trial is already set to cancel |
+| **Continue plan** | Keeps the plan and starts billing when the trial ends. Shown when the trial is scheduled to cancel |
+| **Cancel** | Keeps access until the trial ends, then stops without charging. Available only when a card is on file |
+
+## Change the plan
+
+1. Open **Billing and invoice**.
+2. Select **Update plan** or **View plans**.
+3. Compare plans and choose the target plan.
+4. Choose the billing interval and confirm.
+
+Upgrades and monthly-to-annual changes apply immediately. Downgrades and annual-to-monthly changes are scheduled for the end of the current billing period instead. During a trial, every change applies immediately. Active plans use a prorated charge; trial plan changes apply without a charge. If payment needs attention, the page shows a payment issue and links to Stripe.
+
+- **Monthly** and **Annual** are available where the plan supports them.
+- Annual plans can be converted from monthly when eligible.
+- Check the plan summary for the effective date after a change.
+
+## Currency
+
+Hvelv detects the currency from your browser locale. Eurozone regions and euro-language locales use EUR; other locales use USD, so a region such as `pt-BR` resolves to USD. Currency cannot be changed once a subscription exists, including during a trial. Check the currency on **Billing and invoice** before you subscribe; contact support to change it.
+
+## Seats
+
+Seats are separate from the plan price. The **Add-ons** card shows total seats, extra seats, and the extra-seat rate. Included seats appear in the Add seats dialog. The **Private S3 storage** add-on for connected buckets is managed in [Settings → Storage](/connect-s3/private-s3-add-on).
+
+- Select **Add seats** to buy extra capacity.
+- The charge is prorated for the current billing period.
+- During a trial, extra seats are not charged until billing starts.
+- Removing a member frees their membership slot, but the automatic sync does not reduce paid seats. Use **Reduce seats** in the Add seats dialog to lower the quantity, but not below what active members need.
+
+See [Seat management](/workspace/seat-management) for the seat ledger.
+
+## Payment and invoices
+
+**Payment** opens the Stripe billing portal. Use it to update the card, billing address, or tax details.
+
+The **Invoices** card lists invoices for the selected year:
+
+| Column | Meaning |
+| --- | --- |
+| **Date** | Invoice date |
+| **Plan** | Plan or add-on |
+| **Status** | Invoice status |
+| **Amount** | Amount charged |
+| **Invoice** | Opens the invoice |
+
+If invoices cannot load, the card shows a retry action. If the last payment failed, the page shows a **Payment issue** card with **Manage in Stripe**. Access can be limited until payment is resolved.
+
+## Cancel or continue
+
+| Action | Result |
+| --- | --- |
+| **Cancel** | The plan stays active until the end of the current billing period, then ends. Deleting the workspace cancels it immediately with no prorated refund |
+| **Continue plan** | Removes the scheduled cancellation and restores renewal |
+| **Get plan** | Starts a new subscription after the previous one ended |
+
+Cancelling a trial keeps access until the trial ends and does not charge. Continuing a cancelled plan restores renewal at the end of the period.
+
+## Example: move from trial to annual
+
+1. Open **Billing and invoice** while the trial is active.
+2. Select **Add card** and save a payment method.
+3. Select **Update plan** and choose the annual interval.
+4. Confirm the plan change.
+5. Check the plan summary for the new renewal date.
+6. Invite the team; the seat quantity syncs as they accept.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Billing is not configured** | The environment has no billing provider | Contact support |
+| Billing does not load | The deployment cannot reach the billing provider | Contact support |
+| **Could not load billing information** | Transient load failure | Select **Try again** |
+| Payment fails | Card declined, expired, or requires authentication | Open **Manage in Stripe** and update the payment method |
+| Plan change needs payment | Stripe requires payment confirmation | Complete the payment step in Stripe |
+| Currency cannot be changed | An active subscription already exists | Keep the current currency or contact support |
+| Invoices are missing | The year filter excludes them, or checkout has not completed | Change the year or finish checkout |
+| Seat count looks wrong | The seat sync is asynchronous | Check **Members**, then refresh **Add-ons** after the sync runs |
+| A management action is missing | You are not an owner or admin | Ask an owner or admin |
+| Cancel did not remove access immediately | Cancellation applies at the end of the period | Check the cancellation date in the plan summary |
+
+## Related
+
+- [Seat management](/workspace/seat-management): Included seats, extra seats, and proration.
+- [Members and roles](/workspace/members-and-roles): Manage the people who use seats.
+- [Team invitations](/workspace/invitations): Invite members and manage pending invitations.
+- [Organizations](/workspace/organizations): Plans are per organization.
+- [Plans and limits](/reference/plans-and-limits): Plan entitlements and feature gates.
+- [Danger zone](/workspace/danger-zone): Delete a workspace.

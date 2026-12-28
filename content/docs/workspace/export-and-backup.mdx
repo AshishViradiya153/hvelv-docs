@@ -1,0 +1,66 @@
+---
+title: Export and back up
+description: Collect documents, indexes, analytics, and audit records before you delete or leave a workspace.
+---
+
+Export each store before you delete or leave a workspace: documents and ZIPs, indexes, analytics and contacts, audit logs, and any objects you want to keep from connected storage.
+
+## What can be exported
+
+| Data | Where to export it | Format | Who can do it |
+| --- | --- | --- | --- |
+| One document or version | Document → **Download**, or Versions → download | Original file | Any member with document access |
+| A folder or data room | Folder or room → bulk download; track it in **Downloads** | ZIP | Any member with folder or room access |
+| Room or link index | **Generate index** in the room or link actions | XLSX, CSV, JSON | Room access; index file needs **Business+** |
+| Analytics and contacts | Analytics → **Exports** | CSV, JSON, XLSX | Admin or Owner (up to 20,000 rows per export) |
+| Audit logs | Dashboard **All** tab export | JSON, CSV, XLSX | Admin or Owner and **Advanced** |
+| Agreement acceptances | Document → **Agreement activity** tab | Read-only table | Admin or Owner |
+| Completed ZIP exports | **Downloads** | Generated artifacts | Owner of the export job |
+| Objects in connected storage | Your own S3 bucket | Your bucket's objects | Your cloud account |
+
+**Agreement activity** is read-only. If you need a machine-readable record of agreement acceptances, export the audit log and keep the table visible until you finish.
+
+## What to record separately
+
+- Copy link settings from the index file and your own notes before rebuilding links.
+- Record group memberships and per-link permissions if you need to recreate them.
+- Note workspace settings, members, roles, and domains, which are removed with the workspace.
+
+## Recommended backup order
+
+<Steps>
+  <Step title="Documents and versions">
+    Download the important documents, then start ZIP exports for each room and folder you need. ZIP exports expire, so download them promptly.
+  </Step>
+  <Step title="Indexes">
+    Generate a team index for each room, and a viewer index for each active link you might need to rebuild. Keep the XLSX or JSON, not only the CSV.
+  </Step>
+  <Step title="Analytics and contacts">
+    Export each analytics surface and the contacts list you need. Exports are capped at 20,000 rows, so split long ranges if necessary.
+  </Step>
+  <Step title="Audit records">
+    Export the room audit logs while you still have **Advanced** and admin access. Include agreement acceptance events if you need them.
+  </Step>
+  <Step title="Connected storage">
+    If you use your own bucket, copy the objects you want to keep outside the Hvelv prefix. Workspace deletion removes the objects Hvelv tracks and the export prefix from your bucket; untracked objects, noncurrent versions, and copies outside the tracked path are left alone.
+  </Step>
+  <Step title="Erase analytics and audit records">
+    After you have your copies, ask support to erase analytics and audit records if the deletion requires it.
+  </Step>
+</Steps>
+
+## Verify a backup
+
+- Open one exported ZIP and confirm the folder tree and file names.
+- Check that the oldest and largest documents are present.
+- Confirm the analytics export has rows for the date range you expect.
+- Keep the files outside the workspace you are about to delete.
+
+## Related
+
+- [Danger zone](/workspace/danger-zone): Delete a workspace or account.
+- [Downloads and exports](/documents/downloads-and-exports): Document and ZIP downloads.
+- [Analytics exports](/analytics/exports): Analytics and contact exports.
+- [Audit logs](/analytics/audit-logs): Read and export audit records.
+- [Privacy and retention](/security/privacy-and-retention): What is kept and how erasure works.
+- [Data room downloads](/data-rooms/downloads): ZIP job states and expiry.

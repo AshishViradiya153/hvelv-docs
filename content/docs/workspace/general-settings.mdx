@@ -1,0 +1,123 @@
+---
+title: General settings
+description: Update the workspace name, icon, description, reporting time zone, brand link, social links, and two-factor requirement.
+---
+
+General settings control how a workspace appears to members and how its shared analytics evaluate time. The document storage region is fixed at creation; the workspace URL can only be changed through the API. Editing these fields requires the **Admin** or **Owner** role.
+
+## Open general settings
+
+1. Open the workspace.
+2. Select **Settings**.
+3. Select **General**.
+
+The page shows the workspace icon, name, slug, description, reporting time zone, brand URL, social links, two-factor requirement, region, and **Danger Zone**.
+
+## Fields and limits
+
+| Field | What it does | Limits |
+| --- | --- | --- |
+| **Organization Icon** | The image or emoji shown for the workspace | PNG, JPEG, WebP, or GIF up to 10 MB; emoji; or image link |
+| **Organization Name** | The name shown to members and on workspace surfaces | Required, up to 255 characters; unique across workspaces, ignoring case |
+| **Organization Slug** | The unique URL identifier for the workspace | Read-only in the dashboard; changeable through the v1 API |
+| **Description** | A short workspace description stored on the workspace profile | Up to 280 characters |
+| **Reporting time zone** | Fallback IANA zone for analytics and reports that do not pass a time zone | Any supported time zone |
+| **Brand URL** | Workspace profile website URL | `https://` or `http://` URL |
+| **Social links** | Profile links stored on the workspace profile | One URL per supported network |
+| **Require two-factor authentication** | Whether members without 2FA must enroll before using the workspace | **Required** or **Optional** (default); API keys are not affected |
+| **Region** | The hosted document storage region | Read-only after creation |
+
+Each field saves independently. A successful update refreshes the workspace data used across the app.
+
+## Name and description
+
+**Organization Name** is visible to members and appears in workspace and viewer contexts. It can be up to 255 characters and cannot duplicate another workspace name, ignoring case.
+
+**Description** is a short workspace description stored on the workspace profile and shown to viewers on the brand card. It can be up to 280 characters. Leave it empty when you do not need one.
+
+**Brand URL** is a workspace profile website field. Viewer logo links come from the brand kit's **Logo click URL**; set that field to control where the viewer logo links.
+
+Renaming a workspace does not change its URL, existing links, or storage region.
+
+## Organization icon
+
+The icon appears in the workspace switcher and other compact workspace surfaces.
+
+- Choose an emoji, upload an image, or paste an image URL.
+- Uploads support PNG, JPEG, WebP, and GIF up to 10 MB.
+- The image is fitted into a square; use a square image for the cleanest result.
+- Removing the icon restores the fallback generated from the workspace name.
+
+## Reporting time zone
+
+**Reporting time zone** is the workspace fallback for analytics and report requests that do not include a time zone, such as API calls.
+
+- Each member can choose a personal time zone in **Account → Experience**.
+- Interactive dashboards use the member's personal time zone, falling back to the device zone.
+- Exports use the resolved time zone for the person running them.
+
+Changing the workspace zone does not rewrite stored timestamps.
+
+## Brand URL
+
+**Brand URL** is a workspace profile website field.
+
+- Enter a full `https://` or `http://` URL.
+- Leave it empty when you do not need a profile URL.
+- The viewer logo link is configured separately in **Brand Kits → Logo click URL**.
+
+## Social links
+
+Social links are stored on the workspace profile for workspace-level use.
+
+1. Open **Social links**.
+2. Add the profile URLs you want to store.
+3. Save.
+
+Leave a network blank when you do not need it. Remove a URL to remove it. Use full URLs, not handles. Viewer chrome uses the current brand kit for visible links.
+
+## Two-factor requirement
+
+**Require two-factor authentication** controls whether members must enroll in 2FA before using the workspace. Choose **Required** or **Optional** (the default). It applies to human dashboard sessions; API keys are not affected.
+
+## Workspace URL and region
+
+**Organization Slug** and **Region** are read-only in the dashboard.
+
+- The slug is the workspace URL identifier. A dashboard session for an owner or admin can change it through `PATCH /v1/organizations/current`.
+- The region is the hosted document storage location chosen at creation, and it cannot be changed.
+- To move data to another region, create a new workspace there and migrate. See [Data regions](/security/data-regions).
+
+## Danger zone
+
+The **Danger Zone** appears for owners. It permanently deletes the workspace database and managed storage. Analytics and audit history require a separate support erasure request. See [Danger zone](/workspace/danger-zone) before you use it.
+
+## Example: prepare a client workspace
+
+1. Set **Organization Name** to the client-facing brand.
+2. Add a square workspace icon.
+3. Add a one-line **Description**.
+4. Set **Reporting time zone** to the client's reporting zone.
+5. Set **Brand URL** and the brand kit's **Logo click URL** to the client's site.
+6. Add the social profiles the client wants on the workspace profile.
+7. Confirm the **Region** matches the client's storage requirement.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Organization Slug** cannot be edited | The dashboard field is read-only | Change it through the v1 API, or create a new workspace with the URL you want |
+| **Region** cannot be edited | The storage region is fixed after creation | Create a new workspace in the target region and migrate; contact support to plan large migrations |
+| The workspace icon does not appear | The image failed to load or was removed | Upload a square image or choose an emoji |
+| Analytics dates look different | Dashboards use the member's personal or device time zone | Check **Account → Experience → Time zone** |
+| The logo does not link anywhere | The brand kit's **Logo click URL** is empty or invalid | Set **Logo click URL** in the link's brand kit |
+| Social links are missing | No URL is saved for that network | Add the full profile URL and save |
+
+## Related
+
+- [Workspace overview](/workspace): How workspace, account, and room settings fit together.
+- [Members and roles](/workspace/members-and-roles): Manage team access.
+- [Billing and plans](/workspace/billing-and-plans): Manage the workspace plan.
+- [Account experience](/workspace/account-experience): Set a personal time zone and appearance.
+- [Data regions](/security/data-regions): Understand the fixed storage region.
+- [Danger zone](/workspace/danger-zone): Permanently delete the workspace.

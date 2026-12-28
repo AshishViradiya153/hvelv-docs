@@ -1,0 +1,97 @@
+---
+title: Notifications
+description: Review activity, filter the feed, and choose in-app and email notification preferences.
+---
+
+Notifications collect views, uploads, questions, tasks, agreements, sharing changes, billing events, and system alerts in one feed. Each member can choose which notification kinds appear in-app and which also send email. Dashboard-created links start with view/upload notifications off; the link notification toggle requires **Pro** or higher.
+
+Open **Notifications** from the workspace navigation.
+
+## Notifications and preferences
+
+The page has two views:
+
+| View | What it shows |
+| --- | --- |
+| **Notifications** | The activity feed, unread count, filters, and delete actions |
+| **Preferences** | Per-kind controls for **In-app** and, where supported, **Email** |
+
+The unread count appears beside **Notifications** in the page navigation and in the bell menu.
+
+## Review the feed
+
+The **Notifications** view shows the newest activity first.
+
+| Control | What it does |
+| --- | --- |
+| **All / Unread** | Shows every notification or only unread ones |
+| **Categories** | Filters by **Questions & tasks**, **Agreements**, **Views**, **Uploads**, **Sharing**, **Billing**, or **System** |
+| **Mark all read** | Marks every notification in the feed read |
+| A notification row | Opens the related content. Opening an unread row marks its thread read. |
+| Row actions | **Mark as read** and **Mark as unread** apply to the whole thread; **Delete** removes one row |
+| **Delete all** | Removes all notifications for you in this workspace, ignoring active filters |
+
+The feed loads older notifications automatically as you scroll. View and download notifications expire after 90 days; other kinds expire after 180 days. Each member keeps at most 2,000 retained notifications per workspace, counting both read and unread rows.
+
+## Categories
+
+| Category | Examples |
+| --- | --- |
+| **Questions & tasks** | New questions, answers, assignments, task assignments, comments, due and overdue tasks, new submissions |
+| **Agreements** | One-click and signed agreement activity; acceptance is also recorded in **Agreement activity** and the audit record |
+| **Views** | Document and data room views, downloads |
+| **Uploads** | Upload batches and file uploads |
+| **Sharing** | Invitations sent, link expiry, link disabled, room membership changes |
+| **Billing** | Trial ending, trial ended, subscription changes, seat limits |
+| **System** | Setup tips, domain problems, webhook disabled, security alerts |
+
+## Preferences
+
+Open **Notifications → Preferences**.
+
+Each kind shows an **In-app** toggle. Kinds that also send email show an **Email** toggle. Security alerts are always in-app and cannot be turned off.
+
+An **Email notifications** switch above the list turns notification email on or off for every email-capable kind at once. Turning it back on enables every kind that can send email.
+
+Many kinds have an email channel, including document and data room views, file uploads, upload summaries, questions, task activity, submissions, agreements, membership changes, sharing changes, billing events, audit events, webhook failures, and domain problems. The Preferences list shows an **Email** toggle on each of them. Kinds without an email channel show only **In-app**.
+
+Security alerts and invitation emails are sent outside the per-member email toggles. They follow the action that triggered them.
+
+Changes apply immediately to future notifications and are saved per member per workspace. Existing feed rows stay until they expire or you delete them.
+
+## What affects notifications
+
+- **Link settings** can turn view or upload notifications off for that link.
+- **Workspace members** receive notifications according to their role and access.
+- **Invitations** are sent from the invitation flow, not controlled by the notification feed.
+- **Bulk download emails** use the choice made when the export was requested.
+- **Security alerts** are delivered for account and workspace security events.
+
+## Example: reduce view noise
+
+You want in-app view alerts but no email for every document view.
+
+1. Open **Notifications → Preferences**.
+2. Open **Views**.
+3. Keep **Document views** and **Dataroom views** on for **In-app**.
+4. Turn **Email** off for both.
+5. Leave **Uploads** and **Questions & tasks** email on if you need those.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| No notifications appear | The feed is filtered to unread or a category with no activity | Select **All** and clear category filters |
+| Email does not arrive | The kind has no email channel, the email toggle is off, or the email was filtered | Check **Preferences** and ask the recipient to check spam |
+| A link sends no view notifications | Notifications are off on the link, or the plan is below **Pro** | Check the link's notification setting and the plan |
+| The unread count stays high | Rows are unread across older pages, or a repeat view returned a row to unread | Open **Unread** and mark or delete them |
+| A notification opens the wrong content | The linked item was moved, archived, or deleted | Open the workspace list and locate the current item |
+| Changes do not apply | The preference update failed | Retry after refreshing; check the connection |
+
+## Related
+
+- [Workspace overview](/workspace): The workspace settings map.
+- [Account experience](/workspace/account-experience): Personal appearance, language, and time zone.
+- [Account security](/workspace/account-security): Security alerts and authentication.
+- [Link access and security](/sharing/access-control): Link-level notification settings.
+- [Billing and plans](/workspace/billing-and-plans): Billing notifications and plan changes.

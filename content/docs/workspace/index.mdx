@@ -1,0 +1,95 @@
+---
+title: Workspace overview
+description: The container for members, content, storage, billing, and account settings.
+---
+
+Use a workspace to organize your team, its content, and its settings in one place. It holds members, documents, data rooms, links, storage, billing, notifications, and the audit record, with its own URL, plan, storage region, and member list.
+
+Your **account** is separate from a workspace. One account can belong to several workspaces, and each workspace can have a different role and plan for that account.
+
+## Start with a task
+
+<Cards columns={3}>
+  <Card icon="workspace" title="Create or switch workspaces" description="Add a workspace or move between the ones you belong to." href="/workspace/organizations" />
+  <Card icon="workspace" title="Invite your team" description="Add teammates and assign workspace roles." href="/workspace/members-and-roles" />
+  <Card icon="share" title="Manage invitations" description="Cancel a pending invitation or re-invite an address." href="/workspace/invitations" />
+  <Card icon="workspace" title="Update workspace settings" description="Rename the workspace and set its time zone and defaults." href="/workspace/general-settings" />
+  <Card icon="workspace" title="Update billing" description="Change the plan, payment method, or invoices." href="/workspace/billing-and-plans" />
+  <Card icon="collaborate" title="Set notifications" description="Choose in-app and email notification channels." href="/workspace/notifications" />
+</Cards>
+
+## Open workspace settings
+
+1. Open the workspace.
+2. Select **Settings** in the workspace navigation.
+3. Choose a section from the settings navigation.
+
+| Section | What it controls |
+| --- | --- |
+| **General** | Workspace name, icon, description, time zone, brand link, social links, 2FA requirement, region, and deletion |
+| **Members** | Team members, roles, pending invitations, and incoming invitations |
+| **Billing and invoice** | Plan, trial, seats, payment, invoices, cancellation, and renewal |
+| [Brand Kits](/branding/brand-kits) | Viewer branding, banner, layout, and theme |
+| **Link Preset** | Reusable link defaults |
+| [Email invitations](/sharing/invitations) | Invitation message templates |
+| **New files on links** | Default for new files on data room links |
+| [Watermark](/branding/watermarking) | Reusable watermark configurations |
+| [Domain](/branding/custom-domains) | Custom domains and DNS |
+| [Storage](/connect-s3) | Managed storage or connected S3-compatible storage |
+| **Tags** | Workspace tags |
+| [Developers](/api-reference/guides/api-keys) | API keys and webhooks |
+| **Notifications** | Top-level workspace page for the feed and your in-app/email preferences, not a Settings item |
+| [Audit Log](/analytics/audit-logs) | Room-level audit record, opened from the room, not workspace settings |
+
+Account settings live under your account menu, not workspace settings.
+
+## Workspace, account, and room
+
+| Layer | Scope | Examples |
+| --- | --- | --- |
+| **Account** | You, across workspaces | Name, email, profile image, password, 2FA, passkeys, theme, language, time zone |
+| **Workspace** | One team and its plan | Members, roles, billing, storage, domains, tags, API keys, notifications |
+| **Room** | One audience and its content | Sections, folders, groups, links, room analytics, Q&A, tasks, audit |
+
+Room access is separate from workspace administration: members can open rooms unless their role scope or a room exclusion limits them, and room access never grants workspace settings. Viewers are external recipients and never become workspace members.
+
+## Common tasks
+
+| Task | Page |
+| --- | --- |
+| Rename the workspace or update its time zone | [General settings](/workspace/general-settings) |
+| Invite a teammate or change a role | [Members and roles](/workspace/members-and-roles) |
+| Cancel an invitation or re-invite an address | [Team invitations](/workspace/invitations) |
+| Add or reduce seats | [Seat management](/workspace/seat-management) |
+| Create or switch workspaces | [Organizations](/workspace/organizations) |
+| Update the plan or payment method | [Billing and plans](/workspace/billing-and-plans) |
+| Choose notification channels | [Notifications](/workspace/notifications) |
+| Change your name, email, or avatar | [Account profile](/workspace/account-profile) |
+| Change theme, language, or time zone | [Account experience](/workspace/account-experience) |
+| Manage password, 2FA, or passkeys | [Account security](/workspace/account-security), [Passkeys](/workspace/passkeys), [Two-factor authentication](/workspace/two-factor-authentication) |
+| Sign in, create an account, or recover a password | [Sign in and sign up](/workspace/sign-in-and-sign-up), [Password reset](/workspace/password-reset) |
+| Delete a workspace or account | [Danger zone](/workspace/danger-zone) |
+
+## Roles at a glance
+
+Every workspace has three roles: **Owner**, **Admin**, and **Member**. Owners and admins manage members, settings, and billing; members work with content and links.
+
+See [Members and roles](/workspace/members-and-roles) for the capability table and [Roles](/workspace/roles) for role behavior and API keys.
+
+## Example: set up a workspace
+
+1. Create the workspace with a name, URL, industry, and document storage region.
+2. Open **Settings → General** and add the workspace icon, description, reporting time zone, brand link, and social links.
+3. Open **Settings → Members** and invite the team with the right roles.
+4. Open **Settings → Billing and invoice** and choose a plan or start a trial.
+5. Create data rooms, groups, and links for each audience.
+6. Ask each member to set their own notification preferences.
+
+## Related
+
+- [General settings](/workspace/general-settings): Rename the workspace and set its defaults.
+- [Members and roles](/workspace/members-and-roles): Invite the team and manage access.
+- [Team invitations](/workspace/invitations): Track and manage pending invitations.
+- [Seat management](/workspace/seat-management): Understand seats and add capacity.
+- [Billing and plans](/workspace/billing-and-plans): Manage the plan, payment, and invoices.
+- [Danger zone](/workspace/danger-zone): Transfer ownership or permanently delete a workspace.

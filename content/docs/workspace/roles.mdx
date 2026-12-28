@@ -1,0 +1,49 @@
+---
+title: Roles
+description: Understand the Owner, Admin, and Member roles, what each can do, and how roles apply to API keys.
+---
+
+Hvelv has three workspace roles: **Owner**, **Admin**, and **Member**. Roles control workspace administration and the minimum role required for API endpoints. Ownership is transferred, never assigned.
+
+| Role | Assignable to members | API key effective role | Notes |
+| --- | --- | --- | --- |
+| **Owner** | No | No | One per workspace. Full control, including billing, workspace deletion, and ownership transfer |
+| **Admin** | Yes | Yes | Operational control over members, settings, storage, domains, security, and data rooms. Cannot manage the owner or delete the workspace |
+| **Member** | Yes | Yes | Content work: documents, data rooms, links, groups, and analytics within their access |
+
+API keys do not take a role field. Organization keys act as **Admin**; personal keys act with their creator's live role, capped at **Admin**.
+
+## What each role can do
+
+| Capability | Owner | Admin | Member |
+| --- | --- | --- | --- |
+| Invite and manage members | Yes | Yes, except owners and admins | No |
+| Change workspace settings, storage, and domains | Yes | Yes | No |
+| Manage API keys and webhooks | Yes | Yes | No |
+| Manage billing and seats | Yes | Yes | No |
+| Manage data room access and groups | Yes | Yes | No |
+| Create documents, data rooms, and links | Yes | Yes | Yes |
+| Delete the workspace or transfer ownership | Yes | No | No |
+
+Owners and admins have `ALL` content visibility and can open every data room, bypassing room exclusions. Members have `SHARED` visibility and can open every room unless excluded in the room's **Members** tab. See [Room members](/data-rooms/members) and [Members and roles](/workspace/members-and-roles).
+
+## Change a member's role
+
+1. Open **Settings → Members → Members**.
+2. Open the role control on the member's row.
+3. Choose **Admin** or **Member**, or select **Transfer ownership** on the member who should become owner.
+
+Only owners and admins can change roles, and admins cannot change the role of another admin or the owner. See [Members and roles](/workspace/members-and-roles) for the full membership workflow.
+
+## Roles and API keys
+
+Every public v1 endpoint declares a minimum role. A request with a role below that minimum returns `403 forbidden` before the handler runs. Of the 188 operations, 134 accept any active role with a Bearer key, 47 require **Admin** or **Owner** with a Bearer key, 6 require a dashboard session, and 1 is public.
+
+An API key has an effective role derived from its owner type. Organization keys act as **Admin**; personal keys act with the creator's live role, capped at **Admin**, so demoting the creator reduces the key's access on the next request. See [API permissions](/api-reference/guides/scopes) and [API keys](/api-reference/guides/api-keys).
+
+## Related
+
+- [Members and roles](/workspace/members-and-roles): Invite members, assign roles, and transfer ownership.
+- [Room members](/data-rooms/members): Exclude a member from one data room.
+- [API permissions](/api-reference/guides/scopes): Minimum-role rules and narrowing on API keys.
+- [API keys](/api-reference/guides/api-keys): Create, narrow, expire, and revoke keys.
