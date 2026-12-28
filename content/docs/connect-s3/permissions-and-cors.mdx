@@ -1,0 +1,139 @@
+---
+title: Bucket permissions and CORS
+description: Grant the bucket permissions and browser CORS rule Hvelv needs.
+---
+
+Every connected bucket needs an access policy that lets Hvelv read and write under its prefix. Add a CORS rule when the browser uploads or downloads directly. Provider pages show where to paste each one.
+
+## Permissions
+
+Attach a scoped policy to the user or role behind the access keys. The [setup guide](#use-the-setup-guide) generates the exact policy for your bucket and organization ID. Copy that policy instead of writing one from scratch.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "HvelvListWritePrefix",
+      "Effect": "Allow",
+      "Action": ["s3:ListBucket"],
+      "Resource": ["arn:aws:s3:::your-bucket"],
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": ["<organization-id>/hvelv/*"]
+        }
+      }
+    },
+    {
+      "Sid": "HvelvWritePrefixObjects",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject",
+        "s3:AbortMultipartUpload",
+        "s3:ListMultipartUploadParts"
+      ],
+      "Resource": ["arn:aws:s3:::your-bucket/<organization-id>/hvelv/*"]
+    },
+    {
+      "Sid": "HvelvListMultipartUploads",
+      "Effect": "Allow",
+      "Action": ["s3:ListBucketMultipartUploads"],
+      "Resource": ["arn:aws:s3:::your-bucket"],
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": ["<organization-id>/hvelv/*"]
+        }
+      }
+    }
+  ]
+}
+```
+
+Replace `your-bucket`, `<organization-id>`, and `hvelv/` with the values shown in Hvelv. Do not grant bucket-wide `s3:*`.
+
+Hvelv sends no encryption header for connected buckets, so the bucket's default encryption applies on every provider. For AWS S3 with a customer-managed KMS key, set it as the bucket default, update the key policy, and grant the IAM user `kms:GenerateDataKey` and `kms:Decrypt` on that key. The JSON above covers S3 actions only.
+
+The **Test connection** check validates bucket access, prefix listing, write, read-back, server-side copy, multipart start/abort, and delete under the prefix. Complete a real download and a large upload before go-live.
+
+For non-AWS providers, the same policy is an AWS IAM shape. Map the actions to the provider's policy system:
+
+- List bucket restricted to the prefix
+- Get, Put, and Delete objects restricted to the same prefix
+- Abort multipart upload on the same prefix
+- List multipart uploads on the bucket, restricted to the same prefix
+
+If you enable import, add read access to the prefixes you want Hvelv to scan. Put and Delete stay limited to the Hvelv prefix.
+
+The [setup guide](#use-the-setup-guide) policy covers the Hvelv write prefix only; import scan prefixes need separate `ListBucket` and `GetObject` access. The import sheet generates an updated policy with your scan prefixes. When you enable whole-bucket scanning, that policy grants `ListBucket` and `GetObject` on the whole bucket instead of on individual scan prefixes.
+
+Changing the destination or disconnecting clears the import grant, so enable import again after reconnecting.
+
+## CORS
+
+Add a CORS rule so the browser can upload and download directly from the bucket. Browser requests that fetch objects directly fail without it, even when the credentials are correct.
+
+Use the bucket's CORS editor and allow the Hvelv app origin:
+
+```json
+[
+  {
+    "AllowedOrigins": ["https://app.hvelv.io"],
+    "AllowedMethods": ["GET", "PUT", "POST", "DELETE", "HEAD"],
+    "AllowedHeaders": ["*"],
+    "ExposeHeaders": ["ETag"],
+    "MaxAgeSeconds": 3000
+  }
+]
+```
+
+Replace the origin if you use a self-hosted or custom app domain. For AWS S3 and R2, paste the JSON above into the CORS editor. Other providers may use their own CORS form; use the same origins, methods, headers, and exposed `ETag`.
+
+## Use the setup guide
+
+The in-product setup guide generates the policy and CORS rule with your bucket and organization ID filled in.
+
+<Steps>
+  <Step title="Open Storage settings">
+    Open **Settings → Storage**.
+  </Step>
+  <Step title="Select the provider">
+    Choose the provider you are connecting.
+  </Step>
+  <Step title="Open the setup guide">
+    Select **Setup guide**.
+  </Step>
+  <Step title="Copy the policy">
+    Select **Copy policy** and paste it into your provider's access policy.
+  </Step>
+  <Step title="Copy the CORS rule">
+    Select **Copy CORS** and paste it into your provider's CORS editor.
+  </Step>
+</Steps>
+
+The guide uses the full write prefix and the app origin shown in the guide. Adjust the origin for a self-hosted or custom domain.
+
+## Connection probe failures
+
+The probe stops at the first failing step. Its message starts with one of these sentences (a saved-connection test says "stored credentials" instead of "provided credentials"):
+
+| Message | Likely cause | Fix |
+| --- | --- | --- |
+| **We couldn't access this bucket with the provided credentials.** | The bucket or credentials could not be reached | Check the bucket name, signing region, access key, and secret key |
+| **This bucket lives in region ...** | The signing region does not match the bucket's home region | Set **Signing region** to the region in the message |
+| **Bucket access works, but we couldn't list the configured prefix.** | `ListBucket` is missing or not scoped to the prefix | Add `s3:ListBucket` with the `s3:prefix` condition |
+| **Bucket listing works, but we couldn't write under the configured prefix.** | `PutObject` or `DeleteObject` is missing | Grant both actions on the Hvelv prefix |
+| **Bucket writing works, but we couldn't read back under the configured prefix.** | `GetObject` is missing | Grant `s3:GetObject` on the Hvelv prefix |
+| **Bucket read/write works, but server-side copy under the configured prefix failed.** | Copy needs `GetObject` and `PutObject` | Grant both on the Hvelv prefix |
+| **Bucket read/write works, but multipart upload failed.** | `PutObject` or `AbortMultipartUpload` is missing | Grant both on the Hvelv prefix |
+
+For endpoint, TLS, CORS, rotation, and other failure messages, see [Storage and CORS troubleshooting](/troubleshooting/storage-and-cors).
+
+## Related
+
+- [Storage overview](/connect-s3): Choose Hvelv-managed storage or connect your own S3-compatible bucket.
+- [Import from S3](/connect-s3/import-from-s3): Scan and copy existing bucket objects into Hvelv.
+- [Provider comparison: endpoints, regions, and path-style addressing](/connect-s3#choose-a-provider).
+- [Storage and CORS troubleshooting](/troubleshooting/storage-and-cors): Diagnose endpoint, TLS, CORS, rotation, and missing-file failures.
+- [Security and trust](/security): How Hvelv protects documents, controls access, and keeps a record you can audit.

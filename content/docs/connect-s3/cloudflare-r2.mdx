@@ -1,0 +1,95 @@
+---
+title: Cloudflare R2
+description: Connect a Cloudflare R2 bucket to Hvelv with the S3 API and an auto signing region.
+---
+
+Connect a Cloudflare R2 bucket through the S3 API. Use the dedicated S3 endpoint and the `auto` signing region.
+
+## Before you start
+
+- A Cloudflare account with R2 enabled.
+- An R2 bucket.
+- An R2 S3 API token scoped to the bucket.
+- Keep the bucket private; Hvelv connects with scoped credentials.
+
+## Create the bucket
+
+<Steps>
+  <Step title="Open R2 buckets">
+    Open **Cloudflare Dashboard → R2 → Buckets**.
+  </Step>
+  <Step title="Create the bucket">
+    Create a bucket in the location you want.
+  </Step>
+</Steps>
+
+## Create access keys
+
+<Steps>
+  <Step title="Open S3 API tokens">
+    Open **Cloudflare Dashboard → R2 → S3 API → Manage API tokens**.
+  </Step>
+  <Step title="Create a token">
+    Create a token with **Object Read & Write** for the bucket only.
+  </Step>
+  <Step title="Copy the keys">
+    Copy the access key ID and secret access key.
+  </Step>
+</Steps>
+
+## Connect in Hvelv
+
+Open **Settings → Storage**, choose this provider, and select **Connect** after you fill the fields below.
+
+| Field | Value |
+| --- | --- |
+| Provider | Cloudflare R2 |
+| Endpoint | `https://<account-id>.r2.cloudflarestorage.com` |
+| Signing region | `auto` |
+| Bucket | Your bucket name |
+| Prefix | `hvelv/` |
+
+Use the account ID from the R2 dashboard. The endpoint must not include a bucket name or path.
+
+<Callout type="important" title="Use auto as the signing region">
+  R2 expects the signing region `auto` even when the bucket has a location. Hvelv rejects
+  other values.
+</Callout>
+
+## Permissions
+
+Use an R2 S3 API token with Object Read & Write for the bucket. If you prefer a policy, map the policy from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions) to the R2 token or bucket policy.
+
+The R2 token is bucket-scoped, not prefix-scoped. Hvelv relies on the token and bucket policy for scope, so do not reuse an account-wide token if you need isolation.
+
+## CORS
+
+Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in **R2 → [bucket] → Settings → CORS policy**.
+
+## Verify the connection
+
+On R2, confirm the endpoint has no bucket path and the signing region is `auto`, then follow [Connect a bucket](/connect-s3#connect-a-bucket). For credential-only changes, use [Rotate credentials](/connect-s3/rotate-credentials).
+
+## Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| Endpoint is rejected | Use `https://<account-id>.r2.cloudflarestorage.com` with no bucket path |
+| Signing fails | Set the region to `auto` |
+| Bucket opens but writes fail | Check that the token has Object Read & Write for this bucket |
+| Uploads fail in the browser | Check the R2 CORS policy and the allowed origin |
+
+For endpoint, TLS, and browser failures, see [Storage and CORS troubleshooting](/troubleshooting/storage-and-cors).
+
+## Provider documentation
+
+- [R2 S3 API getting started](https://developers.cloudflare.com/r2/get-started/s3/)
+- [Create an R2 bucket](https://developers.cloudflare.com/r2/buckets/)
+- [R2 S3 API compatibility](https://developers.cloudflare.com/r2/api/s3/api/)
+- [R2 S3 API tokens](https://developers.cloudflare.com/r2/data-access/s3-api/tokens/)
+
+## Related
+
+- [Rotate credentials](/connect-s3/rotate-credentials): Replace keys without changing the bucket, prefix, endpoint, or provider.
+- [Bucket permissions and CORS](/connect-s3/permissions-and-cors): Grant the bucket permissions and browser CORS rule Hvelv needs.
+- [Storage and CORS troubleshooting](/troubleshooting/storage-and-cors): Diagnose connection, permission, CORS, import, and missing-file failures.

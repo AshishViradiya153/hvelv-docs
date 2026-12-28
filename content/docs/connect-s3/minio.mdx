@@ -1,0 +1,107 @@
+---
+title: MinIO
+description: Connect a MinIO bucket to Hvelv with path-style addressing.
+---
+
+Connect a MinIO bucket you run yourself. MinIO usually needs path-style addressing and a region that matches your configuration.
+
+## Before you start
+
+- A MinIO deployment reachable over HTTPS.
+- A bucket.
+- An access key and secret key with access to that bucket.
+- A public endpoint, or a self-hosted Hvelv deployment configured to allow private endpoints.
+- Keep the bucket private; Hvelv connects with scoped credentials.
+
+## Create the bucket
+
+<Steps>
+  <Step title="Open MinIO buckets">
+    Open the **MinIO Console → Buckets**.
+  </Step>
+  <Step title="Create the bucket">
+    Create a bucket.
+  </Step>
+</Steps>
+
+## Create access keys
+
+<Steps>
+  <Step title="Open access keys">
+    Open **MinIO Console → Access Keys**, or **Identity → Users**.
+  </Step>
+  <Step title="Create a key">
+    Create an access key for Hvelv.
+  </Step>
+  <Step title="Attach a policy">
+    Attach a policy that allows the bucket and the Hvelv prefix.
+  </Step>
+  <Step title="Copy the keys">
+    Copy the access key and secret key.
+  </Step>
+</Steps>
+
+## Connect in Hvelv
+
+Open **Settings → Storage**, choose this provider, and select **Connect** after you fill the fields below.
+
+| Field | Value |
+| --- | --- |
+| Provider | MinIO |
+| Endpoint | `https://minio.example.com` |
+| Signing region | The region configured in MinIO, often `us-east-1` |
+| Bucket | Your bucket name |
+| Prefix | `hvelv/` |
+| Path-style addressing | On |
+
+Path-style addressing is on by default for MinIO. Turn it off only if your deployment uses virtual-hosted buckets.
+
+<Callout type="important" title="Keep path-style addressing on">
+  Most MinIO deployments expect path-style URLs. If listing or writes fail with a bucket-path
+  error, turn path-style addressing back on.
+</Callout>
+
+For local development, `http://localhost` is allowed. Production endpoints must use HTTPS.
+
+## Permissions
+
+Attach a policy in **MinIO Console → Identity → Policies** that maps to the policy in [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions):
+
+- List the bucket only under the Hvelv prefix
+- Get, Put, and Delete objects under the same prefix
+- Abort multipart uploads under the same prefix
+
+Do not grant bucket-wide write access.
+
+## CORS
+
+Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in **MinIO Console → Buckets → [bucket] → Access Rules**.
+
+If your MinIO deployment handles CORS at the server or reverse-proxy layer, use the same origins, methods, headers, and exposed `ETag`.
+
+## Verify the connection
+
+On MinIO, confirm path-style addressing is on and the signing region matches your configured region, then follow [Connect a bucket](/connect-s3#connect-a-bucket). For credential-only changes, use [Rotate credentials](/connect-s3/rotate-credentials).
+
+## Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| Endpoint is rejected | Use a public HTTPS endpoint, or set `ALLOW_PRIVATE_STORAGE_ENDPOINTS=true` on a self-hosted server |
+| Bucket paths fail | Turn path-style addressing on |
+| Signing fails | Use the region configured in MinIO, often `us-east-1` |
+| Uploads fail in the browser | Check the bucket CORS rule or the reverse-proxy CORS settings |
+
+For endpoint, TLS, and browser failures, see [Storage and CORS troubleshooting](/troubleshooting/storage-and-cors).
+
+## Provider documentation
+
+- [MinIO bucket basics](https://min.io/docs/minio/linux/administration/bucket-management.html)
+- [MinIO access keys and policies](https://min.io/docs/minio/linux/administration/identity-access-management.html)
+- [MinIO object management](https://min.io/docs/minio/linux/administration/object-management.html)
+
+## Related
+
+- [Rotate credentials](/connect-s3/rotate-credentials): Replace keys without changing the bucket, prefix, endpoint, or provider.
+- [Bucket permissions and CORS](/connect-s3/permissions-and-cors): Grant the bucket permissions and browser CORS rule Hvelv needs.
+- [Storage and CORS troubleshooting](/troubleshooting/storage-and-cors): Diagnose connection, permission, CORS, import, and missing-file failures.

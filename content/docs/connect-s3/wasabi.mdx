@@ -1,0 +1,91 @@
+---
+title: Wasabi
+description: Connect a Wasabi bucket to Hvelv with a region-matched S3 endpoint.
+---
+
+Connect a Wasabi bucket. The endpoint region must match the bucket region.
+
+## Before you start
+
+- A Wasabi account.
+- A bucket in a supported region.
+- An access key or sub-user with access to the bucket.
+- Keep the bucket private; Hvelv connects with scoped credentials.
+
+## Create the bucket
+
+<Steps>
+  <Step title="Open Wasabi buckets">
+    Open the **Wasabi Console → Buckets**.
+  </Step>
+  <Step title="Create the bucket">
+    Create a bucket in the region you want.
+  </Step>
+</Steps>
+
+## Create access keys
+
+<Steps>
+  <Step title="Open access keys">
+    Open **Wasabi Console → Access Keys**.
+  </Step>
+  <Step title="Create a key">
+    Create a key for Hvelv, or create a sub-user with a policy.
+  </Step>
+  <Step title="Copy the keys">
+    Copy the access key and secret key.
+  </Step>
+</Steps>
+
+## Connect in Hvelv
+
+Open **Settings → Storage**, choose this provider, and select **Connect** after you fill the fields below.
+
+| Field | Value |
+| --- | --- |
+| Provider | Wasabi |
+| Endpoint | `https://s3.<region>.wasabisys.com` |
+| Signing region | The region that matches the endpoint, for example `us-east-1` |
+| Bucket | Your bucket name |
+| Prefix | `hvelv/` |
+
+For example, a bucket in `us-east-1` uses `https://s3.us-east-1.wasabisys.com`.
+
+<Callout type="important" title="Match the signing region to the endpoint">
+  Hvelv prefills `us-east-1` in **Signing region**. Replace it with your bucket's region; the endpoint region and signing region must match.
+</Callout>
+
+## Permissions
+
+Attach a policy that maps to [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions), scoped to the bucket and the Hvelv prefix. Create or edit it in **Wasabi Console → Policies**, then attach it to the sub-user or access key.
+
+## CORS
+
+Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in **Wasabi Console → Buckets → [bucket] → CORS**.
+
+## Verify the connection
+
+On Wasabi, keep the endpoint region and signing region identical, then follow [Connect a bucket](/connect-s3#connect-a-bucket). For credential-only changes, use [Rotate credentials](/connect-s3/rotate-credentials).
+
+## Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| Signing fails | Use the region that matches the endpoint |
+| Endpoint is rejected | Use `https://s3.<region>.wasabisys.com` |
+| Bucket opens but writes fail | Check the policy on the access key or sub-user |
+| Uploads fail in the browser | Check the bucket CORS rule |
+
+For endpoint, TLS, and browser failures, see [Storage and CORS troubleshooting](/troubleshooting/storage-and-cors).
+
+## Provider documentation
+
+- [Wasabi S3 API reference](https://docs.wasabi.com/apidocs/wasabi-api)
+- [AWS SDK for JavaScript with Wasabi](https://docs.wasabi.com/docs/aws-sdk-for-javascript-with-wasabi)
+- [Create a Wasabi access key](https://docs.wasabi.com/docs/creating-a-new-access-key)
+
+## Related
+
+- [Rotate credentials](/connect-s3/rotate-credentials): Replace keys without changing the bucket, prefix, endpoint, or provider.
+- [Bucket permissions and CORS](/connect-s3/permissions-and-cors): Grant the bucket permissions and browser CORS rule Hvelv needs.
+- [Storage and CORS troubleshooting](/troubleshooting/storage-and-cors): Diagnose connection, permission, CORS, import, and missing-file failures.
