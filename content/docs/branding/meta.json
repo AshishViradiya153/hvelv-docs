@@ -1,0 +1,13 @@
+{
+  "title": "Branding",
+  "icon": "Palette",
+  "description": "Customize links and the viewer with brand kits, viewer appearance, watermarks, custom domains, and custom slugs.",
+  "pages": [
+    "index",
+    "brand-kits",
+    "viewer-appearance",
+    "custom-domains",
+    "custom-slugs",
+    "watermarking"
+  ]
+}

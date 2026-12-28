@@ -1,0 +1,154 @@
+---
+title: Custom slugs
+description: Give a link a readable path, check availability, and avoid reserved routes.
+---
+
+A custom slug is the readable part of a link URL, such as `acme-series-a` in `https://links.example.com/acme-series-a`. Use it when a random link ID would be hard to say, print, or recognize.
+
+A slug is optional. Leave it blank and Hvelv generates the URL path for you.
+
+## Before you start
+
+| Requirement | Detail |
+| --- | --- |
+| **Plan** | Custom slugs require **Pro** or higher. |
+| **Access** | You need permission to create or edit the link. |
+| **Domain** | A custom slug works on the default Hvelv domain or on a verified custom domain. The slug is unique per domain. |
+| **Link state** | You can set a slug when creating a link or edit it later. Changing it changes the public URL. |
+
+## Set a slug
+
+<Steps>
+  <Step title="Open the link form">
+    Create a link, or open an existing link and select **Edit**.
+  </Step>
+  <Step title="Find Link URL">
+    In **Link URL**, choose the domain, then enter the slug in the field with **Enter slug (optional)**.
+  </Step>
+  <Step title="Wait for the check">
+    Hvelv checks format and availability after a short pause. A valid, unused slug shows **✓ Available**.
+  </Step>
+  <Step title="Save the link">
+    Select **Create link** or **Update link**. The new URL uses the slug immediately.
+  </Step>
+</Steps>
+
+The field below **Link URL** reads: **Default is app.hvelv.io. Leave the slug blank, or enter a custom URL endpoint.** The actual host is your workspace's app domain or the selected custom domain.
+
+## What a slug can contain
+
+Hvelv normalizes what you type:
+
+- Uppercase letters become lowercase.
+- Spaces become hyphens.
+- Characters outside the allowed set are removed.
+
+The link form normalizes as you type. In a bulk CSV import, enter the final slug; spaces and other disallowed characters fail validation.
+
+The stored slug must be no more than 100 characters. It can use letters, numbers, hyphens, underscores, dots, and supported Unicode characters. A UUID-shaped slug is rejected because the viewer resolves that shape as a link ID. Keep it short and avoid punctuation that recipients would have to explain over the phone.
+
+A slug is unique within its domain. The same slug can exist on two different custom domains, but two links on the same domain cannot share it.
+
+## Reserved routes
+
+Hvelv reserves 79 paths for the product. They cannot be used as link slugs. Examples include `api`, `admin`, `app`, `view`, `viewer`, `datarooms`, `documents`, `settings`, `links`, `analytics`, `audit`, `tasks`, `sitemap.xml`, and `robots.txt`.
+
+Hvelv rejects these with one of these messages:
+
+- **Invalid slug format**
+- **`<slug>` is a reserved slug and cannot be used**
+- **`<slug>` is a reserved path and cannot be used as a short link.**
+- **Slug must be 100 characters or fewer**
+
+Paths that start with an underscore, paths under `.well-known`, and paths ending in `.php` or `.php7` are also rejected.
+
+## Availability messages
+
+| Message | Meaning |
+| --- | --- |
+| **Checking availability...** | Hvelv is validating the slug after you stop typing |
+| **✓ Available** | The slug is valid and unused on the selected domain |
+| **This key is already in use** | Another link on the same domain uses the slug |
+| **Format is valid** | The slug passed local validation; the availability check is not showing a result yet |
+| **Invalid slug format** | The slug uses characters or a shape Hvelv does not allow |
+
+The availability check is scoped to the selected domain. Switching the domain can change the result, because the same slug may be free on one domain and taken on another.
+
+## Change an existing slug
+
+You can edit the slug of an existing link. The public URL changes as soon as you save.
+
+<Callout type="warning" title="Old URLs do not redirect">
+  A published slug is the link's public address. If you change it, update every published reference (email, QR code, embed, printed deck), or keep the old slug for the existing audience and create a new link for the new one.
+</Callout>
+
+Before changing a live slug, check:
+
+- Shared emails and invitation campaigns.
+- Printed or PDF documents.
+- QR codes and event materials.
+- Embed codes and website links.
+- Any automation that stores the full URL.
+
+The link ID and internal record do not change. Access rules, analytics, and invitations stay with the link.
+
+## Slugs with custom domains
+
+A custom domain and a custom slug are independent:
+
+| Goal | Setting |
+| --- | --- |
+| Readable path on the Hvelv domain | Enter a slug, leave the domain at the default |
+| Branded domain with a random path | Choose a verified custom domain, leave the slug blank |
+| Branded domain and readable path | Choose a verified custom domain and enter a slug |
+
+Custom domains require **Pro** or higher for document links and **Business+** for data room links. See [Custom domains](/branding/custom-domains).
+
+## Bulk links
+
+The bulk CSV import accepts `custom_slug`. A slug in the file is validated for format and reserved paths, and duplicates inside one batch are rejected with **Duplicate slug in this batch**. Confirm the workspace plan includes custom slugs before importing. Leave the column blank to let Hvelv generate the URL path.
+
+## Example: a fundraise link
+
+You want `https://links.acme.com/series-b` instead of a random path.
+
+1. Add and verify `links.acme.com`.
+2. Create the data room link.
+3. Select `links.acme.com` in **Link URL**.
+4. Enter `series-b`.
+5. Confirm **✓ Available** and save.
+
+The custom domain on this data room link requires **Business+**; the slug itself requires **Pro**.
+
+If you later change the slug to `series-b-2026`, the old `series-b` URL stops working. Update the investor email and the QR code on the deck before you save.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The slug field shows a power icon | The plan is below **Pro** | Upgrade, or leave the slug blank |
+| **This key is already in use** | Another link on the selected domain uses the slug | Choose another slug or switch domains |
+| **Invalid slug format** | The slug starts with `_`, uses unsupported characters, or is malformed | Use letters, numbers, hyphens, underscores, and dots |
+| **Reserved slug** | The slug is a product route | Choose a name that is not a product path |
+| **Slug must be 100 characters or fewer** | The slug is too long | Shorten it |
+| The old link stopped working | You changed the slug and the old URL does not redirect | Restore the old slug or update every published URL |
+| The slug is free on another domain but not this one | Slugs are unique per domain | Use the domain where the slug is free, or pick another slug |
+| A bulk import row fails | The slug is duplicated in the batch or reserved | Fix the row and revalidate |
+
+## Roles and plans
+
+| Capability | Required role | Plan |
+| --- | --- | --- |
+| Set or edit a custom slug | Member with link access | **Pro** or higher |
+| Use a slug with a custom domain | Member with link access | **Pro** or higher for document links; **Business+** for data room links |
+| Bulk import a `custom_slug` | Member with bulk link access | Validate format and reserved paths; confirm the workspace plan includes custom slugs |
+
+For the full plan matrix, see [Plans and limits](/reference/plans-and-limits).
+
+## Related
+
+- [Branding overview](/branding): Compare domains, kits, watermarks, and slugs.
+- [Custom domains](/branding/custom-domains): Serve links from your own domain.
+- [Create a link](/sharing/create-a-link): Set the URL while you create the link.
+- [Bulk link creation](/sharing/bulk-link-creation): Import links with custom slugs.
+- [Link lifecycle](/sharing/link-lifecycle): Activate, deactivate, expire, and archive a link.

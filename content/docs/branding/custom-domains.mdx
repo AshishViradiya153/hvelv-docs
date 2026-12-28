@@ -1,0 +1,194 @@
+---
+title: Custom domains
+description: Serve links from your own domain, configure DNS, verify ownership, and manage primary and archived domains.
+---
+
+Serve links from a domain you own instead of the default Hvelv domain. A custom domain keeps your brand in the URL and gives viewers a familiar address.
+
+Each workspace can hold several domains. You can mark one as primary. A verified primary is preselected for new links, and a link keeps the domain attached to it until you change that link.
+
+## Before you start
+
+- Adding, editing, archiving, deleting, or setting a primary domain requires the **Admin** or **Owner** role.
+- You need access to the DNS settings for the domain you want to use.
+- **Add Domain** requires **Pro** or higher. The link-level check is separate: document links use **Pro** or higher, and data room links use **Business+**.
+- The domain must be a bare host such as `example.com` or `links.example.com`, without a scheme or path. Hvelv checks its format and availability, and shows **is not a registrable domain. Use a domain you control, like example.com.** for an invalid entry.
+
+## Open domains
+
+1. Open workspace **Settings**.
+2. Select **Domain**.
+3. Select **Add Domain**, or press `D`.
+
+The page has **Active** and **Archived** views. The table shows **Domain**, **Links**, **Status**, and **Created**. Select the status badge or the expand control to open the DNS configuration for that row.
+
+| Status | Meaning |
+| --- | --- |
+| **Active** | DNS is valid and the domain is verified |
+| **Pending** | The domain exists but DNS has not verified yet |
+| **Invalid** | DNS points somewhere else, or the records are wrong |
+
+## Add a domain
+
+<Steps>
+  <Step title="Open the dialog">
+    Select **Add Domain**. The **Add Domain** dialog opens.
+  </Step>
+  <Step title="Enter the domain">
+    Enter the host under **Your Domain**, for example `example.com` or `links.example.com`. Keep typing until the check completes.
+  </Step>
+  <Step title="Read the availability result">
+    Hvelv shows one of: **Checking availability for …**, **… is already in use.**, **… is currently pointing to an existing website.**, or **… is ready to connect.**
+  </Step>
+  <Step title="Configure redirects">
+    Optionally turn on **Expired link redirect** and **404 (not found) redirect**, then enter the destination URLs.
+  </Step>
+  <Step title="Add it">
+    Select **Add Domain**. Hvelv shows **Domain added successfully**, closes the dialog, and refreshes the table. Expand the new row to see its DNS records.
+  </Step>
+</Steps>
+
+You can continue when the result is **ready to connect** or **pointing to an existing website**. A domain **already in use** cannot be added.
+
+### What the availability states mean
+
+| State | What to do |
+| --- | --- |
+| **ready to connect** | No existing site answers on the domain. Add the DNS record shown after creation |
+| **pointing to an existing website** | The domain resolves elsewhere. Continue only if you intend to move it to Hvelv; you will need the TXT records |
+| **already in use** | Another workspace or account already claims the domain. Use a different domain or remove it there first |
+| **is not a registrable domain. Use a domain you control, like example.com.** | The entry is not a valid host. Enter a bare domain such as `example.com` |
+
+## Configure DNS
+
+After you add the domain, Hvelv shows the records to create. Always use the exact values in your dashboard; they may come from Hvelv's DNS provider and can differ from the fallbacks below.
+
+Use the **A Record** tab for an apex domain and the **CNAME Record** tab for a subdomain. The tab for your case is marked **recommended**.
+
+### Apex domain
+
+For `example.com`, add an **A** record:
+
+| Type | Name | Value | TTL |
+| --- | --- | --- | --- |
+| A | `@` | `76.76.21.21` | `86400` |
+
+### Subdomain
+
+For `links.example.com`, add a **CNAME** record:
+
+| Type | Name | Value | TTL |
+| --- | --- | --- | --- |
+| CNAME | `links` | `cname.hvelv.io` | `86400` |
+
+If `86400` is not available, choose the highest TTL your provider allows. DNS propagation can take up to 12 hours.
+
+### Verify domain ownership
+
+The DNS panel lists the TXT records Hvelv uses to verify the domain. Add every TXT record it shows:
+
+| Type | Name | Value | When it appears |
+| --- | --- | --- | --- |
+| TXT | `_hvelv.<your-domain>` | a token shown in the Hvelv dashboard | Always required before Hvelv verifies the domain |
+| TXT | the name shown, often `_vercel` | a value shown in the Hvelv dashboard | While the domain is in **Pending Verification** |
+
+The `_hvelv` record proves to Hvelv that you control the domain. The platform verification record, often `_vercel`, proves control to the hosting platform.
+
+Enter TXT names relative to your DNS zone. For example, in the `example.com` zone, `_hvelv.links.example.com` is entered as `_hvelv.links`; do not append the domain twice.
+
+<Callout type="warning" title="Ownership transfer">
+  Setting the platform TXT record (often `_vercel`) can transfer domain ownership away from the site that currently uses it. Only set it when the domain in the value is the one you want to use for Hvelv, not your production site.
+</Callout>
+
+### Check verification
+
+The status badge refreshes when you reopen the row. Use the refresh control in the row to check again. Hvelv can show:
+
+| Verification status | Meaning |
+| --- | --- |
+| **Valid Configuration** | The records are correct and the domain is active |
+| **Pending Verification** | Hvelv has not seen the records yet |
+| **Invalid Configuration** | The records exist but do not match what Hvelv expects |
+| **Conflicting DNS Records** | Another record conflicts with the required one; the panel lists the conflicts |
+| **Domain Not Found** | Hvelv cannot resolve the domain |
+| **Unknown Error** | The check failed temporarily; retry |
+
+## HTTPS for a custom domain
+
+Verified custom domains are served over HTTPS. Hvelv provisions the certificate at the edge, so you do not install or renew one yourself. Keep the DNS records in place after verification; removing them stops the domain from resolving.
+
+## Set the primary domain
+
+New domains start non-primary. You can set a domain as primary only after it verifies, and new links preselect the primary once it is verified.
+
+1. Open **Settings → Domain**.
+2. Find a verified domain.
+3. Open its row actions and select **Set as Primary**.
+
+Only one domain can be primary. Changing the primary domain does not change domains already attached to existing links; it changes the default for new links.
+
+## Use a domain on a link
+
+1. Create or edit a link.
+2. In **Link URL**, open the domain selector.
+3. Choose a verified, unarchived domain, or keep the default.
+4. Save the link.
+
+Archived domains do not appear in the selector. If the domain is locked, the plan does not include custom domains for that link type.
+
+Custom domains can be combined with a custom slug. The slug is unique per domain, so the same slug can exist on two different domains.
+
+## Edit redirects
+
+Each domain can redirect viewers in two cases:
+
+- **Expired link redirect**: where to send viewers when a link on this domain has expired.
+- **404 (not found) redirect**: where to send viewers when a link does not exist, was removed, or the domain is not configured for that path.
+
+Open the row actions and select **Edit** to change both redirect URLs. Both URLs are optional. For redirect behavior and failure cases, see [Expired and not-found redirects](/troubleshooting/domains-and-dns#expired-and-not-found-redirects).
+
+## Archive or delete a domain
+
+### Archive
+
+Archive a domain to remove it from the default list and from the link form. Links that use it stop resolving until you unarchive it from the **Archived** view, confirm the domain on **Business** or higher, and complete verification again. Archiving does not delete the domain, its links, or its DNS records.
+
+### Delete
+
+Delete removes the domain permanently, including every link that uses it. This action cannot be undone. Archive the domain instead when you want to pause its links without losing them. For the full lifecycle and cleanup behavior, see [Archive, delete, and re-add](/troubleshooting/domains-and-dns#archive-delete-and-re-add).
+
+## Example: move a client portal to a custom domain
+
+You run a client portal at `portal.acme.com`.
+
+1. Add `portal.acme.com` and confirm it is **ready to connect**.
+2. Add a CNAME record for `portal` pointing to `cname.hvelv.io`.
+3. Wait for the status to change from **Pending** to **Active**.
+4. Set `portal.acme.com` as primary so new links use it.
+5. Open the existing client link and select `portal.acme.com` in **Link URL**.
+6. Save and open the link as a viewer.
+
+Existing links keep their old domain until you edit them.
+
+## Troubleshooting
+
+For pending verification, conflicting records, TXT failures, and link-resolution problems, see [Troubleshooting domains and DNS](/troubleshooting/domains-and-dns).
+
+## Roles and plans
+
+| Capability | Required role | Plan |
+| --- | --- | --- |
+| Add a domain | Admin or Owner | **Pro** or higher (`docLinkDomain`) |
+| Edit redirects, archive, delete, set primary | Admin or Owner | No additional gate |
+| Use a custom domain on a document link | Member with link access | **Pro** or higher |
+| Use a custom domain on a data room link | Member with link access | **Business+** |
+| Use a custom slug on a custom domain | Member with link access | **Pro** or higher |
+
+For the full plan matrix, see [Plans and limits](/reference/plans-and-limits).
+
+## Related
+
+- [Branding overview](/branding): Compare domains, kits, watermarks, and slugs.
+- [Custom slugs](/branding/custom-slugs): Add a readable path to the domain.
+- [Brand kits](/branding/brand-kits): Brand the page behind the URL.
+- [Create a link](/sharing/create-a-link): Select the domain while creating the link.

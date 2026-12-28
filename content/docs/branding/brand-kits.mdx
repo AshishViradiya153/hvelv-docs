@@ -1,0 +1,143 @@
+---
+title: Brand kits
+description: Create reusable viewer branding with a logo, banner, layout, theme, and auth title.
+---
+
+A brand kit is a saved set of viewer settings: brand name, logo, banner, auth title, data room layout, appearance, and content details. Create one kit per audience, campaign, or client, then assign it to a link.
+
+Brand kits apply to document links, data room links, and upload links. A link can use only one kit at a time. If a link has no kit, Hvelv uses the workspace default kit.
+
+## Before you start
+
+| Requirement | Detail |
+| --- | --- |
+| **Role** | Creating, editing, or deleting a brand kit requires the **Admin** or **Owner** role. |
+| **Plan** | Brand kits have no separate plan gate. Watermarking, custom domains, and custom slugs have their own plan gates. |
+| **Access** | You need workspace settings access to open **Settings → Brand Kits**. |
+| **Assets** | A wide banner works best at 1600×400. A logo can be an emoji, an uploaded image, or an image URL. |
+
+## Open brand kits
+
+1. Open workspace **Settings**.
+2. Select **Brand Kits**.
+3. Select **Create**, or press `B`.
+
+The page lists each kit as a card with its banner, name, layout and appearance badges, and **Default** badge when applicable.
+
+## Create a brand kit
+
+<Steps>
+  <Step title="Start a kit">
+    Select **Create**. The page opens **Create Brand Kit**.
+  </Step>
+  <Step title="Add a banner">
+    Upload a banner, choose a preset, or leave it empty. Turn **Show** off if the kit should not display a banner.
+  </Step>
+  <Step title="Name the brand">
+    Enter **Brand name**. This name appears with the logo and in the preview.
+  </Step>
+  <Step title="Add a logo">
+    Select the logo control and choose an emoji, upload an image, or paste a link. You can also set a **Logo click URL**.
+  </Step>
+  <Step title="Set the auth title">
+    Enter **Auth title**. It replaces the default gate heading, up to 120 characters.
+  </Step>
+  <Step title="Choose the layout and theme">
+    Select **Table** or **Gallery**, then **Light**, **Dark**, or **System**.
+  </Step>
+  <Step title="Choose content details">
+    Turn **Show folder tree** and **Show last updated** on or off.
+  </Step>
+  <Step title="Create the kit">
+    Select **Create kit**. Hvelv shows **Brand kit created** and returns to the kit list.
+  </Step>
+</Steps>
+
+Select **Preview** to check the **Auth**, **Dataroom**, and **Document** surfaces. See [Preview the result](/branding/viewer-appearance#preview-the-result) for the full steps.
+
+## Kit settings
+
+| Setting | What it does | Notes |
+| --- | --- | --- |
+| **Banner** | Image at the top of the data room or upload viewer | 1600×400 recommended; the center is kept on all screens. An empty banner shows the dotted cover |
+| **Show** (banner) | Hides the banner without deleting it | New kits start with it on |
+| **Brand name** | Name shown with the logo | Up to 120 characters |
+| **Brand logo** | Emoji, uploaded image, or image URL | If neither logo nor name is set, the viewer falls back to Hvelv branding |
+| **Logo click URL** | Makes the logo link to your site | Must start with `http://` or `https://`. Ignored when the kit has no logo or name |
+| **Auth title** | Heading on the viewer gate | Up to 120 characters. Leave blank to use the gate heading **Required your action to continue**. |
+| **Show folder tree** | Shows the room folder tree | Data room surfaces only |
+| **Show last updated** | Shows last-updated dates on files and folders | Data room surfaces only |
+| **Default kit** | Uses this kit when a link has no kit selected | The first kit is always made default |
+| **Content layout** | **Gallery** shows cards; **Table** shows rows | Data room surfaces only |
+| **Appearance** | **Light** or **Dark** locks every viewer surface; **System** follows the viewer's device | Applies to the auth gate and viewer |
+
+Defaults are **Gallery**, **System**, banner on, folder tree on, and last updated on. The name is required; every other field is optional.
+
+For how each setting renders on the auth gate, data room, and document viewer, see [Viewer appearance](/branding/viewer-appearance).
+
+## Manage kits
+
+| Action | What it does |
+| --- | --- |
+| **Edit** | Opens the kit form with its saved values. Saving shows **Brand kit updated** |
+| **Set default** | Makes the kit the fallback for links without a kit. Shows **Default updated** |
+| **Unset default** | Removes the default flag. Links without a kit then fall back to Hvelv branding until another kit is made default |
+| **Delete** | Removes the kit after confirmation. Links using it fall back to the workspace default kit if one exists |
+
+Deleting the default kit promotes the oldest remaining kit. If you unset the default without choosing another, unassigned links use Hvelv branding.
+
+<Callout type="warning" title="Deleting a kit changes live links">
+  Links that use the deleted kit immediately fall back to the workspace default, or to Hvelv branding when no default exists. Preview the fallback before deleting a kit that active links rely on.
+</Callout>
+
+## Assign a kit to a link
+
+1. Create or edit a link.
+2. Open the **Brand Kit** field.
+3. Select a kit, or leave it empty to use the default.
+4. Save the link.
+
+The link form preselects the workspace default for new links. Changing the kit updates the viewer on the next load; it does not change the link URL or its access rules.
+
+Kits are resolved in this order:
+
+1. The kit assigned to the link.
+2. The workspace default kit.
+3. No kit, which falls back to Hvelv branding.
+
+## Example: separate two audiences
+
+You run a fundraise and a board process from one workspace. Create **Acme Fundraise** with a navy banner, the fund logo, **Gallery** layout, and a dark theme.
+
+Create **Acme Board** with a minimal banner, **Table** layout, and **System** theme. Assign each kit to its links. Both audiences see the same product and access controls, but each sees its own brand and layout.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| A link shows the wrong kit | The link uses a different kit, or the intended kit is not the workspace default | Check **Brand Kit** on the link; set the intended kit as default |
+| No kit is applied | No default kit exists | Create a kit; the first kit in a workspace becomes the default |
+| A live link lost its kit | The assigned kit was deleted | Reassign a kit; deleted-kit links fall back to the default or Hvelv branding |
+
+For banner, theme, and logo rendering, see [Viewer appearance troubleshooting](/branding/viewer-appearance#troubleshooting).
+
+## Roles and plans
+
+| Capability | Required role | Plan |
+| --- | --- | --- |
+| Create, edit, delete, or set a default kit | Admin or Owner | No brand-kit-specific gate |
+| Assign a kit to a link | Member with link access | No brand-kit-specific gate |
+| Use a custom domain in the link | Member with link access | **Pro** or higher for document links; **Business+** for data room links |
+| Enable a watermark | Member with link access | **Business** or higher |
+| Use a custom slug | Member with link access | **Pro** or higher |
+
+For the full plan matrix, see [Plans and limits](/reference/plans-and-limits).
+
+## Related
+
+- [Branding overview](/branding): Choose between kits, watermarks, domains, appearance, and slugs.
+- [Viewer appearance](/branding/viewer-appearance): How each kit setting changes the recipient's view.
+- [Watermarking](/branding/watermarking): Add identity and terms to viewed or downloaded content.
+- [Custom domains](/branding/custom-domains): Serve links from your own domain.
+- [Custom slugs](/branding/custom-slugs): Use readable link paths.
+- [Create a link](/sharing/create-a-link): Assign a kit and configure the rest of the link.
