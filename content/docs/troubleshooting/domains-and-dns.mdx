@@ -1,0 +1,306 @@
+---
+title: Domain and DNS problems
+description: Diagnose pending, conflicting, invalid, and removed custom domains, then fix DNS, HTTPS, and redirects.
+---
+
+When every link on one custom domain fails, check the domain, its DNS, its certificate, and its mapping. Custom-domain links resolve by host and key; they do not fall back to the default Hvelv domain. Common causes are a missing or conflicting record, unpropagated DNS, a proxy in front of the domain, or an unissued certificate.
+
+Only owners and admins can add, edit, archive, delete, or set a primary domain; owners and admins hold it by default. For domain setup, see [Custom domains](/branding/custom-domains).
+
+## Separate a domain problem from a link problem
+
+Hvelv checks the link and the domain before it shows any viewer gate. Use the scope of the failure to choose the right guide.
+
+| What you see | What it means | Start with |
+| --- | --- | --- |
+| Every link on one custom domain fails | DNS, HTTPS, certificate, or the domain mapping is the cause | This page |
+| One link fails while other links on the same domain work | Link state, expiry, a gate, or content permissions | [Viewer access](/troubleshooting/viewer-access) and [Link lifecycle](/sharing/link-lifecycle) |
+| A viewer sees **This link has expired** or **Link inactive** on a working domain | The link state stopped the request before content | [Link lifecycle](/sharing/link-lifecycle) |
+| A viewer lands on the wrong page after a link expires | The domain redirect is set to a different destination | [Expired and not-found redirects](#expired-and-not-found-redirects) |
+| HTTPS warns on one network but works on another | A corporate proxy, VPN, or local DNS cache is involved | [HTTPS and certificates](#https-and-certificates) |
+
+A domain problem does not change a link's expiry, gates, or content permissions. Fixing DNS does not extend an expired link, and extending a link does not repair DNS.
+
+## Read the domain status
+
+The **Status** column shows one of three badges. Open the row to see the detailed check.
+
+| Status badge | Detailed result | Meaning | Next step |
+| --- | --- | --- | --- |
+| **Active** | **Valid Configuration** | The records match and Hvelv can serve the domain | Test a link on the domain |
+| **Pending** | **Pending Verification** | Hvelv has not seen the required records yet | Add the exact record, wait, then refresh the row |
+| **Invalid** | **Invalid Configuration** | The domain resolves, but the records do not match what Hvelv expects | Replace the record with the value in the dashboard |
+| **Invalid** | **Conflicting DNS Records** | Another record at the same name conflicts with the required record | Remove the listed records, then add the displayed record |
+| **Invalid** | **Domain Not Found** | Hvelv receives no domain record from its domain provider | Refresh the row; if it persists, contact support with the domain |
+| **Invalid** | **Unknown Error** | The provider check failed temporarily | Retry the check. If it continues, contact support |
+
+The detailed result comes from the expanded DNS panel:
+
+- **Valid Configuration** means the record is correct and the domain is verified.
+- **Pending Verification** means Hvelv is waiting for the record, the record is still propagating, or the record is wrong.
+- **Invalid Configuration** means the record exists but points somewhere other than the expected value.
+- **Conflicting DNS Records** means another record occupies the same name. The panel lists every conflict and then shows the record to set afterwards.
+- **Domain Not Found** means the domain provider returns no record for the domain. This can happen after a change outside Hvelv.
+- **Unknown Error** means the check could not complete. Retry before changing DNS.
+
+Hvelv rechecks domain health on a daily schedule, so a status can change without a manual refresh. When you change DNS, use the refresh control in the domain row to run a verification check. The refresh control inside the expanded panel reloads the current status view; the row control is the one to use after a DNS change.
+
+## First checks
+
+1. Open workspace **Settings → Domain**.
+2. Confirm the domain belongs to the correct workspace.
+3. Expand the domain row and compare the displayed record type, name, and value with your DNS provider.
+4. Confirm no other `A`, `AAAA`, or `CNAME` record uses the same name.
+5. Set the record to DNS-only if your provider offers a proxy toggle.
+6. If you changed nameservers, allow 24 to 48 hours for that change to propagate.
+7. Allow up to 12 hours for the record change, then use the row refresh.
+8. Open a link on the domain in a private window and check HTTPS.
+
+## Apex and subdomain records
+
+Use the record type Hvelv shows for your domain: **A** for an apex domain such as `example.com`, **CNAME** for a subdomain such as `documents.example.com`. For a subdomain, enter only the subdomain part in the **Name** field.
+
+Do not add an `AAAA` record or a second record at the same name unless Hvelv displays one. Always copy the values from your dashboard; Hvelv can show different ones. For the exact record tables and values, see [Configure DNS](/branding/custom-domains#configure-dns).
+
+## Why a domain stays pending
+
+DNS changes are not instant. The record can be correct at your provider and still be missing from your resolver's cache.
+
+1. Open the domain row and copy the exact record.
+2. Add it at your DNS provider with the same type and name.
+3. Save the record.
+4. Wait. Allow up to 12 hours for propagation.
+5. Use the row refresh control.
+6. If the status does not change, check for a conflicting record.
+
+### The record looks correct but verification fails
+
+- Confirm the record is in the authoritative zone, not a local hosts file or a private DNS server.
+- Confirm the **Name** field does not repeat the zone, such as `documents.example.com.example.com`.
+- Enter the value exactly as shown. Some providers require a trailing dot for a fully qualified CNAME; others add it automatically. Match the format your provider expects.
+- Remove stale records at the same name.
+- Delete any default record your provider created for that hostname.
+- Set the record to DNS-only. A proxy can hide the record Hvelv expects.
+- Wait for the previous record's TTL to expire before you test again.
+- Query a public resolver to compare results, such as `dig @1.1.1.1 +short documents.example.com CNAME`.
+
+If you changed nameservers at your provider, allow 24 to 48 hours. Nameserver propagation is separate from record propagation.
+
+## Conflicting DNS records
+
+The panel can show:
+
+> Please remove the following conflicting DNS records from your DNS provider:
+
+> Afterwards, set the following record on your DNS provider:
+
+A hostname can have only one address path. A `CNAME` cannot coexist with an `A`, `AAAA`, or another `CNAME` at the same name.
+
+1. Open the conflicting record list in the expanded row.
+2. Remove every listed record at your DNS provider.
+3. Add the record Hvelv displays for the same name.
+4. Keep the proxy setting off.
+5. Wait for the TTL, then use the row refresh.
+
+Multiple `A` records can exist at one name for load balancing, but a Hvelv custom domain needs the single target shown in the dashboard. Remove unrelated records for that hostname.
+
+Removing a record that another site uses breaks that site. Confirm the hostname is dedicated to Hvelv before you change it. If the hostname also serves a production site, use a different subdomain for Hvelv.
+
+## The ownership TXT record
+
+Hvelv requires an ownership TXT record before it verifies a domain. Use the exact name and value shown in the dashboard. When the domain already points to another site, you may also need the platform verification TXT record the dashboard shows.
+
+The TXT record does not replace the `A` or `CNAME` record. Add both. The TXT name is relative to the zone, so do not append the domain twice.
+
+<Callout type="warning" title="Domain ownership">
+  If the domain currently serves another site, setting the platform verification TXT record can transfer domain ownership away from that site and break it. Only set it when the domain shown in the TXT value is the domain you want to use for Hvelv, not your production site.
+</Callout>
+
+If the TXT record is missing or wrong:
+
+- Confirm the name and value exactly, including any leading underscore.
+- Keep the exact value shown. Remove stale TXT values at the same name.
+- Confirm you added the record to the zone that serves the domain.
+- Wait for propagation, then use the row refresh.
+- Do not remove the `A` or `CNAME` record while you fix the TXT record.
+
+## HTTPS and certificates
+
+Hvelv provisions HTTPS for a verified custom domain. Certificate issuance begins after DNS verification and can lag behind DNS while caches expire.
+
+1. Confirm the domain status is **Active**.
+2. Open a link on the domain in a private window.
+3. Check that HTTP redirects to HTTPS.
+4. Wait for the current DNS TTL to expire, then retry.
+5. If your zone has `CAA` records, confirm they allow certificate issuance. A restrictive `CAA` policy can block a new certificate even when DNS verifies.
+6. Confirm the record is DNS-only. A proxy or CDN can intercept the certificate challenge or hide the record Hvelv expects.
+7. Remove stale validation records only after you confirm they do not belong to another service.
+8. If issuance still fails, retry after DNS is clean.
+
+A certificate error on one network but not another usually points to a corporate proxy, TLS inspection, a VPN, or a local DNS cache. Test from another network before you change DNS.
+
+If DNS is clean and HTTPS still fails, the next step depends on whether the domain has links:
+
+- **No links:** delete the domain and add it again to request a new certificate.
+- **Links attached:** archive the domain instead of deleting it. Deleting removes the domain and every link that uses it, with no undo.
+
+Do not remove and re-add a domain repeatedly to force a status change. Clean up DNS first, let the TTL expire, and use the row refresh.
+
+## Links fail only on the custom domain
+
+If a custom-domain link fails:
+
+1. Confirm the domain is in the **Active** view and its status is **Active**.
+2. Confirm the link was created in the workspace that owns the domain.
+3. Confirm the domain still points to Hvelv and was not re-pointed to another service.
+4. Check the domain's **Expired link redirect** and **404 (not found) redirect** settings.
+5. Test a newly created link on the same domain.
+6. Open the exact custom-domain URL; do not substitute the default Hvelv domain.
+
+If every link on the domain fails, treat it as a domain or DNS problem. If a new link works while the original fails, treat it as a link lifecycle or gate problem. If one link fails while other links on the same domain work, compare their keys, state, and gates.
+
+## Expired and not-found redirects
+
+Each domain has two optional redirects. Both accept an absolute `https://` URL.
+
+| Link state | Redirect used |
+| --- | --- |
+| Expired | **Expired link redirect**, then **404 (not found) redirect** if the expired URL is empty |
+| Inactive | **404 (not found) redirect** |
+| Archived | **404 (not found) redirect** |
+| Data room archived or domain archived | **404 (not found) redirect** |
+| Missing link or path | **404 (not found) redirect** |
+
+If viewers land on the wrong page:
+
+1. Open workspace **Settings → Domain**.
+2. Open the domain row actions and select **Edit**.
+3. Check both redirect URLs.
+4. Use an absolute `https://` URL.
+5. Save and test with an expired link and a missing link.
+
+A redirect does not restore access to expired or removed content. It only changes where the viewer lands. To restore access, extend **Expires At**, reactivate or unarchive the link, restore the parent room, or create a new link if the old one was deleted.
+
+## The domain became invalid
+
+Hvelv rechecks domains on a daily schedule. A domain that is not verified follows a reminder and cleanup window measured from the time it became invalid.
+
+| Time since the domain became invalid | What Hvelv does |
+| --- | --- |
+| 14 days, still unverified | Sends the first reminder to owners and admins |
+| 28 days, still unverified | Sends the second and final reminder |
+| 30 days, still unverified, no links | Removes the domain and emails the same recipients |
+| 30 days, still unverified, links attached | Keeps the domain and does not remove it automatically |
+
+The window starts when the domain became invalid, not when it was added. Re-verifying clears the anchor, so a later failure starts a new window.
+
+Only a domain with no links is removed automatically. Cleanup removes the domain mapping, so it does not delete documents, data rooms, or links from the workspace.
+
+If links use the domain, Hvelv does not remove it automatically. Restore the DNS record to make those links work again, or archive the domain to remove it from the active list and the link form. After the final reminder, an invalid domain with links stays in place until you fix it or archive it.
+
+To restore a domain during the window:
+
+1. Restore the record from your DNS provider.
+2. Wait for propagation and the previous TTL.
+3. Use the row refresh control.
+4. Confirm the status returns to **Active**.
+
+If the domain was removed, add it again and complete verification. **Removed** is a lifecycle outcome, not a live status badge; the domain no longer appears in the **Active** view.
+
+## Archive, delete, and re-add
+
+### Archive
+
+Archive removes a domain from the default list and from the link form. Links on an archived domain stop resolving until you unarchive it and complete verification again on **Business** or higher. Archiving does not delete the domain, its links, or its DNS records.
+
+### Delete
+
+Delete removes the domain permanently and also deletes every link that uses it, in the dashboard and through the API. This action cannot be undone. Archive the domain instead when you want to pause its links without losing them.
+
+### Add a removed domain again
+
+1. Open **Settings → Domain**.
+2. Select **Add Domain**.
+3. Enter the domain and confirm it is available.
+4. Add the records shown in the dashboard.
+5. Wait for propagation, then use the row refresh.
+6. Attach the domain to the links that should use it.
+
+## Vercel setup failed or was cancelled
+
+The Vercel-assisted setup can end with one of these messages:
+
+> Vercel domain setup failed. You can finish DNS setup manually.
+
+> Vercel domain setup was cancelled. You can finish DNS setup manually.
+
+If the domain already appears in the list, it may still be in **Pending**. You do not need to remove it or restart the whole flow.
+
+1. Open the domain row.
+2. Copy the displayed `A` or `CNAME` record and any `TXT` record.
+3. Add them at your DNS provider.
+4. Set the address record to DNS-only.
+5. Wait for propagation, then use the row refresh.
+
+If the domain does not appear in the list, add it with **Add Domain** and configure DNS manually. The Vercel-assisted path applies to domains that already use Vercel DNS; for another DNS provider, use the manual records.
+
+## Test DNS and HTTPS from a terminal
+
+Use the values from your dashboard. The commands below use example values for an apex domain and a subdomain.
+
+```bash
+dig +short example.com A
+dig +short documents.example.com CNAME
+dig +short example.com NS
+dig +short documents.example.com AAAA
+dig +short example.com CAA
+dig +short <txt-record-name> TXT
+```
+
+Query a public resolver when your local result differs:
+
+```bash
+dig @1.1.1.1 +short documents.example.com CNAME
+```
+
+Then check the HTTP response and the HTTPS certificate:
+
+```bash
+curl -sS -D - -o /dev/null http://documents.example.com
+curl -sS -D - -o /dev/null https://documents.example.com
+```
+
+| Result | What to check |
+| --- | --- |
+| Empty `A` or `CNAME` answer | The record is missing, at the wrong name, or not propagated |
+| Unexpected `A`, `AAAA`, or `CNAME` value | A stale or conflicting record, or a proxy in front of the domain |
+| Different answers from different resolvers | DNS caching or propagation is still in progress |
+| HTTP redirects to HTTPS and the certificate is valid | The domain is serving correctly |
+| A certificate warning or TLS error | Certificate issuance, a proxy, or a `CAA` record |
+| A page from another service | The record points elsewhere or a proxy is serving the host |
+| A Hvelv 404 page | The domain works; the link or path is missing |
+
+## Before you contact support
+
+Send the evidence that lets support reproduce the check:
+
+- Domain name and workspace.
+- Current status badge and the detailed status in the expanded row.
+- Record type, name, and value from the dashboard.
+- The conflicting records listed in the panel, if any.
+- Time of the last DNS change and the current TTL.
+- Output of the `dig` and `curl` commands.
+- Whether a proxy or CDN sits in front of the domain.
+- Whether HTTPS fails on every network or only one.
+- Whether links use the domain.
+
+Do not send passwords, link passwords, or API keys. DNS record values are public and safe to include.
+
+## Related
+
+- [Custom domains](/branding/custom-domains): Add, verify, archive, and manage branded domains.
+- [Viewer access](/troubleshooting/viewer-access): Separate a domain problem from a link gate or expiry problem.
+- [Link lifecycle](/sharing/link-lifecycle): Expiry, deactivation, archiving, and restoration.
+- [Link gates](/security/link-gates): How the link and domain state are checked before content loads.
+- [Storage and CORS](/troubleshooting/storage-and-cors): Fix browser failures that are not domain related.
+- [Diagnose a problem](/troubleshooting): Scope the impact and collect the right evidence before changing settings.

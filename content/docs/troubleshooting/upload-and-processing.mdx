@@ -1,0 +1,329 @@
+---
+title: Upload and processing errors
+description: Diagnose rejected files, failed transfers, save errors, stuck processing, and missing previews by upload stage.
+---
+
+An upload passes through five stages: preflight, transfer, finalize, processing, and preview. A file can transfer successfully and still fail to save or process. Match the message to the stage before retrying.
+
+## Identify the stage
+
+| Stage | What Hvelv does | Common symptom |
+| --- | --- | --- |
+| **Preflight** | Checks the extension, plan category, file size, page count, batch size, destination, and permissions before bytes move | The file is removed, an upgrade dialog opens, or a page-limit toast appears |
+| **Transfer** | Sends the file to storage in 4 MiB chunks | Progress stalls, pauses, or a file shows an error |
+| **Finalize** | Creates the document or version after the bytes arrive | **Uploaded but failed to save documents** or a missing file |
+| **Processing** | Converts, renders pages, or transcodes in the background | **Queued...**, **Processing...**, or **Processing failed - click to retry** |
+| **Preview** | Renders the document, sheet, or media in the viewer | A blank preview, a download prompt, or **This document couldn't be prepared** |
+
+## First checks
+
+| Check | What to confirm |
+| --- | --- |
+| File name | The file has an extension, such as `.pdf`, `.docx`, or `.xlsx`, and the extension matches the content |
+| File size | The file is within the plan maximum and below the 40 GiB hard ceiling |
+| File type | The extension belongs to a category included in the plan |
+| Page count | PDF, Word, and slide documents have 1,000 pages or fewer |
+| Batch | The batch has 100 files or fewer |
+| Destination | The folder, data room, or collect link exists, is active, and accepts uploads |
+| Storage | The workspace uses Hvelv-managed storage or a healthy connected S3 bucket |
+| Network | A proxy, VPN, firewall, or content filter is not blocking the app or storage host |
+
+## The file is rejected before transfer
+
+### The file has no extension
+
+Hvelv requires a file extension to identify the file type. On the dashboard, a file with no extension is removed before transfer, and the upload dialog shows **Unsupported file**. The API returns `<file name> has no file extension`.
+
+1. Rename the file so it ends with the correct extension.
+2. Confirm the extension matches the real format. Renaming a `.zip` to `.pdf` does not make it a PDF.
+3. Add the file to the upload again.
+
+A renamed file keeps its original contents. It can still fail conversion or open without a preview. Scriptable formats such as SVG, HTML, XHTML, and XML are delivered as attachments, never rendered inline.
+
+### The plan does not allow the file type
+
+| Message | Where it appears | Fix |
+| --- | --- | --- |
+| **Upgrade dialog** or **This file type is not allowed on your plan** | Dashboard, single blocked file | Upgrade, or convert the file to a category the plan includes |
+| **N files were removed - file type not allowed on your plan** | Dashboard, batch with some blocked files | Other files continue uploading; convert or remove the blocked files |
+| **This file type is not allowed** | Collect link or upload endpoint | Convert the file, or ask the workspace owner to upgrade |
+| **This file type is not available on your plan.** | API `POST /uploads` | Upgrade, or convert the file |
+| **This file type or size is not supported.** | Collect link restriction | Check the plan category and the viewer quota |
+
+All plans include PDF, documents, slides, and images. Higher plans add categories. See [Supported file types](/reference/supported-file-types#plan-availability) for the categories and maximum upload size by plan, and [Plans and limits](/reference/plans-and-limits#capacity-by-plan) for the full capacity matrix.
+
+The hard upload ceiling is 40 GiB per file. The lower of the plan maximum and the hard ceiling applies. See [Supported file types](/reference/supported-file-types) and [Plans and limits](/reference/plans-and-limits).
+
+### The file is too large
+
+The effective limit is the lower of the plan maximum and the 40 GiB hard ceiling. The dashboard blocks a file above the plan maximum before transfer and offers an upgrade. The API returns a message that includes the plan's limit:
+
+`File size exceeds the plan limit (<limit>). Upgrade to upload larger files.`
+
+A file above 40 GiB is refused even when the storage path could accept it. Compress the file, split it into smaller documents, or upgrade the plan. A PDF split into several documents can stay together in one data room folder.
+
+If the workspace has no active plan or trial, the API returns `Uploading requires an active plan or trial. Start a trial to upload files.`
+
+### The document exceeds the page limit
+
+Documents that render pages, including PDF, Word, and slide files, are limited to **1,000 pages**.
+
+- The dashboard checks a PDF up to 64 MiB in the browser. A file above the limit is removed with a **Page limit exceeded** toast and `<file name> exceeds the maximum page limit of 1000 pages. Please contact us for assistance.`
+- A PDF above 64 MiB and a Word or slide file whose page count is known only after conversion are checked during processing. A file above the cap fails with `Document exceeds the maximum page limit of 1000 pages. Please contact us for assistance.`
+
+Retrying processing does not bypass the page cap. Split the file into smaller documents and upload the parts. A data room folder can keep the parts together.
+
+### The batch or folder is too large
+
+| Surface | Limit |
+| --- | --- |
+| Dashboard upload batch | 100 files |
+| Collect link upload batch | 100 files per viewer upload |
+| Collect link total | 500 files and 5 GiB per viewer per link |
+| Folder tree upload | Every plan; **Personal** includes 50 folders |
+| Automatic archive extraction | **Advanced**; see [Archive uploads](#archive-uploads) |
+
+Split the batch and upload again. Successful files stay saved, so retry only the failed files. On the **Personal** plan, the 50-folder cap still applies, so a large folder tree can fail at folder creation even while its files upload.
+
+A folder tree can fail while its files still upload. Hvelv shows **Couldn't create folder** or **Uploaded, but folders could not be created**. Check the folder name, depth, and path length, then retry the folder upload. See [Limits](/reference/limits) for the exact folder limits.
+
+## The upload starts and then fails
+
+### The transfer stops or shows an error
+
+Hvelv sends the file in 4 MiB chunks and retries a chunk a few times before showing an error. A failed file shows an error under its name. The upload dialog can show **Upload failed. Please try again.** Auto-unzip can show **Upload failed. Check your connection and try again.**
+
+1. Keep the page open and retry the failed file, not the whole batch.
+2. Pause and resume while the page stays open. Resume continues from the uploaded part.
+3. Move off a VPN, proxy, or restricted network.
+4. Try a private window with browser extensions disabled.
+5. Allow long-lived `PUT` and `POST` requests to the app and storage hosts. Do not rewrite `Content-Length` or `Content-Type` in a proxy.
+6. Test a small file. If only large files fail, check the proxy or firewall timeout and the storage multipart permissions.
+
+Refreshing or closing the tab ends the in-page resume state. Re-select the file and upload again; completed files are already saved. Keep the device awake and the tab active during a large transfer.
+
+### Large files stall near the end
+
+The final chunks and the finalize request are the most likely points to time out. A proxy, antivirus scanner, unstable connection, or sleeping device can interrupt them.
+
+- Retry on a stable, preferably wired, connection.
+- Avoid switching networks or sleeping the computer during the upload.
+- Upload large files in smaller groups.
+- If the same file fails at the same point, split it and test each part.
+- For connected storage, confirm multipart upload permissions and CORS. See [Storage and CORS](/troubleshooting/storage-and-cors).
+
+### The upload completes but the document is missing
+
+The bytes arrived, but the document or version was not created. Check the finalize stage.
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Uploaded but failed to save documents** or **Uploaded but failed to save document** | Finalize failed, for example a plan cap, duplicate name, or storage error | Read the description, fix the cause, then upload the affected files again |
+| **A file with this name already exists. Rename the file and try again.** | Duplicate document name in the destination | Rename the file, or use **Add Version** on the existing document |
+| **Document limit reached (300) for your document library. Upgrade to add more documents.** | Library document cap reached | Archive or delete content, or upgrade |
+| **Document limit reached (1500) for this dataroom. Upgrade to add more documents.** | Data room document cap reached | Move content out of the room, archive it, or upgrade |
+| The file is not in **All Documents** | The room uses **Room-only uploads**, or a collect link stored it in the data room | Use **Show in All Documents**, or check the data room and collect destination |
+| The file is not in the current folder | It was uploaded to another folder, data room, or collect link | Search **All Documents**, then check the data room and destination |
+| The file is missing after a refresh | The batch is still saving | Wait, then refresh the folder or data room |
+
+New data rooms start with **Room-only uploads** on. Use **Also upload to All Documents** in the upload dialog to override it for one batch, or change the default in the data room's **Settings → General → Room-only uploads**. Collect-link uploads into a data room are always room-only. Collect links that store uploads in **All Documents** create library files.
+
+### API uploads
+
+The v1 API uses a presigned flow. `POST /uploads` returns an `uploadId` and presigned `PUT` URLs. Send the exact bytes and headers for every part, then finalize with `POST /documents` or `POST /documents/{id}/versions` before `expiresAt`. Bytes go directly to storage, so the API request body limit does not cap the file size. Plan size and file-type limits still apply.
+
+| Message | Cause | Fix |
+| --- | --- | --- |
+| `This upload has expired. Start a new upload.` | Finalize after `expiresAt` | Create a new upload |
+| `This upload has already been used. Start a new upload.` | Finalize twice, or the upload was already consumed | Create a new upload |
+| `Received X of Y bytes. Upload every part before finalizing.` | One or more parts are missing | Send every part before finalizing |
+| `Stored size X does not match the declared Y bytes.` | Wrong bytes, wrong part sizes, or rewritten headers | Resend the exact bytes with the signed headers |
+| `The file has not been uploaded yet.` | Finalize before the `PUT` requests | Upload the bytes first |
+| `File size exceeds the plan limit (<limit>). Upgrade to upload larger files.` | File above the plan maximum | Split, compress, or upgrade |
+| `This file type is not available on your plan.` | Category outside the plan | Upgrade or convert the file |
+
+## Processing
+
+### Processing states
+
+| State | What the dashboard or viewer shows | Meaning |
+| --- | --- | --- |
+| `PENDING` | **Queued...** | The file is waiting for processing, or the format does not need processing |
+| `PROCESSING` | **Processing...** or **Preparing document** | Conversion, page rendering, or transcoding is running |
+| `COMPLETED` | The preview is available | Processing finished |
+| `FAILED` | **Processing failed - click to retry** in the dashboard; **This document couldn't be prepared** in the viewer | Processing failed for this file |
+
+PDF, Word, slide, video, and audio files run processing tasks. Spreadsheets, CSV, images, DXF, archives, maps, email, and download-only files skip processing. A download-only file can stay `PENDING` by design; download it to confirm the upload succeeded.
+
+### Processing stays queued or running
+
+1. Wait at least a few minutes. Large files and large batches take longer.
+2. Refresh the document detail page and check for a progress indicator or retry action.
+3. If the format does not need processing, download the original. A download-only file is ready even when the preview is not.
+4. Retry processing once if the retry action is offered. Retry restarts processing from the uploaded file and does not create a new version or count as a new upload.
+5. If the status never changes after a retry, upload a new copy and keep the original until the new copy succeeds.
+
+Hvelv retries transient processing failures automatically. Use the manual retry for a failure that persists. If retry reports **This version is already processed** or **This version is already being processed**, the current run is already active or complete; wait for it instead of uploading again. If it reports **This document type doesn't require processing**, download or open the original.
+
+### Processing fails
+
+A failed conversion can come from a damaged file, password protection, an unsupported internal structure, a conversion timeout, the page limit, or a storage read failure.
+
+1. Download the original and open it locally. If it does not open, repair or re-export it.
+2. Re-export the file from its source application. For Office files, export to PDF from the application rather than printing to a virtual printer.
+3. Remove passwords, macros, and embedded objects the converter cannot read.
+4. Upload the repaired file as a new document, or use **Add Version** when the file stays in the same category.
+5. If a small, valid file of the same type reproduces the failure, contact support with the file name and approximate upload time.
+
+| Message | Cause | Fix |
+| --- | --- | --- |
+| `Document exceeds the maximum page limit of 1000 pages. Please contact us for assistance.` | Page cap | Split the document |
+| `The file could not be processed. Click retry to try again.` | Conversion failed, including a timeout | Retry; split a large or complex file |
+| `No pages found in PDF` | Empty or damaged PDF | Re-export the PDF |
+| `Failed to queue processing. Please try again.` or `Failed to queue processing. Click retry to try again.` | Transient queue failure | Retry processing |
+| `This version is already processed` or `This version is already being processed` | Retry too late or too soon | Wait for the current state |
+| `This document type doesn't require processing` | The format does not need processing | Download or open the original |
+
+### The preview is blank or incomplete
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Download only** or a download prompt | The format or size is download-only | Download the original, or upload a previewable format |
+| **This document couldn't be prepared** | Processing failed | Retry, then repair and re-export the file |
+| **This PDF couldn't be loaded** or **This file couldn't be loaded** | Storage, network, or a blocked request | Refresh, try another network, and check storage and CORS |
+| A PDF preview is blank | The PDF is password protected or damaged | Open it locally, remove the password, and re-export |
+| A spreadsheet is simplified or unavailable | The file is over 20 MiB in the link viewer, over 50 MiB for the dashboard XLSX viewer, or over 25 MiB or 25,000,000 characters for CSV | Split the workbook or download it |
+| **This CSV is too large to preview.** | The CSV exceeds the viewer limit | Download it or split it |
+| Video or audio does not play | The codec is unsupported, or transcoding was skipped above 500 MiB | Use H.264/AAC MP4 or MP3, or upload a smaller file |
+| A DXF drawing does not render | WebGL is unavailable | Enable WebGL or download the DXF |
+
+Transcoded video is H.264/AAC MP4 and is capped at 1,920 px wide. Converted audio is MP3. A native MP4 or WebM can still contain a codec the browser cannot decode. Try another browser before treating a blank preview as a file defect.
+
+### Download-only documents
+
+<Callout type="note" title="Download only is a successful delivery">
+  A download-only document is uploaded and ready to use. The viewer gets the original file instead of an in-browser preview. The document keeps its record, versions, audit events, and download analytics.
+</Callout>
+
+A file is download-only when any of these apply:
+
+- The extension is marked download-only, such as archives, maps, email, DWG, OBJ, STL, plain text, RTF, HTML, XML, SVG, some images, some audio and video, Pages, Key, and Numbers.
+- A spreadsheet or CSV is over 20 MiB in the link viewer.
+- A team member sets the document to **Download only**.
+
+Audio or video over 500 MiB keeps the original and skips transcoding. It plays only when the browser supports the source format; it is not automatically download-only.
+
+Download-only documents follow the same access gates and link permissions as other documents. In link preview, download is off even for a download-only document. To make a file previewable, upload a PDF, PNG, JPEG, H.264/AAC MP4, MP3, or a spreadsheet within the viewer limits. See [Processing and previews](/documents/processing-and-previews) and [Document permissions](/documents/permissions).
+
+### Archive uploads
+
+**Upload auto-unzip** extracts a zip-family archive into the current folder and keeps the archive as a download-only document. It requires **Advanced**.
+
+| Limit | Value |
+| --- | --- |
+| Archive upload | 1.5 GiB |
+| Entries per archive | 10,000 |
+| Total uncompressed size | 20 GiB |
+| Single entry | 2 GiB |
+| Path depth | 50 levels |
+| Path length | 400 characters |
+| Compression ratio | 1,000:1, checked after the first 100 MiB of uncompressed output |
+
+Hvelv accepts `.zip`, `.zipx`, `.jar`, `.war`, and `.cbz`. Nested archives, encrypted entries, symlinks and special files, executable or script entries, and unsupported file types are skipped and listed in the extraction summary.
+
+| Message | Cause | Fix |
+| --- | --- | --- |
+| `Auto-unzip requires the Advanced plan` | Plan below **Advanced** | Upgrade, or upload the files directly |
+| `ZIP file exceeds the 1.5 GB upload limit for auto-unzip.` | Archive above 1.5 GiB | Split the archive, or upload the files directly |
+| `This file is larger than the 1.5 GB limit for auto-unzip.` | Archive above 1.5 GiB in the upload dialog | Split the archive |
+| `Only zip-family archives are supported for auto-unzip.` | Wrong archive type | Use `.zip`, `.zipx`, `.jar`, `.war`, or `.cbz` |
+| `Archive contains too many entries (max 10000)` | More than 10,000 entries | Split the archive |
+| `Archive is too large after extraction (max 20 GB uncompressed)` | Extracted total above 20 GiB | Split the archive |
+| `The archive contains no supported files to extract.` | Every entry was skipped | Upload the files directly |
+| `Extraction was interrupted. Click retry to continue.` | The extraction job stopped | Retry the extraction |
+
+Cancelling an upload rolls back the archive and any extracted files. A failed extraction keeps the archive and any files already created, so you can retry the extraction. Extraction can continue after you close the progress dialog.
+
+## Collect link uploads
+
+Collect links require **Business+**. The uploader must verify their email and pass any password or agreement gate before uploading.
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Verify your email on this page before uploading.** or **Open this collect link and verify your email before uploading.** | No valid upload session | Complete email verification |
+| **Your upload session expired. Refresh the page and verify your email again.** or **Your collect session expired. Refresh the page and verify your email again.** | The 1-hour session ended, or a password, agreement, email requirement, or allow/block list changed | Refresh, verify again, and retry; completed uploads remain in **Your uploads** |
+| **Upload is disabled in link preview.** | The page is in preview mode | Open the active link without preview |
+| **Folder uploads aren't enabled for this link.** | **Allow folder uploads** is off | Upload individual files, or ask the owner to enable folders |
+| **Upload limit reached: this link allows 500 files per viewer (N uploaded).** | The viewer reached 500 files on this link | Remove files, use another link, or ask the team to delete submissions |
+| **Storage limit reached: this link allows 5 GB per viewer (X uploaded).** | The viewer reached 5 GiB on this link | Remove files, use another link, or ask the team to delete submissions |
+| **This file type is not allowed** or **This file type or size is not supported.** | The plan or link does not allow the format or size | Convert the file, or ask the owner to upgrade |
+| The link returns **Link expired** or **Not found** | The link is inactive, archived, or past its expiry | Ask the owner to reactivate or extend the link |
+| The file is not in the team's library | The destination is a data room, or the link stores uploads in the room | Check the data room destination |
+
+A collect session lasts **1 hour** from the first verification. Upload activity renews it to a full hour when under 30 minutes remain. The session is scoped to one link, one organization, and one viewer email.
+
+The client IP is recorded for review but does not scope the session, so an IP change does not end it. A password, agreement, email requirement, or allow and block list change does end it.
+
+Completed uploads stay in **Your uploads** because that list belongs to the viewer email, not the session. In-progress uploads can fail; refresh, verify, and retry them.
+
+Each viewer can upload up to **500 files** and **5 GiB** per link. The quota follows the viewer email and the link, not the workspace or destination folder. The upload dialog shows usage as **X of Y files · A of B**.
+
+| Situation | Effect on quota |
+| --- | --- |
+| Upload a new file | Uses one file slot and the file size |
+| Replace a file or add a version | Does not add a file; all retained versions count toward storage |
+| Permanently delete a submission | Frees the file slot and its storage |
+| Move a submission to trash | Frees the file slot; stored bytes stay charged until the file is permanently deleted |
+| Rename or move to a folder | No change |
+| Use a different email or a different collect link | A separate quota |
+
+Each collect link has a fixed 500-file and 5 GiB allowance per viewer. Create a new collect link when a viewer needs a fresh allowance. See [Quotas and sessions](/collect-documents/quotas-and-sessions) and [Uploader experience](/collect-documents/uploader-experience).
+
+## Retry decision tree
+
+1. **Rejected before transfer:** fix the extension, plan category, file size, or page count, then add the file again.
+2. **Transfer failed:** retry one file, resume while the page stays open, use a stable network, and try a private window.
+3. **Uploaded but not saved:** read the toast, check for a duplicate name or plan cap, confirm the destination and room-only setting, refresh, then upload the affected files again.
+4. **Queued or processing:** wait, confirm the format needs processing, then retry once if the action is offered.
+5. **Processing failed:** retry once, repair and re-export the file, then upload a new copy if the failure repeats.
+6. **Preview is blank or download-only:** download the original, convert it to a previewable format, or try another browser.
+7. **Workspace-wide failures:** check storage and CORS, then contact support with the details below.
+
+## Network and proxy checks
+
+| Check | What to confirm |
+| --- | --- |
+| App origin | The exact scheme, host, and port users open are allowed in the bucket CORS rule |
+| Methods | `GET`, `PUT`, `POST`, `DELETE`, and `HEAD` are allowed |
+| Headers | Hvelv's request headers are allowed and `ETag` is exposed to the browser |
+| Proxy or firewall | Long uploads are allowed; `Content-Length` and `Content-Type` are not rewritten |
+| VPN and antivirus | Test without a VPN, HTTPS scanning, or a content filter |
+| Browser | Test in a private window with extensions disabled |
+| Large files | Use a stable connection and keep the tab active and the device awake |
+| Connected storage | The connection test passes and a real large upload succeeds |
+
+A connection test can pass while a specific multipart upload, CORS rule, or encryption permission still fails. Do not change the bucket, prefix, endpoint, or provider to troubleshoot an upload; that can make existing files unreadable. See [Storage and CORS](/troubleshooting/storage-and-cors).
+
+## What to capture for support
+
+| Item | Include |
+| --- | --- |
+| Exact message | The full text and a screenshot of the dialog, toast, or document detail |
+| File details | Name, extension, size, page count, and format; do not send a confidential file unless support asks |
+| Time | Date, time, and time zone of the upload or retry |
+| Location | Workspace, data room or folder, collect link, or API |
+| Document | Document ID and version ID if the document was created |
+| Surface | Dashboard, collect link, or API; browser and operating system for browser uploads |
+| Network | VPN, proxy, firewall, or antivirus in use; wired or wireless |
+| Scope | One file or type, or all files; one person or the whole team |
+| Reproducibility | Whether a retry, a new copy, or a small valid file reproduces the failure |
+| Storage | Hvelv-managed storage or connected S3, and whether storage changed recently |
+
+## Related
+
+- [Upload documents](/documents/upload): Supported entry points, folder upload, bulk upload, and room-only placement.
+- [Processing and previews](/documents/processing-and-previews): How Hvelv prepares documents and media.
+- [Supported file types](/reference/supported-file-types): Formats by plan, viewer, and download-only behavior.
+- [Limits](/reference/limits): File, page, batch, archive, and collect-link limits.
+- [Storage and CORS](/troubleshooting/storage-and-cors): Fix storage-related upload and download failures.
+- [Quotas and sessions](/collect-documents/quotas-and-sessions): Viewer upload limits and session behavior.
