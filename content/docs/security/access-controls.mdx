@@ -1,0 +1,171 @@
+---
+title: Access controls
+description: Understand workspace roles, room access, link gates, and the permission precedence that decides what a viewer can open.
+---
+
+Access in Hvelv has three layers. A team member must belong to the workspace and the room. A viewer must pass the link's gates. After that, the link's permissions decide which files and folders the viewer can see and download.
+
+Use this page to understand the model and the precedence rules. Use [Link gates](/security/link-gates) for the exact gate sequence and [Document permissions](/documents/permissions) for the per-file resolution table.
+
+## Before you start
+
+| Requirement | Detail |
+| --- | --- |
+| **Role** | Owners and admins manage members, roles, and room access. Members work with content they can access. |
+| **Plan** | Data rooms require **Business**. Group defaults and group links require **Business+**. Gate-specific plans are listed below. |
+| **Access** | External viewers reach content through a link without a Hvelv account. |
+| **Testing** | Open the link in a private window as a viewer before you rely on any access rule. |
+
+## The three access layers
+
+| Layer | Question it answers | Where you manage it |
+| --- | --- | --- |
+| **Workspace** | Is this person a team member, and what can they administer? | Workspace **Settings → Members** |
+| **Room** | Can this team member open this data room? | Room **Settings → Members** |
+| **Viewer link** | Did this recipient pass the link gates, and what can they open? | Link settings and **Permissions** |
+
+A team member's role does not grant viewer access to a link. A viewer's link does not grant workspace access. Keep the two models separate.
+
+## Workspace roles
+
+Hvelv has three workspace roles: **Owner**, **Admin**, and **Member**. See [Roles](/workspace/roles) for the capability table and API key behavior.
+
+| Role | What it is |
+| --- | --- |
+| **Owner** | The workspace owner. Full control, including billing and workspace deletion. The owner cannot be removed, and the workspace always has at least one owner. |
+| **Admin** | Full operational control: members, settings, storage, domains, security, and data rooms. An admin cannot manage the owner or delete the workspace. |
+| **Member** | Day-to-day content and sharing work: documents, data rooms, links, groups, contacts, and analytics within their access. |
+
+### What members can do
+
+A member can create content, build data rooms, create links, and manage the content they can access. Workspace-wide billing, member management, settings, storage, domains, API keys, and webhooks are restricted to **Admin** and **Owner** roles. Some administrative actions inside a room, such as group management and link permission changes, are also admin-only.
+
+Owners and admins can open every data room and bypass room exclusions. Members can open every room unless excluded in the room's **Members** tab.
+
+## Room access
+
+Room access is separate from workspace membership.
+
+- The workspace owner always has access.
+- Owners and admins can exclude or restore members in the room's **Members** tab, and their own access cannot be removed.
+- A member without room access does not see the room in the room list.
+- A member with room access can work inside the room, subject to their workspace role.
+
+Room access does not create a viewer identity. Viewers still arrive through links and never appear in the room **Members** tab.
+
+## External access through links
+
+A viewer reaches content through a link. The link can require:
+
+| Gate | What it proves or checks | Plan |
+| --- | --- | --- |
+| **Email Protection** | The viewer supplies an email address | All plans |
+| **Email Authentication** | The viewer receives and enters a one-time code | **Pro** |
+| **Password Protection** | The viewer knows the link password | All plans |
+| **Allow & Block Lists** | The email or domain is allowed or blocked | **Business** or higher |
+| **Expires At** | The link is still inside its validity window | **Pro** or higher |
+| **Require Agreement** | The viewer accepts the selected agreement | **Business** or higher |
+| **Screenshot deterrence** | Common capture shortcuts and actions are discouraged | **Business** or higher |
+| **Screen Fencing** | Most of the page is masked around the pointer | **Business+** |
+| **Enable Watermark** | The page or download carries a watermark | **Business** or higher |
+
+See [Link gates](/security/link-gates) for the order, error behavior, and re-entry rules.
+
+## Data room audiences
+
+A data room link has an audience. The audience decides whether group permissions apply.
+
+| Audience | Behavior |
+| --- | --- |
+| **General** | The link applies to anyone who passes its gates. Group permissions are ignored. |
+| **Group** | The link targets one group of viewers. Group permissions apply when no per-link permission exists. |
+| **Team** | The link is scoped to the internal team audience. Group permissions are not used. |
+
+A group is a named audience inside one room, not a person. A viewer can belong to several groups, but one link uses one audience group at a time. Permissions are not combined across groups.
+
+See [Groups and permissions](/data-rooms/groups) for creating groups and adding members.
+
+## Permission precedence
+
+After a viewer passes the gates, Hvelv resolves each document or folder separately. The first rule that applies wins.
+
+1. **Per-link permission** for the item. If it exists, it decides view and download.
+2. **Group permission** for the item. Used only when the link audience is a group and no per-link permission exists.
+3. **Download-only.** If the item is download-only and view is allowed, download is allowed.
+4. **Allow Download.** For items without their own permission, the link-level toggle decides download.
+
+Group permissions never shadow a per-link permission. A general or team-audience link ignores group rows.
+
+### What each result means
+
+| Result | Viewer experience |
+| --- | --- |
+| **No view** | The item is omitted from the room list. Opening it directly returns **You don't have permission to access this content.** |
+| **View, no download** | The item opens, but the **Download** action is hidden. |
+| **View and download** | The item opens and can be downloaded. |
+| **Download-only** | The viewer gets a download prompt; view permission still gates access. |
+
+A folder set to no view hides descendants that inherit from it. An explicit child row overrides a denied parent, because the nearest row wins. Previewing as a team member always disables download.
+
+## Plan gates
+
+| Feature | Minimum plan |
+| --- | --- |
+| Data rooms | **Business** |
+| Groups, group links, group defaults | **Business+** |
+| Email Protection, password | All plans |
+| Email Authentication | **Pro** |
+| Allow and block lists | **Business** |
+| Expiry | **Pro** |
+| Agreement | **Business** |
+| Watermark | **Business** |
+| Screenshot deterrence | **Business** |
+| Screen Fencing | **Business+** |
+| Custom domain on a document link | **Pro** |
+| Custom domain on a data room link | **Business+** |
+| Custom slug | **Pro** |
+
+The in-product lock is the final check. A control outside the plan shows a power icon and opens the upgrade dialog.
+
+Email Authentication requires **Pro**; collect and upload links require it on every plan.
+
+## Test access before you send
+
+<Steps>
+  <Step title="Create a test link">
+    Use the same audience, gates, and permissions as the live link.
+  </Step>
+  <Step title="Open a private window">
+    Sign out of the workspace so you see the viewer experience.
+  </Step>
+  <Step title="Pass each gate">
+    Confirm the email, code, password, agreement, and expiry behavior.
+  </Step>
+  <Step title="Check the content list">
+    Confirm hidden folders are absent and visible items are the ones you expect.
+  </Step>
+  <Step title="Check download">
+    Confirm the **Download** action appears only where the viewer should get it.
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| A team member cannot open a room | Their role is **Own only** and they do not own the room, or they are excluded in the room **Members** tab | Turn access back on in the room **Members** tab, or change their role scope |
+| A viewer can open the link but not a file | The effective permission is **No view** | Check the per-link permission, group permission, and parent folder |
+| A viewer can view but not download | Per-link or group permission is view-only, or **Allow Download** is off | Change the item permission or the link toggle |
+| A member can see workspace settings they should not change | They are a member, not an admin | Change their role in workspace members |
+| An admin cannot remove another admin | Role management is hierarchy-limited | Ask the owner to make the change |
+| A group permission has no effect | The link audience is **General**, **Team**, or a different group | Use the matching group link, or set a per-link permission |
+| A viewer sees a file after you removed a group | Another link or a direct per-link permission still grants access | Check every link and permission row for that item |
+
+## Related
+
+- [Link gates](/security/link-gates): The order of checks a viewer passes before content loads.
+- [Viewer sessions and policy changes](/security/sessions-and-ip-binding): How viewer sessions persist and expire.
+- [Content protection](/security/content-protection): Watermarks, screenshot deterrence, screen fencing, and download controls.
+- [Document permissions](/documents/permissions): The full per-file resolution table and examples.
+- [Groups and permissions](/data-rooms/groups): Build named audiences and assign group access.
+- [Data room links](/data-rooms/links): Create and configure the link that carries these gates.

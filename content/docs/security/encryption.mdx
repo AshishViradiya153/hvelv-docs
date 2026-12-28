@@ -1,0 +1,142 @@
+---
+title: Encryption
+description: How Hvelv protects data in transit, encrypts sensitive workspace fields, and handles document storage encryption.
+---
+
+Hvelv encrypts data in transit and applies application-level encryption to selected workspace fields. Document bytes are encrypted at rest by the storage provider: Hvelv requests SSE-KMS on Hvelv-managed AWS S3, and other managed providers and connected buckets use provider or bucket-level encryption that you configure.
+
+This page describes what Hvelv does and what remains your responsibility. For certification status, see [Compliance](/security/compliance).
+
+## Before you start
+
+| Requirement | Detail |
+| --- | --- |
+| **Plan** | Encryption is available on all plans. |
+| **Deployment** | Managed and connected storage have different responsibilities. |
+| **Self-hosting** | You supply the data-encryption key and storage-credential transport keys. |
+| **Scope** | Content is decrypted server-side to render, search, convert, and watermark it. This enables secure previews and dynamic protection. |
+
+## In transit
+
+| Path | Protection |
+| --- | --- |
+| **Browser to Hvelv** | HTTPS |
+| **Production responses** | HSTS with a one-year max age, subdomains included, preload |
+| **Session cookies** | `Secure` in production, `HttpOnly`, `SameSite=Lax` |
+| **Hvelv to managed storage** | TLS through the S3-compatible client |
+| **Hvelv to connected storage** | TLS where the provider endpoint supports it; Hvelv rejects non-HTTPS production endpoints |
+
+Production also sets `X-Content-Type-Options: nosniff`, a restrictive Content-Security-Policy, `Referrer-Policy`, and a Permissions-Policy that disables camera, microphone, and geolocation.
+
+## At rest: workspace data
+
+Hvelv encrypts selected fields at the application layer with **AES-256-GCM**.
+
+| Data | Encryption |
+| --- | --- |
+| **Storage access keys** | AES-256-GCM before storage |
+| **Webhook signing secrets** | AES-256-GCM before storage |
+| **Q&A questions and answers** | AES-256-GCM before storage |
+| **Task comments and board text** | AES-256-GCM before storage |
+| **OAuth account tokens** | Encrypted by the authentication layer |
+| **Link and viewer passwords** | Argon2id with pepper |
+| **Account passwords** | Hashed by the authentication layer (scrypt) |
+
+The application key is `DATA_ENCRYPTION_KEY`, a base64-encoded 32-byte value. Ciphertext uses the format `v1:<iv>.<tag>.<ciphertext>`, with a random 12-byte IV per value and an authentication tag.
+
+Plan key rotation with support so existing values are re-encrypted during the rotation.
+
+## At rest: documents
+
+Document bytes live in object storage, separate from the workspace database.
+
+| Storage | Encryption at rest |
+| --- | --- |
+| **Hvelv-managed AWS S3** | SSE-KMS (`aws:kms`) on upload, using the AWS-managed key |
+| **Hvelv-managed non-AWS providers** | Provider or bucket-managed encryption |
+| **Connected AWS S3** | Bucket-default encryption governed by your bucket configuration |
+| **Connected R2, Spaces, B2, Wasabi, MinIO, and similar** | Provider or bucket-managed encryption; configure it in your bucket |
+| **Self-hosted** | Your object store and your encryption policy |
+
+For Hvelv-managed storage, Hvelv sends `ServerSideEncryption: aws:kms` when the provider supports SSE-KMS, using the AWS-managed key. Other managed providers and connected buckets use provider or bucket-default encryption that you configure. Contact [security@hvelv.io](mailto:security@hvelv.io) if you require a customer-managed key.
+
+Encryption at rest protects the storage medium. Hvelv decrypts content server-side so it can render previews, convert Office files, support search, and apply watermarks.
+
+## Storage credentials in transit
+
+Storage credentials use a separate envelope-encryption flow between the browser and the server.
+
+1. The browser generates a fresh AES-256-GCM data key.
+2. It encrypts the credential with that key.
+3. It wraps the data key with the server's RSA public key using RSA-OAEP with SHA-256.
+4. It sends the envelope with a header bound to the organization, credential field, nonce, issue time, and expiry.
+5. The server checks the claims, unwraps the key, and authenticates the header as additional data.
+
+| Property | Value |
+| --- | --- |
+| **Envelope TTL** | 10 minutes by default |
+| **Maximum claimed window** | 15 minutes |
+| **Maximum age** | 15 minutes |
+| **Clock skew** | 60 seconds |
+| **Binding** | Organization ID and credential field |
+| **Replay protection** | Nonce, expiry, and organization binding |
+
+After storage, credentials are encrypted again with `DATA_ENCRYPTION_KEY`. The server never returns the secret to the browser.
+
+## How server-side processing works
+
+Hvelv uses server-side processing to deliver secure previews and protection.
+
+- The server decrypts workspace text fields to show them in the app.
+- The server reads document bytes to convert Office files, render previews, support search, and apply watermarks.
+- Analytics and audit events use the retention and IP-redaction rules on this site.
+- Connected storage keeps the bucket under your control; Hvelv accesses it through the credentials you provide.
+
+For deployments with client-side key custody requirements, the security team can scope an architecture with you at [security@hvelv.io](mailto:security@hvelv.io).
+
+## Key management
+
+| Deployment | Key custody |
+| --- | --- |
+| **Hvelv Cloud** | Hvelv manages `DATA_ENCRYPTION_KEY` and the storage-credential transport keys |
+| **Self-hosted** | You set `DATA_ENCRYPTION_KEY` and `STORAGE_TRANSIT_PRIV_KEY`; keep them out of the repository and back them up securely |
+| **Connected storage** | You manage bucket encryption, KMS keys, IAM, and object lifecycle |
+
+For self-hosting, losing `DATA_ENCRYPTION_KEY` makes encrypted fields unrecoverable. Losing `STORAGE_TRANSIT_PRIV_KEY` prevents new storage credentials from being saved until you rotate the key pair and update the public key.
+
+## Verify your deployment
+
+<Steps>
+  <Step title="Check HTTPS">
+    Open the workspace and a document link over HTTPS. Production responses should include HSTS.
+  </Step>
+  <Step title="Check cookies">
+    In the browser developer tools, confirm session cookies are `Secure`, `HttpOnly`, and `SameSite=Lax` in production.
+  </Step>
+  <Step title="Check storage encryption">
+    For managed AWS storage, confirm objects use SSE-KMS. For connected or non-AWS storage, confirm the bucket's default encryption.
+  </Step>
+  <Step title="Check key custody">
+    For self-hosting, confirm the encryption keys are set, backed up, and not committed to source control.
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Encrypted values cannot be read | `DATA_ENCRYPTION_KEY` changed or is missing | Restore the original key, or re-encrypt with a migration |
+| Storage credential save fails | `STORAGE_TRANSIT_PRIV_KEY` is missing or does not match the public key | Regenerate the key pair and update both values |
+| Credential envelope is rejected | The envelope expired, was minted for another organization, or the header was edited | Reload the page and try again |
+| Objects are not SSE-KMS | The provider does not support SSE-KMS, or you use connected storage | Configure bucket encryption at the provider |
+| HSTS is missing | The deployment is not production or TLS terminates incorrectly | Check the production environment and proxy |
+| Cookies are not `Secure` | The app is not running in production mode | Check `NODE_ENV` and the deployment configuration |
+| A self-hosted proxy breaks IP or HTTPS behavior | The proxy does not forward the expected headers | Configure one trusted client-IP header and TLS termination |
+
+## Related
+
+- [Data regions](/security/data-regions): Where managed document storage lives.
+- [Privacy and retention](/security/privacy-and-retention): What is stored and what removes it.
+- [Content hardening](/security/content-hardening): How Hvelv handles scriptable files and embeds.
+- [Access controls](/security/access-controls): Who can reach the content.
+- [Security and trust](/security): The shared-responsibility model.

@@ -1,0 +1,166 @@
+---
+title: Content hardening
+description: How Hvelv handles scriptable files, untrusted uploads, embeds, and download-only formats.
+---
+
+Scriptable files download instead of rendering, SVG uploads are refused, and embeds run in isolation. These content-hardening controls apply even after a viewer passes every gate.
+
+## Before you start
+
+| Requirement | Detail |
+| --- | --- |
+| **Plan** | Content hardening is available on all plans. Auto-unzip requires **Advanced**. File size and type limits follow the workspace plan. |
+| **Content** | The file type and its real bytes decide how Hvelv stores and serves it. |
+| **Embeds** | The host site must allow frames from Hvelv. |
+| **Upload policy** | Hvelv hardens every upload with type validation, safe rendering, and download-only delivery for scriptable formats. Combine that with your organization's malware scanning and upload policy for defense in depth. |
+
+## Byte-level upload verification
+
+Every upload is checked against its declared type before a document row is created.
+
+- A 4 KiB probe reads the object's first bytes and matches them against the family implied by the declared MIME type.
+- A `HEAD` request confirms the stored size. Client-claimed sizes are not persisted.
+- Empty files are rejected.
+- When the bytes do not match the declared type, Hvelv returns `422 unprocessable_entity` and deletes the uploaded object.
+
+The probe is built in and runs on every upload path, in every environment, including self-hosted deployments. It adds one small read per upload and no service dependency.
+
+## Untrusted uploads
+
+The browser-declared MIME type is not trusted. Hvelv resolves the stored content type from the bytes and the file extension.
+
+| Input | Resolution |
+| --- | --- |
+| **Image MIME** | Must match detected image magic bytes, or the extension if bytes are unavailable |
+| **Scriptable MIME** | Only accepted when the extension matches the declared type |
+| **Mismatched scriptable type** | Stored as `application/octet-stream` |
+| **Unknown type without extension** | Stored as `application/octet-stream` |
+
+This prevents a file from claiming to be a safe type while carrying scriptable content.
+
+## Scriptable files
+
+Some formats are parsed and executed by the browser as documents:
+
+- HTML
+- XHTML
+- XML
+
+Hvelv treats these as **download-only**. They are served as downloads instead of inline documents. SVG is refused at upload because inline SVG can carry script; convert SVG artwork to PNG or PDF before uploading. Hvelv verifies file signatures on every upload, and you can pair that with your organization's malware scanning before upload.
+
+When a scriptable file is served:
+
+- The response forces `Content-Disposition: attachment`.
+- The response sets `X-Content-Type-Options: nosniff`.
+- The response sets a sandbox Content-Security-Policy: `default-src 'none'`, `sandbox`, `base-uri 'none'`, `form-action 'none'`, and `frame-ancestors 'none'`.
+- The response sets `Referrer-Policy: no-referrer`.
+
+Serving a scriptable file inline from the app origin would execute its scripts under the app's own security context. Forcing a download avoids that.
+
+## Download-only formats
+
+A document is download-only when someone marks it that way or when Hvelv serves it as a download for safe viewing.
+
+| Cause | Examples |
+| --- | --- |
+| **Scriptable content** | HTML, XHTML, XML |
+| **Download-only viewer type** | Pages, WordPerfect, InDesign, Numbers, Keynote, some CAD and archive formats |
+| **Large spreadsheet** | Workbooks over 20 MiB |
+| **Download-only image** | GIF, WebP, BMP, HEIC, TIFF, PSD, camera raw |
+| **Download-only media** | Some legacy video and audio formats |
+
+A download-only file:
+
+- Shows a download prompt instead of a blank viewer.
+- Remains gated by view permission. A viewer who cannot view it cannot download it.
+- Is always downloadable when view is allowed.
+- Uses download-focused protections; screen fencing and page watermarks apply to viewable page content.
+
+See [Viewer media types](/sharing/viewer-media-types) for the full format list.
+
+## Response headers
+
+Hvelv serves files with headers that limit what the browser can do with them.
+
+| Header | Purpose |
+| --- | --- |
+| `Content-Security-Policy` | Sandboxes inline file responses and blocks nested scripts, forms, and framing |
+| `X-Content-Type-Options: nosniff` | Stops MIME sniffing |
+| `Content-Disposition` | Sets inline or attachment disposition; scriptable types are forced to attachment |
+| `Referrer-Policy` | Prevents leaking the viewer URL through the referrer |
+| `Cache-Control` | Private and short-lived for viewer assets |
+| `ETag` and `Range` handling | Supports efficient page and image loads without exposing the original object URL |
+
+Normal app pages also set `X-Frame-Options: DENY`, a restrictive CSP with `object-src 'none'`, and a Permissions-Policy that disables camera, microphone, and geolocation while allowing passkey APIs on the app origin.
+
+## Embed safety
+
+An embed loads the viewer in an iframe through a dedicated embed URL. Only that route allows framing; the dashboard and canonical viewer routes do not.
+
+| Surface | Frame policy |
+| --- | --- |
+| **Dashboard and canonical viewer routes** | `X-Frame-Options: DENY` and `frame-ancestors 'none'` |
+| **Dedicated embed routes (`/view/{key}/embed` and custom-domain `/embed/{key}`)** | `frame-ancestors 'self' https:` and no `X-Frame-Options`; these routes can be embedded from HTTPS hosts |
+| **File stream responses** | `frame-ancestors 'none'` and sandbox CSP |
+
+The host site's frame policy still applies.
+
+An embed does not bypass access. The recipient still passes the link gates, and the link's permissions still apply. The embed URL does not create a new link; site-wide robots rules disallow indexing of app routes.
+
+If the frame is blank, confirm **Enable embedding** is on for the link, then check the host site's CSP or frame policy. See [Embed a link](/sharing/embed).
+
+## Archive imports
+
+Auto-unzip requires **Advanced**. The ZIP upload itself is capped at 1.5 GiB.
+
+When a ZIP is imported, Hvelv inspects the central directory before extracting.
+
+- Paths with traversal or absolute paths are rejected.
+- Encrypted entries are skipped.
+- Symlinks and special files are skipped.
+- Per-file extraction is capped at 2 GiB.
+- Total uncompressed output is capped at 20 GiB.
+- Entry count is capped at 10,000.
+- Compression ratio is capped at 1000:1 after a 100 MB minimum.
+- Path depth is capped at 50 and path length at 400 characters.
+
+These limits reduce zip-bomb and path-traversal risk.
+
+## Malware and trust
+
+Hvelv verifies bytes at upload and isolates rendering. Uploaded files are rendered through safe viewers or downloaded, so content stays outside the workspace execution context. See [Byte-level upload verification](#byte-level-upload-verification) for the checks applied to every upload.
+
+- Pair Hvelv's safe rendering with your organization's malware scanning before upload.
+- Use a trusted source and an approved upload policy.
+- Keep endpoint protection current for the devices that open downloads.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| An HTML or XML file downloads instead of previewing | Scriptable formats are forced to download | Convert it to PDF or PNG if it must preview |
+| An SVG file is rejected at upload | Inline SVG can carry script, so the upload probe refuses it | Convert it to PNG or PDF and upload that |
+| A file preview opens as a download | Hvelv uses download-only mode for that format | Download it, or convert it to a previewable format |
+| A file's type looks wrong | The declared MIME did not match its bytes or extension | Re-upload with the correct extension and content |
+| An embedded viewer is blank | The host site blocks iframes | Allow Hvelv in the host's CSP or frame policy |
+| A page or image cannot be served | The view asset token expired | Reload the viewer |
+| A ZIP import skips files | The archive contains encrypted, symlink, or special entries | Rebuild the archive without those entries |
+| A ZIP import fails | Path traversal, oversized entry, or total size limit | Rebuild the archive within the limits |
+| A viewer can download a file you expected to block | The file is download-only, or a permission allows download | Check the document state and permissions |
+
+## Plan gates
+
+| Feature | Minimum plan |
+| --- | --- |
+| Scriptable-file and download-only handling | All plans |
+| Response headers and embed isolation | All plans |
+| Auto-unzip | **Advanced** |
+
+## Related
+
+- [Content protection](/security/content-protection): Watermarks, screenshot deterrence, screen fencing, and download controls.
+- [Viewer media types](/sharing/viewer-media-types): How each file type renders.
+- [File types](/documents/file-types): Supported formats and processing behavior.
+- [Embed a link](/sharing/embed): Put a viewer inside your site.
+- [Encryption](/security/encryption): Transport and storage encryption.
+- [Privacy and retention](/security/privacy-and-retention): What is stored and what remains.

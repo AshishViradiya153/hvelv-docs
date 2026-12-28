@@ -1,0 +1,139 @@
+---
+title: Compliance
+description: How Hvelv approaches security, privacy, GDPR alignment, and its SOC 2 and ISO 27001 certification program.
+---
+
+Hvelv is GDPR-aligned and processes customer data as a processor under its data processing agreement. Its **SOC 2 Type II** attestation and **ISO 27001** certification program is in progress with independent security partners. Request the current assessment status, available evidence, and DPA from [security@hvelv.io](mailto:security@hvelv.io).
+
+The program covers access, encryption, monitoring, incident response, vendor management, and business continuity.
+
+## Certification and assurance
+
+| Framework | Status |
+| --- | --- |
+| **GDPR** | Customer content processed as a processor under the DPA; data map and erasure workflow documented |
+| **SOC 2 Type II** | Controls aligned; attestation in progress. Current assessment status and available evidence shared on request. |
+| **ISO 27001** | Controls aligned; certification in progress. Current status available on request. |
+| **Security testing** | Ongoing security testing, vulnerability review, and remediation |
+| **Independent assessment** | Assessment engagements are in progress; status is shared on request |
+
+Certification status changes as assessments complete. Contact [security@hvelv.io](mailto:security@hvelv.io) for the current assessment status, available evidence, and the latest security questionnaire.
+
+### Standards referenced
+
+| Standard | Authoritative source |
+| --- | --- |
+| SOC 2 | [AICPA SOC suite](https://www.aicpa.org/soc) |
+| ISO 27001 | [ISO/IEC 27001](https://www.iso.org/standard/27001) |
+| GDPR | [Regulation (EU) 2016/679](https://eur-lex.europa.eu/eli/reg/2016/679/oj) |
+
+These sources define the standards and the criteria used in an assessment. Send questions about how a standard applies to your environment to [security@hvelv.io](mailto:security@hvelv.io).
+
+## Security program
+
+Hvelv maintains documented controls across access management, authentication, encryption, monitoring, vulnerability management, incident response, vendor management, and business continuity.
+
+| Control area | What Hvelv does |
+| --- | --- |
+| **Access management** | Role-based workspace access, least-privilege administration, room-level access, and per-link gates |
+| **Authentication** | Passwords, passkeys, two-factor authentication, email verification, one-time codes, and session controls |
+| **Encryption** | TLS in transit, AES-256-GCM for sensitive workspace fields, Argon2id for link passwords, and provider-managed encryption at rest for document storage |
+| **Monitoring and logging** | Room audit records, viewer analytics, security event review, and alerting |
+| **Vulnerability management** | Ongoing dependency review, security testing, and remediation tracking |
+| **Incident response** | Documented response process, customer communication, and post-incident review |
+| **Vendor management** | Security review of infrastructure and service providers |
+| **Business continuity** | Backup, recovery, and availability practices for managed deployments |
+| **Secure development** | Code review, access controls, dependency hygiene, and staged releases |
+| **Data protection** | Data map, retention lifecycle, erasure workflow, and privacy controls |
+
+## Authentication controls
+
+Team members can sign in with a password, a passkey (WebAuthN), a one-time code, or Google, LinkedIn, or Apple OAuth. Two-factor authentication (TOTP) and backup codes add a second factor. See [Sign in and sign up](/workspace/sign-in-and-sign-up) for the available methods.
+
+| Control | Behavior |
+| --- | --- |
+| **Passkeys** | WebAuthN with user verification required; available on all plans |
+| **Two-factor authentication** | TOTP authenticator app with one-time backup codes |
+| **Account passwords** | Hashed by the authentication layer (scrypt) |
+| **Session tokens** | Stored as keyed HMAC digests; raw tokens live only in memory and the cookie |
+| **Sessions** | 7-day rolling sessions, refreshed every 24 hours |
+| **Password reset** | Reset tokens expire after 1 hour |
+| **Workspace invitations** | Invitations expire after 48 hours |
+
+See [Account security](/workspace/account-security) and [Passkeys](/workspace/passkeys) for setup.
+
+## API key and webhook controls
+
+| Control | Detail |
+| --- | --- |
+| **API key access** | Role-based minimum-role checks with `ALL` or `SHARED` visibility; no scope wildcard. Each key has an effective role from its owner type, optional data room or link narrowing, an expiry, and an IP allowlist |
+| **IP allowlist** | Up to 20 IPv4, IPv6, or CIDR entries per key |
+| **API key secret** | Shown once at creation and hashed at rest |
+| **Revocation** | Immediate and audited |
+| **Webhook signing** | HMAC-SHA256 over the message ID, timestamp, and raw body |
+| **Secret rotation** | 24-hour overlap so both secrets verify during rotation |
+| **Custom headers** | Encrypted at rest |
+| **Delivery log** | Per-delivery history with retry |
+
+See the [API reference](/api-reference) and [Webhooks](/webhooks) for setup and payload details.
+
+## Shared responsibility
+
+| Deployment | Hvelv controls | You control |
+| --- | --- | --- |
+| **Hvelv Cloud** | Application, managed storage, region, platform security, backups, and upgrades | Members, roles, links, permissions, agreements, retention decisions, and recipient notices |
+| **Self-hosted** | The open-source application code and security features | Infrastructure, network, storage, backups, upgrades, monitoring, and proxy headers |
+| **Connected S3** | The application and access rules | Bucket policy, IAM credentials, CORS, encryption keys, and object lifecycle |
+
+Connected storage keeps you in control of the bucket. You own the bucket policy, credentials, encryption, and lifecycle. Hvelv reads and writes under the prefix you configure and can scan approved prefixes when you enable import.
+
+## Data protection and privacy
+
+Hvelv processes customer data under a data processing agreement and GDPR principles.
+
+| Area | Approach |
+| --- | --- |
+| **Lawful processing** | Customer-controlled content and recipient data processed to provide the service |
+| **Data minimization** | Analytics collects the fields needed for engagement reporting and security |
+| **Access control** | Workspace roles, room membership, link gates, and per-file permissions |
+| **Encryption** | TLS in transit and application-level encryption for sensitive workspace fields |
+| **IP privacy** | IP addresses are withheld for privacy-restricted countries and for requests with an unknown country |
+| **Retention** | Database, analytics, audit, and object stores follow the documented lifecycle; analytics history follows the plan window, with extended access or erasure available through support |
+| **Erasure** | Workspace deletion plus a support request for analytics and audit stores |
+| **Subprocessors** | Reviewed providers for hosting, storage, email, payments, and monitoring |
+
+### Incident response and subprocessors
+
+Report a suspected security incident to [security@hvelv.io](mailto:security@hvelv.io). The security team triages the report, coordinates customer communication, and runs a post-incident review.
+
+Subprocessors cover hosting, storage, databases, analytics, email, payments, monitoring, and support. Request the current subprocessor list and the DPA from [security@hvelv.io](mailto:security@hvelv.io).
+
+See [Privacy and retention](/security/privacy-and-retention) and [Privacy and IP handling](/analytics/privacy-and-ip) for the data map.
+
+## Data subject requests
+
+| Request | Path |
+| --- | --- |
+| **Delete one recipient** | Archive the viewer, then submit an erasure request to support for the analytics and audit stores |
+| **Delete a workspace** | Delete the workspace from **Settings → General → Danger Zone → Delete Organization**; include analytics, audit, backups, and connected-storage scope in the request |
+| **Access and export** | Export engagement and audit data from [Exports](/analytics/exports) |
+| **Security review** | Contact [security@hvelv.io](mailto:security@hvelv.io) for the DPA, security questionnaire, and current certification status |
+
+## What to request in a security review
+
+- The current SOC 2 Type II and ISO 27001 assessment status, and available evidence.
+- The data processing agreement and subprocessor list.
+- The data map, retention schedule, and erasure procedure.
+- Encryption design and key-management responsibilities.
+- Access control model, session policy, and audit record coverage.
+- Incident response and business continuity documentation.
+- The latest penetration test summary or security assessment.
+
+## Related
+
+- [Security and trust](/security): The shared-responsibility summary.
+- [Encryption](/security/encryption): Encryption in transit, at rest, and for storage credentials.
+- [Data regions](/security/data-regions): Hosted document storage locations.
+- [Privacy and retention](/security/privacy-and-retention): Data map, lifecycle, and erasure.
+- [Audit records](/security/audit-records): The per-action room record.
+- [Privacy and IP handling](/analytics/privacy-and-ip): Collection and withholding details.

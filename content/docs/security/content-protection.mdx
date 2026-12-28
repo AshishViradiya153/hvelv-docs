@@ -1,0 +1,175 @@
+---
+title: Content protection
+description: Watermark, deter screenshots, fence the screen, and control downloads for shared content.
+---
+
+Content protection limits what a viewer can do after passing the link gates. Hvelv offers several layers, and they solve different problems:
+
+- **Watermarking** marks pages and downloads with identity or terms.
+- **Screenshot deterrence** discourages common capture actions in the browser.
+- **Screen Fencing** masks most of the page around the pointer.
+- **Download controls** decide whether a viewer can take a copy.
+
+Layer these controls to raise the cost of casual sharing and make a leak easier to trace. For high-risk material, combine watermarks, capture controls, download restrictions, agreements, expiry, and viewer identity.
+
+## Before you start
+
+| Requirement | Detail |
+| --- | --- |
+| **Role** | You need permission to create or edit links. |
+| **Plan** | Watermarking, screenshot deterrence, and agreements need **Business**. Screen Fencing needs **Business+**. |
+| **Content** | Some controls are limited by file type and link type. See the matrix below. |
+| **Testing** | Open the link as a viewer and try the controls on the actual file type. |
+
+## Protection matrix
+
+| Control | PDF | Image | Spreadsheet | Notion | Link document | Video / audio | Download-only | Upload link |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Watermark** | Yes | Yes | No | No | No | No | Conditional | No |
+| **Screenshot deterrence** | Yes | Yes | Yes | Yes | Yes | Yes | Limited | No |
+| **Screen Fencing** | Yes | Yes | Yes | Yes | No | No | No | No |
+| **Download control** | Yes | Yes | Yes | No download | No file to download | Yes | Always downloadable when view is allowed | Upload rules apply |
+
+Screenshot deterrence is hidden on upload links. Watermarking applies to page-based content and images. Screen Fencing applies to PDF, image, spreadsheet, and Notion content. The link form shows only the controls that are active for the selected content type. Link documents open an external site, so they have no file to watermark, fence, or download. See [Add a link as a document](/documents/link-documents).
+
+Two values in the matrix need a definition. **Conditional** means the control applies only when the file has page-based content to protect; a download-only file has no page to watermark. **Limited** means the control covers the viewer shell and capture shortcuts, but there is no rendered page to mask or mark.
+
+## Watermarking
+
+A watermark overlays text, a logo, or both on the viewer or the downloaded file. You can use a saved configuration or set it on the link.
+
+Key behaviors:
+
+- A watermark can apply to viewing, downloads, or both.
+- Text supports placeholders such as `{{email}}`, `{{date}}`, `{{ip}}`, and `{{sessionId}}`.
+- Tiled mode repeats the mark across the page.
+- Watermarking adds a visible, traceable layer to supported page-based content and images, on view, download, or both.
+
+Page-based data-room downloads carry the link watermark; a document link whose file is download-only has no page to mark.
+
+For configuration, placeholders, and deletion behavior, see [Watermarking](/branding/watermarking).
+
+## Screenshot deterrence
+
+**Screenshot deterrence** adds browser-level friction to capture and copying:
+
+- Blocks the context menu outside form fields.
+- Disables text selection and dragging outside form fields.
+- Blocks copy, cut, and paste outside form fields.
+- Blocks common shortcuts, including screenshot shortcuts and `Ctrl`/`Cmd` + `U`, `S`, `P`, `A`, `C`, and `V`.
+- Blocks printing and shows **Printing is not allowed for this document.**
+- Blurs the content when the window loses focus.
+- Detects a docked DevTools panel and hides the content while it is open.
+- Shows a **Screenshot Not Allowed** dialog when a known screenshot shortcut or print action is detected, with an attempt count.
+
+This client-side deterrent makes deliberate capture obvious. Pair it with watermarking, identity gates, download controls, and agreements for high-risk content.
+
+Screenshot deterrence is hidden for upload links and is available on all other link types.
+
+## Screen Fencing
+
+**Screen Fencing** covers the page with an opaque mask and reveals only a horizontal band around the pointer. Moving the pointer or using the up and down arrow keys moves the band.
+
+| Behavior | Detail |
+| --- | --- |
+| **Eligible content** | PDF, image, spreadsheet, and Notion |
+| **Not eligible** | Media and download-only content |
+| **Mask** | Opaque cover; print output is fully masked |
+| **Reading band** | 90 px half-height on desktop, 130 px on touch; it follows the pointer and the up/down arrow keys. |
+| **Idle behavior** | The band collapses after 5 s without pointer movement and re-wakes on movement; the 60 s idle poster then hides the content and stops view-time accounting. |
+| **Page grid** | Hidden while fencing is active, because the all-pages grid would bypass the mask |
+| **Focus loss** | The page blurs when the window loses focus |
+| **Accessibility** | Screen readers are told the page is redacted, not blank |
+
+Screen Fencing reduces the value of a screenshot or recording by exposing only the active reading band. Pair it with watermarking and download restrictions for high-risk material.
+
+Screen Fencing requires **Business+** and is hidden on upload links.
+
+## Idle auto-pause
+
+After 60 seconds of inactivity, a poster hides the content and Hvelv stops view-time accounting. Time spent on an unattended screen is not counted in engagement reports.
+
+## Download controls
+
+Download access is resolved per item.
+
+| Layer | Where it is set | What it does |
+| --- | --- | --- |
+| **Allow Download** | Link settings | Fallback for items without their own permission |
+| **Per-link document permission** | Set a per-link permission on the document's **Permissions** tab | Overrides the link toggle for one document |
+| **Per-link folder/file permission** | Link actions → **File permissions** | Overrides the link toggle for selected nodes |
+| **Group permission** | Document → **Permissions → Group defaults** | Applies to group links when no per-link row exists |
+| **Download-only** | Document options or automatic file profile | Forces download when view is allowed |
+
+The first matching rule wins. A view-only item stays view-only even when **Allow Download** is on. A download-only item is downloadable whenever the viewer can view it.
+
+For the full precedence table, see [Document permissions](/documents/permissions).
+
+### Previews
+
+A team member preview always disables download, even for a download-only document. Preview activity is not a viewer download and is not counted as one in analytics.
+
+### Notion
+
+Notion links keep **Allow Download** disabled by design. Notion pages are excluded from ZIP exports.
+
+## What the viewer sees
+
+| Setting | Viewer result |
+| --- | --- |
+| **Allow Download** off | No **Download** action; the page stays view-only |
+| **Allow Download** on | **Download** appears where the item allows it |
+| **Per-item view off** | The item is absent or returns **You don't have permission to access this content.** |
+| **Download-only** | The viewer gets a download prompt instead of a preview |
+| **Watermark on view** | The page carries the mark |
+| **Watermark on download** | The downloaded file carries the mark; the page may not |
+| **Screenshot deterrence** | Capture shortcuts are blocked or interrupted |
+| **Screen Fencing** | Only the band around the pointer is readable |
+
+## Example: board pack
+
+A board pack sent to directors:
+
+- **Email Authentication** so each director proves the inbox.
+- **Expires At** set to the meeting date plus seven days.
+- **Enable Watermark** with `{{email}}` and `{{date}}`, applied to viewing and download.
+- **Screenshot deterrence** on.
+- **Screen Fencing** on for the PDF.
+- **Allow Download** off.
+
+The directors can read the pack with a moving band and a per-viewer watermark. A casual screenshot shows only the band, and a downloaded copy is unavailable.
+
+## Example: diligence room with selective downloads
+
+A diligence room has a financial model, a cap table, and legal documents.
+
+- The model is view-only for the analyst group.
+- The cap table is view-only for everyone.
+- The legal documents are downloadable by the counsel group.
+- The link uses a group audience and group permissions.
+
+The first matching permission decides each item. **Allow Download** remains a fallback for files with no explicit permission.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Screenshot deterrence** is missing | The link is an upload link | Expected; it is hidden for upload links |
+| **Watermark** is missing | The content is Notion, media, an upload link, or a document link whose file is download-only | Use page-based content so a watermark can be applied |
+| **Screen Fencing** is unavailable | The content is media or download-only, or the plan is below **Business+** | Use a supported file type or upgrade |
+| A viewer can still capture the screen | Camera and OS-level capture sit outside the browser | Add identity gates, watermarks, agreements, expiry, and download controls for high-risk material |
+| The page is blurred | The window lost focus, or DevTools was detected, or the viewer was idle | Return focus, close DevTools, or resume the view |
+| Printing is blocked | Screenshot deterrence or Screen Fencing is on | Expected |
+| Download is missing for one file | A per-link or group permission is view-only | Change that item's permission |
+| Download is available despite **Allow Download** off | A per-link or group permission allows download, or the file is download-only | Check the item permission and the download-only state |
+| The all-pages grid is missing | Screen Fencing is on | Expected; the grid would bypass the mask |
+| A placeholder watermark is blank | The link does not collect that value | Use a supported placeholder or enable the gate |
+
+## Related
+
+- [Watermarking](/branding/watermarking): Configure text, images, tiling, placeholders, and apply-on behavior.
+- [Document permissions](/documents/permissions): Resolve view and download per file, folder, link, and group.
+- [Link gates](/security/link-gates): The checks a viewer passes before protection applies.
+- [Viewer sessions and policy changes](/security/sessions-and-ip-binding): Session lifetime and policy invalidation.
+- [Content hardening](/security/content-hardening): How Hvelv handles scriptable files, embeds, and download-only formats.
+- [Viewer media types](/sharing/viewer-media-types): What each file type renders and which controls apply.
