@@ -1,0 +1,135 @@
+---
+title: "Privacy and IP handling"
+description: "What Hvelv collects per visit, which IP addresses are withheld, and how erasure works."
+---
+
+Hvelv measures visits to show you how viewers engage with your documents. This page states what analytics events store, how audit records handle IP, and how erasure works.
+
+Hvelv processes customer data as a processor under its DPA and applies GDPR principles. SOC 2 Type II attestation and ISO 27001 certification are in progress. See [Compliance](/security/compliance) for current status and how to request evidence.
+
+## What Hvelv collects per visit
+
+The view record stores identity, timing, downloads, and uploads. Browser, device, location, and bot fields live on page and playback events, not on the view row itself. Analytics events store no IP address and no full user-agent string; audit records keep those fields under the rules below.
+
+| Data | Collected | Why |
+| --- | --- | --- |
+| **IP address** (`ipAddress`) | Analytics events never store it. Audit records store it unless the country is privacy-restricted (see below) | Security evidence in the audit record |
+| **Country, region, city** | Yes, even when the IP is withheld | Geographic engagement and compliance scoping |
+| **Latitude, longitude** | Yes, city level in practice | Map-level location; `Unknown` when geolocation is unavailable |
+| **Continent, region** | Yes | Routing and reporting breakdowns |
+| **Browser, browser version, engine** | Yes | Device and client breakdowns |
+| **OS and OS version** | Yes | Device and client breakdowns |
+| **Device type, vendor, model** | Yes | Device breakdowns; defaults to Desktop |
+| **CPU architecture** | Yes | Client diagnostics |
+| **User-agent string** (`ua`) | Analytics events store `Unknown`; audit records keep the raw value | Security evidence in audit records |
+| **Bot flag** (`bot`) | On page and playback events, as `0` or `1` | Recorded for diagnostics and available in event data |
+| **Referer domain, referer URL** | Yes | Entry and embed attribution; `(direct)` when absent |
+
+Defaults are explicit: country, city, region, latitude, and longitude show `Unknown` when geolocation fails. Device defaults to Desktop. Browser, OS, and referer show `Unknown` or `(direct)`. Local development and tests resolve to `127.0.0.1` with San Francisco coordinates.
+
+## Which countries withhold the audit IP address
+
+For privacy-restricted countries, audit records store **no IP address**. Country, city, region, and device data are still collected, so location and engagement analytics keep working. Analytics events never store an IP in any country.
+
+The restricted set covers:
+
+| Scope | Examples |
+| --- | --- |
+| **EU 27** | AT, BE, BG, HR, CY, CZ, DK, EE, FI, FR, DE, GR, HU, IE, IT, LV, LT, LU, MT, NL, PL, PT, RO, SK, SI, ES, SE |
+| **EEA, UK, Switzerland** | IS, LI, NO, GB, CH |
+| **EU and EEA territories** | AX, IC, GF, GP, MQ, RE, YT, PM, MF, BL |
+| **UK crown dependencies and Gibraltar** | GG, JE, IM, GI |
+| **EU adequacy decisions** | AD, SM, MC |
+
+An unknown, unparseable, or missing country is treated as **restricted**. This fails closed: if Hvelv cannot prove the country is unrestricted, it stores no IP. `GF` is French Guiana; `GP` is Guadeloupe.
+
+<Callout type="note" title="IP is not returned by analytics or audit exports">
+  Analytics events never store an IP, and the room audit list, the `/v1` audit schema, and analytics export columns omit IP. Where an audit record stores an IP, it is withheld in privacy-restricted countries. For acceptance evidence, use the agreement activity register on the document or agreement.
+</Callout>
+
+## How the IP is resolved
+
+Hvelv reads the client IP from the platform's trusted proxy header and resolves coarse location from it.
+
+If the country cannot be determined, the request is treated as privacy-restricted: the audit IP check fails closed and no IP is stored in the audit record. Analytics events store no IP regardless of deployment. Setting a trusted proxy header does not by itself change those rules.
+
+Viewer sessions record the client IP for security review. Reading sessions resume across network changes; file-management writes re-check the network identity.
+
+Session IP resolution reads the configured trusted proxy header, while analytics and audit IP storage use their own path, so a proxy header does not change the analytics geolocation rule. If you terminate TLS at your own proxy, set the IP header only there and never expose a header that end users can set directly. See [Sessions and IP binding](/security/sessions-and-ip-binding).
+
+## Privacy by default
+
+- **Derived device fields only.** Hvelv uses browser, OS, and device values parsed from the request. Analytics events store neither the raw user-agent string nor a device identifier.
+- **Scoped to your links.** View analytics cover visits to your links only.
+- **Separate content data.** Comments, annotations, and form inputs are product data with their own retention, kept apart from analytics events.
+
+## Viewer identity and contact data
+
+| Data | Where it lives | Notes |
+| --- | --- | --- |
+| **Viewer email** | View and Viewer rows | From Email Protection gates, invitation recipients, or per-recipient links |
+| **Viewer name** | View row (`viewerName`) | The Viewer row has no name field; the latest view name supplies the display name |
+| **Viewer ID** | Viewer row, unique per workspace per email | `viewsCount`, `uploadsCount`, `lastViewedAt` roll up here |
+| **Verification state** | `View.verified` | A view counts as verified only when this visit carries a verification grant. A later contact verification does not change older visits |
+
+A viewer never gets a Hvelv account. See [Sessions and access gates](/sharing/sessions-and-gates).
+
+## Your controls as a workspace owner
+
+| Control | What it does |
+| --- | --- |
+| **Link gates** | Choose whether viewers enter an email, authenticate it, or stay anonymous. Anonymous views cannot be deduplicated |
+| **Per-recipient links** | Attribute activity to one email per link |
+| **Allow and block lists** | Restrict which emails can pass at all |
+| **Content permissions** | Limit which files a viewer can open or download; gated files never create views |
+| **Archive a viewer** | Hide the contact from the active list without deleting its views or revoking link access |
+| **Connect your own storage** | Keep document bytes in a bucket you control while engagement data stays with Hvelv |
+
+Analytics history follows your [plan window](/reference/plans-and-limits); contact support for a longer window or earlier erasure. A link's `expiresAt` controls access, which is separate from history. Notification rows follow a separate 90-day expiry for view and download kinds and 180 days for other kinds, with a 2,000-row cap. See [Privacy and retention](/security/privacy-and-retention).
+
+## Deletion and lifecycle
+
+Analytics data lives in two stores with different erasure semantics.
+
+**Workspace database (action-dependent):** most user-facing delete actions are reversible. Deleting a link archives it, deleting a document moves it to trash, and deleting a room removes it. Archive a room instead when you want to keep its history while hiding it from the active list. A permanent delete removes the database rows later. Even then, audit rows and analytics-store events are not rewritten.
+
+**Analytics store:** page-view, video-view, download, click, and audit history follows your plan window. Database rows and analytics events are managed separately. Request extended access or erasure from support; exports reflect the store after the change completes.
+
+| Action | Effect on engagement data |
+| --- | --- |
+| **Delete workspace** | Database rows are removed; analytics-store and audit events remain until requested |
+| **Delete document** | The document moves to trash; permanent deletion removes database view rows, while analytics-store events remain until requested |
+| **Delete data room** | The room, placements, links, and groups are permanently removed; analytics and audit events follow store erasure |
+| **Delete link** | The link is archived; its analytics-store events remain until requested |
+| **Delete viewer** | Viewer lifecycle uses archive to preserve history. Erasure requests are handled by support |
+
+Analytics and audit stores preserve history separately. **Most Visited Documents** reflects active documents, while room-level cards can include the period totals. **Recent Visits** and the audit page read the audit event store directly and preserve reporting continuity after a database delete.
+
+Downloaded exports are governed by your organization's own retention policy.
+
+## Roles and responsibilities
+
+| Responsibility | Owner |
+| --- | --- |
+| Choosing gates and content scope for each link | You, the workspace owner |
+| Processing viewer data to run the analytics you asked for | Hvelv, as processor |
+| Informing recipients that a link measures views, time, and location | You. Configure your own privacy notice for recipients |
+| Self-hosted proxy and header handling | You. See [Security and trust](/security) |
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Location shows Unknown** | Geolocation is unavailable or the request is local | Expected behavior. Restricted countries still show country and city; only IP is withheld |
+| An export needs IP evidence | Analytics and audit exports focus on activity | Use the agreement activity register for acceptance evidence |
+| **Audit record shows no IP** | The country could not be determined, so the IP is withheld | Expected; no action needed |
+| **No viewer-level breakdown** | Views are anonymous (no Email Protection) | Enable Email Protection or use per-recipient links |
+| **A viewer asks for deletion** | Their identity is a Viewer row and their views | Archive the viewer, submit an erasure request to support, and download a fresh export afterward |
+| **A deleted room still appears in analytics** | Audit and analytics events are not removed by a room archive or database delete | Request analytics-store deletion from support |
+
+## Related
+
+- [Metric glossary](/analytics/metric-glossary): how views, time, and completion are counted.
+- [Security and trust](/security): how access, storage, and deployment controls fit together.
+- [Audit records](/security/audit-records): the durable, per-action record behind analytics.
+- [Sessions and access gates](/sharing/sessions-and-gates): how identity gates create a view.

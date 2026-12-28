@@ -1,0 +1,156 @@
+---
+title: "Document analytics"
+description: "Views, page time, playback dropoff, and device mix per document version, with filters and completion formulas."
+---
+
+Document analytics shows how one document performed across its versions. Use it to see how much was read, where attention dropped, and which device mix viewers used.
+
+Link documents are the exception. They show a **Link activity** panel with **Link clicks** and **Unique visitors**, because the content opens outside Hvelv. Time on page, completion, and page charts are not measured for them. See [Add a link as a document](/documents/link-documents).
+
+For the charts below the type-specific chart, see [Document insights](/analytics/document-insights): views and visitors over time, downloads over time, and the **Most engaged viewers** table.
+
+<Steps>
+  <Step title="Open the document">Open a document from **All Documents** or a data room.</Step>
+  <Step title="Open Analytics">Select the **Analytics** tab (near **Overview**, **Versions**, and **Permissions**).</Step>
+  <Step title="Pick versions">Toggle version buttons (`v1, v2…`) in the horizontal version scroller. The primary version is selected by default, and it is dot-marked; when no version is primary, the highest version number is selected. The version scroller shows the versions available for the document.</Step>
+  <Step title="Filter">Open **Filter** and set **Date**, **Viewer**, or **Verified viewer**. Expect an **Active analytics filters** chip and chart reload. **Exclude internal visitors** is a toggle in the **Filter** popover and appears as an **Active analytics filters** chip.</Step>
+  <Step title="Read the chart">Page documents show **Time Per Page (average seconds per visit)**; images and Notion pages show **View Duration (average seconds per visit)**. Media shows **Playback Dropoff Graph** and **Viewers | Count**. Then read **Core Metrics** and **Devices · OS · Browsers**.</Step>
+</Steps>
+
+<Callout type="note" title="Placeholder is not data">
+  A sine-curve outline with a **Placeholder data** tooltip means no measured dwell yet. The **Getting data...** badge appears only while the chart is loading. Treat both as not measured, not as zero.
+</Callout>
+
+## Before you start
+
+| Requirement | Detail |
+| --- | --- |
+| **Plan** | Document analytics is included with document access. The per-view device and location drilldown unlocks on **Pro** or higher. The aggregate device breakdown is included with document access. Room analytics follows the room plan. |
+| **Access** | Any member with document access. |
+| **Versions** | Analytics is per version. The default selection is the primary version, or the highest version number when no version is primary. The scroller shows the versions available for the document. |
+| **Filters** | **Date** (your resolved time zone), **Viewer** (searchable multi-select), and **Verified viewer** (`View.verified` for that visit). **Exclude internal visitors** is a toggle inside **Filter**. |
+| **Recording** | Previews are not recorded as visits. Bot starts that never reach a player contribute no dwell rows. |
+
+## What document analytics shows
+
+| Section | What it tells you |
+| --- | --- |
+| **Core Metrics** | Views, average completion, average duration, and total time |
+| **Time Per Page** | Average seconds per visit per page or sheet. Images and Notion pages label it **View Duration (average seconds per visit)** |
+| **Playback Dropoff Graph** | Distinct view sessions reaching each playback bucket, with replays stacked |
+| **Devices · OS · Browsers** | Device, operating system, and browser counts and shares, with its own range control (default 30 days; no location here) |
+| **Visits table (Overview)** | Who viewed the document and when. This table is on **Overview**, not on **Analytics** |
+
+## Core metrics
+
+| Card | Meaning |
+| --- | --- |
+| **Views / Visits** | Distinct view sessions with measured dwell for the selected versions. A return visit counts again. |
+| **Average view completion %** (media: **Avg Viewed %**) | Mean per-view completion. Pages: unique pages viewed ÷ total pages × 100, capped at 100. Media: unique seconds watched ÷ version length × 100. |
+| **Total average view duration** | Mean dwell per view that reported page or playback dwell. Views that closed before any dwell row are excluded. |
+| **Total time spent viewing** (media: **View time**) | Sum of measured dwell across all views, including replays. |
+
+Time comes from dwell events, not session length. Repeated reports for the same view, page, version, and timestamp collapse to one row; separate visits to the same page at different times still add.
+
+Rows marked **no-time** carry geo and derived device fields, never a raw user-agent string, and do not enter duration. Download-only views are excluded. Non-media documents, PDFs, spreadsheets, images, and Notion pages populate unique page or sheet counts.
+
+## Page time
+
+| Metric | Meaning |
+| --- | --- |
+| **Time Per Page** | Average seconds per visit for each page or sheet. Pages without rows render 0. Empty data renders a placeholder outline. |
+| **Show page-wise time** | Lists each page or sheet with formatted duration, sortable ascending or descending. |
+| **Page-wise Time** | The dropdown title for per-page durations. |
+
+Time on a page is active dwell only; idle and hidden-tab time are excluded.
+
+## Playback dropoff
+
+For video and audio, Hvelv splits playback into half-open buckets `[start, start + width)`. Width is fixed by length: 1s for clips up to 60s, 2s up to 180s, 5s up to 600s, and 15s up to 1,800s. Above 1,800s it uses `niceCeil(length / 120)`, with a 30-second minimum and an 1,800-second cap.
+
+| Series | Meaning |
+| --- | --- |
+| **Unique Viewers** (single version) or **Unique** (multiple versions) | Distinct `viewId` sessions reaching the bucket |
+| **Playback Count** (single version) or **Playback** (multiple versions) | Total playback hits reaching the bucket, including replays |
+
+With a single version selected, **Show time-wise viewers** lists each bucket with **Unique** and **Total** counts and sorts by either. The control disappears when multiple versions are selected.
+
+## Devices · OS · Browsers
+
+The panel shows three columns: **Devices**, **Operating Systems**, and **Browsers**. Each row shows view count and share. It has its own range control, defaulting to **30 days**, so its totals can differ from the main chart. Per-view device, browser, OS, and country or city appear when you expand a row in the **Visits** table; that drilldown requires **Pro** or higher and shows an upgrade prompt below that.
+
+## Versions
+
+Analytics is per version. Toggle version buttons to stack version curves in one chart; the title becomes `v1, v2 Time Per Page…`. The primary version is selected by default; when no version is primary, the highest version number is.
+
+The version selector covers the latest 25 versions. If the primary version is outside that window, the expanded room chart falls back to the newest loaded version.
+
+In room tables, row totals aggregate all versions in the selected period, and the expanded row shows the primary version. The analytics tab does not chart uploads.
+
+## Filters
+
+| Control | Effect |
+| --- | --- |
+| **Date** | Custom range in your resolved time zone |
+| **Viewer** | Searchable multi-select with visit counts, including **Anonymous viewer** |
+| **Verified viewer** | Restricts to visits where `View.verified` is true for that visit. A later contact verification does not match older visits |
+| **Exclude internal visitors** | Drops organization-member views from the page-duration chart, its core metrics, and the device breakdown under it |
+| **Active analytics filters** | Chip bar showing the date, viewer, and verified filters currently applied |
+
+## What is counted separately
+
+Previews, bot starts that never reach a player, and gate-failed visits create no analytics rows. Download-only views write a **no-time** metadata row; it carries geo and derived device fields but adds no dwell, completion, or page time.
+
+## Visits table and export
+
+On **Overview**, the **Visits** table shows **Viewer**, **View Duration**, **Completion**, **Downloaded**, and **Viewed At**. Expand a row for per-view timing and the gated device and location drilldown.
+
+Export that table with **Export** (Excel (.xlsx), CSV, JSON; 20,000-row cap; respects date, verified, viewer, downloaded, agreement, and internal filters). Export requires the **Admin** or **Owner** role. See [Exports](/analytics/exports). On the **Analytics** tab, **Most engaged viewers** has its own **Export** button. Analytics exports do not include an IP column.
+
+## Completion formulas
+
+```text
+page view completion = uniquePagesViewed / totalPages * 100, capped at 100
+document completion = average(page view completion across views)
+media view completion = uniqueDurationMs / 1000 / versionLengthSeconds * 100, capped at 100
+```
+
+`uniqueDuration` is in milliseconds; version length is in seconds.
+
+| Document type | Total pages (pages) |
+| --- | --- |
+| PDF or paginated document | Version page count, falling back to document page count |
+| Spreadsheet | Number of sheets, or 1 when sheet names are unknown |
+| Image or Notion page | 1 |
+| Link document | Not applicable; measured as clicks instead |
+
+## Example: build a reading heat map
+
+A proposal PDF has page 2 at 4 minutes average, page 5 at 20 seconds. The team moves the pricing table earlier. The full rule set is in [Metric glossary](/analytics/metric-glossary).
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Completion** is 0% | No page dwell rows (preview, bot, or tracker blocked) | Open the shared link without preview as an actual viewer; check that tracking is not blocked |
+| A page shows **0s** | No rows for that page | Expected; placeholder outline means not measured |
+| Numbers differ from the room row | The room aggregates all versions; this tab can stack versions, and the device panel uses its own 30-day range | Check the selected version buttons and the panel range |
+| **Playback dropoff** is flat | Segment shorter than 1s, no played events, or wrong version | Confirm video or audio type and selected version |
+| **Getting data...** stays | The chart is still loading or the filter is re-querying | Wait; if it persists, clear **Viewer** or **Verified viewer** and reload |
+
+## Roles and plans
+
+| Capability | Role | Plan |
+| --- | --- | --- |
+| View document analytics | Any member with document access | No analytics-specific plan check |
+| Export Visits (Overview) | Admin or Owner | No export-specific plan check; 20,000-row cap |
+| View device and location drilldown | Member with document access | **Pro** or higher |
+
+## Related
+
+- [Metric glossary](/analytics/metric-glossary): Exact definitions and formulas.
+- [Data room analytics](/analytics/data-room-analytics): Room-level totals that aggregate versions.
+- [Link analytics](/analytics/link-analytics): The same data scoped to one link.
+- [Exports](/analytics/exports): Export the Visits table.
+- [Versions](/documents/versions): How document versions work.
+- [File types](/documents/file-types): Which types get page and playback analytics.
