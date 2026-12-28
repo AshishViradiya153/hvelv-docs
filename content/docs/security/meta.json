@@ -1,0 +1,19 @@
+{
+  "title": "Security",
+  "icon": "ShieldCheck",
+  "description": "Protect documents, control access, and keep a record you can audit.",
+  "pages": [
+    "index",
+    "access-controls",
+    "link-gates",
+    "sessions-and-ip-binding",
+    "content-protection",
+    "encryption",
+    "data-regions",
+    "privacy-and-retention",
+    "audit-records",
+    "content-hardening",
+    "compliance",
+    "vulnerability-disclosure"
+  ]
+}

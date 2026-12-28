@@ -1,0 +1,111 @@
+---
+title: Audit records
+description: How Hvelv records viewer, team, and system activity, and how to read the room record.
+---
+
+An audit record is the per-action history of a data room. It answers who did what, when, on which target, and through which link or session.
+
+Analytics aggregates engagement at query time. The audit record keeps the events behind the aggregates. For the room audit table, filters, exports, and API parameters, see [Audit logs](/analytics/audit-logs).
+
+Reading the record takes room access. The **Viewer** tab is available on every plan; the **All** tab requires **Advanced**.
+
+## What is recorded
+
+| Actor | Examples |
+| --- | --- |
+| **VIEWER** | Room opens, document views and downloads, viewer uploads, agreements, task opens, index downloads |
+| **USER** | Team-member actions: room, group, folder, section, document, link, export, and Q&A changes |
+| **SYSTEM** | Automated processes such as bulk download lifecycle events |
+| **API** | API-key actions recorded at organization level, with the key ID as the actor name |
+
+The room audit record focuses on room actors. API-key activity is organization-level, and standalone document-link activity is reported in analytics.
+
+Storage connect, rotate, disconnect, scan, and import events are recorded at the workspace level alongside document downloads.
+
+## Scope of the room record
+
+| Outside the room record | Why |
+| --- | --- |
+| **Gate failures** | Denied gate attempts write `DATAROOM_ACCESS_DENIED` rows with the denial reason; allow and deny list denials also send an access-policy alert |
+| **Staff previews** | Preview activity sits outside the room record. Room activity, viewer activity, invitation lifecycle events, and system events are the recorded scopes. |
+| **API room actions** | API activity is recorded at the organization level, with document downloads tied to the API key, version, and timestamp |
+| **IP in the UI or exports** | Audit records withhold IP in privacy-restricted countries, and audit surfaces present activity without an IP field |
+
+## Where to read it
+
+| Surface | Shows |
+| --- | --- |
+| **[Audit logs](/analytics/audit-logs)** | The room table: **Viewer** and **All** tabs, filters, expanded viewer logs, and export |
+| **Viewer tab export** | Viewer sessions as **Excel (.xlsx)**, **CSV**, or **JSON** |
+| **All tab export** | The filtered audit log in the same formats; requires **Admin** or **Owner** and **Advanced** |
+| **Analytics** | Aggregates derived from the same events |
+
+Both tabs export Excel, CSV, or JSON.
+
+## Row anatomy
+
+Every audit row carries:
+
+- **Time**, when the action happened, in your resolved time zone.
+- **Action**, the event label, such as `DATAROOM_VIEWED` or `DATAROOM_LINK_CREATED`.
+- **Actor**, ID, name, and type.
+- **Targets**, the document, folder, section, link, group, question, user, or bulk download the action touched.
+- **Metadata**, action-specific detail such as the link or view involved.
+- **View ID**, the view the action is tied to, when it has one.
+- **Viewer flags**, email verified and agreement signed, computed from the view and viewer.
+
+Room rows identify `VIEWER`, `USER`, and `SYSTEM` actors. API-key actions use the `API` actor type and are recorded at organization level, with the key ID as the actor name; see the API reference for that record.
+
+The room audit table and export focus on activity and omit IP. For acceptance evidence, use the agreement activity register.
+
+## Action coverage
+
+The room record covers more than views and downloads:
+
+- Room and group changes.
+- Folder and section operations.
+- Content moves and reorders.
+- Link creation, activation, deactivation, and permission changes.
+- Q&A questions and answers.
+- Agreement acceptance.
+- Task link opens.
+- Viewer uploads.
+- Export lifecycle events.
+- Bulk download lifecycle events.
+- Viewer sessions and document activity.
+
+Both tabs fetch filter options from the server: the **Viewer** tab searches viewers and targets, and the **All** tab searches actors and targets. The **All** tab's action options also come from the server for the current room, date range, and filters, so the choices do not change as you paginate.
+
+## Retention and immutability
+
+Audit history is append-only during normal operation and follows your plan's history window. Contact support for a longer window or earlier erasure. See [Privacy and retention](/security/privacy-and-retention).
+
+Recent activity appears shortly after the action. For a confirmed record of a specific time and target, contact support with those details and the team will verify the event.
+
+- Audit history is removed with the workspace or on a support erasure request.
+- Deleting a room, document, or viewer keeps the audit history for continuity.
+- Database deletes are mostly archive or trash actions.
+
+Treat the audit record as the per-action event history; dashboard numbers are aggregates derived from it.
+
+## API behavior
+
+Room audit records are read and exported in the dashboard's **Audit Log** view. The **Viewer** tab is available on every plan; the **All** tab, which includes team and system events, requires **Advanced**. Room audit queries are a dashboard surface; API keys use the public v1 endpoints for documents, links, rooms, and analytics. For analytics endpoints, see the [API reference](/api-reference).
+
+## Example: investigate a download
+
+A deal closes and a viewer reports that a file was downloaded. The **All** tab shows a `DOCUMENT_DOWNLOADED` action at 14:03, followed by a link archive at 14:05. You select the target to confirm the file, then narrow the time range to the deal window.
+
+The row documents the action, the actor, the target, and the time. Activity after download is outside the workspace.
+
+## Troubleshooting
+
+For missing actions, upgrade prompts, API errors, and erasure questions, see [Audit logs troubleshooting](/analytics/audit-logs#troubleshooting).
+
+## Related
+
+- [Audit logs](/analytics/audit-logs): The room table, filters, exports, and API details.
+- [Privacy and retention](/security/privacy-and-retention): What removes audit data and what remains.
+- [Privacy and IP handling](/analytics/privacy-and-ip): Which data is stored and withheld.
+- [Access controls](/security/access-controls): Who can read the record.
+- [Viewer sessions and policy changes](/security/sessions-and-ip-binding): How viewer activity is tied to a session.
