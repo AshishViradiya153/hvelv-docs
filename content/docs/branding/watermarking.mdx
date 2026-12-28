@@ -1,0 +1,180 @@
+---
+title: Watermarking
+description: Create reusable watermark configurations and apply them to viewed or downloaded content.
+---
+
+A watermark overlays text or a logo on content so a shared page carries your identity, terms, or viewer details. Use it to deter casual redistribution and to make leaked pages easier to trace.
+
+Hvelv supports two layers of watermarking:
+
+- **Saved configurations** in **Settings → Watermark**, reusable across links and data rooms.
+- **Per-link settings** in the link form, either using a saved configuration or adding one manually.
+
+Watermarking applies to viewing and download surfaces. A download-only document has no page viewer to mark. Page-based data room downloads can still carry the link watermark, but a document link whose file is download-only cannot enable watermarking. File-request and upload links do not render page watermarks.
+
+Watermarks add a visible, traceable layer to viewed and downloaded content. Pair them with screenshot deterrence, Screen Fencing, download controls, and agreements for high-risk material.
+
+## Before you start
+
+| Requirement | Detail |
+| --- | --- |
+| **Role** | Creating, editing, or deleting saved configurations requires the **Admin** or **Owner** role. |
+| **Plan** | Creating saved watermark configurations and applying a watermark require **Business** or higher. |
+| **Access** | You need workspace settings access to open **Settings → Watermark**. |
+| **Content** | Watermarking covers page-based documents and images, including data room downloads. Notion pages and media use their own viewer controls, and upload links focus on inbound files. |
+
+## Create a saved watermark
+
+<Steps>
+  <Step title="Open watermark settings">
+    Open workspace **Settings**, then select **Watermark**.
+  </Step>
+  <Step title="Start a configuration">
+    Select **Create Watermark**, or press `S`. The **Create Watermark Configuration** sheet opens.
+  </Step>
+  <Step title="Name it">
+    Enter **Name**, up to 255 characters. Use a name that describes the audience or purpose, such as `Investor diligence`.
+  </Step>
+  <Step title="Add text or an image">
+    Enter **Watermark Text**, upload a logo, or do both. At least one is required.
+  </Step>
+  <Step title="Set placement">
+    Choose a preset position or turn on **Tiled / Mosaic**. Set **Rotation**, **Color**, **Font**, **Font Size**, and **Opacity**.
+  </Step>
+  <Step title="Choose where it applies">
+    Select **Viewing & Download**, **Viewing only**, or **Download only**.
+  </Step>
+  <Step title="Create it">
+    Select **Create Watermark**. Hvelv shows **Watermark configuration created successfully**.
+  </Step>
+</Steps>
+
+The new configuration appears in the table with its **Name**, **Text**, **Position**, **Tiled / Mosaic** value, **Links** count, and **Created** date.
+
+## Watermark options
+
+| Field | What it does | Values |
+| --- | --- | --- |
+| **Name** | Identifies the configuration in the link form | Required, up to 255 characters |
+| **Watermark Text** | Text drawn on the page | Up to 2,000 characters. Insert placeholders with the chips below the field |
+| **Logo Image** | Logo drawn alone or with text | PNG, JPEG, WebP, or GIF; PNG with transparency works best. Uploads are downscaled to a 1,024 px longest edge |
+| **Tiled / Mosaic** | Repeats the watermark across the page | Turning it on disables the single-position control |
+| **Position** | Places one watermark | Top, center, or bottom; left, center, or right |
+| **Rotation** | Rotates the watermark | 0°, 15°, 30°, 45°, 60°, 90°, 135°, or 180° |
+| **Color** | Text color | Hex value such as `#000000`; the color picker updates the same value |
+| **Font** | Font used for text | Helvetica, Liberation Sans, Liberation Sans Bold, Liberation Sans Italic, or Liberation Sans Bold Italic |
+| **Font Size** | Text size | 8 to 72 |
+| **Opacity** | Transparency | 10%–100% in 10% increments |
+| **Apply On** | Where the watermark is rendered | **Viewing & Download**, **Viewing only**, or **Download only**. A download-only document has no page viewer to mark |
+
+Defaults are center position, 45° rotation, black text, Helvetica, size 12, opacity 50%, not tiled, and **Viewing & Download**.
+
+### Placeholders
+
+Insert a placeholder into the watermark text to stamp the visit with live data:
+
+| Placeholder | Resolves to |
+| --- | --- |
+| `{{link}}` | The link name |
+| `{{email}}` | The viewer's verified email, when the link collects one |
+| `{{date}}` | The visit date |
+| `{{time}}` | The visit time |
+| `{{ip}}` | The viewer's request IP |
+| `{{ipAddress}}` | Alias for `{{ip}}`; the viewer's request IP |
+| `{{company}}` | Your organization name |
+| `{{device}}` | The viewer's device |
+| `{{expiry}}` | The link expiry |
+| `{{sessionId}}` | The visit session identifier |
+| `{{geo}}` | The viewer's location, when available |
+
+A placeholder can resolve to an empty value. For example, `{{email}}` is empty on an anonymous link. `{{company}}` always stamps your organization name; to show the recipient's company, capture it with a custom or agreement field.
+
+The `{{ip}}` placeholder is resolved separately from analytics IP redaction, so it uses the live request IP rather than the redacted analytics value. Test the link as a viewer before relying on a placeholder for identification.
+
+## Tiled and positioned watermarks
+
+With **Tiled / Mosaic** off, Hvelv places one watermark at the selected position. With it on, Hvelv repeats the watermark across the page and the position grid shows every cell as selected. Rotation still applies to each repeated mark.
+
+Use a single centered mark for a formal document. Use tiling for pages where a viewer could crop around a single mark. Keep opacity low enough that the content remains readable.
+
+## Manage saved configurations
+
+| Action | What it does |
+| --- | --- |
+| **Edit** | Opens **Watermark Settings** with the saved values. Saving shows **Watermark configuration updated successfully** |
+| **Delete** | Removes the saved configuration after confirmation |
+| **Bulk delete** | Select rows, then use the delete action in the action bar |
+
+Deleting a saved configuration affects links that selected it. Those links store the configuration ID, not a copy, so the watermark stops rendering when the configuration is deleted. Links with manual watermark settings store their values inline and keep working. Review active links before deleting a configuration they use.
+
+## Apply a watermark to a link
+
+<Steps>
+  <Step title="Create or edit the link">
+    Create a link, or open an existing link and select **Edit**.
+  </Step>
+  <Step title="Open watermarking settings">
+    Open **Watermarking and Custom Fields**.
+  </Step>
+  <Step title="Enable the watermark">
+    Turn on **Enable Watermark**.
+  </Step>
+  <Step title="Choose a source">
+    Select a saved configuration from **Select Watermark Config**, or choose **Add manually**.
+  </Step>
+  <Step title="Set the manual options">
+    For a manual watermark, enter **Watermark Text** or upload an image, then set the position, rotation, color, font, size, opacity, and **Apply On**.
+  </Step>
+  <Step title="Save the link">
+    Select **Create link** or **Update link**.
+  </Step>
+</Steps>
+
+If no saved configurations exist, the manual fields appear directly. If you select a saved configuration, Hvelv fills the link's watermark fields from it and hides the manual fields. Choosing **Add manually** clears the saved configuration selection and shows the fields again.
+
+A link cannot enable watermarking without text, an image, or a saved configuration. When you create a saved configuration, Hvelv returns **Watermark text or an image is required**. When you enable watermarking on a link without any source, it returns **Watermark requires text, an image, or a saved watermark config**.
+
+## Where watermarks appear
+
+Watermarks apply to page-based content and images. Hvelv does not render page watermarks for Notion pages, link documents, audio or video links, or file-request and upload links. Download-only documents have no page viewer to mark: in a data room, page-based downloads can still carry the link watermark, while a document link whose file is download-only cannot enable watermarking.
+
+**Viewing & Download** watermarks the viewer and the downloaded file. **Viewing only** leaves downloads unmarked. **Download only** leaves the viewer unmarked and marks the file a viewer downloads. Bulk downloads inherit the link's watermark when the link allows them.
+
+## Example: stamp an investor data room
+
+Create a saved configuration named **Investor diligence** with `Confidential · {{email}} · {{date}}` at 30% opacity, tiled, and applied to both viewing and download. Assign it to the data room's investor link.
+
+Each page a viewer opens carries the viewer's email and the visit date, and exported pages carry the same mark. If the link uses email authentication, the email is filled; on an anonymous link, that part of the mark is empty.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Enable Watermark** is locked | The workspace plan is below **Business** | Upgrade, or remove the watermark requirement |
+| Watermark settings are missing on a link | Watermarking applies to page-based content and images | Use identity, agreements, and access controls for Notion or media |
+| **Watermark text or an image is required** | The configuration has neither text nor an image | Add text, upload an image, or select a saved configuration |
+| The watermark does not show in the viewer | **Apply On** is set to **Download only** | Change it to **Viewing & Download** or **Viewing only** |
+| The watermark is hard to read | Opacity is too high or the color blends into the page | Lower the opacity or change the color |
+| A placeholder is blank | The link does not collect that value, or the value is not verified | Enable **Email Authentication** for `{{email}}`, or remove the placeholder |
+| A watermark disappeared after deleting a configuration | Links that used the saved configuration lost it when the configuration was deleted | Recreate the configuration and reselect it on each affected link |
+| A download-only document shows no watermark in the viewer | The document has no page viewer to mark | Use a page-based document, or rely on the data room link watermark for page-based downloads |
+| The logo is cropped or distorted | The image is not suited to the watermark scale | Use a square or transparent PNG and adjust the image scale in the picker |
+
+## Roles and plans
+
+| Capability | Required role | Plan |
+| --- | --- | --- |
+| Create, edit, or delete saved configurations | Admin or Owner | **Business** or higher |
+| Enable a watermark on a link | Member with link access | **Business** or higher |
+| Use a watermark preset | Member with link access | **Business** or higher to apply it |
+
+For the full plan matrix, see [Plans and limits](/reference/plans-and-limits).
+
+## Related
+
+- [Branding overview](/branding): Choose the right branding surface.
+- [Brand kits](/branding/brand-kits): Set the logo, banner, layout, and viewer theme.
+- [Viewer appearance](/branding/viewer-appearance): See how watermarks sit alongside the viewer chrome.
+- [Link permissions](/sharing/link-permissions): Control downloads and per-file access.
+- [Content protection](/security/content-protection): The watermark, screenshot deterrence, and Screen Fencing matrix by file type.
+- [Plans and limits](/reference/plans-and-limits): Minimum plan for each branding and protection control.
