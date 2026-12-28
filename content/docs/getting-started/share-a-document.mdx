@@ -1,0 +1,106 @@
+---
+title: Share your first document
+description: Upload a file, create a controlled link, share it with a recipient, and track engagement.
+---
+
+Share a document with controlled access and see when recipients view, download, or return to it. This is the shortest path from a file in **All Documents** to a link you can send.
+
+## Before you start
+
+- You need a workspace and access to the destination folder or data room.
+- The recipient doesn't need a Hvelv account to view a link.
+- Custom domains on document links require **Pro**. See [Custom domains](/branding/custom-domains).
+
+## Upload the document
+
+<Steps>
+  <Step title="Open All Documents">
+    Open **All Documents** in the workspace.
+  </Step>
+  <Step title="Upload the file">
+    Select **Upload** and choose the file you want to share.
+  </Step>
+  <Step title="Confirm the upload">
+    The file appears in **All Documents** with its name, type, uploader, and timestamp.
+  </Step>
+</Steps>
+
+## Create a link
+
+<Steps>
+  <Step title="Open the document">
+    Open the document in **All Documents**.
+  </Step>
+  <Step title="Start link creation">
+    Select **Create link** (or press `C`). To create many links at once, use **Import from CSV**.
+  </Step>
+  <Step title="Review the defaults">
+    The **Create link** sheet opens with default settings: **Email Protection** is on and **Allow Download** is off (on for download-only documents).
+  </Step>
+</Steps>
+
+## Configure link settings
+
+Choose the gates you need. The full list, including every plan gate, is in [Link access and security](/sharing/access-control).
+
+| Setting | Purpose | Plan |
+| --- | --- | --- |
+| **Domain** | Use a verified custom domain | **Pro** |
+| **Slug** | Customize the URL endpoint | **Pro** |
+| **Email Protection** | Require viewers to enter their email | All plans |
+| **Email Authentication** | Verify email with a one-time password | **Pro** |
+| **Password Protection** | Require a password to open the link | All plans |
+| **Allow & Block Lists** | Allow or block specific emails and domains | **Business** |
+| **Expires At** | Stop the link at a set date and time | **Pro** |
+| **Require Agreement** | Require acceptance before content loads | **Business** |
+| **Allow Download** | Allow or disable downloads | All plans |
+| **Enable Watermark** | Add a watermark overlay | **Business** |
+| **Screenshot deterrence** | Discourage screenshots with overlays | **Business** |
+| **Screen Fencing** | Make screenshots and recordings less useful | **Business+** |
+
+## Share the link
+
+1. Select **Create link** to generate the link. Hvelv adds it to the document's links table, where you can copy it, check its activity, and deactivate or archive it.
+2. Copy the link from the sheet or from the document's **Overview** links table.
+3. Share it with the recipient through your preferred channel. If you use a password or an allowlist, share those separately.
+
+## Track engagement
+
+After sharing, open **All Documents**, open the document, then select the **Analytics** tab. You can also track activity from the link details.
+
+You can see:
+
+- **Views** and **Unique Viewers**
+- **Time spent** reading
+- **Downloads**
+- **Device and location** (**Pro**)
+- **Per-viewer activity** when using personal links
+
+Use the activity to decide when to follow up, revoke access, or share a new version.
+
+## Verify before you send
+
+- **Use a personal link** when you need a per-person audit trail, such as a live deal or board pack.
+- **Test in a private window** to confirm gates behave as expected.
+- **Replacing a file** creates a new version. Previous versions keep their own engagement history.
+- **Revoke quickly** by deactivating or archiving the link when access changes.
+- **Use presets** to apply common settings consistently.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Recipient can't open the link | Link expired, deactivated, archived, or blocked by allowlist | Check the link status, expiry, and allowlist in link settings. |
+| Password prompt doesn't work | Wrong password or link requires email verification | Share the correct password or ask the recipient to verify their email. |
+| No **Download** button | The item has its own view-only permission, or link download is off | Turn download on for the item or link permission; see [Document permissions](/documents/permissions). |
+| Can't attach custom domain | Plan doesn't support it or domain not verified | Verify the domain and upgrade if needed (see [Custom domains](/branding/custom-domains)). |
+| Activity not showing | The link has no views yet, or views are still being recorded | Confirm you opened the correct document and link, then refresh after a view. |
+
+## Related
+
+- [Invite your team](/getting-started/invite-your-team): Invite team members, assign roles, and transfer ownership.
+- [Create your first data room](/getting-started/create-a-data-room): Build a structured data room, organize content, scope access with groups, and send controlled links.
+- [Create a workspace](/getting-started/create-a-workspace): Create an organization, choose its URL and storage region, and finish onboarding.
+- [Concepts](/getting-started/concepts): The objects Hvelv uses to organize documents, access, engagement, and records.
+- [Custom domains](/branding/custom-domains): Serve links from your own domain, configure DNS, and manage domains for your workspace.
+- [Security and trust](/security): How Hvelv protects documents, controls access, and keeps a record you can audit.
