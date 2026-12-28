@@ -1,0 +1,359 @@
+---
+title: API pagination
+description: Cursor pagination for v1 list endpoints, with limit, envelopes, filter binding, sort guarantees, and endpoint-specific behavior.
+---
+
+Every v1 list endpoint uses cursor pagination. Send `limit` on the first request, then send the opaque `cursor` from `pagination.nextCursor` on each following request.
+
+`page` and `perPage` are not v1 list parameters. Sending either, or any other unknown query key, returns `422 unprocessable_entity`. Links, documents, data rooms, and folders also accept `order=asc|desc`, `before` for backward paging, and `fields`. Links, documents, and data rooms accept `expand`.
+
+## Parameters
+
+| Parameter | Required | Detail |
+| --- | --- | --- |
+| **limit** | No | Items per page. Integer from `1` to `100`. Default `25`. |
+| **cursor** | No | `pagination.nextCursor` from the previous page. `1` to `512` characters. Opaque. Omit it on the first page. |
+| **starting_after** | No | Relay-style alias for `cursor`, usually `pageInfo.endCursor`. When both are sent they must match; a different value returns `400 bad_request`. |
+| **before** | No | `pagination.prevCursor` or `pageInfo.startCursor`; returns the previous page on lists that support backward paging. Cannot be combined with `cursor`. Forward-only lists return `400 bad_request`. |
+| **ending_before** | No | Relay-style alias for `before`. When both are sent they must match; a different value returns `400 bad_request`. |
+| **includeTotal** | No | `true` or `false`. When `true` and the endpoint supports it, the response adds `totalCount`. The spec declares it on 16 list operations, including links, documents, data rooms, folders, groups, viewers, webhooks, API keys, and analytics lists. |
+
+IDs and cursors in examples are shortened for readability; real values are UUIDs.
+
+Send the same path, filters, and sort parameters on every page. Keep filters, `expand`, `fields`, `order`, and `limit` identical for the whole traversal.
+
+Schema validation returns `422` for a non-integer or out-of-range `limit`, an empty `cursor`, a `cursor` longer than `512` characters, an unknown query key, or an invalid filter value. A value within the length limit that does not decode or does not belong to the endpoint returns `400 bad_request` with `Invalid cursor`.
+
+## First page
+
+```http
+GET /api/v1/folders?dataroomId=dr_123&limit=2 HTTP/1.1
+Host: app.hvelv.io
+Authorization: Bearer hv_live_...
+```
+
+```json
+{
+  "data": [
+    {
+      "id": "fld_456",
+      "name": "Financials",
+      "parentId": null,
+      "dataroomId": "dr_123",
+      "createdAt": "2026-03-04T10:14:00.000Z",
+      "updatedAt": "2026-03-04T10:14:00.000Z"
+    },
+    {
+      "id": "fld_123",
+      "name": "Board packs",
+      "parentId": "fld_456",
+      "dataroomId": "dr_123",
+      "createdAt": "2026-03-04T09:58:00.000Z",
+      "updatedAt": "2026-03-04T09:58:00.000Z"
+    }
+  ],
+  "pagination": {
+    "nextCursor": "eyJrIjoiZm9sZGVyczpjcmVhdGVkQXQiLCJhIjoiMjAyNi0wMy0wNFQwOTo1ODowMC4wMDBaIiwiZCI6dHJ1ZSwiaSI6ImZsZF8xMjMifQ",
+    "prevCursor": null,
+    "hasMore": true,
+    "direction": "forward"
+  },
+  "pageInfo": {
+    "hasNextPage": true,
+    "hasPreviousPage": false,
+    "startCursor": null,
+    "endCursor": "eyJrIjoiZm9sZGVyczpjcmVhdGVkQXQiLCJhIjoiMjAyNi0wMy0wNFQwOTo1ODowMC4wMDBaIiwiZCI6dHJ1ZSwiaSI6ImZsZF8xMjMifQ"
+  }
+}
+```
+
+## Next page
+
+```http
+GET /api/v1/folders?dataroomId=dr_123&limit=2&cursor=eyJrIjoiZm9sZGVyczpjcmVhdGVkQXQiLCJhIjoiMjAyNi0wMy0wNFQwOTo1ODowMC4wMDBaIiwiZCI6dHJ1ZSwiaSI6ImZsZF8xMjMifQ HTTP/1.1
+Host: app.hvelv.io
+Authorization: Bearer hv_live_...
+```
+
+```json
+{
+  "data": [
+    {
+      "id": "fld_789",
+      "name": "Diligence",
+      "parentId": null,
+      "dataroomId": "dr_123",
+      "createdAt": "2026-03-04T09:12:00.000Z",
+      "updatedAt": "2026-03-04T09:12:00.000Z"
+    }
+  ],
+  "pagination": {
+    "nextCursor": null,
+    "prevCursor": "eyJrIjoiZm9sZGVyczpjcmVhdGVkQXQ6YmFjayIsImEiOiIyMDI2LTAzLTA0VDEwOjE0OjAwLjAwMFoiLCJkIjp0cnVlLCJpIjoiZmxkXzQ1NiJ9",
+    "hasMore": false,
+    "direction": "forward"
+  },
+  "pageInfo": {
+    "hasNextPage": false,
+    "hasPreviousPage": true,
+    "startCursor": "eyJrIjoiZm9sZGVyczpjcmVhdGVkQXQ6YmFjayIsImEiOiIyMDI2LTAzLTA0VDEwOjE0OjAwLjAwMFoiLCJkIjp0cnVlLCJpIjoiZmxkXzQ1NiJ9",
+    "endCursor": null
+  }
+}
+```
+
+Stop when `nextCursor` is `null`. Do not use row count or a page number to decide whether more rows exist.
+
+## Response envelope
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| **data** | array | Rows for this page. |
+| **pagination.nextCursor** | string or `null` | Continuation cursor. `null` when no forward page exists. |
+| **pagination.hasMore** | boolean | `true` when `nextCursor` is set. It always equals `pageInfo.hasNextPage`. |
+| **pagination.prevCursor** | string or `null` | Backward cursor for the previous page. Pass it as `before` on a list that supports backward paging. |
+| **pagination.direction** | `forward` or `back` | Direction of the current page. |
+| **pageInfo.hasNextPage** | boolean | Relay-style mirror of `hasMore`. |
+| **pageInfo.hasPreviousPage** | boolean | `true` when `prevCursor` is set. |
+| **pageInfo.startCursor** | string or `null` | Mirror of `prevCursor`. |
+| **pageInfo.endCursor** | string or `null` | Mirror of `nextCursor`. |
+| **totalCount** | integer | Present only with `includeTotal=true` on lists that support it. |
+
+List responses use a cursor envelope with `nextCursor`, `prevCursor`, `hasMore`, and `direction`, plus a `pageInfo` mirror for Relay-style clients. When a neighbouring page exists, the response also carries an RFC 8288 `Link` header with `rel="next"` and `rel="prev"` URLs. Follow `nextCursor` to the end; `GET /datarooms/{id}/visits` and `GET /datarooms/{id}/analytics/most-visited` also return a top-level `totals` object for range totals.
+
+## Pagination loop
+
+```ts
+type HvelvPage<T> = {
+  data: T[];
+  pagination: { nextCursor: string | null; hasMore: boolean };
+};
+
+async function fetchAllPages<T>(
+  path: string,
+  filters: Record<string, string>,
+  apiKey: string,
+): Promise<T[]> {
+  const baseUrl = "https://app.hvelv.io/api/v1";
+  const rows: T[] = [];
+  let cursor: string | null = null;
+
+  do {
+    const url = new URL(`${baseUrl}${path}`);
+    for (const [key, value] of Object.entries(filters)) {
+      url.searchParams.set(key, value);
+    }
+    url.searchParams.set("limit", "100");
+    if (cursor) url.searchParams.set("cursor", cursor);
+
+    const response = await fetch(url, {
+      headers: { Authorization: `Bearer ${apiKey}` },
+    });
+
+    if (!response.ok) {
+      const body = (await response.json().catch(() => null)) as
+        | { error?: { code?: string; message?: string } }
+        | null;
+      throw new Error(
+        `${response.status} ${body?.error?.code ?? response.statusText}: ${
+          body?.error?.message ?? "List request failed"
+        }`,
+      );
+    }
+
+    const page = (await response.json()) as HvelvPage<T>;
+    rows.push(...page.data);
+
+    if (page.pagination.hasMore && !page.pagination.nextCursor) {
+      throw new Error("Paginated response reported more rows without a cursor.");
+    }
+    cursor = page.pagination.nextCursor;
+  } while (cursor);
+
+  return rows;
+}
+```
+
+Call it with one frozen filter set:
+
+```ts
+const folders = await fetchAllPages<{
+  id: string;
+  name: string;
+  parentId: string | null;
+  dataroomId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}>("/folders", { dataroomId: "dr_123" }, process.env.HVELV_API_KEY!);
+```
+
+## Sort order and filters
+
+| Endpoint | Query filters | Order |
+| --- | --- | --- |
+| `GET /links` | `dataroomId`, `documentId`, `linkType`, `isArchived` | `createdAt` descending, then `id` descending |
+| `GET /documents` | `dataroomId`, `isArchived` | `createdAt` descending, then `id` descending |
+| `GET /documents/{id}/versions` | None | `versionNumber` descending, then `id` descending |
+| `GET /datarooms` | `isArchived` | `createdAt` descending, then `id` descending |
+| `GET /folders` | `dataroomId`, `parentId` | `createdAt` descending, then `id` descending |
+| `GET /groups` | `dataroomId`, `isArchived` | `createdAt` descending, then `id` descending |
+| `GET /groups/{id}/members` | None | `addedAt` descending, then membership `id` descending |
+| `GET /viewers` | `search`, `dataroomId` | `createdAt` descending, then `id` descending |
+| `GET /webhooks` | None | `createdAt` descending, then `id` descending |
+| `GET /webhooks/{id}/deliveries` | `type` | `createdAt` descending, then `id` descending |
+| `GET /api-keys` | None | `createdAt` descending, then `id` descending |
+| `GET /datarooms/{id}/analytics/viewers` | `start`, `end`, `groupId`, `linkId`, `verifiedOnly` | `visitedAt` descending, then `viewId` descending |
+| `GET /datarooms/{id}/analytics/most-visited` | `start`, `end`, `groupId`, `documentName`, `sortId`, `sortDesc` | `sortId` (default `views`) with `sortDesc` (default `true`), then `documentId` ascending |
+| `GET /datarooms/{id}/visits` | `start`, `end`, `groupId`, `linkId`, `verifiedOnly` | `lastVisited` descending, then `viewId` descending |
+| `GET /datarooms/{id}/visits/{viewId}/documents` | `start`, `end` | `viewedAt` descending, then document view `id` descending |
+| `GET /documents/{id}/visits` | `since`, `until`, `verifiedOnly`, `viewer`, `downloadedOnly` | `viewedAt` descending, then `id` descending |
+| `GET /links/{id}/visits` | `since`, `until`, `verifiedOnly`, `viewer` | `viewedAt` descending, then `id` descending |
+
+For folders, `parentId=root` returns top-level folders. Omitting `parentId` returns folders at every depth. For `most-visited`, `sortId` accepts `document`, `views`, `visitors`, `downloads`, `timeSpent`, and `lastViewed`.
+
+Links, documents, data rooms, and folders default to descending order and accept `order=asc|desc`. Analytics lists expose a sort only on `most-visited`; the other analytics orders are fixed.
+
+## Sort guarantees
+
+Every endpoint compares a sort value and a unique ID as a tuple, such as `(createdAt, id)` or `(lastVisited, viewId)`. The ID breaks ties, so rows with the same timestamp or count do not swap between pages while the data is unchanged.
+
+- Newest-first lists put new rows ahead of the cursor. A row created after you fetch the first page does not appear in later pages; fetch the first page again to include it.
+- Room visits freeze their session aggregates at the `asOf` timestamp carried by the first response's `nextCursor`. New activity does not move a session between pages during one traversal.
+- Document visits and link visits compare against the last `(viewedAt, id)` position, so new events appear before the cursor and do not disturb later pages.
+- `most-visited` is rank-based. The cursor stores the next rank, and each page recalculates the ranking over the current data. New activity between requests can move a document between pages. Use one traversal for a stable snapshot and restart when you need a fresh ranking.
+- A deleted row does not break a cursor: the cursor is a position, not a pointer to a stored row. If a non-snapshot sort value changes, a row can move; resource-list sort values such as `createdAt`, `versionNumber`, and `addedAt` are stable.
+
+## Filters and cursor binding
+
+Every cursor is bound to its endpoint, organization, filter set, and sort order. Analytics cursors add date-range and sort bindings.
+
+| Cursor frame | Behavior when parameters change |
+| --- | --- |
+| Links, documents, data rooms, folders, groups, viewers, webhooks, API keys | The cursor is bound to the list order and every filter value. Changing a filter returns `400 Invalid cursor`. Restart from the first page. |
+| Document versions | The cursor is bound to the document ID and version order. Switching documents with an old cursor returns `400 Invalid cursor`. Restart from the first page. |
+| Group members | The cursor is bound to the group ID and member order. Switching groups with an old cursor returns `400 Invalid cursor`. Restart from the first page. |
+| Webhook deliveries | The cursor is bound to the webhook ID and the `type` filter. Changing either returns `400 Invalid cursor`. |
+| Webhooks | The cursor is bound to the workspace. A cursor from another workspace returns `400 Invalid cursor`. |
+| Analytics viewers, room visits, visit documents, document visits, link visits | The cursor is bound to the whole filter set, including date ranges and `viewer`/`verifiedOnly`/`downloadedOnly`. Changing any filter returns `400 Invalid cursor`. |
+| Most-visited | The cursor is bound to the data room, `sortId`, `sortDesc`, `limit`, and every filter. Changing any of them returns `400 Invalid cursor`. |
+
+Use one rule for clients: when any query parameter changes, discard `nextCursor` and start a new traversal. Keep `limit` stable for the whole traversal; `most-visited` rejects a changed limit.
+
+## Endpoint-specific notes
+
+### Data room visits, viewers, and most-visited
+
+`GET /datarooms/{id}/visits` adds a top-level `totals` object to the list envelope:
+
+```json
+{
+  "data": [
+    {
+      "viewId": "view_123",
+      "viewerId": "viewer_123",
+      "viewerName": "Jordan Lee",
+      "viewerEmail": "jordan@example.com",
+      "linkId": "lnk_123",
+      "isEmailVerified": true,
+      "isInternal": false,
+      "isAgreementAccepted": true,
+      "documentsVisited": 3,
+      "documentIds": ["doc_123", "doc_456", "doc_789"],
+      "downloads": 1,
+      "uploadCount": 0,
+      "firstVisited": "2026-03-04T09:41:00.000Z",
+      "lastVisited": "2026-03-04T10:02:00.000Z"
+    }
+  ],
+  "pagination": {
+    "nextCursor": null,
+    "hasMore": false
+  },
+  "totals": {
+    "downloads": 4,
+    "uploads": 0,
+    "uniqueViewers": 3,
+    "documentsVisited": 5
+  }
+}
+```
+
+- `GET /datarooms/{id}/visits` returns `totals` with `downloads`, `uploads`, `uniqueViewers`, and `documentsVisited`.
+- `GET /datarooms/{id}/analytics/most-visited` returns `totals` with `uniqueVisitors`, `views`, `downloads`, and `timeSpentSeconds`. Time values are seconds.
+- Both `totals` objects cover the whole filtered range, not the current page.
+- `GET /datarooms/{id}/analytics/viewers` returns unique viewer sessions without a `totals` object.
+- `GET /datarooms/{id}/visits/{viewId}/documents` pages the documents opened inside one room session. An unknown session `viewId` returns `404`. Out-of-scope keys and link-scoped keys return `404`.
+- `GET /documents/{id}/visits` is cross-link. A link-scoped key returns `404`; use `GET /links/{id}/visits`.
+
+### Webhook deliveries
+
+`GET /webhooks/{id}/deliveries` uses the same `nextCursor` and `hasMore` envelope as other lists. The cursor is bound to both the webhook endpoint and the optional `type` filter, so changing either returns `400 Invalid cursor`.
+
+### API keys
+
+`GET /api-keys` is session-admin-only and cannot be called with a bearer key. It uses `limit` and `cursor` like other lists. The session gateway supplies `organizationId` and `slug` as locators; those two keys are removed before the strict list schema runs. Any other unknown key returns `422`.
+
+## Cursor lifetime and errors
+
+Cursors are signed and expire 30 days after they are issued. An expired cursor is rejected like a malformed one: `400 bad_request` with `Invalid cursor`. The expiry is enforced for both the standard keyset cursors and the scoped analytics cursors. A cursor also stays bound to its endpoint frame and filter set, and the key still needs access to the path resource.
+
+Do not store a cursor across jobs or use it after changing the query. Fetch page 1 again for a fresh view.
+
+| Status | Code | When it happens | What to do |
+| --- | --- | --- | --- |
+| `400` | `bad_request` (`Invalid cursor`) | Malformed or expired cursor, cursor from another list or workspace, or an analytics cursor used after a filter, sort, or limit change | Restart without `cursor` |
+| `400` | `bad_request` | `start` after `end`, or `since` after `end`/`until` | Fix the date range |
+| `400` | `bad_request` | `cursor` and `starting_after` differ, or `before` and `ending_before` differ | Send one alias, or the same value in both |
+| `400` | `bad_request` | `before` or `ending_before` on a forward-only list | Page forward with `cursor` |
+| `404` | `not_found` | Path resource deleted or outside the key's data room/link narrowing | Use an in-scope resource |
+| `422` | `unprocessable_entity` | `limit` outside `1` to `100`, empty or over-`512`-character `cursor`, unknown query key, or invalid enum/date syntax | Fix the reported field |
+
+When a cursor is invalid, restart from the first page without a cursor. Hvelv fails the request instead of restarting at page 1, so a client cannot loop forever.
+
+```json
+{
+  "error": {
+    "code": "bad_request",
+    "message": "Invalid cursor"
+  }
+}
+```
+
+```json
+{
+  "error": {
+    "code": "unprocessable_entity",
+    "message": "Unknown field \"page\"",
+    "details": [
+      {
+        "path": "page",
+        "code": "unrecognized_keys",
+        "message": "Unknown field \"page\""
+      }
+    ]
+  }
+}
+```
+
+Pagination is read-only. `Idempotency-Key` does not apply to list requests.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `422 Unknown field "page"` or `"perPage"` | The request uses removed page-based parameters | Send `limit` and `cursor` instead |
+| `400 Invalid cursor` | Malformed or expired cursor, cursor from another list or workspace, or a filter, sort, or limit changed | Drop `cursor` and restart the query |
+| `400 Invalid cursor` after a long pause | The cursor is more than 30 days old | Fetch page 1 again |
+| Rows are missing from a traversal | A row was deleted, or a non-snapshot sort value changed | Restart from page 1 for a fresh view |
+| `hasMore` is `true` but `nextCursor` is `null` | The response violated the list contract | Stop and report the response with `X-Request-Id` |
+| The same document appears on two `most-visited` pages | Rankings recalculated between requests while activity changed | Restart, or keep the range and ranking fixed for one traversal |
+| Fewer rows than `limit` on a page | The list reached the end, or the query matched fewer rows | Decide from `nextCursor`, not from row count |
+| `422` on `cursor` | Empty cursor or more than `512` characters | Send the exact `nextCursor` from the previous page |
+| `400 Invalid cursor` on versions or group members | The cursor is bound to the document or group in the path | Drop the cursor when you change document or group |
+
+## Related
+
+- [API reference](/api-reference): Base URL, auth, errors, and endpoint index.
+- [Audit logs](/api-reference/guides/audit-logs): Audit filters, delta mode, and plans.
+- [Errors](/api-reference/guides/errors): Error envelope, `400` versus `422`, and request IDs.
+- [Rate limits](/api-reference/guides/rate-limits): Budgets and `429` retry behavior.

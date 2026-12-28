@@ -1,0 +1,10 @@
+{
+  "title": "Branding",
+  "description": "Brand kits, watermark presets, and viewer appearance.",
+  "pages": [
+    "listBrandKits",
+    "getBrandKit",
+    "listWatermarkConfigs"
+  ],
+  "icon": "Palette"
+}

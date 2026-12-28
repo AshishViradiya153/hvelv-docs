@@ -1,0 +1,32 @@
+{
+  "title": "Data rooms",
+  "icon": "FolderOpen",
+  "description": "Group documents, folders, and viewers into a shared room.",
+  "pages": [
+    "listDatarooms",
+    "createDataroom",
+    "getDataroom",
+    "updateDataroom",
+    "deleteDataroom",
+    "getDataroomAccess",
+    "updateDataroomAccess",
+    "getDataroomDetail",
+    "listDataroomDocuments",
+    "addDataroomDocuments",
+    "getRoomDocumentCount",
+    "getDataroomLinkPermissions",
+    "createRoomNode",
+    "getRoomBreadcrumbs",
+    "rebalanceRoomNodes",
+    "getDataroomNodesTree",
+    "updateRoomNode",
+    "trashRoomNode",
+    "restoreRoomNode",
+    "listDataroomQuestions",
+    "getDataroomQuestion",
+    "listQuestionAnswers",
+    "listDataroomTasks",
+    "listDataroomTaskComments",
+    "listDataroomSubtasks"
+  ]
+}

@@ -1,0 +1,498 @@
+---
+title: Upload a document and add versions
+description: Declare a file, PUT bytes to presigned URLs, and finalize a document or version with the v1 API.
+---
+
+Uploads go directly to storage. `POST /uploads` declares the file and returns presigned PUT URLs. `POST /documents` or `POST /documents/{id}/versions` turns the uploaded bytes into a document or version. File bytes never pass through the JSON API, so the file can be as large as the workspace plan allows.
+
+<Callout type="important" title="Presigned URLs are bearer credentials">
+  Send bytes only to the URL host returned by `POST /uploads`, send the exact `headers` from the response, and do not log, store, or share the URLs. Anyone with a URL can write the declared object until it expires.
+</Callout>
+
+## Upload lifecycle
+
+<Steps>
+  <Step title="Declare the upload target">
+    Send `fileName`, `contentType`, and the exact `size` in bytes to `POST /uploads`. The response returns an `uploadId`, an `expiresAt` time, signed headers, and 1 or more presigned PUT parts.
+  </Step>
+  <Step title="PUT the bytes">
+    Send each part's exact byte range to its `url` with the returned `headers`. Parts can upload in any order and in parallel. The API does not receive the bytes.
+  </Step>
+  <Step title="Finalize the upload">
+    Send the `uploadId` to `POST /documents` for a new library document, or to `POST /documents/{id}/versions` for a new primary version. Finalization validates the stored object, creates the record, and starts preview processing.
+  </Step>
+  <Step title="Poll for processing">
+    Read the version's `processingStatus` until preview work finishes. Dashboard downloads work against the stored file without waiting for preview processing.
+  </Step>
+</Steps>
+
+| Route | Minimum role | Purpose |
+| --- | --- | --- |
+| `POST /uploads` | Member | Declare a file and get presigned PUT URLs |
+| `POST /documents` | Member | Finalize an upload as a library document |
+| `POST /documents/{id}/versions` | Member | Finalize an upload as a new version |
+| `GET /documents/{id}/versions` | Member | List versions |
+| `GET /documents/{id}/versions/{versionId}` | Member | Read one version |
+
+File downloads are a dashboard action. The v1 API has no download-grant endpoint.
+
+`POST /uploads` and both finalize routes require `Idempotency-Key`. Use one key per logical upload and finalize, and reuse a key only for retries of the same request. See [Idempotency](/api-reference/guides/idempotency).
+
+## Declare the upload target
+
+`POST /uploads` takes a JSON body. Unknown fields return `422 unprocessable_entity`.
+
+| Field | Required | Detail |
+| --- | --- | --- |
+| **fileName** | Yes | 1 to 255 characters. Include the extension; it becomes the default document name and helps resolve the file type. |
+| **contentType** | Yes | 1 to 255 characters. A MIME type such as `application/pdf`. Hvelv normalizes the value and rechecks image and scriptable types against the bytes and extension. |
+| **size** | Yes | Exact size in bytes, at least 1. Storage signs this length, so a different number of bytes is rejected. |
+
+```bash
+curl -X POST https://app.hvelv.io/api/v1/uploads \
+  -H "Authorization: Bearer $HVELV_API_KEY" \
+  -H "Idempotency-Key: upload-board-pack-2026-11-05" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "fileName": "Board pack.pdf",
+    "contentType": "application/pdf",
+    "size": 48234496
+  }'
+```
+
+A retry with the same key and body replays the original target for 30 minutes. A missing key returns `400 idempotency_key_invalid`.
+
+The `201` response returns one part for a file up to 100 MiB. A file of exactly 100 MiB still uses one part.
+
+```json
+{
+  "data": {
+    "uploadId": "upl_01J8Z6K2W3",
+    "expiresAt": "2026-11-06T10:14:00.000Z",
+    "headers": {
+      "Content-Type": "application/pdf"
+    },
+    "parts": [
+      {
+        "partNumber": 1,
+        "size": 48234496,
+        "url": "https://hvelv-storage.s3.eu-central-1.amazonaws.com/org_01J8/upload_01J8.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=..."
+      }
+    ]
+  }
+}
+```
+
+URLs are shortened here. Treat the full value as opaque and use it unchanged.
+
+### Part layout
+
+| File size | Parts |
+| --- | --- |
+| 1 byte to 100 MiB | 1 part, `partNumber` 1, size equals `size` |
+| Above 100 MiB | `ceil(size / 100 MiB)` parts. Every part except the last is exactly 100 MiB; the last part holds the remainder. |
+
+Part numbers start at 1 and increase in byte order. Upload them in any order or in parallel. You do not send part ETags; during finalization the server lists the completed parts from storage and completes the multipart upload itself.
+
+### Signed headers and expiry
+
+| Item | Value | Behavior |
+| --- | --- | --- |
+| Upload record | 24 hours | The `uploadId` can finalize until the record's `expiresAt` |
+| Single PUT URL | 1 hour | Use the URL before it expires; start a new upload if it does |
+| Multipart part URL | 24 hours | Use each part URL before it expires; start a new upload if it does |
+| Single PUT headers | `Content-Type` from the response | Send this header with the PUT |
+| Multipart part headers | Empty object | Send no extra headers; `Content-Length` is still signed from `part.size` |
+
+For a single-PUT upload, the response `expiresAt` is the PUT URL's 1-hour deadline. For a multipart upload, it is the upload record's 24-hour expiry. PUT URLs can still stop working earlier than the record, so use each URL before its own deadline. Hvelv signs `Content-Length`, so send a fixed-length body that matches `part.size`. A chunked upload without a known length fails signature validation.
+
+## PUT the bytes
+
+Send each part's exact byte range to its URL. Do not add the API `Authorization` header; the signature authorizes the PUT.
+
+```bash
+# Single part (file up to 100 MiB)
+curl -X PUT "https://hvelv-storage.s3.eu-central-1.amazonaws.com/org_01J8/upload_01J8.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=..." \
+  -H "Content-Type: application/pdf" \
+  --data-binary @board-pack.pdf
+```
+
+```bash
+# Multipart part (file above 100 MiB)
+curl -X PUT "https://hvelv-storage.s3.eu-central-1.amazonaws.com/org_01J8/upload_01J8.pdf?partNumber=1&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=..." \
+  --data-binary @part-001.bin
+```
+
+A failed PUT can be retried with the same URL until that URL expires. Storage overwrites the part on a successful retry.
+
+## Finalize as a library document
+
+`POST /documents` turns a finished upload into a document in **All Documents**.
+
+| Field | Required | Detail |
+| --- | --- | --- |
+| **uploadId** | Yes | The ID returned by `POST /uploads` |
+| **name** | No | 1 to 255 characters. Defaults to the upload's `fileName`. |
+| **folderId** | No | Library folder ID, or `null` for the root |
+| **tagIds** | No | Up to 500 tag IDs that belong to the workspace |
+
+```bash
+curl -X POST https://app.hvelv.io/api/v1/documents \
+  -H "Authorization: Bearer $HVELV_API_KEY" \
+  -H "Idempotency-Key: finalize-board-pack-2026-11-05" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "uploadId": "upl_01J8Z6K2W3",
+    "name": "Board pack",
+    "folderId": "fld_01J8Z4M9Q2",
+    "tagIds": ["tag_01J8Z5N7R4"]
+  }'
+```
+
+The `201` response returns the same document shape as `GET /documents/{id}` and sets `Location: /api/v1/documents/{id}`.
+
+```json
+{
+  "data": {
+    "id": "doc_01J8Z7P4T6",
+    "name": "Board pack",
+    "description": null,
+    "type": "pdf",
+    "contentType": "application/pdf",
+    "pageCount": 1,
+    "fileSize": 48234496,
+    "downloadOnly": false,
+    "isArchived": false,
+    "viewsCount": 0,
+    "linksCount": 0,
+    "createdAt": "2026-11-05T10:15:00.000Z",
+    "updatedAt": "2026-11-05T10:15:00.000Z"
+  }
+}
+```
+
+`pageCount` starts at 1 and is replaced when preview processing finishes. For download-only formats that skip processing, it stays a placeholder. Poll the version for the authoritative status.
+
+The document response has no processing status field. The version list and version read return `processingStatus`. See [Poll version processing](#poll-version-processing).
+
+If `name` is already used in the same placement, Hvelv keeps names unique by appending a short ID before the extension, such as `Board pack (1a2b3c4d).pdf`. The create does not fail with a duplicate-name conflict.
+
+## Add a version
+
+`POST /documents/{id}/versions` finalizes an upload as the new primary version of an existing document. The previous primary version stays available and becomes non-primary.
+
+| Field | Required | Detail |
+| --- | --- | --- |
+| **uploadId** | Yes | The ID returned by `POST /uploads` |
+| **versionName** | No | 1 to 255 characters. A label for the version. |
+
+```bash
+curl -X POST https://app.hvelv.io/api/v1/documents/doc_01J8Z7P4T6/versions \
+  -H "Authorization: Bearer $HVELV_API_KEY" \
+  -H "Idempotency-Key: add-board-pack-v2-2026-11-05" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "uploadId": "upl_01J8Z8Q5V9",
+    "versionName": "Board pack (final)"
+  }'
+```
+
+```json
+{
+  "data": {
+    "id": "ver_01J8Z9R6W1",
+    "versionNumber": 2,
+    "versionName": "Board pack (final)",
+    "type": "pdf",
+    "contentType": "application/pdf",
+    "originalFileName": "Board pack final.pdf",
+    "fileSize": 51234567,
+    "pageCount": 1,
+    "isPrimary": true,
+    "processingStatus": "PENDING",
+    "processingError": null,
+    "createdAt": "2026-11-05T11:02:00.000Z",
+    "updatedAt": "2026-11-05T11:02:00.000Z"
+  }
+}
+```
+
+The response sets `Location: /api/v1/documents/{id}/versions/{versionId}`.
+
+### Version file-type rules
+
+A new version must keep the document's file category. The extension can change inside that category.
+
+| Original document | Accepted new uploads |
+| --- | --- |
+| PDF | PDF |
+| Word processing | Any file in the same `docs` category, such as DOCX, DOC, ODT, RTF, TXT, or HTML |
+| Spreadsheet | Any file in the same `sheet` category, such as XLSX, XLS, CSV, or ODS |
+| Presentation | Any file in the same `slides` category, such as PPTX, PPT, ODP, or KEY |
+| Image | Any file in the same `image` category, such as PNG, JPEG, WebP, or TIFF |
+| Other categories | A file in the same category, such as `cad`, `zip`, `video`, `audio`, `map`, or `email` |
+
+Examples:
+
+- A PDF document accepts a PDF version.
+- A DOCX document accepts a DOC or TXT version because all three are in the `docs` category.
+- An XLSX document accepts a CSV version because both are in the `sheet` category.
+- A PDF document rejects a DOCX version with `422 unprocessable_entity`.
+
+The category comes from the resolved content type. Hvelv normalizes the declared MIME, checks images against a byte sample, and requires scriptable types to match the extension. If the original document has no recognized category, the new upload must also have no recognized category. The full extension list is in [Supported file types](/reference/supported-file-types).
+
+Version numbers increase by 1. The new version becomes primary and the earlier versions remain readable and downloadable by `versionId`.
+
+## Validation and idempotency
+
+Finalization validates the stored object before it creates a record.
+
+| Check | Behavior |
+| --- | --- |
+| Upload ownership | The `uploadId` must belong to the key's workspace. A missing ID returns `404 not_found`. |
+| Upload expiry | Finalizing at or after `expiresAt` returns `422 unprocessable_entity` until the upload record is swept; after that, the ID returns `404 not_found`. |
+| Upload use | An upload finalizes once. A second finalize returns `409 conflict` with `This upload has already been used. Start a new upload.` |
+| Part completeness | Multipart completion sums the stored part sizes. If bytes are missing, finalization returns `422` with `Received N of M bytes. Upload every part before finalizing.` |
+| Stored size | The object's `Content-Length` must equal the declared `size`. A mismatch returns `422` with `Stored size N does not match the declared M bytes.` |
+| Missing object | If no object exists at the upload key, finalization returns `422` with `The file has not been uploaded yet.` |
+| Content type | Hvelv resolves the stored type from the declared MIME, the extension, and a 4 KiB byte sample for images and scriptable types. |
+| File-type plan gate | A type outside the plan returns `403 exceeded_limit` with `This file type is not available on your plan.` |
+| Size plan gate | A file above the plan upload size returns `403 exceeded_limit` with `File size exceeds the plan limit (<limit>). Upgrade to upload larger files.` The `<limit>` value is the workspace plan's maximum. |
+| Version category | A new version outside the document's category returns `422` with `New version must match the original file type.` |
+
+There is no client checksum field. Size, content type, and the stored object are the validation inputs.
+
+A failed finalize releases its claim, so you can fix the error and retry the same upload. A successful finalize consumes the upload and cannot be repeated with a new idempotency key.
+
+An idempotency key is 1 to 256 characters from `A-Z`, `a-z`, `0-9`, `-`, and `_`. The fingerprint covers the method, path, query, and exact JSON body bytes. Whitespace and key order matter, so send the same body bytes on a retry.
+
+| Retry case | Result |
+| --- | --- |
+| Same `Idempotency-Key`, method, path, query, and body | Replays the first `201` for 24 hours with `Idempotency-Replayed: true` |
+| Same key with a different body | `422 idempotency_key_reuse` |
+| Same key still processing after 30 seconds | `409 idempotency_key_conflict`; retry with the same key and body |
+| Different key after a successful finalize | `409 conflict` because the upload is already consumed |
+| Different key after a failed finalize | Allowed; the failed claim was released |
+
+`POST /uploads` and `POST /documents` cannot be used by a link-scoped key (`404`) or a data-room-narrowed key (`403 forbidden`). A data-room-narrowed key can add a version to a document in an allowed room, but it cannot create a library document. The upload must belong to the same acting user as the key.
+
+## Poll version processing
+
+`GET /documents/{id}/versions` returns newest first by `versionNumber`. Use `limit` (1 to 100, default 25) and the opaque `pagination.nextCursor` as `cursor`; `page` and `perPage` are not v1 parameters.
+
+```json
+{
+  "data": [
+    {
+      "id": "ver_01J8Z9R6W1",
+      "versionNumber": 2,
+      "versionName": "Board pack (final)",
+      "type": "pdf",
+      "contentType": "application/pdf",
+      "originalFileName": "Board pack final.pdf",
+      "fileSize": 51234567,
+      "pageCount": 1,
+      "isPrimary": true,
+      "processingStatus": "PENDING",
+      "processingError": null,
+      "createdAt": "2026-11-05T11:02:00.000Z",
+      "updatedAt": "2026-11-05T11:02:00.000Z"
+    }
+  ],
+  "pagination": {
+    "nextCursor": null,
+    "hasMore": false
+  }
+}
+```
+
+| `processingStatus` | Meaning |
+| --- | --- |
+| `PENDING` | Waiting for a processing task, or a format that skips conversion |
+| `PROCESSING` | Page images or playback are being prepared |
+| `COMPLETED` | Processing finished; page counts and previews are authoritative |
+| `FAILED` | Processing failed; read `processingError` |
+
+Poll `GET /documents/{id}/versions/{versionId}` until `COMPLETED` or `FAILED`. Stop on either terminal state. Use backoff with jitter; a PDF, Word, slide, video, or audio file can take longer than a small image.
+
+Spreadsheets, CSV, images, CAD, archives, maps, email, and download-only formats skip processing, so they can stay `PENDING` by design. Dashboard downloads do not require `COMPLETED`.
+
+Version reads are not conditional: they return no `ETag`, so there is nothing to send as `If-None-Match`. See [Pagination](/api-reference/guides/pagination) and [Processing and previews](/documents/processing-and-previews).
+
+A `FAILED` version keeps its record, and its original file stays available for download. To reprocess it, upload a corrected file as a new version or use the dashboard retry action.
+
+To download a file through the dashboard, see [Downloads and exports](/documents/downloads-and-exports).
+
+## Limits
+
+API uploads use the capacity of the workspace's plan. Creating an API key requires **Business+**, so most API traffic runs on Business+ or Advanced capacity.
+
+| Limit | Business+ | Advanced |
+| --- | --- | --- |
+| Maximum file upload | 15 GiB | 25 GiB |
+| Versions per document | Unlimited | Unlimited |
+| Upload record | 24 hours | 24 hours |
+| Single PUT URL | 1 hour | 1 hour |
+| Multipart part URL | 24 hours | 24 hours |
+| Part size | 100 MiB, or one PUT up to 100 MiB | 100 MiB, or one PUT up to 100 MiB |
+
+The plan size applies first: a file above the plan size returns `403 exceeded_limit`; it is not a JSON body-size error. The JSON request body itself is capped at 1,000,000 bytes and returns `413 payload_too_large`. Upload bytes do not pass through the JSON body.
+
+Version caps count every stored version, including the primary version. Business+ and Advanced are unlimited, so the v1 API does not reach a version cap. Lower plans cap versions at 5, 25, or 50 but cannot call the API. See [Plans and limits](/reference/plans-and-limits) and [Limits](/reference/limits).
+
+## Abandoned and expired uploads
+
+There is no cancel endpoint. An upload that is never finalized is cleaned up automatically.
+
+- The upload record expires 24 hours after `POST /uploads`.
+- The hourly upload sweep aborts any open multipart upload, deletes the orphaned object, and removes the record.
+- A claimed upload that never completes is pruned after 7 days.
+- A part or PUT URL that expires before the record cannot be refreshed. Start a new upload and upload the bytes again.
+
+An expired upload target returns `422` until the sweep removes the record, then `404`.
+
+## Errors and recovery
+
+| Status | Code | Cause | Recovery |
+| --- | --- | --- | --- |
+| `400` | `bad_request` | Malformed JSON, invalid cursor, or invalid request structure | Fix the request body or query |
+| `401` | `unauthorized` | Missing, malformed, unknown, or revoked API key | Send a valid Bearer key |
+| `401` | `key_expired` | The key's expiry has passed | Create a replacement key |
+| `403` | `forbidden` | The key's role lacks the upload permission, a plan gate or IP allowlist refused the request, or a data-room-narrowed key tried to create a library document | Use a key and role that can perform the action |
+| `403` | `exceeded_limit` | Upload size, file-type gate, or a plan feature is outside the plan | Reduce the file, use an allowed type, or upgrade |
+| `404` | `not_found` | Upload, document, version, folder, or tag is missing or outside the key's narrowing | Check the ID and the key's reach |
+| `409` | `conflict` | The upload was already finalized | Use a new upload, or replay the original finalize with the same idempotency key |
+| `409` | `idempotency_key_conflict` | The same key is still processing | Retry shortly with the same key and body |
+| `413` | `payload_too_large` | The JSON body exceeds 1,000,000 bytes | Reduce the request body; file bytes go to storage, not the JSON API |
+| `422` | `unprocessable_entity` | Unknown field, invalid value, missing extension, expired upload, incomplete or wrong-size bytes, or version type mismatch | Read `error.details` and `error.message`; fix the field, upload all parts, or use a matching file type |
+| `422` | `idempotency_key_reuse` | The key already completed with a different body or query | Use the original request or a new key |
+| `429` | `rate_limit_exceeded` | A request budget is exhausted | Wait for `Retry-After`, then retry with jitter |
+| `500` | `internal_server_error` | Unhandled server or storage failure | Retry with backoff and the same idempotency key |
+| `503` | `service_unavailable` | Storage could not start the upload, or the limiter store is unavailable | Retry after the indicated delay |
+
+Useful recovery details:
+
+- `422` for an incomplete multipart upload names the received and declared byte counts. Upload the missing parts and finalize again.
+- `422` for a size mismatch means the bytes do not match the declared `size`. Start a new upload with the correct size; do not retry the same target.
+- `409` for an already-used upload means the upload was consumed. A lost finalize response can be replayed with the same idempotency key for 24 hours. The 30-minute window applies only to the upload declaration.
+- `403 exceeded_limit` is not a rate limit. Waiting does not help; change the plan or the file.
+
+## TypeScript outline
+
+```ts
+type UploadTarget = {
+  uploadId: string;
+  expiresAt: string;
+  headers: Record<string, string>;
+  parts: Array<{ partNumber: number; size: number; url: string }>;
+};
+
+type Version = {
+  id: string;
+  versionNumber: number;
+  processingStatus: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED";
+  processingError: string | null;
+};
+
+const API = "https://app.hvelv.io/api/v1";
+const auth = {
+  Authorization: `Bearer ${process.env.HVELV_API_KEY}`,
+};
+
+async function createTarget(file: {
+  name: string;
+  type: string;
+  size: number;
+}): Promise<UploadTarget> {
+  const response = await fetch(`${API}/uploads`, {
+    method: "POST",
+    headers: {
+      ...auth,
+      "Content-Type": "application/json",
+      "Idempotency-Key": crypto.randomUUID(),
+    },
+    body: JSON.stringify({
+      fileName: file.name,
+      contentType: file.type,
+      size: file.size,
+    }),
+  });
+
+  if (!response.ok) throw await response.json();
+  return (await response.json()).data as UploadTarget;
+}
+
+async function putPart(
+  target: UploadTarget,
+  part: UploadTarget["parts"][number],
+  bytes: Uint8Array,
+): Promise<void> {
+  const response = await fetch(part.url, {
+    method: "PUT",
+    headers: target.headers,
+    body: bytes,
+  });
+
+  if (!response.ok) {
+    throw new Error(`Part ${part.partNumber} failed with ${response.status}`);
+  }
+}
+
+async function finalizeDocument(
+  target: UploadTarget,
+  name?: string,
+): Promise<{ id: string; name: string }> {
+  const response = await fetch(`${API}/documents`, {
+    method: "POST",
+    headers: {
+      ...auth,
+      "Content-Type": "application/json",
+      "Idempotency-Key": crypto.randomUUID(),
+    },
+    body: JSON.stringify({
+      uploadId: target.uploadId,
+      ...(name ? { name } : {}),
+    }),
+  });
+
+  if (!response.ok) throw await response.json();
+  return (await response.json()).data;
+}
+
+async function pollVersion(
+  documentId: string,
+  versionId: string,
+): Promise<Version> {
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const response = await fetch(
+      `${API}/documents/${documentId}/versions/${versionId}`,
+      { headers: auth },
+    );
+
+    if (!response.ok) throw await response.json();
+    const version = (await response.json()).data as Version;
+
+    if (version.processingStatus === "COMPLETED") return version;
+    if (version.processingStatus === "FAILED") {
+      throw new Error(version.processingError ?? "Processing failed");
+    }
+
+    await new Promise((resolve) =>
+      setTimeout(resolve, Math.min(2_000 + attempt * 1_000, 10_000)),
+    );
+  }
+
+  throw new Error("Processing did not finish");
+}
+```
+
+Slice the file into the returned `part.size` values, send each part with a fixed-length body, and run the finalize only after every part succeeds.
+
+## Related
+
+- [API reference](/api-reference): Endpoint index and conventions.
+- [API permissions](/api-reference/guides/scopes): Minimum-role rules for API operations.
+- [Idempotency](/api-reference/guides/idempotency): Finalize retries and replay behavior.
+- [Errors](/api-reference/guides/errors): Error envelope, statuses, and validation details.
+- [Plans and limits](/reference/plans-and-limits): Upload size, version caps, and plan capacity.
+- [Supported file types](/reference/supported-file-types): Categories, download-only formats, and processing states.

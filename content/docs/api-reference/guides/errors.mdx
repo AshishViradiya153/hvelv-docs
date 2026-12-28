@@ -1,0 +1,326 @@
+---
+title: API errors
+description: Error envelope, HTTP statuses, stable codes, validation details, request IDs, and retry behavior for the Hvelv API.
+---
+
+The Hvelv v1 API returns one JSON error envelope. Branch on the HTTP status and `error.code`; treat `error.message` as human-readable text that can change.
+
+```json
+{
+  "error": {
+    "code": "unprocessable_entity",
+    "message": "Name is required",
+    "details": [
+      {
+        "path": "name",
+        "code": "too_small",
+        "message": "Name is required"
+      }
+    ],
+    "requestId": "req_01JXYZ...",
+    "type": "https://hvelv.io/errors/unprocessable_entity",
+    "title": "Unprocessable Entity",
+    "status": 422,
+    "detail": "Name is required",
+    "instance": "req_01JXYZ..."
+  }
+}
+```
+
+`code` and `message` are always present. The RFC 9457 fields `type`, `title`, `status`, `detail`, and `instance` are added by the standard error handler; `detail` repeats the message and `instance` repeats the request ID. `details` appears when a schema rejects fields. `requestId` appears on authenticated v1 errors and matches the `X-Request-Id` response header.
+
+## Status map
+
+| Status | Codes | Client action |
+| --- | --- | --- |
+| `200` | None | Read the response body. |
+| `201` | None | Read the created resource. Most creates send `Location`. |
+| `202` | None | Read the queued job ID. |
+| `204` | None | Expect no body. Common for `DELETE`, archive, and clear routes. |
+| `304` | None | Use the cached representation. `304` is not an error and has no body. |
+| `400` | `bad_request`, `idempotency_key_invalid` | Fix the request syntax, parameter, cursor, or idempotency key. |
+| `401` | `unauthorized`, `key_expired` | Send a valid, unexpired credential. |
+| `403` | `forbidden`, `two_factor_required`, `exceeded_limit` | Enable 2FA, fix the role or IP allowlist, or change the plan. |
+| `404` | `not_found` | Check the ID, parent resource, and the key's data room or link narrowing. |
+| `405` | `method_not_allowed` | Use a method the endpoint supports. |
+| `409` | `conflict`, `idempotency_key_conflict` | Resolve the state, or retry the same idempotent request. |
+| `410` | `gone` | Stop retrying. The resource is permanently gone. |
+| `411` | `length_required` | Send `Content-Length` on a multipart request. |
+| `412` | `precondition_failed` | Re-read the resource, reapply the change, then retry. |
+| `413` | `payload_too_large` | Send a smaller body. |
+| `415` | `unsupported_media_type` | Send a supported `Content-Type`, with UTF-8 for JSON. |
+| `422` | `unprocessable_entity`, `idempotency_key_reuse`, `no_export_data` | Fix every field in `details`, use a new idempotency key, or widen the export filters. |
+| `429` | `rate_limit_exceeded` | Wait for `Retry-After` when present, then retry. |
+| `500` | `internal_server_error` | Retry with backoff and include the request ID when present. |
+| `502` | `image_fetch_failed` | Retry if the image source may recover. |
+| `503` | `service_unavailable` | Retry after the indicated delay. |
+| `504` | `image_timeout` | Retry with backoff. |
+
+Most v1 `DELETE` routes, including the session-only `DELETE /api/v1/api-keys/{id}`, return `204` with no body. Uploads, creates, and version adds return `201`. Lists and single-resource reads return `200`.
+
+## Error code dictionary
+
+| Code | HTTP | Meaning | When Hvelv emits it | Retry |
+| --- | --- | --- | --- | --- |
+| `bad_request` | `400` | Malformed or structurally invalid request | Malformed JSON, a non-object JSON body, a missing route parameter, an invalid cursor, more than one `If-Match` tag, a missing required `dataroomId` on a narrowed key, an invalid list parameter, an out-of-order date range, or a database foreign-key, not-null, or invalid-text error | No |
+| `idempotency_key_invalid` | `400` | Missing or malformed idempotency key | No key on a route that requires one, or a value outside 1 to 256 characters from `A-Z`, `a-z`, `0-9`, `-`, and `_` | No |
+| `unauthorized` | `401` | Authentication failed | Missing or malformed `Authorization` header, unknown key, key without an organization or member, or a session-only route called without a session | No |
+| `key_expired` | `401` | API key expired | The key's expiry time has passed | No |
+| `forbidden` | `403` | Valid identity, refused action | The client IP is outside the key allowlist, the key's effective role lacks the route permission, a plan gate for a feature is not met, or a data-room-scoped key tries to create a library document | No |
+| `two_factor_required` | `403` | Organization requires two-factor authentication | A session user has not enabled 2FA for an organization that mandates it | No, until 2FA is enabled |
+| `exceeded_limit` | `403` | Plan limit or plan-gated capability | A document, version, folder, or data room cap is reached; a file size or file type is outside the plan; or a plan feature is locked | No, until the plan or resources change |
+| `not_found` | `404` | Missing or hidden resource | The ID does not exist, a parent folder, tag, upload, group member, or webhook delivery is missing, or the resource sits outside the key's data room or link narrowing | No |
+| `method_not_allowed` | `405` | HTTP method not supported | The route exists but does not accept the method, such as `GET` on a tus upload endpoint | No |
+| `conflict` | `409` | Duplicate value or invalid state | A unique name or value already exists, a folder set has too many similar names, a link already exists, a data room is archived, a webhook is disabled, a delivery is not failed, or an upload was already used | Only after resolving the state |
+| `idempotency_key_conflict` | `409` | Same key is still processing | A same-key request is in flight and no result was stored within the 30-second wait | Yes, shortly, with the same key and body |
+| `gone` | `410` | Resource permanently gone | A download was revoked, expired, cancelled, or failed; a data room is archived and can no longer be downloaded; or a file-request link expired | No |
+| `length_required` | `411` | Missing declared length | A multipart request has no `Content-Length` header | No |
+| `precondition_failed` | `412` | `If-Match` check failed | A single `If-Match` tag is stale or malformed, or names a version the resource has moved past | Yes, after a fresh `GET` and reapply |
+| `payload_too_large` | `413` | Body exceeds the cap | The declared or streamed body exceeds 1,000,000 bytes | No |
+| `unsupported_media_type` | `415` | Unsupported request media type | The request `Content-Type` is not supported by the endpoint, or a JSON body declares a charset other than UTF-8 | No |
+| `unprocessable_entity` | `422` | Validation or eligibility failed | A strict schema rejects a field, type, bound, or unknown key; a new version's file type differs; an upload is expired, incomplete, or not uploaded; a download is not ready; or `since` is combined with `verifiedOnly` | No for validation; retry later when a resource is ready |
+| `no_export_data` | `422` | Export matched no rows | An export filter or date range returns zero rows. Hvelv never produces an empty file | No, until the filters widen |
+| `idempotency_key_reuse` | `422` | Same key, different request | A stored or in-flight key is reused with a different body or query string, or a retry follows a response that contained a shown-once secret | No |
+| `rate_limit_exceeded` | `429` | Request budget exhausted | A per-key or per-bucket limiter refuses the request, or the webhook test-send cap is reached | Yes, after `Retry-After` |
+| `internal_server_error` | `500` | Unhandled server or storage failure | An exception reaches the API boundary, a folder or storage operation fails, a created resource cannot be loaded, the idempotency store is unavailable in production, or an idempotency store read, claim, or write fails | Yes, with backoff |
+| `image_fetch_failed` | `502` | Image source fetch failed | The image proxy cannot fetch the upstream source | Yes, if the source may recover |
+| `service_unavailable` | `503` | Temporary service unavailability | No rate-limit store is configured in fail-closed production, the limiter store fails or times out for a fail-closed budget, storage cannot start an upload, or a download archive store is unavailable | Yes; honor `Retry-After` when present |
+| `image_timeout` | `504` | Image proxy timed out | The upstream image fetch exceeds its timeout | Yes, with backoff |
+
+The catalogue in `packages/shared/src/api/error-catalog.ts` is the source of truth for this table. The image codes apply to the public `GET /api/image` proxy, not to v1 resource routes. Other image proxy failures use the standard `internal_server_error` code with HTTP `500`. `image_fetch_failed` returns `502` and `image_timeout` returns `504`.
+
+For v1 requests, the 1,000,000-byte `payload_too_large` cap applies to the request body. File bytes in the upload flow go directly to storage and are not counted by this cap.
+
+## Validation errors
+
+Schema validation returns `422 unprocessable_entity`. The same response shape applies to JSON bodies and query parameters.
+
+- `details` lists every invalid field so a client can fix them in one round trip.
+- Each detail has `path`, `code`, and `message`.
+- `path` is a dotted field path such as `name`, `tagIds.1`, or `permissions.download`. An empty path refers to the whole request body.
+- `code` is the validator's issue code, such as `too_small`, `invalid_type`, `invalid_format`, `custom`, or `unrecognized_keys`.
+- At most 20 issues are returned.
+- Unknown fields are rejected. A strict schema reports each unknown key as its own issue with the `unrecognized_keys` code and an `Unknown field "..."` message.
+- The top-level `message` is a short summary derived from the first issue. For an unknown field, it is the unknown-field message.
+
+```json
+{
+  "error": {
+    "code": "unprocessable_entity",
+    "message": "Unknown field \"page\"",
+    "details": [
+      {
+        "path": "page",
+        "code": "unrecognized_keys",
+        "message": "Unknown field \"page\""
+      }
+    ],
+    "requestId": "req_01JXYZ..."
+  }
+}
+```
+
+Malformed JSON returns `400 bad_request` with `Invalid JSON in request body`. A `null` value, an array, or any other non-object JSON value returns `400 bad_request` with `Request body must be a JSON object`. An empty body is treated as an empty object and then checked by the route schema.
+
+A duplicate unique value returns `409 conflict`. A foreign-key, not-null, or invalid-text database error returns `400 bad_request`.
+
+Fix every reported field before retrying. Do not retry a validation error unchanged.
+
+## Request IDs
+
+Authenticated v1 responses include `X-Request-Id`. Authenticated v1 errors put the same value in `error.requestId`.
+
+- Send your own `X-Request-Id` to correlate client and server logs.
+- The value is trimmed and must match `[A-Za-z0-9._:-]{1,128}`.
+- When the supplied value is invalid, Hvelv generates a request ID.
+- `error.requestId` always matches the response header, but it may be the fallback value rather than the value you sent.
+- Include the request ID when reporting a `500`, `502`, `503`, or `504` and the response provides one.
+
+The public `GET /api/v1/openapi.json` endpoint sets `X-Request-Id` on success. Image proxy errors, including `image_timeout` and `image_fetch_failed`, use the standard error handler and include `X-Request-Id` and `error.requestId`. For an image proxy failure, include the source URL and the time of the request.
+
+## Idempotency and precondition codes
+
+Use `Idempotency-Key` to make a write retry safe. Use `If-Match` to avoid overwriting a concurrent edit.
+
+| Situation | Result |
+| --- | --- |
+| Key length outside 1 to 256 characters, or a character outside `A-Z`, `a-z`, `0-9`, `-`, `_` | `400 idempotency_key_invalid` |
+| Missing key on a route that requires one | `400 idempotency_key_invalid` |
+| Missing key on a route where the header is optional | The request runs normally and nothing is stored |
+| Same key, same method, path, query, and body | The stored first response replays for 24 hours, or 30 minutes for `POST /uploads` |
+| Same key, different body or query | `422 idempotency_key_reuse` |
+| Same key still in flight | The waiter polls for up to 30 seconds, then `409 idempotency_key_conflict` |
+| First request returns `2xx` | Stored and replayed |
+| First request is a `DELETE` returning `404` | Stored and replayed, so a retry gets the same "already gone" answer |
+| First request returns another `4xx` or `5xx` | The key is released and the next attempt runs |
+| `412 precondition_failed` | The key is released; re-read, reapply, and retry with the same key |
+
+The body hash uses the exact JSON bytes, so whitespace and key order matter. A replay drops `Retry-After` from the stored headers and carries the current `X-RateLimit-*` headers.
+
+The processing claim lasts 60 seconds by default and 600 seconds for upload finalization. A replay returns the stored response before the handler runs, so it does not re-evaluate `If-Match` or the current resource state. When you need a fresh precondition check, re-read the resource and start a new write with a new `Idempotency-Key`.
+
+`If-Match` protects writes on links, documents, folders, data rooms, groups, and webhooks on the routes that document it.
+
+- Send the `ETag` from a row-versioned detail `GET`.
+- `If-Match: *` skips the version comparison; the route's own lookup still returns `404` for a missing resource.
+- More than one `If-Match` tag returns `400 bad_request`. A malformed single tag or a stale version returns `412 precondition_failed`.
+- `If-None-Match` returns `304` with no body only on conditional catalog GETs. Session-only reads and other GETs are not conditional.
+
+A `204` or `304` response never carries JSON. Do not try to parse an error body from either status.
+
+## Rate limits and retries
+
+A `429 rate_limit_exceeded` includes `Retry-After` and the `X-RateLimit-*` headers when the request passed through a limiter.
+
+Idempotent replays consume rate budget and carry the current rate headers. See [Rate limits](/api-reference/guides/rate-limits) for the exact budgets.
+
+| Situation | Retry | Notes |
+| --- | --- | --- |
+| `429 rate_limit_exceeded` | Yes | Wait for `Retry-After`, then add jitter. |
+| `500`, `502`, `503`, `504` | Yes | Exponential backoff with jitter. Honor `Retry-After` on `503` when present. |
+| Network error or timeout | Yes | Reuse the same `Idempotency-Key` for writes. |
+| `409 idempotency_key_conflict` | Yes | Same key, same body, short delay. |
+| `409 conflict` | Only after the state changes | Rename, remove the duplicate, or resolve the state. |
+| `412 precondition_failed` | Yes | `GET` the resource, reapply the change, then retry. |
+| `400`, `401`, `403`, `404`, `405`, `410`, `411`, `413`, `415` | No | Fix the request, credential, permission, plan, resource, length, media type, or body size. |
+| `422` | No for validation | Fix every field in `details`. For `no_export_data`, widen the filters. Retry later when an upload, download, or other resource becomes ready. |
+| `304` | Not an error | Use the cached body. |
+
+Use the [retry and backoff policy](/reference/status-codes#retry-and-backoff) in the status code reference. A retry without the original `Idempotency-Key` can create a second resource.
+
+## Image proxy errors
+
+The public image proxy uses the same error envelope for its own codes. It is rate limited to 60 requests per 60 seconds per IP, follows at most 3 redirects, times out after 10 seconds, and caps an image at 10 MB.
+
+| Status | Code | Cause | What to do |
+| --- | --- | --- | --- |
+| `400` | `bad_request` | Missing or invalid `url`, a non-image response, or a blocked protocol or redirect | Fix the source URL. |
+| `403` | `forbidden` | The source domain is not allowed | Use an allowed image host. |
+| `413` | `payload_too_large` | The image exceeds the 10 MB proxy cap | Use a smaller image. |
+| `429` | `rate_limit_exceeded` | The per-IP image proxy budget is exhausted | Wait for `Retry-After`, then retry. |
+| `500` | `internal_server_error` | The proxy reached its catch-all failure branch | Retry with backoff; include the source URL and request time. |
+| `502` | `image_fetch_failed` | The upstream image could not be fetched | Retry if the source may recover. |
+| `503` | `service_unavailable` | The rate-limit store is unavailable in fail-closed production | Honor `Retry-After` and retry. |
+| `504` | `image_timeout` | The upstream fetch exceeded 10 seconds | Retry with backoff. |
+
+## Disambiguating shared statuses
+
+| Pair | Distinction |
+| --- | --- |
+| `400` vs `409` vs `412` vs `422` | `400` is malformed syntax or structure. `409` is a duplicate value or invalid state. `412` is a failed `If-Match` precondition. `422` is a well-formed request whose fields fail validation or eligibility. |
+| `401` vs `403` | `401` means Hvelv cannot identify the caller. `403` means the caller is identified but the action is refused. |
+| `403` vs `404` | A resource outside the key's narrowing returns `404`, the same as a missing resource. This avoids confirming that the resource exists. |
+| `forbidden` vs `two_factor_required` | `two_factor_required` is specifically an organization 2FA mandate. `forbidden` covers role, IP allowlist, plan gate, and narrowing refusals. |
+| `404` vs `410` | `404` means the resource is missing or hidden. `410` means it existed and is permanently gone, such as a revoked download or an archived data room. |
+| `405` vs `404` | `405` means the route exists but not for that method. `404` means the path or resource was not found. |
+| `415` vs `400` | `415` means the request media type or JSON charset is unsupported. `400` means the body is malformed JSON or structurally invalid. |
+| `forbidden` vs `exceeded_limit` | `exceeded_limit` is the dedicated plan-limit code for caps, file size or type restrictions, and locked features. Some feature gates return `forbidden` with the required plan in the message. |
+| `409 conflict` vs `409 idempotency_key_conflict` | `conflict` is a data or state collision. `idempotency_key_conflict` means the same key is still processing. |
+| `409 idempotency_key_conflict` vs `422 idempotency_key_reuse` | The first asks you to wait with the same request. The second means the key belongs to a different request, or its response held a shown-once secret that cannot be replayed. |
+| `411` vs `413` | `411` means a multipart request omitted `Content-Length`. `413` means the body is over the 1,000,000-byte cap. |
+| `422 no_export_data` vs a file response | `no_export_data` means zero rows matched. Hvelv never returns an empty export file. |
+| `429` vs `403 exceeded_limit` | `429` is a time-based budget; waiting helps. `exceeded_limit` is a plan cap; changing the plan or resources helps. |
+| `500` vs `503` | `500` is an unexpected failure or a missing idempotency store in production. `503` is a temporary availability failure, such as a missing or failing limiter store or storage that cannot start an upload. |
+| `502` vs `504` | `502` means the image source could not be fetched. `504` means the fetch timed out. |
+| `500 internal_server_error` vs `503 service_unavailable` | `500` is the image proxy's catch-all. `service_unavailable` is a temporary availability failure and may carry `Retry-After`. |
+
+## Handling errors in a client
+
+```ts
+type HvelvErrorDetail = { path: string; code: string; message: string };
+
+type HvelvErrorBody = {
+  error: {
+    code: string;
+    message: string;
+    details?: HvelvErrorDetail[];
+    requestId?: string;
+  };
+};
+
+const BASE_URL = "https://app.hvelv.io/api/v1";
+const MAX_ATTEMPTS = 5;
+
+function backoffMs(attempt: number): number {
+  return Math.min(30_000, 500 * 2 ** attempt) * (0.5 + Math.random() / 2);
+}
+
+async function sleep(ms: number): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function request(
+  path: string,
+  init: RequestInit,
+  idempotencyKey?: string,
+): Promise<Response> {
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+    const headers = new Headers(init.headers);
+    if (idempotencyKey) headers.set("Idempotency-Key", idempotencyKey);
+
+    let response: Response;
+    try {
+      response = await fetch(`${BASE_URL}${path}`, { ...init, headers });
+    } catch (error) {
+      if (attempt === MAX_ATTEMPTS - 1) throw error;
+      await sleep(backoffMs(attempt));
+      continue;
+    }
+
+    if (response.ok || response.status === 304) return response;
+
+    const body = (await response.json().catch(() => null)) as HvelvErrorBody | null;
+    const code = body?.error?.code;
+    const requestId =
+      body?.error?.requestId ??
+      response.headers.get("X-Request-Id") ??
+      "unknown";
+
+    const retryable =
+      response.status === 429 ||
+      response.status >= 500 ||
+      (response.status === 409 && code === "idempotency_key_conflict");
+
+    if (!retryable) {
+      if (response.status === 422 && body?.error?.details) {
+        for (const issue of body.error.details) {
+          console.error(
+            `${issue.path || "<body>"}: ${issue.code} ${issue.message}`,
+          );
+        }
+      }
+      throw new Error(
+        `${response.status} ${code ?? "unknown"}: ${
+          body?.error?.message ?? "Request failed"
+        } (request ${requestId})`,
+      );
+    }
+
+    if (attempt === MAX_ATTEMPTS - 1) {
+      throw new Error(
+        `Gave up after ${MAX_ATTEMPTS} attempts (request ${requestId})`,
+      );
+    }
+
+    const retryAfter = Number(response.headers.get("Retry-After"));
+    const delay =
+      Number.isFinite(retryAfter) && retryAfter > 0
+        ? retryAfter * 1000
+        : backoffMs(attempt);
+    await sleep(delay);
+  }
+
+  throw new Error("Request attempts exhausted");
+}
+```
+
+Pass the same `Idempotency-Key` when you retry a write. For conditional reads, see [Conditional requests](/reference/status-codes#conditional-requests).
+
+## Related
+
+- [API status codes](/reference/status-codes): Complete status and retry reference.
+- [Authentication](/api-reference/guides/authentication): Bearer auth, key checks, and request IDs.
+- [API permissions](/api-reference/guides/scopes): Permission requirements and endpoint coverage.
+- [Idempotency](/api-reference/guides/idempotency): Replay, reuse, and concurrency.
+- [Rate limits](/api-reference/guides/rate-limits): Budgets, headers, and `429` behavior.
+- [Uploads and versions](/api-reference/guides/uploads-and-versions): Upload state and finalization errors.

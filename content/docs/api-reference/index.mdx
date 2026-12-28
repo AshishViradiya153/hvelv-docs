@@ -1,0 +1,226 @@
+---
+title: API reference
+description: REST v1 API for documents, links, data rooms, analytics, and webhooks.
+---
+
+The Hvelv v1 API is an organization-scoped JSON REST API for documents, links, data rooms, folders, groups, viewers, analytics, API keys, and webhooks. Use it to automate sharing and reporting with a Bearer API key bounded by minimum-role rules and narrowing. API key management uses a dashboard session. The OpenAPI document and error catalogue are publicly reachable; the interactive reference requires a session.
+
+## Start with an API task
+
+<Cards columns={3}>
+  <Card icon="api" title="Authenticate a request" description="Create a key, send a Bearer token, and pass key checks." href="/api-reference/guides/authentication" />
+  <Card icon="workspace" title="Create and narrow an API key" description="Set narrowing, expiry, and an IP allowlist." href="/api-reference/guides/api-keys" />
+  <Card icon="share" title="Upload and version a file" description="Declare an upload, send parts, and finalize a document." href="/api-reference/guides/uploads-and-versions" />
+  <Card icon="data-room" title="Manage data rooms" description="List, create, update, and delete rooms." href="/api-reference/data-rooms/listDatarooms" />
+  <Card icon="collaborate" title="Read analytics" description="Query room visits, viewers, and document engagement." href="/api-reference/analytics/getDataroomAnalyticsOverview" />
+  <Card icon="api" title="Subscribe to webhook events" description="Receive signed callbacks for tracked workspace events." href="/webhooks" />
+</Cards>
+
+## Base URL
+
+| Environment | Base URL |
+| --- | --- |
+| Hvelv Cloud | `https://app.hvelv.io/api/v1` |
+| Self-hosted | `https://your-domain/api/v1` |
+| Local development | `http://localhost:3000/api/v1` |
+
+All endpoints are under `/api/v1`. Every v1 response, including errors, carries `Hvelv-Version: 2026-11-01`. You can send the header to pin that contract version, and an unknown value returns `400 bad_request`.
+
+Fetch the contract from `GET /api/v1/openapi.json`, which serves OpenAPI 3.1.0. Anonymous callers receive a stub with empty `paths` and `components`; a signed-in session receives the full document, and responses are `Cache-Control: private, no-store`. Each endpoint page includes request and response examples generated from its schema. See [API versioning](/api-reference/guides/versioning).
+
+## Health check
+
+`GET /api/health` is a public liveness probe outside `/api/v1`. It needs no API key and returns `200` while the API is running.
+
+```bash
+curl -sS https://app.hvelv.io/api/health
+```
+
+```json
+{
+  "data": {
+    "status": "pass"
+  }
+}
+```
+
+The endpoint allows 600 requests per minute per IP. Responses include `Cache-Control: no-store`.
+
+## Authentication
+
+Create a key in **Settings → Developers → API keys**, then send it as a Bearer token. API key creation requires **Business+**; individual endpoints can require a higher plan.
+
+```bash
+export HVELV_API_KEY="hv_live_..."
+
+curl -sS https://app.hvelv.io/api/v1/organizations/current \
+  -H "Authorization: Bearer $HVELV_API_KEY"
+```
+
+Keys use the `hv_live_` prefix, belong to one organization, and are shown once at creation. Hvelv stores a digest, never the full secret. A key carries an owner type, an optional data room or link narrowing list, an optional IP allowlist, and an optional expiry. See [API authentication](/api-reference/guides/authentication) and [API keys](/api-reference/guides/api-keys).
+
+## Permissions and narrowing
+
+Each endpoint declares a minimum workspace role: **Member**, **Admin**, or **Owner**. A key whose effective role is below the minimum receives `403 forbidden` before the handler runs. Organization keys act as **Admin**; personal keys act as the lower of **Admin** and their creator's live role.
+
+A key is unnarrowed, data room-narrowed with `dataroomIds`, or link-narrowed with `linkIds`, with up to 100 IDs in a list. The two lists cannot be combined. Data room-narrowed keys must pass `?dataroomId=` on link, document, folder, group, and viewer lists and return `400 bad_request` without it; the data room list returns only allowed rooms.
+
+Link-narrowed keys cannot list resource collections or create resources. Resources outside the key's reach return `404 not_found`, the same as missing resources.
+
+See [API permissions](/api-reference/guides/scopes) for the minimum-role model and endpoint coverage.
+
+## Pagination
+
+Every v1 list endpoint uses cursor pagination. Send `limit` from `1` to `100` (default `25`) on the first request, then send the opaque `pagination.nextCursor` as `cursor` on each following request.
+
+```json
+{
+  "data": [
+    {
+      "id": "fld_456",
+      "name": "Financials",
+      "parentId": null,
+      "dataroomId": "dr_123",
+      "createdAt": "2026-03-04T10:14:00.000Z",
+      "updatedAt": "2026-03-04T10:14:00.000Z"
+    },
+    {
+      "id": "fld_123",
+      "name": "Board packs",
+      "parentId": "fld_456",
+      "dataroomId": "dr_123",
+      "createdAt": "2026-03-04T09:58:00.000Z",
+      "updatedAt": "2026-03-04T09:58:00.000Z"
+    }
+  ],
+  "pagination": {
+    "nextCursor": "eyJrIjoiZm9sZGVyczpjcmVhdGVkQXQiLCJhIjoiMjAyNi0wMy0wNFQwOTo1ODowMC4wMDBaIiwiZCI6dHJ1ZSwiaSI6ImZsZF8xMjMifQ",
+    "hasMore": true
+  }
+}
+```
+
+On a forward traversal, `hasMore` is true exactly when `nextCursor` is not `null`; stop when `nextCursor` is `null`. Responses also include `prevCursor` and `direction` for backward paging.
+
+Links, documents, data rooms, and folders accept `limit`, `cursor`, `before`, `order`, and `fields`; links, documents, and data rooms also accept `expand`. Unknown query keys are rejected with `422 unprocessable_entity`. See [API pagination](/api-reference/guides/pagination).
+
+## Idempotency
+
+Send `Idempotency-Key` on writes where a retry could duplicate work. Hvelv replays the first response when the same key, method, path, query, and body arrive again. A response that contained a shown-once secret is never replayed; the retry returns `422 idempotency_key_reuse`. The required routes, key format, replay window, and conflict codes are in [API idempotency](/api-reference/guides/idempotency).
+
+## Uploads
+
+File bytes go directly to storage, not through the JSON API. `POST /uploads` declares the file and returns an `uploadId`, an expiry, signed headers, and 1 or more presigned PUT parts. A file up to and including 100 MiB uses one part; a larger file uses `ceil(size / 100 MiB)` parts.
+
+```bash
+curl -X POST https://app.hvelv.io/api/v1/uploads \
+  -H "Authorization: Bearer $HVELV_API_KEY" \
+  -H "Idempotency-Key: upload-board-pack-2026-11-05" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "fileName": "Board pack.pdf",
+    "contentType": "application/pdf",
+    "size": 48234496
+  }'
+```
+
+Send each part's exact byte range to its `url` with the returned `headers`. Do not add the API `Authorization` header to the PUT. Parts can upload in any order or in parallel. Finalize with `POST /documents` for a library document or `POST /documents/{id}/versions` for a new version. Both finalize routes require `Idempotency-Key`.
+
+| Item | Lifetime |
+| --- | --- |
+| Upload record (`uploadId`) | 24 hours |
+| Single PUT URL | 1 hour |
+| Multipart part URL | 24 hours |
+
+Upload size follows the workspace plan: 15 GiB on **Business+** and 25 GiB on **Advanced**. A file above the plan limit returns `403 exceeded_limit`. The JSON request body itself is capped at 1,000,000 bytes and returns `413 payload_too_large`.
+
+<Callout type="important" title="Presigned URLs are bearer credentials">
+  Send bytes only to the URL host returned by `POST /uploads`, send the exact `headers` from the response, and do not log, store, or share the URLs. Anyone with a URL can write the declared object until it expires.
+</Callout>
+
+See [Uploads and versions](/api-reference/guides/uploads-and-versions).
+
+## Errors
+
+Errors use one envelope. Branch on the HTTP status and `error.code`; `error.message` is human-readable and can change. The status map, stable code dictionary, validation fields, and request IDs are in [API errors](/api-reference/guides/errors).
+
+## Conditional requests
+
+Row-versioned detail `GET`s for links, documents, folders, data rooms, groups, and webhooks return a strong `ETag`; send it as `If-Match` on documented writes to avoid overwriting a changed resource. A few catalog `GET`s (tags, link presets, watermark configs, documents by IDs, and contact detail) answer `If-None-Match` with `304 Not Modified`. List responses and other reads carry no `ETag`. The supported routes, `If-Match: *` behavior, and conflict codes are in [API versioning](/api-reference/guides/versioning).
+
+## Rate limits
+
+Each key has a per-resource budget and a key-wide ceiling; requests before authentication are budgeted per IP. A refusal returns `429 rate_limit_exceeded` with `Retry-After` when a client budget applies. The exact budgets, unknown-IP counters, absence of an organization-wide budget, and response headers are in [API rate limits](/api-reference/guides/rate-limits).
+
+## Session-only endpoints
+
+API-key management uses a dashboard session, not a Bearer key:
+
+- `GET /api/v1/api-keys`
+- `POST /api/v1/api-keys`
+- `GET /api/v1/api-keys/{id}`
+- `PATCH /api/v1/api-keys/{id}`
+- `DELETE /api/v1/api-keys/{id}`
+
+A Bearer key cannot call these routes and receives `401 unauthorized`. Only owners and admins can manage keys with a dashboard session; members receive `403 forbidden`. `POST /api/v1/api-keys` requires `Idempotency-Key`; the other methods accept it optionally. `PATCH /api/v1/organizations/current` is the other session-only operation; see [API authentication](/api-reference/guides/authentication#session-only-endpoints). `GET /api/v1/openapi.json` is public but returns only a stub to anonymous callers, `GET /api/v1/docs` requires a session, and `GET /api/v1/errors` is public.
+
+## Client libraries and support
+
+Use the official [TypeScript SDK](/sdk) for typed resource methods, cursor pagination, uploads, retries, and webhook verification. You can also generate a client from `GET /api/v1/openapi.json`, or call the REST API directly. The [API versioning](/api-reference/guides/versioning) guide records the current contract version and how to pin it.
+
+For an API issue, open an issue in the Hvelv repository with a redacted request, the response body, and the `X-Request-Id`. Report security concerns to `security@hvelv.io`.
+
+## Guide map
+
+- [API authentication](/api-reference/guides/authentication): Bearer auth, key checks, errors, and request IDs.
+- [API keys](/api-reference/guides/api-keys): Create, narrow, expire, and revoke keys.
+- [API permissions](/api-reference/guides/scopes): Minimum-role rules, visibility scope, and narrowing.
+- [API errors](/api-reference/guides/errors): Codes, statuses, validation, and retries.
+- [API rate limits](/api-reference/guides/rate-limits): Budgets, headers, and `429` behavior.
+- [API pagination](/api-reference/guides/pagination): Cursor rules, envelopes, and sort behavior.
+- [API idempotency](/api-reference/guides/idempotency): Required routes, fingerprints, and replay.
+- [Uploads and versions](/api-reference/guides/uploads-and-versions): Presigned uploads, finalization, and processing states.
+- [API versioning](/api-reference/guides/versioning): Path versioning, OpenAPI discovery, and conditional requests.
+- [Audit records and the API](/api-reference/guides/audit-logs): Dashboard audit views and related v1 activity endpoints.
+
+## Next steps
+
+**Content and sharing**
+
+- [Documents](/api-reference/documents/listDocuments): Upload, version, and inspect documents.
+- [Folders](/api-reference/folders/listFolders): Organize library and room content.
+- [Links](/api-reference/links/listLinks): Create links, set permissions, and send invitations.
+- [Viewers](/api-reference/viewers/listViewers): Look up and update recipient records.
+- [Groups](/api-reference/groups/listGroups): Scope room access by audience.
+- [Tags](/api-reference/tags/listTags): Label links, documents, and rooms.
+- [Link presets](/api-reference/link-presets/listLinkPresets): Reuse link settings.
+- [Branding](/api-reference/branding/listBrandKits): Read brand kits and watermark presets.
+- [Agreements](/api-reference/agreements/listAgreements): Read agreements and acceptances.
+
+**Rooms and access**
+
+- [Data rooms](/api-reference/data-rooms/listDatarooms): Create rooms, manage content, and read room analytics.
+- [Members](/api-reference/members/listMembers): Manage workspace membership.
+- [Invitations](/api-reference/invitations/listInvitations): Track pending invites.
+
+**Engagement**
+
+- [Analytics](/api-reference/analytics/listCollectVisits): Visits, viewers, and document engagement.
+- [Notifications](/api-reference/notifications/listNotifications): Read and update the notification feed.
+- [Exports](/analytics/exports): Export engagement and contact tables in the dashboard.
+
+**Platform**
+
+- [Webhooks](/api-reference/webhooks/listWebhooks): Read endpoints, deliveries, and dead letters.
+- [Batch](/api-reference/documents/createDocumentsBulk): Bulk-create documents and use bulk endpoints where available.
+- [Domains](/api-reference/domains/listDomains): Connect and verify custom domains.
+- [Organizations](/api-reference/organizations/getCurrentOrganization): Read the workspace bound to the key.
+- [API keys](/api-reference/api-keys/listApiKeys): List, inspect, update, and revoke keys.
+- [Errors](/api-reference/errors/getErrorCatalogue): The published error catalogue.
+
+## Related
+
+- [API authentication](/api-reference/guides/authentication): Key checks and error behavior.
+- [API permissions](/api-reference/guides/scopes): Minimum roles and narrowing rules.
+- [TypeScript SDK](/sdk): Typed client for the v1 API.
+- [Webhooks](/webhooks): Signed event delivery and verification.

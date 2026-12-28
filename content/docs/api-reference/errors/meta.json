@@ -1,0 +1,8 @@
+{
+  "title": "Errors",
+  "icon": "CircleX",
+  "description": "Published error catalogue (RFC 9457-flavored).",
+  "pages": [
+    "getErrorCatalogue"
+  ]
+}

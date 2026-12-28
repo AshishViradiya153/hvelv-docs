@@ -1,0 +1,20 @@
+{
+  "title": "Folders",
+  "icon": "Folder",
+  "description": "Organize content in the library or inside a data room.",
+  "pages": [
+    "listFolders",
+    "createFolder",
+    "getFolderTree",
+    "getFolder",
+    "updateFolder",
+    "deleteFolder",
+    "restoreFolder",
+    "createNode",
+    "getNodeBreadcrumbs",
+    "getNodeCount",
+    "updateNode",
+    "trashNode",
+    "restoreNode"
+  ]
+}

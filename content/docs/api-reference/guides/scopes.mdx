@@ -1,0 +1,82 @@
+---
+title: API permissions
+description: How workspace roles, minimum-role endpoint rules, and key narrowing combine to authorize API requests.
+---
+
+Hvelv authorizes API requests with workspace roles and narrowing. API keys do not carry a list of scopes or a `roleId`. For credentials, see [API keys](/api-reference/guides/api-keys) and [API authentication](/api-reference/guides/authentication).
+
+The current product contract has 142 paths and 188 operations: 181 accept a Bearer key, 6 are session-only, and 1 is public.
+
+## Effective role
+
+Every Bearer key resolves to one of three workspace roles: **Owner**, **Admin**, or **Member**. API keys cannot be assigned the Owner role.
+
+| Key owner | Effective role | Creator changes |
+| --- | --- | --- |
+| `organization` | **Admin** | Demotion or removal of the creator does not change the key |
+| `personal` | The lower of **Admin** and the creator's live role | Demotion shrinks access immediately; removal revokes the key |
+
+Organization keys act as their own machine user and outlive their creator. Personal keys act as you and stop working when you leave the workspace.
+
+## Minimum-role endpoint rules
+
+Every v1 endpoint declares a minimum role in the endpoint registry. Both session and Bearer requests pass the same check:
+
+| Minimum role | Operations | Who can call them |
+| --- | --- | --- |
+| **Member** | 134 | Owner, Admin, Member |
+| **Admin** | 47 | Owner, Admin |
+| Session-only | 6 | Dashboard session |
+| Public | 1 | Anonymous |
+
+A request with a role below the endpoint's minimum returns `403 forbidden` before the handler runs. There is no `invalid_scope` error and no wildcard that satisfies a rule.
+
+Admin-only operations include API key management, member management, group management, agreement management, link and file permission changes, and analytics exports. See [Roles](/workspace/roles) for the role capability table.
+
+| Operation | Minimum role |
+| --- | --- |
+| `POST /links` | Member |
+| `GET /documents/{id}/acceptances` | Admin |
+| `GET /datarooms/{id}/analytics/viewers/export` | Admin |
+| `GET /links/{id}` | Member |
+
+## Visibility scope
+
+Each role has a visibility scope that ranks how much content its holder can see:
+
+| Role | Scope | Dashboard label |
+| --- | --- | --- |
+| **Owner**, **Admin** | `ALL` | See everything |
+| **Member** | `SHARED` | Shared + own |
+
+Owners and admins can open every data room and bypass room exclusions. Members can open every room unless excluded in the room's **Members** tab. See [Room members](/data-rooms/members).
+
+## Session-only endpoints
+
+API key management routes (`/api-keys`) and `PATCH /organizations/current` require a dashboard session. A Bearer key cannot call them; they return `401 unauthorized`. `GET /errors` is public. See [API authentication](/api-reference/guides/authentication#session-only-endpoints) for the exact list.
+
+## Narrowing after role checks
+
+The role decides which operations a key can call; `dataroomIds` and `linkIds` decide which resources those operations can reach. Narrowing never raises a role, and a role never lifts narrowing. An out-of-scope resource returns `404 not_found`, the same as a missing one. See [API keys](/api-reference/guides/api-keys) for the narrowing fields and limits.
+
+## Errors
+
+| Condition | Response |
+| --- | --- |
+| Bearer key's effective role is below the endpoint minimum | `403 forbidden` |
+| Session user's role is below the endpoint minimum | `403 forbidden` |
+| Key has no live creator membership (personal key) | `401 unauthorized` |
+| Bearer key calls a session-only route | `401 unauthorized` |
+| Resource is outside the key's narrowing | `404 not_found` |
+| Key is unknown, revoked, or expired | `401 unauthorized` or `401 key_expired` |
+| Client IP is outside the key's allowlist | `403 forbidden` |
+
+Branch on `error.code`, not the message. A role denial is always `403 forbidden`.
+
+## Related
+
+- [API keys](/api-reference/guides/api-keys): Create, narrow, expire, and revoke keys.
+- [API authentication](/api-reference/guides/authentication): Bearer auth, check order, and session-only routes.
+- [API errors](/api-reference/guides/errors): Error envelope, codes, and statuses.
+- [Members and roles](/workspace/members-and-roles): Manage workspace membership and role assignment.
+- [API rate limits](/api-reference/guides/rate-limits): Per-key budgets and failed-auth throttling.

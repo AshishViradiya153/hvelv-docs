@@ -1,0 +1,30 @@
+{
+  "title": "Links",
+  "icon": "Link",
+  "description": "Share documents and data rooms through controlled links.",
+  "pages": [
+    "getLinkInvitationSettings",
+    "listLinkInvitationTemplates",
+    "getLinkInvitationTemplate",
+    "listLinks",
+    "createLink",
+    "checkLinkSlug",
+    "getLinksViewsCount",
+    "getLink",
+    "updateLink",
+    "deleteLink",
+    "listLinkCollectVisits",
+    "listLinkCustomFieldResponses",
+    "getLinkCustomFieldResponse",
+    "getLinkDetail",
+    "duplicateLink",
+    "listLinkInvitationCampaigns",
+    "getLinkInvitationCampaign",
+    "listLinkInvitations",
+    "createInvitation",
+    "getLinkPermissions",
+    "updateLinkPermissions",
+    "retargetLink",
+    "listLinkVisits"
+  ]
+}
