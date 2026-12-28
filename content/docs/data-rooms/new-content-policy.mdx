@@ -1,0 +1,126 @@
+---
+title: New files on links
+description: Choose whether files added after a link exists are hidden, included automatically, or approved per link.
+---
+
+Adding a file to a data room does not change the links that already point to it. The new-content policy decides what those links can do with the new file: hide it until you set permissions, include it automatically, or ask you to approve it for each link.
+
+A link whose policy is **Don't include them** or **Let me approve each file** hides or quarantines new files even before any per-link permission row exists. A link that only uses group folder permissions or the link-level **Allow Download** toggle follows the account default. Granular permissions are available on data room links; data rooms require **Business** or higher. See [Document permissions](/documents/permissions) for how the layers combine.
+
+## Choose what happens to new files
+
+When you add a file to a room, choose whether existing links show it. Hvelv calls this **New files on this link**. The initial default is **Include automatically (recommended)**. Your account default applies to files you add; other team members can choose a different default.
+
+| Option | What the link does |
+| --- | --- |
+| **Don't include them** | The file stays hidden until you set permissions for it. |
+| **Include automatically (recommended)** | The file appears with the closest folder permissions. If none are found, it is view only. |
+| **Let me approve each file** | The file stays hidden until you set view and download for each link and apply. |
+
+Changing the policy affects files added after the change. It does not update files that are already in the room. To change an existing file, set its permission on the link.
+
+The policy applies to active, non-archived links. S3 imports and API-created placements apply the policy but do not open the **New file permissions** approval sheet.
+
+## Set your personal default
+
+Your default applies whenever you add a document to a data room and a link already uses per-folder or per-file permissions.
+
+<Steps>
+  <Step title="Open the setting">
+    Open **Settings → New files on dataroom links**.
+  </Step>
+  <Step title="Choose a default">
+    Select **Don't include them**, **Include automatically (recommended)**, or **Let me approve each file**.
+  </Step>
+  <Step title="Confirm">
+    The choice saves immediately and shows **Preference saved**.
+  </Step>
+</Steps>
+
+A link with its own override always wins over your account default. Your default applies only to files you add; a link override applies to everyone who uploads to that link. Choosing **Apply my account default** stores your current default on the link, so later changes to your default do not update it.
+
+## Override the default for one link
+
+A link can choose its own policy instead of using your account default.
+
+<Steps>
+  <Step title="Open the link actions">
+    Open the **Links** table for the data room and select the actions menu (⋯) on the link.
+  </Step>
+  <Step title="Choose New files on this link">
+    Select **New files on this link**. Hvelv opens the link permissions panel scrolled to the policy section.
+  </Step>
+  <Step title="Pick a policy">
+    Select **Apply my account default**, **Don't include them**, **Include automatically (recommended)**, or **Let me approve each file**. The change saves immediately.
+  </Step>
+</Steps>
+
+The action appears only for data room links. The panel explains that the policy applies when the link uses per-folder or per-file permissions.
+
+## How include automatically chooses permissions
+
+For each new item, Hvelv walks up from the item's destination folder and stops at the first folder that has a permission for this link. At each folder, it checks:
+
+1. The **link permission** for that folder.
+2. The **group permission** for that folder, when the link audience is a group.
+
+If no folder has either, the file is **view only**.
+
+A new **file** inherits from its destination folder. A new **folder** inherits from its parent folder. Children added later inherit from the new folder.
+
+## Approve new files
+
+With **Let me approve each file**, Hvelv does not decide for you. After the upload finishes, it opens the **New file permissions** sheet.
+
+<Steps>
+  <Step title="Upload the file">
+    Upload the file as usual. When at least one granular link uses **Let me approve each file**, Hvelv opens the **New file permissions** sheet after the upload finishes.
+  </Step>
+  <Step title="Choose per link">
+    For each link, set **view** and **download**. New entries start as view only. Use **Disable view (all links)** to hide the file from every listed link at once.
+  </Step>
+  <Step title="Apply">
+    Select **Apply permissions**. Nothing is saved until you apply, so you can close without changing any link.
+  </Step>
+</Steps>
+
+If you choose **Skip for now**, Hvelv shows **Skipped** and points you to the link's file permissions. The file stays hidden on those links until you set its permissions. A saved view-only permission row overrides **Allow Download**; only items without a row inherit the toggle. You can set permissions later from the link's **File permissions** action.
+
+If you upload several files at once, pick each file in the sheet and repeat the choices. **Apply permissions** saves all of them.
+
+## Examples
+
+Assume a data room has three links that already use per-folder or per-file permissions and have no link override.
+
+| Situation | Policy | Result |
+| --- | --- | --- |
+| You add `Pricing.pdf` | Don't include them | All three links hide the file until you set permissions. |
+| You add `Pricing.pdf` inside `Sales/` where the link grants view and download | Include automatically | Links inherit view and download from `Sales/`. |
+| You add `Pricing.pdf` at the room root | Include automatically | No ancestor folder has a permission, so the file is view only. |
+| You add `Pricing.pdf` | Let me approve each file | Hvelv asks which links can view and download it. |
+
+A link that uses only **Allow Download** is not affected. The file is viewable, and download follows the toggle.
+
+## Check the result
+
+To confirm what a viewer will see, open the document and check **Permissions → Viewer access**. The column shows the resolved view and download state, and the tooltip names the rule that decided it.
+
+To check one link, open **File permissions** from the link actions. Folders and files show their current view and download toggles. If the link is granular, the **New files on this link** panel shows the policy in force. The panel appears in the default view; if you are editing permissions, select **Back** to return to the default view.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| New file is visible when you expected it to be hidden | The link does not use per-folder or per-file permissions, or an ancestor folder grants view | Customize the link's permissions, or set the file to no view on that link |
+| New file is hidden when you expected it to be visible | **Don't include them** is set, or the link has an override | Set the file's view permission on the link. Changing the policy affects only new files. |
+| Download is enabled unexpectedly | **Include automatically** inherited download from a parent folder | Set the parent folder to view only, or set the file to view only on that link |
+| The approval prompt does not appear | **Let me approve each file** is not selected, or the link does not use per-folder or per-file permissions | Select the policy on the link, and confirm the link has per-folder or per-file permissions |
+| A different team member sees different behavior | The default is personal and follows the person who uploaded the file | Set the link override, which applies to everyone |
+| Changing the policy did not update an existing file | The policy applies only to files added after the change | Set the file's permission on the link |
+
+## Related
+
+- [Document permissions](/documents/permissions): Control view and download through links, groups, folders, and per-file permissions, and see exactly what each viewer gets.
+- [Data room links](/data-rooms/links): Create one link per audience, configure access, and maintain each link.
+- [Downloads and exports](/documents/downloads-and-exports): Download document copies as a team member or viewer, and understand download-only files.
+- [Link permissions](/sharing/link-permissions): Choose what one data room link can view and download, and what happens to files added later.

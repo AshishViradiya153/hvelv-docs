@@ -1,0 +1,174 @@
+---
+title: Duplicate, archive, and delete
+description: Reuse a room as a template, retire it safely, or remove it permanently.
+---
+
+Duplicate a room to reuse its structure, archive it to block viewers while keeping the room, or delete it to remove it for good. Each action has a different effect on links, documents, and room history.
+
+| Action | Viewers | Team | Links | Room slot | Reversible |
+| --- | --- | --- | --- | --- | --- |
+| **Duplicate** | New links only if you copy them | Full access to the copy | New URLs when copied | Uses a slot | Yes, delete the copy |
+| **Archive** | Blocked | Read-only | Stop working until unarchive | Frees a slot | Yes, unarchive |
+| **Delete** | Blocked | No access | Deleted | Frees a slot | No |
+
+## Before you start
+
+- **Duplicate** requires **Advanced** and an available room slot.
+- **Archive**, **unarchive**, and **delete** require the owner or admin role.
+- Archive and delete affect every link to the room. Warn recipients before you change state.
+
+## Duplicate a data room
+
+<Steps>
+  <Step title="Open room settings">
+    Open the data room and select **Settings → General**.
+  </Step>
+  <Step title="Select Duplicate">
+    In the **Duplicate** card, select **Duplicate**.
+  </Step>
+  <Step title="Name the copy">
+    Enter **New dataroom name**. Hvelv pre-fills `Copy of <room name>`.
+  </Step>
+  <Step title="Choose what to include">
+    Select **Recommended**, **All**, or **Custom**.
+  </Step>
+  <Step title="Duplicate">
+    Select **Duplicate**. Hvelv creates the room and opens it.
+  </Step>
+</Steps>
+
+The new name must be unique across the workspace, ignoring case, including archived rooms. Duplicating requires **Advanced**.
+
+### Copy presets
+
+| Preset | Includes |
+| --- | --- |
+| **Recommended** | Structure, documents, settings, groups, and Q&A if the source had Q&A enabled |
+| **All** | Structure, documents, settings, groups, links, Q&A, and tasks. Q&A is turned on in the copy even if the source had it off. |
+| **Custom** | Choose each item |
+
+Custom selections are linked:
+
+- Links require structure, documents, and groups.
+- Documents require structure.
+- Turning off structure clears documents and links.
+- Turning off documents or groups clears links.
+
+### What is copied
+
+- **Structure:** active folders and document placements, with the folder tree.
+- **Documents:** the same document entities and versions, not new file copies.
+- **Settings:** description, **Room-only uploads**, tags, purpose type, and custom purpose.
+- **Groups:** name, description, allow-list settings, membership, remapped group permissions, tags, and each group's archived state.
+- **Q&A:** published questions with at least one published answer, and only published answers.
+- **Tasks:** board sections, items, subtasks, assignees, dates, status, and completion state.
+- **Links:** active, non-archived data room links, with their settings, tags, custom fields, custom domain, per-link node permissions, and viewer-task section attachments when tasks are also copied. Each link gets a new URL.
+- **Team-member room exclusions:** members you excluded from the source room stay excluded in the copy.
+
+### What stays in the source room
+
+- Analytics, audit history, and visit data.
+- Q&A drafts and unpublished answers.
+- Task comments.
+- Link invitations and unique recipient links.
+- Archived state, pinned state, and the original owner.
+- Room settings when **Settings** is off in **Custom**: description, tags, purpose type, and custom purpose are cleared, and **Room-only uploads** returns to on.
+- Section headings. Duplicate copies folders and documents; recreate section headings in the new room. Content that sat under a section becomes unsectioned root content.
+
+A failed duplicate rolls back completely; Hvelv does not leave a partial room.
+
+## Archive and unarchive
+
+Archive a room to block viewer access and make the room read-only for the team while keeping its content, links, groups, and settings.
+
+<Steps>
+  <Step title="Open room settings">
+    Open the data room and select **Settings → General**.
+  </Step>
+  <Step title="Archive the room">
+    In the **Archive** card, select **Archive**, then confirm in the **Archive data room** dialog.
+  </Step>
+</Steps>
+
+Hvelv shows **Data room archived successfully**.
+
+- Viewers cannot open any link to the room. Existing URLs work again after unarchive.
+- Link rows stay in the table but show **Archived data room** and cannot be copied.
+- The team can open the room, but changes are read-only.
+- Archiving frees a room slot. Unarchiving re-claims one.
+- Unarchiving requires an available room slot; at the limit, it fails with **Dataroom limit reached (N). Upgrade to create more.**
+- Archiving unpins the room from the sidebar.
+
+Use the **Archived** tab in the data room list to find archived rooms. The tab hides create actions and shows **No archived data rooms** when empty.
+
+Archive and unarchive require an owner or admin.
+
+## Delete a data room
+
+<Callout type="warning" title="Deletion cannot be undone">
+  Deleting a room removes its placements, links, groups, Q&A, tasks, and room settings. There is no restore path.
+</Callout>
+
+Deletion is refused when the room has agreement acceptance history: **Cannot delete a data room with agreement acceptance history. These records must be retained.** Archive the room instead to block viewer access and keep the record.
+
+The API has a separate soft-delete path: [`DELETE /datarooms/{id}`](/api-reference/data-rooms/deleteDataroom) archives the room and can be reversed with `PATCH /datarooms/{id}` and `isArchived: false`.
+
+<Steps>
+  <Step title="Open room settings">
+    Open the data room and select **Settings → General**.
+  </Step>
+  <Step title="Open Danger Zone">
+    In **Danger Zone**, select **Delete Dataroom**.
+  </Step>
+  <Step title="Confirm">
+    Type `delete` in **Type delete to confirm:** and select **Delete Dataroom**.
+  </Step>
+</Steps>
+
+Deleting requires an owner or admin. After deletion, Hvelv returns you to the data room list.
+
+### What is deleted
+
+- The room and all room placements.
+- Every link assigned to the room; shared URLs stop working.
+- Groups, memberships, and group permissions.
+- Q&A, tasks, and board data.
+- Database view rows and room placements. Analytics and audit events follow store erasure.
+- Room-only documents and their stored files, except agreement documents.
+- Room access exclusions and room settings.
+
+### What is retained
+
+- Library-visible documents remain in **All Documents**.
+- Documents also placed in another room remain there.
+- Agreement documents remain, without a room placement.
+- Viewer and contact records remain.
+- Admin audit events remain in the audit record.
+- No room-level restore or trash entry is created.
+
+Deleting an active room frees a room slot. Deleting an archived room frees none because it was not counted.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Duplicate** is locked | Plan is below **Advanced** | Upgrade, or duplicate the room manually |
+| **A data room with this name already exists** | Another room, including an archived one, uses the name | Choose a different name |
+| **Cannot duplicate an archived dataroom** | Archived rooms are read-only | Unarchive the room first |
+| Duplicate failed | A name, room cap, document cap, or group-link check failed | Fix the error and retry; no partial room is kept |
+| **This dataroom has a group link whose group is no longer available. Reassign that link before duplicating the dataroom.** | A copied group link points at a missing group | Reassign or archive the group link in the source room, then retry |
+| Duplicate is missing section headings | Duplicate does not copy section headings | Recreate the sections in the new room |
+| Cannot unarchive | The room cap is reached by active rooms | Archive another room, or upgrade |
+| Viewers still cannot open the room | The room is still archived | Unarchive the room |
+| **Delete Dataroom** fails | You are not an owner or admin | Ask an owner or admin |
+| **Cannot delete a data room with agreement acceptance history** | Viewers accepted an agreement through a room link | Archive the room instead; acceptance records must be retained |
+| Library document is missing after room deletion | The document was room-only | Restore it from a backup if available, or upload it again |
+| Shared link stopped working after deletion | Deleting a room deletes its links | Create a new link in another room |
+
+## Related
+
+- [Room members](/data-rooms/members): Control which team members can open a data room.
+- [Room-only uploads](/data-rooms/room-only-uploads): Keep files uploaded into a room out of All Documents.
+- [Room trash and restore](/data-rooms/trash): Recover deleted room content or remove it permanently.
+- [Data room links](/data-rooms/links): Create one link per audience, configure access, and maintain each link.
+- [Groups and permissions](/data-rooms/groups): Create room groups, add viewers, and scope their folder and file access.

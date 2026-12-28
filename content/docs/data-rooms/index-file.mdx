@@ -1,0 +1,156 @@
+---
+title: Room index file
+description: Generate a flat list of a room's folders and documents as Excel, CSV, or JSON.
+---
+
+An index file lists a data room's folders and documents in a flat table. Hvelv generates the file and downloads it directly, so it is available immediately and does not wait in **Downloads**.
+
+<Callout type="note" title="Room order is different">
+  The room's **index numbers** set the order viewers see in the room. The index file is a separate export and does not follow that order; it sorts by path and name.
+</Callout>
+
+There are two versions:
+
+| | Team index | Viewer index |
+| --- | --- | --- |
+| Who generates it | A team member with room access | A viewer from the link |
+| Where | **Generate index** in the room or link actions | **Index** dropdown in the viewer content toolbar |
+| Content | Folders and documents the selected link can view, limited to what you can access | Only content the viewer can view on that link |
+| Plan gate | **Business+** (`indexFile`) | **Business+** and **Enable index file download** on the link |
+| Formats | Excel, CSV, JSON | Excel, CSV, JSON |
+
+## Generate a team index
+
+<Steps>
+  <Step title="Start the index">
+    In the room, select **Generate index** or press `X`. You can also select **Generate index** from a room link's actions menu.
+  </Step>
+  <Step title="Choose the link">
+    Select an active, non-archived link. From a link row, the link is fixed and the selector is hidden.
+  </Step>
+  <Step title="Choose columns">
+    Select **Default**, **All columns**, or **Custom**.
+  </Step>
+  <Step title="Choose the format">
+    Select **Excel**, **CSV**, or **JSON**.
+  </Step>
+  <Step title="Generate">
+    Select **Generate**. Hvelv downloads `<room-name>-index.<format>`.
+  </Step>
+</Steps>
+
+The selected link sets the **Online Link** URLs written into the file and scopes the content, so the team index shows what that link can view.
+
+The link picker shows active, non-archived links without an expiry in the past. If no link is eligible, Hvelv shows **No available links** and disables **Generate**.
+
+## What the index includes
+
+- Every active folder the selected link can view, including empty folders.
+- Every active document placement in the room the selected link can view.
+- Notion pages, unlike ZIP exports.
+- Room-only documents.
+- One row per placement, so a document placed twice appears twice.
+- The room root row.
+
+The index does not include:
+
+- Trashed content.
+- Content the selected link cannot view.
+- Library-only documents that are not placed in the room.
+- Section headings. Sections are ordering groups, so their documents appear under the folder or root path.
+- Manual room order. Rows are sorted by path and name, not by the index numbers viewers see.
+
+## Columns
+
+| Key | Header | Value |
+| --- | --- | --- |
+| `name` | Name | Room, folder, or document name |
+| `type` | Type | **Root Folder**, **Folder**, or **File** |
+| `path` | Path | Derived folder path |
+| `version` | Version | Primary version number; blank for folders |
+| `pages` | Pages | Page count, or `0` |
+| `size` | Size | Size in MB, 2 decimals, or `0` |
+| `onlineLink` | Online Link | Viewer URL for the room, folder, or document |
+| `mimeType` | MIME Type | Content type, fallback type, or `unknown` |
+| `addedAt` | Added At | Placement creation date |
+| `lastUpdatedAt` | Last Updated At | Version or node update date |
+
+**Default** columns: name, type, path, version, pages, size, online link.
+
+**All columns** adds MIME type, added at, and last updated at.
+
+**Custom** lets you add or remove columns. Switching to Custom keeps the current selection, so review the columns. At least one column is required.
+
+## Generate a viewer index
+
+Turn on **Index file download** on the link. It requires **Business+**. Viewers then see an **Index** dropdown in the content toolbar with **Excel**, **CSV**, and **JSON**.
+
+- The button is hidden in preview mode.
+- The link must enable **Index file download** and **Allow Download**, and the viewer needs at least one downloadable item. Otherwise the Index action is blocked.
+- **Allow Download** also makes items without their own permission row downloadable. Add download-off permission rows for content that must stay view-only, and leave at least one item downloadable so the Index action stays available.
+- View permission decides which rows appear; an individual item does not need its own download permission.
+- The index includes items the viewer can view, including view-only documents.
+- Permissions are resolved per folder and document for that link, with group permissions as the fallback.
+- **Group links:** an item granted by a group row can appear in the exported index. Review the file before sharing when you rely on link-level denials.
+- The viewer index always uses all 10 columns.
+- Generation is synchronous, rate-limited to 10 requests per minute per IP, and does not appear in **Downloads**.
+- The view session must be under 23 hours old and not a preview session.
+
+If the link is archived, expired, the domain is archived, the room is archived, index download is off, or the session expired, Hvelv returns the matching error instead of a file.
+
+## Output differences
+
+Team Excel workbooks contain the index data sheet plus an **Info** sheet with the index title, data room name, generation time, organization, dataroom, and link URL. Team CSV, viewer Excel, and viewer CSV files start directly with the column headers and rows.
+
+Team JSON includes `organization`, `generatedBy`, `dataroom`, `link`, `generatedAt`, `entries`, and `note`. Viewer JSON includes `dataroom`, `generatedAt`, `entries`, and `note`.
+
+Both indexes include the Path column. The team workbook adds the Info sheet, and the team JSON adds organization, generator, and link metadata.
+
+Excel sheet names are sanitized and truncated to 31 characters.
+
+## Empty and edge cases
+
+- **Empty room:** team generation returns **No dataroom items found**.
+- **Folders only:** the index succeeds; empty folders are included.
+- **No eligible link:** the team dialog shows **No available links**.
+- **Archived room:** the team index still generates; the viewer index is blocked with **Link is no longer available.**
+- **Archived link or domain:** both indexes fail.
+- **Expired link:** the picker excludes it, and a row action on an expired link fails with **Link has expired**. Extend the link's expiry or choose another active link.
+- **Inactive link:** the row actions are disabled, so the team index cannot be started from that link.
+- **Notion pages:** included as normal file rows.
+- **Large rooms:** both indexes are capped at 20,000 rows (root, folders, and documents). Over the cap, generation returns 413 `payload_too_large` with **This dataroom has too many items to generate an index file (limit 20,000)**.
+
+## Audit
+
+A successful generation logs **Index downloaded** in the room audit record with the format and selected columns. Viewer generation records the format, the columns it sent, and the view session.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Generate** is disabled | No eligible link is selected | Choose an active, non-archived link |
+| **No dataroom items found** | The room has no active folders or documents the selected link can view | Add content or grant the link view access, then generate again |
+| Viewer has no **Index** button | **Index file download** is off, the plan is below **Business+**, or the viewer is in preview | Enable the setting and confirm the plan |
+| Viewer index fails with a download error | The viewer cannot download from the link | Enable link download for the viewer |
+| Section names are missing | Index files do not include section rows | Use folder names that identify the content |
+| Rows are not in the viewer's manual order | Index files sort by path and name | Use the viewer's room order for presentation |
+| Index request is rate-limited | More than 10 viewer index requests per minute from one IP | Wait and retry |
+
+## Example: send an index to a viewer
+
+The viewer needs a manifest of the room but should not download the files.
+
+1. Enable **Index file download** on the link.
+2. Enable **Allow Download**, which the Index action requires.
+3. Add download-off permission rows for folders or files that must stay view-only. Items without a row inherit the link's download setting.
+4. Keep at least one item downloadable so the Index action stays available.
+5. Send the link. The index still contains only items the viewer can view, including view-only items.
+
+For an internal manifest, use **Generate index** from the room or link actions. It follows the same link visibility, but the Excel file adds an **Info** sheet and the JSON adds organization and link metadata.
+
+## Related
+
+- [Data room downloads](/data-rooms/downloads): Run and monitor ZIP export jobs for folders and data rooms.
+- [Data room links](/data-rooms/links): Create one link per audience, configure access, and maintain each link.
+- [Sections, folders, and content](/data-rooms/structure): Organize the room tree, order the room, and manage the content viewers see.
+- [Data rooms overview](/data-rooms): Stage documents for different audiences with structure, groups, links, and an audit record.

@@ -1,0 +1,21 @@
+{
+  "title": "Data rooms",
+  "icon": "FolderOpen",
+  "description": "Stage documents for external audiences with groups, links, and an audit record.",
+  "pages": [
+    "index",
+    "create",
+    "structure",
+    "bring-content-into-a-room",
+    "room-only-uploads",
+    "groups",
+    "links",
+    "new-content-policy",
+    "downloads",
+    "index-file",
+    "settings",
+    "members",
+    "duplicate-archive-delete",
+    "trash"
+  ]
+}
