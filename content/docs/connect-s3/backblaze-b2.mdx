@@ -1,0 +1,101 @@
+---
+title: Backblaze B2
+description: Connect a Backblaze B2 bucket to Hvelv with the S3-compatible endpoint.
+---
+
+Connect a Backblaze B2 bucket through the S3-compatible endpoint, not the native B2 API endpoint.
+
+## Before you start
+
+- A Backblaze account with B2 Cloud Storage enabled.
+- A B2 bucket.
+- An application key scoped to the bucket.
+- Keep the bucket private; Hvelv connects with scoped credentials.
+
+## Create the bucket
+
+<Steps>
+  <Step title="Open B2 buckets">
+    Open the **Backblaze Console → B2 Cloud Storage → Buckets**.
+  </Step>
+  <Step title="Create the bucket">
+    Create a bucket in the region you want.
+  </Step>
+</Steps>
+
+## Create an application key
+
+<Steps>
+  <Step title="Open application keys">
+    Open **Backblaze Console → Application Keys**.
+  </Step>
+  <Step title="Create a key">
+    Create a key restricted to your bucket.
+  </Step>
+  <Step title="Set the file name prefix">
+    Optionally set a file name prefix to `<organization-id>/hvelv/`, matching the full Hvelv write prefix.
+  </Step>
+  <Step title="Copy the keys">
+    Copy the key ID and application key.
+  </Step>
+</Steps>
+
+## Connect in Hvelv
+
+Open **Settings → Storage**, choose this provider, and select **Connect** after you fill the fields below.
+
+| Field | Value |
+| --- | --- |
+| Provider | Backblaze B2 |
+| Endpoint | `https://s3.<region>.backblazeb2.com` |
+| Signing region | The B2 bucket region, for example `us-west-004` |
+| Bucket | Your bucket name |
+| Prefix | `hvelv/` |
+
+For example, a bucket in `us-west-004` uses `https://s3.us-west-004.backblazeb2.com`.
+
+<Callout type="note" title="Check the pre-filled region">
+  Hvelv prefills `us-east-1` in **Signing region**. Replace it with the B2 bucket region before you connect.
+</Callout>
+
+<Callout type="important" title="Use the S3-compatible endpoint">
+  Do not use the native B2 API endpoint. Hvelv connects through the S3-compatible API.
+</Callout>
+
+## Permissions
+
+Scope the application key to your bucket and the Hvelv prefix. Use the policy shape in [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions) as a reference, and map the actions to the B2 key capabilities.
+
+Scope the key to this bucket only.
+
+## CORS
+
+Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in **Backblaze Console → Buckets → [bucket] → CORS rules**, or through the S3-compatible API.
+
+## Verify the connection
+
+On B2, use the S3-compatible endpoint and replace the prefilled region with your bucket region, then follow [Connect a bucket](/connect-s3#connect-a-bucket). For credential-only changes, use [Rotate credentials](/connect-s3/rotate-credentials).
+
+## Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| Endpoint is rejected | Use the S3-compatible endpoint, not the native B2 endpoint |
+| Signing fails | Use the B2 bucket region, for example `us-west-004` |
+| Bucket opens but writes fail | Check that the application key is scoped to this bucket and prefix |
+| Uploads fail in the browser | Check the bucket CORS rules |
+
+For endpoint, TLS, and browser failures, see [Storage and CORS troubleshooting](/troubleshooting/storage-and-cors).
+
+## Provider documentation
+
+- [B2 S3-compatible API](https://www.backblaze.com/docs/cloud-storage-s3-compatible-api)
+- [Use the AWS SDK with B2](https://www.backblaze.com/docs/cloud-storage-use-the-aws-sdk-for-javascript-v3-with-backblaze-b2)
+- [B2 application keys](https://www.backblaze.com/docs/cloud-storage-create-and-manage-app-keys)
+- [Enable CORS on B2](https://www.backblaze.com/docs/cloud-storage-enable-cors-with-the-s3-compatible-api)
+
+## Related
+
+- [Rotate credentials](/connect-s3/rotate-credentials): Replace keys without changing the bucket, prefix, endpoint, or provider.
+- [Bucket permissions and CORS](/connect-s3/permissions-and-cors): Grant the bucket permissions and browser CORS rule Hvelv needs.
+- [Storage and CORS troubleshooting](/troubleshooting/storage-and-cors): Diagnose connection, permission, CORS, import, and missing-file failures.

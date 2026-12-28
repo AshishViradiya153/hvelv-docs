@@ -1,0 +1,101 @@
+---
+title: Import from S3
+description: Scan and copy existing bucket objects into Hvelv.
+---
+
+Connecting a bucket only affects new uploads. To bring objects that already exist in the bucket into Hvelv, enable import, choose the prefixes Hvelv may scan, then run an import.
+
+## Before you start
+
+- You need a connected bucket and the **Admin** or **Owner** role to enable import scanning and browse the bucket, start, or cancel an import.
+- Add read access to the prefixes you want Hvelv to scan. Put and Delete stay limited to the Hvelv prefix. The import sheet generates an updated policy with your scan prefixes; select **Copy policy** there. The [setup guide](/connect-s3/permissions-and-cors#use-the-setup-guide) covers the write prefix and the CORS rule. See [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions).
+- Decide whether to scan specific prefixes or the whole bucket. Whole-bucket scanning is not the default.
+
+## Enable import
+
+<Steps>
+  <Step title="Open Storage settings">
+    Open **Settings → Storage**.
+  </Step>
+  <Step title="Enable import">
+    Select **Enable import**.
+  </Step>
+  <Step title="Choose scan prefixes">
+    Add each prefix Hvelv may list and read. To scan the entire bucket, confirm the whole-bucket warning.
+  </Step>
+</Steps>
+
+Objects land in the destination you select: **All Documents** or a data room. A room import mirrors into the library only when **Also show in All Documents** is on.
+
+Changing the storage destination, or changing or revoking import prefixes, cancels an active import. Starting another import while one is queued or running adopts the existing job instead of starting a second one.
+
+## Run an import
+
+<Steps>
+  <Step title="Open the import wizard">
+    Open it from the file browser or from Storage settings.
+  </Step>
+  <Step title="Select content">
+    Select folders or files from the allowed prefixes.
+  </Step>
+  <Step title="Choose a destination">
+    Send the import to **All Documents**, an existing data room, a new data room, or one data room per selected folder.
+  </Step>
+  <Step title="Start the import">
+    Start the job and track its state.
+  </Step>
+</Steps>
+
+Hvelv copies selected objects into its own prefix so sharing, permissions, and viewer links work. The original objects are never deleted or overwritten. Re-importing the same source does not copy unchanged object bytes again, but the destination may still receive a new placement.
+
+Unsupported file types are skipped rather than failing the job. Objects that exceed the size, depth, or path limits are skipped individually, so valid items can still import when the selection mixes valid and invalid objects. If the listing contains more than 1,000 objects, the import fails as a whole before type filtering; narrow the folders and try again.
+
+Room destinations require the **Business** plan or higher. Business includes 50 data rooms; Business+ and Advanced include unlimited data rooms. Each imported document counts against its destination room's capacity. Choose **One dataroom per folder** to create one room per selected folder. For a new or existing room, turn on **Also show in All Documents** to mirror the objects into the library.
+
+## Import limits
+
+| Limit | Value |
+| --- | --- |
+| Scan prefixes per workspace | 20 |
+| Items selected in the wizard | 500 |
+| Objects per import | 1,000 |
+| Total copied bytes per import | 40 GiB; unchanged ETag matches are excluded |
+| Object size | 40 GiB |
+| Objects copied with one server-side request | Up to 5 GiB |
+| Multipart copy | 64 MiB parts, up to 4 concurrent part copies |
+| Folder depth | 50 |
+| Folder path length | 512 characters |
+| Active imports per workspace | 1 |
+| Data rooms created per import (one per folder) | 50 |
+
+## Import states
+
+| State | Meaning |
+| --- | --- |
+| `QUEUED` | Waiting to start |
+| `RUNNING` | Copying objects |
+| `COMPLETED` | Finished |
+| `FAILED` | Stopped with an error |
+| `CANCELLED` | Cancelled by a person or by a prefix change |
+
+Cancelling a `QUEUED` import marks it cancelled immediately. A running import stops shortly after you cancel it; files already copied stay.
+
+A job that stops updating is marked failed after two hours so it does not block the next import.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Enable import in Storage settings first** | Import is not enabled | Enable import and choose scan prefixes |
+| **That folder is outside the prefixes you allowed us to scan** | The selected folder is not under a scan prefix | Add the prefix in Storage settings, or choose a folder inside an allowed prefix |
+| **The previous import is still stopping** | A cancelled import has not finished | Wait for it to stop, then start the new import |
+| Import has no files | Prefix has no objects, or read access is missing | Check the prefix and the read permissions |
+| Import failed after a long run | The job stopped updating | Start a new import; completed objects are not copied again |
+
+## Related
+
+- [Storage overview](/connect-s3): Choose Hvelv-managed storage or connect your own S3-compatible bucket.
+- [Bucket permissions and CORS](/connect-s3/permissions-and-cors): Grant the bucket permissions and browser CORS rule Hvelv needs.
+- [Storage activity](/connect-s3/storage-activity): Review storage connection, credential, scan, and import events.
+- [Storage and CORS troubleshooting](/troubleshooting/storage-and-cors): Diagnose import, permission, CORS, and missing-file failures.
+- [Create your first data room](/getting-started/create-a-data-room): Build a structured data room, organize content, scope access with groups, and send controlled links.

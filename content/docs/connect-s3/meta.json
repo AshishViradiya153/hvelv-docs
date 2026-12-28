@@ -1,0 +1,25 @@
+{
+  "title": "Storage",
+  "icon": "HardDrive",
+  "description": "Hvelv-managed storage or an S3-compatible bucket you control.",
+  "pages": [
+    "index",
+    "managed-storage",
+    "private-s3-add-on",
+    "permissions-and-cors",
+    "aws-s3",
+    "cloudflare-r2",
+    "digitalocean-spaces",
+    "minio",
+    "backblaze-b2",
+    "wasabi",
+    "linode",
+    "vultr",
+    "scaleway",
+    "hetzner",
+    "import-from-s3",
+    "rotate-credentials",
+    "change-or-disconnect",
+    "storage-activity"
+  ]
+}

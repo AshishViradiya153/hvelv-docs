@@ -1,0 +1,80 @@
+---
+title: Change or disconnect storage
+description: Move or disconnect a bucket safely without losing access to files.
+---
+
+Change or disconnect storage in **Settings → Storage** when you need a different bucket, prefix, endpoint, or provider, or no connection at all. Read the risks below before you change the connection.
+
+<Callout type="warning" title="Export before you change storage">
+  Changing the bucket, prefix, endpoint, or provider can make files that were uploaded earlier
+  unavailable. Export anything you need before you change the connection.
+
+  Disconnecting removes the stored credentials, cancels active imports, and clears the import
+  scan grant. Files already in the bucket stay there, but Hvelv may not be able to read them
+  until you reconnect.
+</Callout>
+
+## Change the connection
+
+<Steps>
+  <Step title="Export important files">
+    Download or export anything that was uploaded before the change. Re-upload it after the new connection is active.
+  </Step>
+  <Step title="Update the connection">
+    Open **Settings → Storage**, change the provider, bucket, prefix, endpoint, or keys, then select **Update connection**.
+  </Step>
+  <Step title="Confirm">
+    Hvelv tests the new connection before saving it. If the test fails, the existing connection stays active.
+  </Step>
+  <Step title="Re-upload files">
+    Upload the exported files again so they land in the new connected location.
+  </Step>
+</Steps>
+
+A destination change cancels active imports. Changing the prefix moves where new uploads land. Files under the old prefix are not moved. After a destination change, Hvelv warns how many existing documents still reference the old destination; copy those files to the new bucket with the same keys, or reconnect the previous destination.
+
+## Disconnect storage
+
+<Steps>
+  <Step title="Export important files">
+    Download or export anything you need before disconnecting.
+  </Step>
+  <Step title="Open Storage settings">
+    Open **Settings → Storage**.
+  </Step>
+  <Step title="Disconnect">
+    Select **Disconnect**, then confirm **Disconnect storage?**.
+  </Step>
+</Steps>
+
+Disconnecting:
+
+- Removes the stored credentials.
+- Cancels active imports and clears the import scan grant.
+- Schedules cancellation of the [Private S3 storage add-on](/connect-s3/private-s3-add-on) at the end of the billing period and clears the last health-probe result.
+- Leaves existing files in your bucket.
+- May make those files unreadable through Hvelv until you reconnect.
+
+## Reconnect
+
+Connect the same bucket again, or connect a new one. If you reconnect the original bucket and prefix, Hvelv can read the files that are still there. Reconnecting does not restore import scan prefixes; enable import again. If you connect a different location, re-upload the files you need.
+
+Hvelv also probes the connected bucket daily. If the last probe failed, **Settings → Storage** shows a warning until a probe or connection update succeeds.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Files are unavailable after changing storage** | The connection points somewhere else | Reconnect the original bucket, or export and re-upload the files |
+| **This workspace is not connected to external object storage** | No active connection | Connect the bucket again |
+| **The previous import is still stopping** | A cancelled import has not finished | Wait for it to stop, then start the new import |
+| **Our last check could not reach the connected bucket** | The daily background probe failed: bucket removed, credentials revoked, or DNS/network failure | Use **Test connection** in **Settings → Storage**, fix the bucket or credentials, then reconnect if needed |
+| Files still missing after reconnect | The prefix changed, or the objects are in a different bucket | Use the original bucket and prefix, or re-upload |
+
+## Related
+
+- [Storage overview](/connect-s3): Choose Hvelv-managed storage or connect your own S3-compatible bucket.
+- [Hvelv-managed storage](/connect-s3/managed-storage): Use the default managed storage and understand the region choice.
+- [Rotate credentials](/connect-s3/rotate-credentials): Replace bucket keys without changing the bucket, prefix, endpoint, or provider.
+- [Storage activity](/connect-s3/storage-activity): Review storage connection, credential, scan, and import events.
+- [Storage and CORS troubleshooting](/troubleshooting/storage-and-cors): Diagnose connection, permission, CORS, and missing-file failures.

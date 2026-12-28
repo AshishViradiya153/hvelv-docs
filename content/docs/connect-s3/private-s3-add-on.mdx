@@ -1,0 +1,58 @@
+---
+title: Private S3 storage add-on
+description: Add, manage, and cancel the billing add-on required to upload to a connected S3-compatible bucket.
+---
+
+Connected storage requires the **Private S3 storage** add-on. The add-on is a separate subscription item billed monthly or yearly in your workspace currency, available on every plan. Owners and admins manage it in **Settings → Storage**.
+
+During a trial, the add-on carries no charge; billing starts when the plan does. Adding it mid-period prorates the charge for the rest of the period.
+
+## Before you start
+
+| Requirement | Detail |
+| --- | --- |
+| **Role** | Owner or Admin |
+| **Plan** | Any active plan or trial |
+| **Billing** | Billing must be configured for the deployment |
+| **Storage** | An S3-compatible bucket and credentials, configured in **Settings → Storage** |
+
+## Add the add-on
+
+1. Open **Settings → Storage**.
+2. In the **Private S3 storage** card, select **Add Private S3 storage**.
+3. Confirm the currency, billing interval, and prorated amount shown, then complete checkout.
+4. Return to **Settings → Storage** and connect your bucket. See [Connect S3 storage](/connect-s3) for provider endpoints, credentials, permissions, and CORS.
+
+When the add-on is active, **Private S3 storage is active** appears in the card and new uploads go to your connected bucket. Files already on Hvelv-managed storage stay readable there; Hvelv does not move them automatically. To bring existing files into your bucket, export them and upload them again — a ZIP upload keeps your folder structure.
+
+## Manage and cancel
+
+| Action | Where | What happens |
+| --- | --- | --- |
+| Update payment method | **Manage payment** or **Update payment** in the card | Opens the billing portal for the add-on |
+| Cancel | **Cancel add-on** | The add-on ends at the close of the current billing period |
+| Keep | **Keep add-on** | Cancels a scheduled cancellation and keeps the add-on active |
+| Disconnect bucket | **Disconnect storage** in the connected bucket form | Unlinks the bucket and schedules add-on cancellation at period end |
+
+Cancelling does not delete your bucket or files. After the add-on ends, you have **90 days of read-only access** to the connected bucket. Re-add the add-on to resume uploads, or disconnect the bucket.
+
+## Add-on states
+
+| State | What it means |
+| --- | --- |
+| **Active** | New uploads go to the connected bucket |
+| **Past due** | The last payment failed; update the payment method to keep uploading |
+| **Ends at period end** | Cancellation is scheduled; uploads continue until the period closes, followed by 90 days of read-only access |
+| **Expired read-only** | Existing files stay readable until the grace period ends; add the add-on again to upload, or disconnect the bucket |
+| **Locked** | Billing is unavailable or no plan is active |
+
+## Other add-ons
+
+Extra seats are billed separately through **Settings → Billing and invoice → Add-ons**. See [Seat management](/workspace/seat-management) for seat sync, rates, and reducing seats.
+
+## Related
+
+- [Storage overview](/connect-s3): Choose managed storage or connect a bucket.
+- [Change or disconnect storage](/connect-s3/change-or-disconnect): Move or disconnect a connected bucket safely.
+- [Rotate credentials](/connect-s3/rotate-credentials): Replace bucket keys without changing the connection.
+- [Seat management](/workspace/seat-management): Extra seats and the seat add-on.

@@ -1,0 +1,90 @@
+---
+title: DigitalOcean Spaces
+description: Connect a DigitalOcean Space to Hvelv with the S3-compatible endpoint.
+---
+
+Connect a DigitalOcean Space through its S3-compatible endpoint. The endpoint host selects the datacenter.
+
+## Before you start
+
+- A DigitalOcean account with Spaces enabled.
+- A Space in the region you want to use.
+- A Spaces access key scoped to the Space.
+- Keep the space private; Hvelv connects with scoped credentials.
+
+## Create the Space
+
+<Steps>
+  <Step title="Open Spaces">
+    Open the **DigitalOcean Control Panel → Spaces**.
+  </Step>
+  <Step title="Create the Space">
+    Create a Space in your chosen region.
+  </Step>
+</Steps>
+
+## Create access keys
+
+<Steps>
+  <Step title="Open Spaces access keys">
+    Open **DigitalOcean Control Panel → API → Spaces access keys**.
+  </Step>
+  <Step title="Create a key">
+    Create an access key and scope it to your Space.
+  </Step>
+  <Step title="Copy the keys">
+    Copy the access key and secret key.
+  </Step>
+</Steps>
+
+## Connect in Hvelv
+
+Open **Settings → Storage**, choose this provider, and select **Connect** after you fill the fields below.
+
+| Field | Value |
+| --- | --- |
+| Provider | DigitalOcean Spaces |
+| Endpoint | `https://<region>.digitaloceanspaces.com` |
+| Signing region | `us-east-1` |
+| Bucket | Your Space name |
+| Prefix | `hvelv/` |
+
+For example, an `nyc3` Space uses `https://nyc3.digitaloceanspaces.com`.
+
+## Permissions
+
+Scope the Spaces access key to your Space. If you use a policy, map the policy from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions) to the Space.
+
+The endpoint host selects the datacenter, so keep the signing region at `us-east-1` unless DigitalOcean documents a different value for your setup.
+
+## CORS
+
+Add the CORS rule from [Bucket permissions and CORS](/connect-s3/permissions-and-cors#cors) in **Spaces → [Space] → Settings → CORS Configurations**.
+
+## Verify the connection
+
+On Spaces, check that the endpoint host matches the Space's region and the signing region stays `us-east-1`, then follow [Connect a bucket](/connect-s3#connect-a-bucket). For credential-only changes, use [Rotate credentials](/connect-s3/rotate-credentials).
+
+## Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| Endpoint is rejected | Use `https://<region>.digitaloceanspaces.com` with the correct region |
+| Signing fails | Use `us-east-1`; the endpoint selects the datacenter |
+| Bucket opens but writes fail | Check that the access key is scoped to this Space |
+| Uploads fail in the browser | Check the Space CORS configuration |
+
+For endpoint, TLS, and browser failures, see [Storage and CORS troubleshooting](/troubleshooting/storage-and-cors).
+
+## Provider documentation
+
+- [Create a Space](https://docs.digitalocean.com/products/spaces/how-to/create/)
+- [Manage Spaces access keys](https://docs.digitalocean.com/products/spaces/how-to/manage-access/)
+- [Use Spaces with AWS S3 SDKs](https://docs.digitalocean.com/products/spaces/how-to/use-aws-sdks/)
+- [Spaces S3 compatibility](https://docs.digitalocean.com/products/spaces/reference/s3-compatibility/)
+
+## Related
+
+- [Rotate credentials](/connect-s3/rotate-credentials): Replace keys without changing the bucket, prefix, endpoint, or provider.
+- [Bucket permissions and CORS](/connect-s3/permissions-and-cors): Grant the bucket permissions and browser CORS rule Hvelv needs.
+- [Storage and CORS troubleshooting](/troubleshooting/storage-and-cors): Diagnose connection, permission, CORS, import, and missing-file failures.
