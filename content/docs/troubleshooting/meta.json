@@ -1,0 +1,18 @@
+{
+  "title": "Troubleshooting",
+  "icon": "LifeBuoy",
+  "description": "Diagnose and fix upload, access, email, storage, billing, API, and notification problems.",
+  "pages": [
+    "index",
+    "upload-and-processing",
+    "viewer-access",
+    "agreements-and-signing",
+    "qa-and-tasks",
+    "email-delivery",
+    "storage-and-cors",
+    "domains-and-dns",
+    "billing-and-plans",
+    "api-and-webhooks",
+    "notifications"
+  ]
+}

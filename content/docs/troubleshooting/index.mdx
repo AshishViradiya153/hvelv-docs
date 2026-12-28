@@ -1,0 +1,164 @@
+---
+title: Troubleshooting
+description: Route a symptom, scope the impact, and collect the right evidence before changing settings.
+---
+
+Use this hub to route a symptom quickly: start with what you can see, confirm the scope, then open the matching guide. The routes below cover plan limits, link gates, email delivery, storage and domains, and browser or network conditions.
+
+## Fix the most common failures
+
+<Cards columns={3}>
+  <Card icon="share" title="Fix a failed upload" description="Diagnose a file stuck at PENDING or missing its preview." href="/troubleshooting/upload-and-processing" />
+  <Card icon="workspace" title="Restore viewer access" description="Resolve gates, codes, and access screens for a recipient." href="/troubleshooting/viewer-access" />
+  <Card icon="collaborate" title="Unblock Q&A and tasks" description="Fix stuck questions, tasks, requests, and submissions." href="/troubleshooting/qa-and-tasks" />
+  <Card icon="data-room" title="Fix email delivery" description="Trace missing verification codes, invitations, and alerts." href="/troubleshooting/email-delivery" />
+  <Card icon="collect" title="Repair storage and CORS" description="Resolve failures that start after a storage change." href="/troubleshooting/storage-and-cors" />
+  <Card icon="api" title="Fix an API or webhook issue" description="Diagnose failed requests, retries, and webhook delivery." href="/troubleshooting/api-and-webhooks" />
+</Cards>
+
+<Callout type="note" title="Start with the exact message">
+  Note the exact wording, where it appeared, and who is affected. The same cause can show a different message in the dashboard, on the viewer page, and in an API response. A screenshot of the full page is more useful than a paraphrase.
+</Callout>
+
+## Match the symptom to a guide
+
+| What you see | Start here |
+| --- | --- |
+| A file will not upload, stays at **PENDING**, or has no preview | [Upload and processing](/troubleshooting/upload-and-processing) |
+| A viewer cannot open a link, is asked for a code repeatedly, or sees an access screen | [Viewer access](/troubleshooting/viewer-access) |
+| A viewer cannot accept an agreement, or an acceptance is missing | [Agreements and signing](/troubleshooting/agreements-and-signing) |
+| A question, task, document request, or submission is stuck | [Q&A and tasks](/troubleshooting/qa-and-tasks) |
+| A verification code, invitation, or notification email does not arrive | [Email delivery](/troubleshooting/email-delivery) |
+| Uploads, previews, or downloads fail only after a storage change | [Storage and CORS](/troubleshooting/storage-and-cors) |
+| A custom domain stays pending, conflicts, or loses HTTPS | [Domains and DNS](/troubleshooting/domains-and-dns) |
+| A plan looks wrong, a trial ends, seats are full, or a payment fails | [Billing and plans](/troubleshooting/billing-and-plans) |
+| An API request fails or a webhook stops arriving | [API and webhooks](/troubleshooting/api-and-webhooks) |
+| In-app alerts or email preferences behave unexpectedly | [Notifications](/troubleshooting/notifications) |
+
+## Scope and urgency
+
+The same message can have a different cause at each scope. Decide how wide the problem reaches before you work through a guide. Scope tells you where to look; impact tells you how quickly to move.
+
+| Scope | What it usually means | Check next |
+| --- | --- | --- |
+| One viewer on one link | A gate, session, email inbox, browser, or network issue | [Viewer access](/troubleshooting/viewer-access) and [Email delivery](/troubleshooting/email-delivery) |
+| One file or one upload batch | The file, its format, size, or processing | [Upload and processing](/troubleshooting/upload-and-processing) |
+| One folder, section, or data room | Room state, group access, or content permissions | [Viewer access](/troubleshooting/viewer-access) |
+| Every link in one workspace | Storage, email delivery, plan state, or a shared workspace setting | [Storage and CORS](/troubleshooting/storage-and-cors), [Email delivery](/troubleshooting/email-delivery), and [Billing and plans](/troubleshooting/billing-and-plans) |
+| Every link on one custom domain | DNS, certificate, or domain mapping | [Domains and DNS](/troubleshooting/domains-and-dns) |
+| One API key, endpoint, or webhook | Key scope, request contract, endpoint health, or delivery | [API and webhooks](/troubleshooting/api-and-webhooks) |
+| One workspace's plan or billing | Subscription state, payment, seats, or invoice | [Billing and plans](/troubleshooting/billing-and-plans) |
+| One team member's alerts | Preference, link setting, role, or notification kind | [Notifications](/troubleshooting/notifications) |
+
+Treat these as urgent:
+
+- A whole workspace cannot upload, preview, download, or sign in.
+- A link for a live deal, board meeting, or deadline fails for every viewer.
+- Data appears missing, or an audit or agreement acceptance record looks wrong.
+- A payment succeeded but access is still blocked.
+- You suspect a security issue.
+
+## Use a short diagnostic flow
+
+Answer these four questions in order. Each answer narrows the guide you need.
+
+| Question | If yes | If no |
+| --- | --- | --- |
+| Does the problem follow one viewer or one device? | Compare browser, network, session, and gates. | Compare the link, workspace, storage, and domain. |
+| Does it affect one file or every file? | Check the file, its processing, and its permissions. | Check storage, plan capacity, and workspace state. |
+| Did it start after a change? | Compare against the last known working state and reverse the change only when it is safe. | Continue with the guide for the symptom. |
+| Does it reproduce in a private window on another network? | The product, storage, or provider is the likely source. | The viewer's session, browser, or network is the likely source. |
+
+## Run fast checks in order
+
+Work in this order so a simple cause does not send you into a deeper guide.
+
+<Steps>
+  <Step title="Reproduce as the affected role">
+    Open the same link or action in a private window. For a viewer issue, use a viewer email so you see the same gates the recipient sees. Record the exact screen before you change anything.
+  </Step>
+  <Step title="Confirm the scope">
+    Note whether the problem affects one viewer, one link, one file, or the whole workspace. The scope decides whether to check a gate, a file, or a shared dependency.
+  </Step>
+  <Step title="Check the plan and role">
+    The plan and your workspace or data room role decide which controls and actions are available. Confirm them before you treat a missing control as a defect.
+  </Step>
+  <Step title="Check the link state and gates">
+    Confirm the link, room, and domain are available. Compare the viewer's screen with the gate order: email, invitation or existing proof, password, allow or block list, agreement, email code, and content permissions. See [Viewer access](/troubleshooting/viewer-access).
+  </Step>
+  <Step title="Check what changed">
+    Ask about storage, DNS, plan, role, link settings, credentials, and integrations. If the problem started after a change, compare it with the last known working state.
+  </Step>
+  <Step title="Try a clean session and retry once">
+    Use a private window, another browser, or another network. Retry the single action, not the whole batch. For email, wait a minute and check spam or quarantine before resending.
+  </Step>
+</Steps>
+
+## Collect evidence before you escalate
+
+Send the smallest set of evidence that lets support reproduce the problem. Include these details in the first message.
+
+| Area | Include |
+| --- | --- |
+| All problems | Workspace name; affected link, data room, document, or agreement names; exact message; time with time zone; how often it happens; whether one or many viewers are affected; screenshot of the full page; browser, operating system, and network or VPN. |
+| Viewer access | The viewer's email when relevant; the link name; the screen or gate the viewer reached; whether a private window changes the result. |
+| Uploads and processing | File name, extension, size, and type; destination; whether the status is **PENDING** or failed; approximate upload time; whether other files work. |
+| Storage | Provider, bucket, prefix, region, the exact connection-check message, and the last configuration change. State whether new files, old files, or both fail. Never send secret keys. |
+| Domains | Domain name, record type, name and value, current status, time since the change, conflicting records, and whether HTTPS works. |
+| API | Method, endpoint, HTTP status, `error.code`, `X-Request-Id`, response body, and timestamp. Never send the API key. |
+| Webhooks | Endpoint host, event name, delivery ID, last response status, test-delivery result, and whether the endpoint was auto-disabled. |
+| Billing | Workspace name, plan, subscription state, invoice number, and payment date. Never send card details. |
+| Email and notifications | Recipient, message or notification kind, send time, bounce or delivery status, and whether other recipients receive it. |
+
+For a data room, include the audit tab, filter, and time range. For a standalone document link, include the link analytics range. The [audit record](/analytics/audit-logs) answers per-action questions; [analytics](/analytics) answers engagement questions.
+
+## Protect access and data while you diagnose
+
+<Callout type="security" title="Share evidence, not secrets">
+  Do not send passwords, one-time codes, API keys, webhook signing secrets, full presigned URLs, or card details. Send a link password through a channel separate from the link. Redact viewer personal data and document content that is not needed to reproduce the issue.
+</Callout>
+
+- Do not reconnect storage, edit DNS, change the plan, or rotate credentials to test a theory. Each change can affect existing files, links, or sessions. Read [Storage and CORS](/troubleshooting/storage-and-cors) before a storage change.
+- Use a separate test link when you need to disable a gate or test a permission. Keep the live link unchanged.
+- Capture the audit and analytics view before you delete the affected link, file, room, or workspace.
+- If you suspect a vulnerability, email [security@hvelv.io](mailto:security@hvelv.io) and do not post details publicly. See [Vulnerability disclosure](/security/vulnerability-disclosure).
+
+## When to escalate
+
+Contact support when the cause is outside your control or the evidence points to a platform or provider problem. Do not keep changing settings to force a result.
+
+- A workspace-wide upload, preview, download, or sign-in failure continues after one retry.
+- Connected storage cannot be validated with the documented bucket, prefix, and permissions, or Hvelv-managed storage fails for every upload.
+- A custom domain stays unverified after DNS has propagated and conflicting records are removed, or HTTPS still fails after certificate issuance.
+- A payment succeeded but the plan did not update after a refresh, or an invoice is paid and the plan is still wrong.
+- A webhook is auto-disabled and the delivery history does not show the cause, or a signature failure continues after you check the raw body and current secret.
+- An API request returns repeated `5xx` responses with a request ID, or a rate limit does not clear after `Retry-After`.
+- Data appears missing, or an audit or agreement acceptance record looks wrong.
+- A bounce repeats for a valid address after the recipient's mail administrator checks the domain.
+
+Email [support@hvelv.io](mailto:support@hvelv.io) with the evidence above. Include the workspace name and the names of affected links. State whether access or data is at risk. Email support is included on every plan; response-time targets are listed in [Plans and limits](/reference/plans-and-limits#support).
+
+For a suspected vulnerability, use [security@hvelv.io](mailto:security@hvelv.io) instead.
+
+## How the guides fit together
+
+Follow the path the content takes. Stop at the first layer that fails, then open the guide for that layer.
+
+| Layer | Guides in order | Use when |
+| --- | --- | --- |
+| Reach the content | [Domains and DNS](/troubleshooting/domains-and-dns) then [Viewer access](/troubleshooting/viewer-access) | A link on a custom domain does not resolve, or only that domain fails. |
+| Pass the gates | [Viewer access](/troubleshooting/viewer-access) then [Agreements and signing](/troubleshooting/agreements-and-signing) then [Email delivery](/troubleshooting/email-delivery) | The viewer reaches a gate, loops, or cannot accept an agreement. |
+| Open or process the file | [Upload and processing](/troubleshooting/upload-and-processing) then [Storage and CORS](/troubleshooting/storage-and-cors) | The file will not upload, preview, or download. |
+| Work inside the room | [Q&A and tasks](/troubleshooting/qa-and-tasks) then [Notifications](/troubleshooting/notifications) | A question, task, request, or submission is stuck. |
+| Receive the signal | [Notifications](/troubleshooting/notifications) then [Email delivery](/troubleshooting/email-delivery) | The action happened but the alert or email did not arrive. |
+| Use the API or webhooks | [API and webhooks](/troubleshooting/api-and-webhooks) then [Storage and CORS](/troubleshooting/storage-and-cors) | A request, delivery, or signature fails. |
+| Restore workspace access | [Billing and plans](/troubleshooting/billing-and-plans) | The plan, trial, seats, or payment blocks an action. |
+
+## Related
+
+- [Plans and limits](/reference/plans-and-limits): Plan gates, seats, trials, and support targets.
+- [Limits](/reference/limits): Fixed upload, page, import, export, API, and webhook limits.
+- [Link gates](/security/link-gates): Gate order and recovery.
+- [Viewer sessions and policy changes](/security/sessions-and-ip-binding): Why a viewer is asked to verify again.
+- [Audit logs](/analytics/audit-logs): Where to confirm per-action history.
+- [Vulnerability disclosure](/security/vulnerability-disclosure): How to report a security issue.

@@ -1,0 +1,179 @@
+---
+title: Agreement problems
+description: Diagnose agreement gates, plan limits, archived agreements, and acceptance records.
+---
+
+An agreement is a document a viewer accepts before a link opens. Hvelv supports PDF, Word, and slide agreements. The viewer reads the agreement, confirms the checkbox, and selects **Accept and Continue**. Hvelv records the acceptance against the view.
+
+Create an agreement with **Make agreement** on a PDF in All Documents. The action is offered for PDF files only; existing agreements can also use DOC, DOCX, PPT, and PPTX files.
+
+Each acceptance appears in the agreement document's **Agreement activity** tab with the viewer identity, time, link, and view.
+
+<Callout type="note" title="When a row is created">
+  A register row is created when the view is created. If the viewer opens the agreement or selects the checkbox but does not complete **Accept and Continue**, or does not pass a later gate, no acceptance row appears.
+</Callout>
+
+## Diagnose by symptom
+
+### Plan and link setup
+
+| Symptom | Likely cause | Fix |
+| --- | --- | --- |
+| **Upload** is locked or **Require Agreement** is unavailable | The plan is below **Business** | Upgrade the workspace, reload the link editor, and reselect the agreement |
+| The agreement selection clears when you open or save the link | The plan does not include one-click agreements, so Hvelv clears `enableAgreement` and `agreementId` | Upgrade, reselect the active agreement, and save again |
+| **Make agreement** is missing | The file is not a PDF, is a Notion page, or is already an agreement | Use a PDF that is not already marked as an agreement |
+| A link opens without the agreement gate | **Require Agreement** is off, the link points to another agreement, or the agreement document was deleted | Check the link's **Agreement** setting and choose an active agreement |
+| The link editor says the selected agreement is archived | The link still references an agreement that is no longer active | Select an active agreement, or turn off **Require Agreement** |
+
+### Viewer gate
+
+| Symptom or message | Likely cause | Fix |
+| --- | --- | --- |
+| **Accept and Continue** stays disabled | The acceptance checkbox is not selected | Select the checkbox, then select **Accept and Continue** |
+| `Please enter your name and a valid email address to accept the agreement.` | The name or email is missing or invalid | Complete both fields |
+| `Name and a valid email are required to accept the agreement.` | The acceptance request body failed validation (400) | Enter a name and a valid email |
+| `Please accept the agreement to continue.` | No valid acceptance proof reached the server | Select the checkbox and accept again in the same session |
+| The agreement reader does not open | The agreement pages are still processing | Wait for processing to finish, then retry |
+| `Agreement pages are still processing. Try again when processing finishes.` | The agreement pages have not finished processing | Wait for processing to finish, then retry |
+| `The agreement is being updated. Please try again in a moment.` | The primary version changed but its pages are not rendered yet | Wait a moment, then retry |
+| `This link is currently unavailable.` | The agreement was removed, or the workspace no longer has the plan that includes agreements | Ask the owner to attach an active agreement and restore the plan |
+| `Email is required to view the agreement.` | The viewer has not supplied an email | Enter the email and continue |
+| `Couldn't record your agreement. Please try again.` | The acceptance request failed, or the endpoint hit its rate limit | Retry after a minute; the limit is 30 requests per minute per IP per link |
+
+### Acceptance records and lifecycle
+
+| Symptom | Likely cause | Fix |
+| --- | --- | --- |
+| No row after the viewer accepted | No view was created, the viewer failed a later gate, or you are checking the wrong link or agreement | Confirm the viewer reached content, then check the link's **Agreement** setting and the correct document's **Agreement activity** tab |
+| `No agreement activity yet` with `Agreement acceptances appear here when a viewer accepts an agreement.` | Hvelv has no acceptance for this agreement document | Check the correct document and link; see the repair steps below |
+| **Anonymous viewer** | The view stored no name or email | Use the acceptance time and view context to identify the visit; keep **Email Protection** on |
+| **Direct link** | The view stored no link name | The acceptance can still be valid; match it by time and viewer details |
+| More rows than expected | Each new view can create another acceptance | Compare by email, time, and link; do not deduplicate by viewer alone |
+| An active agreement cannot be deleted or trashed | Agreements must be archived before deletion | Archive it from **Agreements**, choose the link outcome, then delete it from **Archived** |
+| An archived agreement cannot be deleted | Hvelv refuses to delete an agreement that has acceptance history | Keep it archived as the record; export the register if you need a copy |
+| No separate acceptance document is stored | Hvelv records the acceptance in the register | Use the **Agreement activity** register and the evidence below |
+
+## Plan and configuration gates
+
+One-click agreements start at **Business**. On a lower plan, **Upload** is locked and **Require Agreement** is unavailable. If an agreement is created outside the link editor on a lower plan, the server returns `Agreements require the Business plan. Upgrade to create agreements.`
+
+Saving a link on a lower plan clears the agreement requirement, so a selection can disappear after a plan change or downgrade. Upgrade the workspace, reload the link editor, reselect the active agreement, and save. Plan changes can take a moment to reach the editor.
+
+A missing **Make agreement** option usually means the file is not a PDF, is a Notion page, or is already an agreement. Check the file type before checking the plan.
+
+In the link editor, an archived or missing selection shows `The currently selected agreement is archived or no longer available. Please select a different agreement.` If the link's saved agreement is unavailable, the editor also shows `The selected agreement is no longer available. Pick another agreement or disable it.` Choose an active agreement and save.
+
+**Require Agreement** forces **Email Protection** on because Hvelv records who accepted. Turning the requirement off does not turn Email Protection off.
+
+## The viewer gate and identity
+
+The gate adds a **Name** field, an email field, a link to read the agreement, the acceptance checkbox, and **Accept and Continue**. The viewer enters a name and email, reads the agreement, selects the checkbox, and selects **Accept and Continue**. The hint reads `Check this box, then choose Accept and Continue.` The checkbox confirms acceptance of the Terms of Service and the named agreement.
+
+Hvelv needs both a name and an email for an agreement. The exact identity and gate messages, with their causes and fixes, are listed in [Diagnose by symptom](#viewer-gate):
+
+- `Please enter your name and a valid email address to accept the agreement.` appears when the name or email is missing or invalid.
+- `Name and a valid email are required to accept the agreement.` appears when the acceptance request body fails validation (400).
+- `Please accept the agreement to continue.` appears when no valid acceptance proof reaches the server.
+
+The primary button stays disabled until the checkbox is selected. If the viewer selects the checkbox and the acceptance request fails, Hvelv shows `Couldn't record your agreement. Please try again.` and does not treat the checkbox as proof. Retry, or wait a minute if the endpoint rate limit was hit.
+
+Gates are checked in this order: email presence and format, invitation or existing proof, password, allow and block lists, agreement acceptance, then the one-time code. The viewer sees the identity, password, and agreement controls together; the one-time code follows after submit. A successful agreement does not skip a later gate. If the one-time code does not arrive, see [Email delivery](/troubleshooting/email-delivery).
+
+A valid viewer session does not ask for the same agreement again. A document view session can last up to 23 hours, a data room session lasts 2 hours, and a collect session lasts 1 hour.
+
+Hvelv asks the viewer again when the session expires, cookies are cleared, or the viewer opens the link in another browser or device. Hvelv also asks again when the link's agreement, password, email requirements, or allow and block lists change. A new view after the session ends can add another register row.
+
+## Archived, replaced, and deleted agreements
+
+Archiving asks what should happen to every non-archived link that uses the agreement. The dialog shows how many links are affected and offers three outcomes:
+
+- **Choose a replacement Agreement** moves the affected links to another active agreement.
+- **Disable access to the links** archives the affected links.
+- **Leave the links without Agreement requirement** clears the requirement but leaves Email Protection on.
+
+The dialog defaults to **Choose a replacement Agreement**. Choose the outcome deliberately before confirming. **Unarchive** returns an agreement to **Active**, but it does not restore or reattach links.
+
+Replacing the PDF with **Replace with new upload** adds a new version to the same agreement document. Hvelv warns: `Replacing this agreement updates the document used by all existing links immediately.` The new version applies to those links as soon as it becomes primary. Existing acceptance rows stay on the same agreement document.
+
+An active agreement cannot be deleted or moved to trash from **All Documents**:
+
+- `Cannot move agreements to trash. Please archive them from the Agreements section first. Affected: <names>`
+- `Cannot delete agreements that are not archived. Please archive them from the Agreements section first. Affected: <names>`
+
+Archive the agreement, choose the link outcome, then delete it from **Archived**. Hvelv deletes only an archived agreement with no acceptance history; otherwise it keeps the agreement as the record. Export or screenshot the register before you try.
+
+## The acceptance register
+
+Open the agreement document and select **Agreement activity**. The table has four columns: **Viewer**, **Accepted at**, **Link**, and **Agreement**. `Anonymous viewer` means no name or email was stored; `Direct link` means no link name was stored.
+
+| Column | Meaning |
+| --- | --- |
+| **Viewer** | The viewer's name and email, or **Anonymous viewer** when neither was stored |
+| **Accepted at** | When the acceptance was recorded |
+| **Link** | The link used, or **Direct link** when no link name was stored |
+| **Agreement** | The agreement document name |
+
+The register shows one row per acceptance, not one row per person. A new view can add another row; rechecking the box in the same view does not add a second row for the same agreement. The table is scoped to the agreement document you open; acceptances recorded for a different agreement appear in that agreement's register.
+
+If the table shows `No agreement activity yet` with `Agreement acceptances appear here when a viewer accepts an agreement.`, Hvelv has no acceptance for that agreement document. Check:
+
+1. The viewer completed **Accept and Continue**, not just opened the agreement or selected the checkbox.
+2. The viewer reached content. A failed later gate creates no view and no row.
+3. The link currently selects this agreement document.
+4. The viewer used the link after the agreement was attached.
+5. You opened the correct agreement document, not a different agreement.
+
+`Anonymous viewer` means neither a name nor an email was stored. `Direct link` means no link name was stored; the acceptance can still be valid. Use the timestamp, viewer details, and view context to match the visit.
+
+Each row records the agreement document, its version number, the view, and the acceptance time. When you replace the PDF in place, the document name stays the same; compare the recorded version number to identify which version was accepted.
+
+### Diagnose a wrong agreement or version
+
+Use the **Agreement** column to confirm which document the row belongs to. If the link was pointed at a different agreement, new rows move to the new document and old rows stay with the old agreement.
+
+If the PDF was replaced in place, the row still names the same document. The visible table does not show the version, so compare `versionNumber` in the record; use the acceptance time and the document's version history for context.
+
+To correct a wrong selection, choose the active agreement on the link, save, and send the link again. Existing rows remain as evidence of what was accepted before the change.
+
+## Evidence for a disputed acceptance
+
+The register and related records can support an acceptance review. Collect the evidence before you replace, archive, or delete anything that could change the record.
+
+| What the record includes | Additional evidence to retain |
+| --- | --- |
+| The acceptance row: agreement document, version number, view, and time | The live PDF and its version history at the time of acceptance |
+| The viewer name and email stored on the view, when provided | The messages sent to the viewer and any reply that confirms receipt |
+| The link and view associated with the acceptance | The link settings: agreement, Email Protection, authentication, password, and lists |
+| An **Agreement accepted** activity or audit event | Device and location context for the view |
+
+To build an evidence packet:
+
+1. Export or screenshot the **Agreement activity** row, including the viewer, time, link, and agreement.
+2. Capture the link's current settings: **Require Agreement**, **Email Protection**, email authentication, password, and allow and block lists.
+3. Capture the view or activity record, including device and location details when available.
+4. Keep the exact PDF that was live and note its version or upload date from the document's version history.
+5. Include the messages you sent to the viewer and any reply that confirms they opened or accepted the agreement.
+6. If this is a data room, include the **Agreement accepted** audit event.
+
+A recorded acceptance ties the acceptance to the identity details provided, the link, the time, and the exact agreement document. Device and location add supporting context; for high-assurance matters, pair them with your own identity-verification process. Keep the live PDF and export the register before replacing or deleting the agreement so the evidence packet stays complete.
+
+## Safe escalation checklist
+
+<Checklist label="Before contacting support">
+  <ChecklistItem state="todo">Record the workspace name, plan, agreement document name, and link name.</ChecklistItem>
+  <ChecklistItem state="todo">Capture the link's **Agreement**, **Email Protection**, email authentication, password, and list settings.</ChecklistItem>
+  <ChecklistItem state="todo">Capture the viewer name, email, acceptance time, and the exact message or screen.</ChecklistItem>
+  <ChecklistItem state="todo">Confirm whether a register row exists, and export or screenshot it.</ChecklistItem>
+  <ChecklistItem state="todo">List any recent replace, archive, unarchive, or delete action and its time.</ChecklistItem>
+  <ChecklistItem state="todo">Confirm whether the viewer reached content or stopped at a gate.</ChecklistItem>
+  <ChecklistItem state="todo">Keep the agreement PDF version and the viewer's messages until the review is closed.</ChecklistItem>
+</Checklist>
+
+## Related
+
+- [Agreements and NDAs](/collaboration/agreements): Create, attach, replace, and archive agreements.
+- [Agreement signing](/collaboration/agreement-signing): What the viewer sees and what acceptance records.
+- [Agreement acceptance register](/collaboration/signature-register): Review acceptance history.
+- [Sessions and access gates](/sharing/sessions-and-gates): How a viewer session starts, how long it lasts, and how gates combine.
+- [Link access and security](/sharing/access-control): Email, password, lists, and agreement gates.
+- [Plans and limits](/reference/plans-and-limits): Confirm the plan that includes one-click agreements.
