@@ -1,0 +1,156 @@
+---
+title: Manage submissions
+description: Let uploaders correct, version, or remove the files they submitted.
+---
+
+Manage submissions lets a recipient fix their own upload without sending a new link. The link owner chooses whether uploaders can replace a file, add a version, or delete what they submitted.
+
+The setting is per link. It applies to collect links and to data room links that allow viewer uploads.
+
+## Turn it on
+
+### Collect link
+
+1. Create or edit the collect link.
+2. Open **Manage submissions**.
+3. Set **Update files** to **Replace** or **Version update**, or leave it at **Not allowed**.
+4. Turn **Allow deleting uploads** on if uploaders may remove their files.
+5. Save the link.
+
+### Data room viewer uploads
+
+1. Create or edit the data room link.
+2. Open **Viewer uploads** and turn on **Allow document upload** if it is off.
+3. Use the same **Update files** and **Allow deleting uploads** controls.
+4. Save the link.
+
+Manage submissions requires **Advanced**. On lower plans the controls are locked.
+
+## Options
+
+| Setting | Values | What it does |
+| --- | --- | --- |
+| **Update files** | **Not allowed** | The uploader cannot change or version a file |
+| | **Replace** | Uploads a corrected file in place of the current one |
+| | **Version update** | Adds a new version and keeps the current name |
+| **Allow deleting uploads** | On or off | Lets the uploader remove files they submitted |
+
+**Replace** and **Version update** are mutually exclusive. Choose one.
+
+## What uploaders can do
+
+The actions appear in **Your uploads** on the upload page, and only on files uploaded with that email on that link.
+
+| Action | Condition |
+| --- | --- |
+| **Edit name** | Always, for the uploader's own files |
+| **Move to folder** | Folder uploads are enabled |
+| **Replace** | **Update files** is **Replace** |
+| **Add version** | **Update files** is **Version update** |
+| **Delete** | **Allow deleting uploads** is on |
+| **Rename folder** | The uploader owns the folder |
+| **Delete folder** | The uploader owns the folder; succeeds only when it is empty |
+
+### Replace
+
+Replace uploads a corrected copy and makes it the primary file.
+
+- If the new file has a different name, the document takes the new name.
+- If that name is already used, Hvelv adds a suffix.
+- The earlier file remains in the document's version history.
+- The new file must be the same category as the original. A PDF cannot replace a spreadsheet.
+
+### Version update
+
+Version update uploads a new version and makes it primary while keeping the current file name.
+
+- The previous version remains in the version history.
+- The file must be the same category as the original.
+- Use this when the name should not change.
+
+### Delete
+
+Delete moves the file to the destination's trash: the data room trash for a room destination, or workspace trash for an **All Documents** destination.
+
+- The uploader no longer sees the file in **Your uploads**.
+- The team can restore it from the destination's trash.
+- Deleting a folder requires the folder to be empty.
+
+### Rename and move
+
+- **Edit name** renames the document and keeps its file extension.
+- A duplicate name returns **A file with this name already exists. Choose a different name.**
+- **Move to folder** moves the file to another folder in the same destination.
+
+## What the team sees
+
+Manage submissions changes the same documents the team sees in the destination.
+
+- A **Replace** or **Version update** updates the primary file and adds to version history.
+- A **Delete** moves the document and its placements to the destination's trash.
+- Replace and version do not add a new document, so the file count does not increase.
+- The **Collect documents** visits table counts files uploaded, not versions.
+- The uploader can manage only their own files. Other uploaders cannot see or change them.
+- Archiving or deactivating the link stops new uploads but does not remove files already submitted; they stay in the destination.
+
+The team can still edit the document, restore it from trash, or change these settings at any time. Turning **Update files** off removes **Replace** and **Add version** from the uploader on the next load; turning **Allow deleting uploads** off removes **Delete**. **Edit name**, **Move to folder**, and folder actions remain.
+
+## Uploaded files and tasks
+
+If the upload is tied to a data room task, Hvelv blocks **Replace**, **Add version**, **Delete**, **Edit name**, and **Move to folder** while the file is awaiting review or already approved. The uploader sees **Your file is awaiting review.** or **This file was already approved.** Reject the submission before the uploader can change it. Reviewing a submission requires the **Admin** or **Owner** role; see [Tasks and document requests](/collaboration/tasks) for the review queue.
+
+## Bulk creation
+
+When you create collect links from CSV, these columns control manage submissions:
+
+| Column | Value |
+| --- | --- |
+| `manage_replace` | `true` or `false` |
+| `manage_version` | `true` or `false` |
+| `manage_delete` | `true` or `false` |
+
+Do not set both `manage_replace` and `manage_version` to `true`. See [Bulk link creation](/sharing/bulk-link-creation).
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Uploader cannot see **Replace** | **Update files** is **Not allowed**, or the plan is below **Advanced** | Set **Replace** and confirm the plan |
+| Uploader cannot see **Add version** | **Update files** is not **Version update**, or the plan is below **Advanced** | Set **Version update** and confirm the plan |
+| Uploader cannot see **Delete** | **Allow deleting uploads** is off, or the plan is below **Advanced** | Turn it on and confirm the plan |
+| **A file with this name already exists. Choose a different name.** | The new name is used in the destination folder | Choose another name |
+| **New version must match the original file type.** | The replacement file is a different category | Upload the same category, such as a PDF for a PDF |
+| **Replacing uploads is not enabled for this link.** | The link setting changed or is off | Enable **Replace** |
+| **Version updates are not enabled for this link.** | The link setting changed or is off | Enable **Version update** |
+| **Your file is awaiting review.** | A task submission is pending review | Review or reject it in the task |
+| **This file was already approved.** | A task submission is approved | Reject the submission first |
+| **This file was already approved. Ask the firm to reject it before deleting.** | A task submission is approved | Reject the submission before the uploader deletes it |
+| **Folder is not empty. Move or delete its files first.** | The uploader tried to delete a folder with files | Remove the contents first |
+| Uploader actions disappeared | The link was edited, deactivated, or archived | Check the link state and settings |
+
+For session expiry and quota failures, see [Quotas and sessions](/collect-documents/quotas-and-sessions).
+
+## Examples
+
+### Replace a wrong upload
+
+A client uploads `Financials_v1.pdf` but sends the wrong file. With **Update files** set to **Replace**, the uploader selects **Replace**, uploads `Financials_v2.pdf`, and the document takes the new name. The file count stays the same and the earlier file remains in version history.
+
+### Delete a submission
+
+The client uploads a duplicate file. With **Allow deleting uploads** on, they select **Delete**. The file moves to the destination's trash and disappears from **Your uploads**.
+
+A deleted submission frees its file slot, but its storage stays charged until purge. The team can restore it from that trash. See [Quotas and sessions](/collect-documents/quotas-and-sessions).
+
+### Correct a rejected task upload
+
+The client uploads a file for a task. The team rejects it with a reason. The request returns to **Requested**, the viewer sees the reason, and uploads again. The replacement goes to **Pending review**.
+
+## Related
+
+- [Uploader experience](/collect-documents/uploader-experience): What recipients see and can do when they open a collect link.
+- [Collect documents overview](/collect-documents): Request files with a controlled upload link and review what recipients submit.
+- [Create a collect link](/collect-documents/create-a-collect-link): Choose a destination, set upload rules, and share a controlled file request.
+- [Bulk link creation](/sharing/bulk-link-creation): Create many document, data room, group, or collect links from a CSV file.
+- [Versions](/documents/versions): Replace a document with a new version while keeping the history and engagement.
+- [Trash and restore](/documents/trash): Recover deleted content, or remove it permanently when you have the right role.

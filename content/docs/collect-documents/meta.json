@@ -1,0 +1,13 @@
+{
+  "title": "Collect documents",
+  "icon": "Upload",
+  "description": "Request files through a controlled upload link and review submissions.",
+  "pages": [
+    "index",
+    "create-a-collect-link",
+    "uploader-experience",
+    "manage-submissions",
+    "quotas-and-sessions",
+    "collect-analytics"
+  ]
+}

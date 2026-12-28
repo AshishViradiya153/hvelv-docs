@@ -1,0 +1,82 @@
+---
+title: Collect documents
+description: Request files with a controlled upload link and review what recipients submit.
+---
+
+A collect link, also called a file request, asks someone to upload files into a destination you choose. The recipient passes the link's gates, uses an upload page, and never sees your documents.
+
+Use collect links for client onboarding, vendor documents, candidate files, audit evidence, or any request where you need files from outside your workspace.
+
+## Start with a task
+
+<Cards columns={3}>
+  <Card icon="collect" title="Create a collect link" description="Choose a destination, upload rules, and access gates." href="/collect-documents/create-a-collect-link" />
+  <Card icon="data-room" title="Review the upload page" description="See what a recipient sees and can do on the page." href="/collect-documents/uploader-experience" />
+  <Card icon="workspace" title="Manage submissions" description="Replace, version, and delete files recipients submit." href="/collect-documents/manage-submissions" />
+  <Card icon="share" title="Check quotas and sessions" description="See per-viewer limits and how long a session lasts." href="/collect-documents/quotas-and-sessions" />
+  <Card icon="api" title="Read collect analytics" description="Review visits, filters, and exports for a link." href="/collect-documents/collect-analytics" />
+  <Card icon="share" title="Invite recipients" description="Email a link and limit access to named recipients." href="/sharing/invitations" />
+</Cards>
+
+## How a collect link works
+
+1. You create a collect link and choose **All Documents** or a **Data room** as the destination.
+2. You share the link. Collect links always require email verification.
+3. The recipient opens the link, verifies their email, and uploads files or folders.
+4. The files enter the destination as documents.
+5. You review them in **All Documents** or in the data room.
+
+You create and manage collect links on the **Collect documents** page, not from a document or room. Collect links use the same URL, branding, tags, and preset controls as other links.
+
+Uploads into a data room stay in the room and do not appear in **All Documents**. Uploads into **All Documents** follow normal library placement.
+
+## What the recipient sees
+
+The upload page shows your link description. Before verification, it is titled **Upload documents**; after verification it opens on **Your uploads**.
+
+- **Upload** opens the file picker. Recipients can drag and drop files, or use the `U` shortcut.
+- If **Allow folder uploads** is on, they can send a folder tree and Hvelv creates the folders.
+- The page lists uploaded files and folders.
+- The upload dialog shows a quota as **X of Y files · A of B**.
+- The upload dialog warns recipients not to close or refresh the tab while uploading.
+
+The recipient must verify their email before uploading. A collect session lasts 1 hour. After it expires, Hvelv shows **Your upload session expired. Refresh the page and verify your email again.**
+
+See [Uploader experience](/collect-documents/uploader-experience) for the full page and [Quotas and sessions](/collect-documents/quotas-and-sessions) for collect session behavior. For general link sessions, see [Sessions and access gates](/sharing/sessions-and-gates).
+
+## Limits and plans
+
+- Collect links require **Business+**.
+- Manage submissions requires **Advanced**.
+- Each viewer can upload up to **500 files** and **5 GiB** per collect link.
+- File types and maximum file size follow the workspace plan. See [Choose a file format](/documents/file-types).
+- A collect session lasts 1 hour.
+
+A deleted submission frees its file slot, but its storage stays charged until purge. See [Quotas and sessions](/collect-documents/quotas-and-sessions).
+
+## Send and track
+
+- Share the link directly, or use **Send via email** to invite recipients. When you send invitations for a collect link, **Restrict to recipients only** is always on: recipient emails are added to the allow list, while existing exact emails and allowed domains remain permitted.
+- Use the **Collect links** table to see link state, copy URLs, edit settings, archive, and deactivate.
+- Use the link's **Invitations** tab for email campaigns.
+- Use the link's **Analytics** tab for per-link activity.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Upload is disabled | The sender is viewing a preview, or the link is inactive | Open the real link, and reactivate it if it is inactive |
+| A file is rejected | The file type or size is outside the workspace plan | Check the plan's file types and size limit |
+| Uploaded file is missing from All Documents | The destination is a data room | Check the data room |
+| Recipient still has access after revoke | The invitation used a single shared link | Revoke the parent link, or use unique links per recipient |
+
+For email verification issues, see [Uploader experience](/collect-documents/uploader-experience). For session expiry and quota failures, see [Quotas and sessions](/collect-documents/quotas-and-sessions).
+
+## Related
+
+- [Link types](/sharing/link-types): Choose between document, personal, data room, group, and collect links.
+- [Create a link](/sharing/create-a-link): Set up a document, data room, group, or collect link and send it.
+- [Bulk link creation](/sharing/bulk-link-creation): Create many document, data room, group, or collect links from a CSV file.
+- [Invitations](/sharing/invitations): Email a link to named recipients and track each invitation.
+- [Sessions and access gates](/sharing/sessions-and-gates): How a viewer session starts, how long it lasts, and how link gates combine.
+- [Link lifecycle](/sharing/link-lifecycle): Activate, deactivate, expire, and archive a link without deleting its history.
