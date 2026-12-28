@@ -1,0 +1,183 @@
+---
+title: Compatibility
+description: Browser capabilities, viewer and dashboard previews, mobile behavior, media codecs, cookies, and network requirements.
+---
+
+Hvelv runs in the browser, so viewers need no app or account. Compatibility is capability-based: use a current release of Chrome, Edge, Firefox, or Safari, and check the capability table before you share a link.
+
+## Browser and platform matrix
+
+Use a current browser release on the device your audience uses, then test the flow you plan to send.
+
+| Browser family | What to verify |
+| --- | --- |
+| Chromium-based, such as Chrome and Edge | Current release. Test with extensions and script blockers off, and confirm downloads and fullscreen are allowed. |
+| Firefox | Current release. Test with enhanced tracking protection on, especially for embedded links. |
+| Safari on macOS, iPadOS, and iOS | Current release. Test cookie and storage policy, fullscreen, and embedded links. |
+| Other browsers | Confirm the capabilities below and test the exact viewer flow. |
+
+| Platform | What to expect |
+| --- | --- |
+| Windows, macOS, and Linux desktop | The dashboard and viewer in a current browser. No desktop app. |
+| iPad and iPhone | The same responsive dashboard and viewer. Uploads use the system file picker, and fullscreen follows the browser. |
+| Android phone and tablet | The same responsive dashboard and viewer, with mobile navigation and touch-sized controls. |
+| Embedded iframe | The same viewer inside your page. Your host must allow the frame, and the browser must allow its cookies and storage. |
+| Managed desktop or VDI | The same web app under browser policy. Confirm WebAssembly, Web Workers, WebGL for DXF, downloads, and fullscreen are allowed. |
+
+## Browser capabilities
+
+| Capability | Used for | If unavailable |
+| --- | --- | --- |
+| JavaScript and modern module loading | The dashboard and viewer | The viewer cannot run. |
+| WebAssembly | XLSX workbook preview | **Unable to display workbook**. Other formats still render. |
+| Web Workers | XLSX preview, the PDF.js fallback, and large CSV parsing | Large CSV parsing falls back to the main thread. Test XLSX and the PDF fallback. |
+| Canvas 2D | XLSX and CSV grid rendering, and cell text measurement | Text measurement falls back to an estimate; the grid needs Canvas to render. |
+| Native audio and video playback | Media previews | The media player shows **This file couldn't be loaded**. |
+| WebGL | DXF CAD preview only | **WebGL is not available in this browser**. |
+| Fullscreen API | Optional fullscreen in document and media viewers | The fullscreen control stays in the page. |
+| Modern CSS layout | Responsive dashboard, viewer, and mobile sheets | Use a current browser. |
+
+WebAssembly is required only for XLSX. PDF, Word, slides, images, video, and audio use native browser capabilities. The viewer requires JavaScript.
+
+## Viewer and dashboard previews
+
+The link viewer and the dashboard use different renderers for some formats. A dashboard preview is not proof that a link works for a viewer.
+
+| Format | Link viewer | Dashboard preview |
+| --- | --- | --- |
+| PDF | Server-rendered page images. PDF.js loads the original only when a native PDF has no page images. | PDF.js against the preview stream. |
+| Word and slides | Converted to PDF, then page images. No PDF.js fallback. | Converted PDF, then PDF.js. |
+| Spreadsheet (XLSX, XLS, XLSM) | Browser grid up to 20 MiB. Larger files are download-only. | Browser grid. XLSX has a 50 MiB display limit. |
+| ODS | Download-only. | Download-only. |
+| CSV and TSV | Browser grid up to 20 MiB. Larger files are download-only. | Browser grid up to 25 MiB or 25,000,000 characters. |
+| Images | PNG and JPEG in the image viewer. | PNG and JPEG in the image viewer. |
+| DXF | WebGL canvas. | No dashboard preview; open the link viewer. |
+| Video and audio | Native playback, or the converted MP4 or MP3. | The same codec rules in the media player. |
+
+Word and slide conversions can change fonts, spacing, and complex layouts. Upload a PDF when exact layout matters.
+
+## Preview fallbacks
+
+| Condition | What happens |
+| --- | --- |
+| Page images exist | The page viewer uses the generated images for PDF, Word, and slide content. No PDF plugin needed. |
+| A native PDF has no page images | PDF.js loads the original with the `/pdfjs/` worker, CMaps, and fonts. If those assets are blocked, the viewer shows **This PDF couldn't be loaded**. |
+| A Word or slide file has no converted pages | The viewer shows **Preparing document** while conversion runs, then **This document couldn't be prepared** if it fails. Word and slide preview uses converted page images. |
+| The XLSX engine or WebAssembly is unavailable | **Unable to display workbook**. Download the file if the link allows it. |
+| A CSV exceeds the dashboard preview limit | **This CSV is too large to preview**. Download the file. |
+| DXF has no WebGL | **WebGL is not available in this browser**. Download the DXF if the link allows it. |
+| Media cannot load or decode | **This file couldn't be loaded**. Retry, then download if allowed. |
+| The Notion renderer cannot load the page | **This Notion page couldn't be loaded**. Open the Notion source or retry. |
+| A file is marked **Download only** or exceeds the viewer size limit | The viewer shows a download prompt instead of a preview. |
+
+## Media codecs
+
+Hvelv converts many containers to browser-friendly formats. Native files still depend on the codec inside the container.
+
+| Media | Behavior |
+| --- | --- |
+| MP4, WebM, Ogg video | Played natively. |
+| MOV, M4V, MKV, AVI, WMV, MPEG, 3GP, and other video | Converted to H.264/AAC MP4. |
+| MP3, M4A, WAV, Ogg audio | Played natively. |
+| AIFF, FLAC, WMA | Converted to MP3. |
+| AAC, AMR, AU, RA audio | Download only. |
+| FLV and SWF video | Download only. |
+
+An MP4 or M4A can contain a codec the browser does not decode. The file is accepted, but playback can fail. Use a standard H.264/AAC MP4 or MP3 when playback must work everywhere. Converted video is capped at 1920 px wide.
+
+## Size and processing limits
+
+| Limit | Value | Result |
+| --- | --- | --- |
+| Link viewer spreadsheet or CSV | 20 MiB | Download-only. |
+| Dashboard XLSX preview | 50 MiB | **File too large** with a download action. |
+| Dashboard CSV or TSV preview | 25 MiB or 25,000,000 characters | **This CSV is too large to preview**. |
+| Media that needs conversion | 500 MiB input | Conversion is skipped and the original is served. If the browser cannot decode the original, playback shows **This file couldn't be loaded**. |
+| Document pages | 1,000 | Processing fails with `Document exceeds the maximum page limit of 1000 pages. Please contact us for assistance.` Uploads prepend the file name. |
+| PDF preview processing | 64 MiB | Processing fails with `Too large to process previews (limit 64 MiB)`. The original file stays available to download. |
+
+See [Limits](/reference/limits) for the full limit set and [Supported file types](/reference/supported-file-types) for format-by-format behavior.
+
+## Mobile and tablet behavior
+
+- The same responsive web app runs on desktop, tablet, and phone.
+- The mobile breakpoint is 768 px. Below it, shortcut chips are hidden; the keys still work with a physical keyboard.
+- The data room content tree opens as a sheet below 1024 px.
+- Media controls use tap-to-reveal behavior on coarse-pointer devices.
+- Screen Fencing uses a wider band on touch devices.
+- Uploads use the system file picker. For a large upload, keep the tab in the foreground and use a stable connection.
+- Fullscreen depends on the browser; the viewer stays usable without it.
+
+## Cookies and embedded links
+
+- The viewer uses first-party cookies for the view session, room or collect session, asset token, and analytics proof. They are `HttpOnly`. Normally they are `SameSite=Lax`, and `Secure` in production over HTTPS. In a cross-site embedded link they are `SameSite=None; Secure` and Partitioned.
+- A direct link does not rely on third-party cookies. Allow cookies for the link host. A browser or extension that blocks all cookies cannot keep a viewer session, so gates repeat.
+- Private browsing or clearing site data ends the session. Reload the link and pass the gates again.
+- An embedded link runs in a cross-site frame. Test gates, downloads, and media inside the frame on each target browser. If the browser blocks the frame's cookies or storage, open the link in its own tab. Your site must also allow the Hvelv frame; see [Embed a link](/sharing/embed).
+- Content blockers and network filters must allow `/api/view/`, `/pdfjs/`, and `/sheets-wasm/`. Blocking those paths breaks page images, the PDF fallback, or XLSX preview.
+- Changing a link from the default domain to a custom domain changes the cookie host. Viewers may need to pass the gates again.
+
+## Enterprise networks and connected storage
+
+- Allow the link host through proxies and filters. For custom domains, also allow the custom host.
+- Allow `/api/view/` for page images and media streams, `/pdfjs/` for the PDF fallback, and `/sheets-wasm/` for the XLSX engine.
+- Viewer sessions use the session cookie as the credential. A VPN or network change is logged for security review, but it does not by itself force a new gate. If the network clears cookies, gates repeat.
+- Connected storage needs a reachable bucket endpoint. The browser must reach the endpoint over HTTPS. CORS must allow the Hvelv app origin or your custom app origin, the upload and download methods, the request headers, and the `ETag` response header. See [Bucket permissions and CORS](/connect-s3/permissions-and-cors).
+- A private or unreachable endpoint is rejected when you connect storage.
+- Test an upload and a download from the viewer's network. A connection that works in the dashboard can still fail behind a proxy that blocks the bucket endpoint or the CORS preflight.
+- Browser policy on managed devices can disable WebAssembly, Web Workers, WebGL, fullscreen, or downloads. Test one managed device before a broad rollout.
+- Media and PDF byte streams support HTTP range requests. If a proxy rewrites or buffers them, test seeking and large files through that proxy.
+
+## Custom domains
+
+- Document domains require **Pro** or higher. Data room domains require **Business+**.
+- The domain must verify before links use it. DNS changes can take up to 12 hours.
+- A domain that loses verification or is archived stops serving its links.
+- HTTPS is required. The link, `/api/view/`, `/pdfjs/`, and `/sheets-wasm/` are served from the verified host.
+- Changing the domain on an existing link changes the cookie host. Test the link after the change.
+
+See [Custom domains](/branding/custom-domains).
+
+## Protected views
+
+- Screenshot deterrence intercepts common screenshot, print, save, copy, and developer-tools shortcuts, and blurs content when the window loses focus.
+- Screen Fencing masks the page around the pointer, hides the all-pages grid, and blocks fullscreen so the mask cannot be bypassed.
+- Watermarking adds a visible, traceable layer to supported page-based and image content.
+- These are browser-level controls. For high-risk material, pair them with identity gates, watermarks, agreements, expiry, and download controls.
+
+See [Content protection](/security/content-protection) and [Watermarking](/branding/watermarking).
+
+## Error messages
+
+| Message | Cause | Next step |
+| --- | --- | --- |
+| **This document couldn't be prepared** | Conversion failed or the layout is unsupported | Retry processing, or upload a PDF or a simpler version. |
+| **This PDF couldn't be loaded** | PDF.js assets or worker blocked, or the original PDF failed to load | Allow `/pdfjs/`, retry, or download the PDF. |
+| **Unable to display workbook** | WebAssembly, the worker, or the workbook engine failed | Download the file, or test a smaller XLSX. |
+| **WebGL is not available in this browser** | WebGL is disabled or unavailable | Enable WebGL, or download the DXF. |
+| **This file couldn't be loaded** | Network, storage, or media decode failure | Retry, then download if allowed, then contact the link owner. |
+| **This CSV is too large to preview** | The dashboard CSV preview exceeds 25 MiB or 25,000,000 characters | Download the file or split it. |
+| **File too large** | The dashboard XLSX preview exceeds 50 MiB | Download the workbook. |
+| **This Notion page couldn't be loaded** | The Notion source or renderer failed | Open the Notion source, then retry the link. |
+
+## Test a link before you share
+
+<Checklist label="Compatibility check">
+  <ChecklistItem state="todo">Open the link in a private window on each target browser and device.</ChecklistItem>
+  <ChecklistItem state="todo">Pass every gate and confirm the content opens without a Hvelv account.</ChecklistItem>
+  <ChecklistItem state="todo">Open one PDF, one Word or slide file, one spreadsheet or CSV, one image, one video or audio file, and one DXF if you share CAD.</ChecklistItem>
+  <ChecklistItem state="todo">Confirm the expected preview or download-only prompt for each file.</ChecklistItem>
+  <ChecklistItem state="todo">Start a file download and, if enabled, a data room ZIP.</ChecklistItem>
+  <ChecklistItem state="todo">Repeat on the network your audience uses, including a VPN or proxy.</ChecklistItem>
+  <ChecklistItem state="todo">For an embedded link, test the gates and downloads inside the host page.</ChecklistItem>
+  <ChecklistItem state="todo">For a custom domain, test after the domain status is **Active**.</ChecklistItem>
+</Checklist>
+
+## Related
+
+- [Supported file types](/reference/supported-file-types): Accepted formats and preview behavior.
+- [Limits](/reference/limits): Hard size, page, and preview limits.
+- [Processing and previews](/documents/processing-and-previews): How previews are generated and retried.
+- [Viewer media types](/sharing/viewer-media-types): What each format renders and which controls apply.
+- [Viewer experience](/sharing/viewer-experience): What viewers see from gates to downloads.
+- [Embed a link](/sharing/embed): Iframe behavior and host requirements.

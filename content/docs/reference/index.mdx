@@ -1,0 +1,34 @@
+---
+title: Reference
+description: Exact plan, limit, format, compatibility, shortcut, notification, status-code, and term values for Hvelv.
+---
+
+Use this section for exact values. Each page states one class of value and links to the canonical explanation for the workflow behind it.
+
+## Find an exact value
+
+<Cards columns={3}>
+  <Card icon="workspace" title="Check plans and limits" description="Confirm seats, capacity, trials, and feature gates." href="/reference/plans-and-limits" />
+  <Card icon="data-room" title="Check fixed limits" description="Review upload, page, import, export, API, and webhook limits." href="/reference/limits" />
+  <Card icon="share" title="Check supported file types" description="See accepted extensions and preview behavior." href="/reference/supported-file-types" />
+  <Card icon="collaborate" title="Check compatibility" description="Confirm browser support and connected storage requirements." href="/reference/compatibility" />
+  <Card icon="workspace" title="Find a keyboard shortcut" description="Look up exact keys and their scope." href="/reference/keyboard-shortcuts" />
+  <Card icon="collaborate" title="Review notification kinds" description="See kinds and preferences for alerts." href="/reference/notification-kinds" />
+  <Card icon="api" title="Look up an API status code" description="Find HTTP statuses and error.code values." href="/reference/status-codes" />
+  <Card icon="data-room" title="Look up a term" description="Find product and API terms." href="/reference/glossary" />
+</Cards>
+
+## Conventions
+
+- Plan labels are **Personal**, **Pro**, **Business**, **Business+**, and **Advanced**. Use **Business+**, not Business Plus.
+- Upload sizes are binary gibibytes (GiB); the dashboard labels them GB. When a plan cap and a hard cap both apply, the lower limit wins.
+- `error.code` is the stable decision key; the message can change. Public API endpoints are under `/api/v1`.
+- Plan-cap writes return `403 exceeded_limit`; some feature gates return `403 forbidden` with the required plan in the message.
+
+## Related
+
+- [Concepts](/getting-started/concepts): How workspaces, documents, data rooms, links, viewers, and storage fit together.
+- [API reference](/api-reference): Endpoints, authentication, pagination, idempotency, and errors.
+- [Troubleshooting](/troubleshooting): Symptom-based fixes for uploads, access, email, storage, billing, and API issues.
+- [Security and trust](/security): Controls, encryption, protection, retention, and the audit record.
+- [Notifications](/workspace/notifications): Turn in-app and email notifications on or off.

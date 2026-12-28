@@ -1,0 +1,250 @@
+---
+title: Supported file types
+description: Every accepted extension by category, with its viewer, processing path, plan gate, and limit.
+---
+
+Hvelv accepts PDFs, documents, slides, spreadsheets, images, CAD drawings, archives, video, audio, maps, and Outlook email files. Each accepted extension has one of three outcomes: it opens in a viewer, it is prepared for viewing through conversion, or it is delivered as a download.
+
+Use this page to check an extension, choose a share format, or confirm what a viewer will get. Plan capacity and hard ceilings are on [Plans and limits](/reference/plans-and-limits) and [Limits](/reference/limits).
+
+## How Hvelv identifies a file
+
+Hvelv requires a file extension and resolves the stored MIME type before upload.
+
+- A file without an extension is rejected.
+- An extension that is not in the supported registry is rejected by a standard upload.
+- An extension outside your plan's categories is rejected with an upgrade message.
+- Standard upload plan and category checks use the extension. Hvelv then normalizes and validates the MIME type before storage.
+- Images are verified from file bytes when available. Scriptable formats require a matching extension.
+- SVG, HTML, XHTML, and XML are served as attachments, never inline.
+- Renaming a file does not change its contents. A renamed file can still fail conversion or open without a preview.
+- Upload auto-unzip is a separate path for zip-family containers; its extension list is in [Archives](#archives).
+
+## Plan availability
+
+All plans include PDF, documents, slides, and images. Higher plans add categories.
+
+| Plan | File categories | Maximum file upload |
+| --- | --- | --- |
+| Personal | PDF, documents, slides, images | 2 GiB |
+| Pro | Adds spreadsheets, audio, and video | 10 GiB |
+| Business | All supported categories | 10 GiB |
+| Business+ | All supported categories | 15 GiB |
+| Advanced | All supported categories | 25 GiB |
+
+The hard upload ceiling is 40 GiB per file. The lower of the plan limit and the hard ceiling applies.
+
+Business and higher include CAD, archives, maps, and email files. Automatic archive extraction is a separate Advanced feature, not a file-category gate. See [Automatic archive extraction](/reference/limits#automatic-archive-extraction).
+
+## Support matrix
+
+Extensions are grouped by the format they belong to. Aliases such as `.htm`, `.tif`, `.aif`, `.oga`, `.ogv`, `.3gpp`, `.m2t`, `.m2ts`, and `.mts` appear with their base format, so they get the same viewer and processing path.
+
+### PDF
+
+| Extension | Viewer | Processing |
+| --- | --- | --- |
+| `.pdf` | PDF viewer | Page images are generated. The link viewer falls back to PDF.js when page images are unavailable. |
+
+### Documents
+
+| Extension | Viewer | Processing |
+| --- | --- | --- |
+| `.doc`, `.docx`, `.odt` | PDF viewer | Converted to PDF, then to page images. |
+| `.rtf`, `.txt` | Download-only | No conversion. The original file is downloaded. |
+| `.html`, `.htm`, `.xhtml`, `.xml` | Download-only | Served as an attachment, never inline. |
+| `.pages`, `.wpd`, `.idml`, `.indd` | Download-only | No conversion. The original file is downloaded. |
+
+### Slides
+
+| Extension | Viewer | Processing |
+| --- | --- | --- |
+| `.ppt`, `.pptx`, `.odp` | PDF viewer | Converted to PDF, then to page images. |
+| `.key`, `.otp` | Download-only | No conversion. The original file is downloaded. |
+
+### Spreadsheets
+
+| Extension | Viewer | Processing |
+| --- | --- | --- |
+| `.xls`, `.xlsx`, `.xlsm` | Spreadsheet viewer | Parsed in the browser by the workbook engine. |
+| `.csv`, `.tsv` | CSV viewer | Parsed in the browser. |
+| `.ods` | Download-only; the spreadsheet preview does not render ODS | No server conversion. |
+| `.numbers` | Download-only | No conversion. The original file is downloaded. |
+
+In the link viewer, any spreadsheet or CSV file over 20 MiB is download-only. The dashboard preview uses a 50 MiB limit for XLSX and a 25 MiB or 25,000,000-character limit for CSV and TSV.
+
+### Images
+
+| Extension | Viewer | Processing |
+| --- | --- | --- |
+| `.png`, `.jpg`, `.jpeg` | Image viewer | Served inline. |
+| `.gif`, `.webp`, `.bmp`, `.tiff`, `.tif`, `.heic`, `.heif` | Download-only | No conversion. The original file is downloaded. |
+| `.psd`, `.eps`, `.ai`, `.ps` | Download-only | No conversion. The original file is delivered as a download. |
+| `.dng`, `.cr2`, `.nef`, `.arw` | Download-only | No conversion. Raw camera files are delivered as downloads. |
+
+SVG is refused at upload because inline SVG can carry script. Convert SVG artwork to PNG or PDF before uploading.
+
+### CAD
+
+| Extension | Viewer | Processing |
+| --- | --- | --- |
+| `.dxf` | WebGL CAD viewer | Rendered in the browser. |
+| `.dwg`, `.obj`, `.stl` | Download-only | No conversion. |
+
+The DXF viewer requires WebGL. If WebGL is unavailable, the viewer shows **WebGL is not available in this browser**; download the DXF instead. CAD files over 50 MiB are download-only.
+
+### Archives
+
+| Extension | Viewer | Processing |
+| --- | --- | --- |
+| `.zip`, `.zipx`, `.7z`, `.rar`, `.tar`, `.gz`, `.bz2` | Download-only | No conversion. The archive is delivered as a download. |
+
+On Advanced, **Upload auto-unzip** accepts the zip-family containers `.zip`, `.zipx`, `.jar`, `.war`, and `.cbz`. The archive stays as a download-only document. Nested archives, encrypted entries, symlinks, special files, executable or script entries, and unsupported file types are skipped and listed in the summary.
+
+### Video
+
+| Extension | Viewer | Processing |
+| --- | --- | --- |
+| `.mp4`, `.webm`, `.ogg`, `.ogv` | Video player | Native playback. |
+| `.mov`, `.m4v`, `.mkv` | Video player | Transcoded to H.264/AAC MP4 for browser consistency. |
+| `.avi`, `.3gp`, `.3gpp`, `.3gpp2`, `.asf`, `.dv`, `.ts`, `.m2t`, `.m2ts`, `.mts`, `.mpg`, `.rm`, `.vob`, `.wmv` | Video player | Transcoded to H.264/AAC MP4. |
+| `.flv`, `.swf` | Download-only | No conversion. The original file is downloaded. |
+
+A native MP4 or WebM can still contain a codec the browser does not decode; the same applies to M4A audio. Use a standard H.264/AAC MP4 or MP3 when playback must work everywhere.
+
+### Audio
+
+| Extension | Viewer | Processing |
+| --- | --- | --- |
+| `.mp3`, `.m4a`, `.wav`, `.ogg`, `.oga` | Audio player | Native playback. |
+| `.aiff`, `.aif`, `.flac`, `.wma` | Audio player | Transcoded to MP3. |
+| `.aac`, `.amr`, `.au`, `.ra` | Download-only | No conversion. The original file is downloaded. |
+
+### Maps and email
+
+| Extension | Viewer | Processing |
+| --- | --- | --- |
+| `.kml`, `.kmz` | Download-only | No conversion. |
+| `.msg` | Download-only | No conversion. |
+
+For email files, Hvelv accepts Outlook `.msg`. Convert `.eml` files to `.msg` or PDF before upload.
+
+## Download-only files
+
+Download-only is a delivery mode, not a loss of access. The viewer shows a download prompt instead of a blank preview, and Hvelv delivers the original file without converting it.
+
+A file is download-only when any of these apply:
+
+- The extension is marked **Download-only** in the matrix.
+- The file is in the archive, map, or email category.
+- The file is DWG, OBJ, or STL.
+- The file is plain text or RTF.
+- The file is a spreadsheet or CSV over 20 MiB in the link viewer.
+- A team member sets the document to **Download only**.
+
+A download-only document keeps its document record, versions, audit events, and download analytics. Access gates and link permissions still apply; see [Document permissions](/documents/permissions) and [Viewer media types](/sharing/viewer-media-types).
+
+## Conversion paths and limits
+
+Hvelv runs server-side conversion for four families: PDF page rendering, Office-to-PDF conversion, video transcoding, and audio transcoding. Spreadsheets, CSV, images, DXF, archives, maps, and email files have no server conversion.
+
+| Limit | Value | Applies to |
+| --- | --- | --- |
+| Plan upload size | 2, 10, 10, 15, or 25 GiB | Per file, by plan |
+| Hard upload ceiling | 40 GiB | Every upload |
+| Document pages | 1,000 | PDF and converted Word or slide documents |
+| PDF native processing | 64 MiB | PDF files; larger files fail preview processing and stay downloadable |
+| Page image size | 8,000 px per side or 32,000,000 pixels | Generated page images; Hvelv scales down instead of failing |
+| Link viewer spreadsheet or CSV | 20 MiB | Larger files are download-only |
+| CAD viewer | 50 MiB | Larger CAD files are download-only |
+| Dashboard XLSX preview | 50 MiB | Larger files show a download action |
+| Dashboard CSV or TSV preview | 25 MiB or 25,000,000 characters | Larger files show **This CSV is too large to preview** |
+| Media conversion input | 500 MiB | Larger files keep the original and skip conversion |
+| Auto-unzip archive upload | 1.5 GiB | Zip-family archive upload |
+| Auto-unzip extraction | 10,000 entries, 20 GiB total, 2 GiB per entry, 1,000:1 ratio | One extraction job |
+
+Converted video is H.264/AAC MP4 and is capped at 1,920 px wide. Converted audio is MP3. Fonts, spacing, and complex layouts can change when Word or slide files are converted; upload a PDF when exact layout matters.
+
+A document above 1,000 pages fails processing with `Document exceeds the maximum page limit of 1000 pages. Please contact us for assistance.` Split it into smaller documents and upload the parts.
+
+A PDF above 64 MiB fails preview processing with `Too large to process previews (limit 64 MiB)`. The original file remains available to download; split or compress it if you need a preview.
+
+## Processing states
+
+| Status | Meaning |
+| --- | --- |
+| `PENDING` | Waiting for processing, or a format that does not need conversion. |
+| `PROCESSING` | Conversion or page rendering is running. |
+| `COMPLETED` | Processing finished for a task-driven format. Page images or playback are available. |
+| `FAILED` | Processing failed. Use the retry action to run processing again, or read the error. |
+
+PDFs, Word and slide files, video, and audio run processing tasks. Spreadsheets, CSV, images, DXF, archives, maps, email, and download-only files skip processing, so they can remain `PENDING` by design.
+
+A version that has not finished processing can show **Queued...**, **Processing...**, or **Preparing document**. A failed version shows **Processing failed - click to retry** in the dashboard and **This document couldn't be prepared** in the viewer. Retrying restarts processing without uploading the file again.
+
+## Versions
+
+A new version must stay in the same file category as the current document. The extension can change within that category.
+
+| Change | Allowed |
+| --- | --- |
+| DOCX to ODT | Yes |
+| CSV to XLSX | Yes |
+| PDF to PDF | Yes |
+| PNG to JPEG | Yes |
+| PDF to DOCX | No |
+| XLSX to PDF | No |
+
+A type mismatch returns **New version must match the original file type.** The new version becomes primary, and earlier versions remain available for download. Adding a version keeps a manual **Download only** intent; when no manual intent is set, Hvelv recalculates download-only status from the new file's preview support. See [Versions](/documents/versions).
+
+## Choose a format for review
+
+| Goal | Use | Why |
+| --- | --- | --- |
+| Exact layout and reliable preview | PDF | Page images render consistently, with a PDF.js fallback. |
+| Editable source plus preview | DOCX, PPTX, or XLSX | Converts to PDF or opens in the workbook viewer. |
+| Tabular data | XLSX or CSV | Opens quickly; split files above the link-viewer limit. |
+| Many files at once | ZIP | One archive; use Advanced auto-unzip to create individual documents. |
+| Email evidence | PDF | `.msg` is download-only; a PDF previews in the link viewer. |
+| CAD review | DXF | Opens in the WebGL CAD viewer. |
+| Video playback | MP4 with H.264/AAC | Plays natively and avoids conversion limits. |
+| Audio playback | MP3 or WAV | Plays natively in current browsers. |
+| Inline images | PNG or JPEG | Opens in the image viewer. |
+| Text, HTML, or SVG | PDF | Source formats are download-only for safety. |
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **This file type is not allowed on your plan** | The category is outside the plan | Upgrade, or convert the file to a category the plan includes. |
+| Upload is rejected before transfer | The file has no extension | Add the correct extension and upload again. |
+| Preview is a download prompt | The format is download-only | Download the file, or upload a PDF version for in-browser review. |
+| Word or slide layout looks different | The conversion used different fonts or spacing | Upload a PDF when exact layout matters. |
+| Spreadsheet is download-only | The file is over 20 MiB in the link viewer | Split the workbook or upload a smaller file. |
+| Video does not play | The codec is unsupported, or conversion was skipped above 500 MiB | Use MP4 with H.264/AAC, or upload a smaller file. |
+| DXF does not render | WebGL is unavailable | Enable WebGL or download the DXF. |
+| Archive contents are missing | The archive is not a zip-family auto-unzip format, or extraction skipped entries | Use `.zip`, `.zipx`, `.jar`, `.war`, or `.cbz`, or upload the files directly. |
+| Processing stays on **Queued...** | The file does not need processing, or the queue is busy | Wait for the preview, or download the original. |
+| PDF preview fails | The PDF is over 64 MiB | Download the original, or split or compress the PDF and upload it again. |
+| **This document couldn't be prepared** | Conversion failed | Select **Processing failed - click to retry**, then upload a fresh export if it fails again. |
+
+## Common extension traps
+
+| Extension | Treated as |
+| --- | --- |
+| `.ts` | MPEG transport stream video, not TypeScript. |
+| `.ps` | PostScript image, not PowerShell. |
+| `.ai` | Adobe Illustrator image, not AI text. |
+| `.key` | Keynote presentation, not a key file. |
+| `.numbers` | Apple Numbers spreadsheet. |
+| `.rm` | RealMedia video. |
+| `.ogg` | Audio or video. The stored MIME type decides which player opens. |
+
+## Related
+
+- [Choose a file format](/documents/file-types): Quick format guidance and upload limits.
+- [Upload documents](/documents/upload): Batch upload, folder upload, and auto-unzip.
+- [Processing and previews](/documents/processing-and-previews): Processing states, retry, and preview access.
+- [Viewer media types](/sharing/viewer-media-types): What each viewer renders and which controls apply.
+- [Document permissions](/documents/permissions): How view and download permissions resolve for viewers.
+- [Limits](/reference/limits): Every plan, hard, surface, and provider limit.

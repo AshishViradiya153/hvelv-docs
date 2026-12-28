@@ -1,0 +1,216 @@
+---
+title: Glossary
+description: Definitions for Hvelv workspaces, documents, data rooms, links, viewers, analytics, plans, storage, API, and webhook terms, including commonly confused pairs.
+---
+
+Hvelv uses one name for each product object, role, and control. This glossary gives the canonical meaning of each term, its common aliases, and the page that explains it in full. Product terms come first; API and internal names appear only where they help explain a visible behavior.
+
+## Workspace and people
+
+| Term | Definition |
+| --- | --- |
+| **Workspace** | The top-level container for team members, documents, data rooms, storage, billing, settings, and the audit record. Plan capacity applies per workspace. See [Concepts](/getting-started/concepts). |
+| **Organization** | The account and API name for a workspace. A person can belong to several organizations, with a different role and plan in each. See [Organizations](/workspace/organizations). |
+| **Account** | A person's Hvelv sign-in identity across workspaces. Profile, password, two-factor authentication, and passkeys belong to the account, not to one workspace. See [Account profile](/workspace/account-profile). |
+| **Team member** | A person invited to the workspace. Team members have a workspace role and consume a seat. Do not call a team member a viewer. See [Members and roles](/workspace/members-and-roles). |
+| **Workspace role** | The role assigned to a team member or API key: **Owner**, **Admin**, or **Member**. Owners and admins manage billing where the plan allows; an admin cannot change another admin or the owner. Owners and admins see all content; members see shared content and can be excluded from individual rooms. A role is not a data room group. See [Access controls](/security/access-controls) and [Roles](/workspace/roles). |
+| **Seat** | One team-member slot. Active members, including the owner, use seats, and pending invitations count toward the automatic extra-seat target. Viewers, contacts, and room access do not use seats. A person who belongs to two workspaces uses a seat in each. See [Seat management](/workspace/seat-management). |
+| **Team invitation** | An email invitation to join the workspace. The invitation link expires after 48 hours, and the expired row stays visible under **Pending Invitations** with an **Expired** label. Distinct from a link invitation. See [Team invitations](/workspace/invitations). |
+| **Contact** | A viewer managed in the workspace-wide contact directory. A contact is still a viewer; **contact** describes where you manage the person. See [Contacts](/analytics/contacts). |
+| **Notification kind** | A defined in-app or email notification with its own trigger, recipients, dedupe rule, and retention. Some kinds have an email toggle; some are in-app only. See [Notification kinds](/reference/notification-kinds). |
+
+## Documents and library
+
+| Term | Definition |
+| --- | --- |
+| **All Documents** | The workspace library and the default upload destination. Also called the library. A data room references the same document; it does not create a second copy. See [Documents overview](/documents). |
+| **Document** | A file with one identity across the workspace: versions, uploader, processing state, preview data, placements, tags, links, permissions, and engagement data. See [Documents overview](/documents). |
+| **Link document** | A document whose content is a public `http` or `https` URL. It opens a link page with an **Open link** action and records opens instead of dwell. See [Add a link as a document](/documents/link-documents). |
+| **Placement** | The link between a document and a library folder or data room. A document can be placed in more than one room, but only once per room. A room-only placement has no library placement. See [Documents overview](/documents). |
+| **Version** | A stored file snapshot of a document. Versions are append-only, and the newest version is **Primary**. A version is not a separate document. See [Versions](/documents/versions). |
+| **Primary version** | The newest version of a document. Viewers see it when they open the document through a link. See [Versions](/documents/versions). |
+| **Processing** | The background conversion and rendering that produces previews, page counts, and thumbnails. A document can be pending, processing, completed, or failed. See [Processing and previews](/documents/processing-and-previews). |
+| **Preview** | The browser-rendered view of a document. A document without a supported preview is delivered as a download. See [Choose a file format](/documents/file-types). |
+| **Download-only** | A document property that gives the viewer a download prompt instead of a preview. A download-only document is always downloadable when the viewer can view it. See [Document permissions](/documents/permissions). |
+| **Folder** | A container for files and other folders in All Documents or a data room. A folder is not a data room; a data room wraps a folder tree with audiences, permissions, links, analytics, and an audit record. See [Folders](/documents/folders). |
+| **Tag** | A workspace-wide label that cuts across folders. Tags are not folders and do not change access. See [Tags](/documents/tags). |
+| **Trash** | The recoverable holding area for deleted documents and folders. Restore requires **Pro** or higher; permanent deletion requires the permanent-delete permission, which **Owner** and **Admin** hold by default. See [Trash](/documents/trash). |
+
+## Sharing and access
+
+| Term | Definition |
+| --- | --- |
+| **Link** | The access grant for one document, one data room, or one upload destination. Access, expiry, download, and viewer behavior live on the link, not on the file. See [Sharing overview](/sharing). |
+| **Document link** | A link that opens one document. The link-level **Allow Download** control applies to uploaded files; it is hidden for link documents and Notion pages. See [Link types](/sharing/link-types). |
+| **Personal link** | A document link created for one recipient, with that recipient's email on its allow list. Also called a personal document link or per-recipient link. Data room invitations create additional data room links, not personal links. See [Link types](/sharing/link-types). |
+| **Data room link** | A link that opens a data room. It is the only link type with per-folder and per-file permissions. See [Data room links](/data-rooms/links). |
+| **Group link** | A data room link with a group audience. It is not a separate link type. Group permissions apply when the link has no per-item permission. See [Groups and permissions](/data-rooms/groups). |
+| **Collect link** | A link that opens an upload destination instead of shared content. Also called a file request link. See [Collect documents overview](/collect-documents). |
+| **Link audience** | Who a data room link admits: **General** (anyone who passes the gates), **Group** (one group of viewers), or **Team** (internal team). Only a group audience uses group permissions. See [Access controls](/security/access-controls). |
+| **Link gate** | A check a viewer passes before content loads: email, one-time code, password, allow or block list, or agreement. A failed gate creates no view. See [Link gates](/security/link-gates). |
+| **Email Protection** | The base identity gate that asks for an email address. It is on by default for new links. See [Link gates](/security/link-gates). |
+| **Email Authentication** | A six-digit one-time code sent to the viewer's email. It requires Email Protection and **Pro**, and collect and upload links require it on every plan. See [Link gates](/security/link-gates). |
+| **Password Protection** | A link password the viewer must supply. It is independent of email. See [Link gates](/security/link-gates). |
+| **Allow & Block Lists** | Email or domain lists checked after the viewer's email is known. A block match wins, and both lists require Email Protection. See [Link access and security](/sharing/access-control). |
+| **Expires At** | The exact date and time a link stops working. It is a lifecycle setting checked before the viewer gates, not a file permission. See [Link lifecycle](/sharing/link-lifecycle). |
+| **Viewer** | The external person who opens a shared link. Viewers do not need a Hvelv account, do not get a workspace role, and do not consume a seat. See [Concepts](/getting-started/concepts). |
+| **Viewer session** | The visit Hvelv creates after a viewer passes the link gates. It is separate from a team-member sign-in session, is bound to the link, and has a lifetime that depends on the link type. See [Sessions and access gates](/sharing/sessions-and-gates). |
+| **View** | One recorded visit or session after the gates pass. One viewer can create many views; a failed gate creates none. See [Metric glossary](/analytics/metric-glossary). |
+| **Unique viewer** | A distinct identified viewer in scope. Anonymous visits cannot be deduplicated. See [Metric glossary](/analytics/metric-glossary). |
+| **Visitor** | The analytics label for a distinct viewer in some room tables, such as **Most Visited → Visitors**. It is not a separate identity type. Prefer **viewer** when you mean the person. See [Data room analytics](/analytics/data-room-analytics). |
+| **Link invitation** | An email that sends a link to named recipients and tracks delivery, clicks, views, uploads, revokes, and expiry. A single link can have many invitations. Distinct from a team invitation. See [Invitations](/sharing/invitations). |
+| **Invitation campaign** | One send, draft, or scheduled batch of link invitations. See [Invitations](/sharing/invitations). |
+| **Link preset** | A saved bundle of link settings copied into a link at creation. Editing a preset does not change existing links. See [Link presets](/sharing/presets). |
+| **Link lifecycle** | The states **Active**, **Inactive**, **Expired**, and **Archived**. Link actions do not delete a link; deleting its parent room or group does. See [Link lifecycle](/sharing/link-lifecycle). |
+| **Custom fields** | Up to three questions shown to a viewer after the gates on a supported document link. They collect context; they are not a gate. See [Custom fields](/sharing/custom-fields). |
+| **Collect documents** | The workspace area for creating collect links and reviewing viewer uploads. See [Collect documents overview](/collect-documents). |
+| **Manage submissions** | A setting that lets uploaders replace, version, or delete files they submitted. On collect links it requires **Advanced**. See [Manage submissions](/collect-documents/manage-submissions). |
+
+## Protection and branding
+
+| Term | Definition |
+| --- | --- |
+| **Watermark** | A text or image overlay applied to protected content on view, download, or both. See [Watermarking](/branding/watermarking). |
+| **Screenshot deterrence** | Browser-level deterrence for screenshot, copy, print, and related shortcuts on a protected view. It raises friction and pairs with watermarking for high-risk material. See [Content protection](/security/content-protection). |
+| **Screen Fencing** | A privacy band that follows the pointer and masks the rest of the page. It is separate from screenshot deterrence and is not available for media or download-only content. See [Content protection](/security/content-protection). |
+| **Custom domain** | A customer-owned domain that serves document or data room links after DNS verification. See [Custom domains](/branding/custom-domains). |
+| **Custom slug** | A readable path segment for a link instead of a random ID. It requires **Pro** and has a length cap and a reserved-route list. See [Custom slugs](/branding/custom-slugs) and [Limits](/reference/limits). |
+| **Brand kit** | Saved viewer branding: brand name, logo, banner, auth title, data room layout, appearance, and content details. A link uses one kit, and one kit can be the workspace default. See [Brand kits](/branding/brand-kits). |
+
+## Data rooms
+
+| Term | Definition |
+| --- | --- |
+| **Data room** | A controlled external workspace with its own sections, folders, documents, groups, links, analytics, Q&A, tasks, downloads, and audit record. It stages the same documents rather than creating a second library, and it can also hold room-only uploads. See [Data rooms overview](/data-rooms). |
+| **Section** | A data-room-only grouping heading that contains folders, not documents. Sections do not receive index numbers. See [Sections, folders, and content](/data-rooms/structure). |
+| **Group** | A named audience of viewers inside one data room. Groups scope folders, permissions, links, and analytics. A group is not a team-member role and does not grant workspace access. See [Groups and permissions](/data-rooms/groups). |
+| **Group member** | A viewer added to a group. Group membership is not team membership and does not consume a seat. See [Groups and permissions](/data-rooms/groups). |
+| **Room member** | A workspace team member with access to a specific data room. Managed in the room's **Settings → Members** tab, not in a group. See [Room members](/data-rooms/members). |
+| **Permission precedence** | The order Hvelv resolves access for an item: per-link permission, then group permission for a group link, then download-only, then the link-level **Allow Download** toggle. See [Document permissions](/documents/permissions). |
+| **New-files policy** | The rule for files added to a room after a link exists: hide them, include them automatically, or approve them per link. It applies only to links with per-folder or per-file permissions. Also called the new-content policy. See [New files on links](/data-rooms/new-content-policy). |
+| **Index file** | A flat Excel, CSV, or JSON list of a room's folders and documents. A team index includes active room content; a viewer index includes only content that viewer can see. See [Room index file](/data-rooms/index-file). |
+| **Index number** | The viewer-facing order for folders and documents in a room. Sections do not receive index numbers. See [Sections, folders, and content](/data-rooms/structure). |
+| **Room-only uploads** | A data room setting that keeps uploads in the room instead of adding them to All Documents. See [Room-only uploads](/data-rooms/room-only-uploads). |
+| **Archive** | A reversible state that removes a room or group from active use and blocks viewer access while preserving content, links, and history. Deleting is permanent. See [Duplicate, archive, and delete](/data-rooms/duplicate-archive-delete). |
+
+## Collaboration
+
+| Term | Definition |
+| --- | --- |
+| **Agreement** | A document attached to a link that a viewer must accept before content loads. Hvelv records the acceptance against the view and in the agreement's **Agreement activity** tab. See [Agreements and NDAs](/collaboration/agreements). |
+| **Agreement activity** | The acceptance register for an agreement document, shown on the **Agreement activity** tab. It records one row per acceptance: viewer, time, link, and agreement. See [Agreement acceptance register](/collaboration/signature-register). |
+| **Q&A** | Room-scoped questions and answers. A published answer can appear in the viewer-facing FAQ. See [Q&A](/collaboration/q-and-a). |
+| **Published FAQ** | The set of questions with published answers that viewers can browse in a room. See [Q&A](/collaboration/q-and-a). |
+| **Question status** | **Open**, **In progress**, **Answered**, or **Closed**. See [Q&A](/collaboration/q-and-a). |
+| **Answer status** | **Draft** or **Published**. Only a published answer can be public. See [Q&A](/collaboration/q-and-a). |
+| **Task** | A room board item for internal work. It can carry an assignment, due date, comments, subtasks, and an action for a viewer. See [Tasks and document requests](/collaboration/tasks). |
+| **Document request** | A task with an **Upload file** action. The viewer submits a file to a fixed destination folder. See [Tasks and document requests](/collaboration/tasks). |
+| **Submission** | A file a viewer uploads against a task request. See [Tasks and document requests](/collaboration/tasks). |
+| **Request status** | The viewer-facing request state: **Requested**, **Submitted**, **Under review**, **Approved**, **Waived**, or **Cancelled**. See [Tasks and document requests](/collaboration/tasks). |
+| **Submission status** | **Pending review**, **Approved**, **Rejected**, or **Superseded**. Viewers see Superseded as **Replaced**. See [Tasks and document requests](/collaboration/tasks). |
+| **Board status** | The internal task state: **Open**, **In progress**, **Complete**, or **Cancelled**. See [Tasks and document requests](/collaboration/tasks). |
+| **Task section** | A board grouping. Only tasks in sections attached to a link appear in the viewer's **Tasks** tab. See [Tasks and document requests](/collaboration/tasks). |
+
+## Analytics and audit
+
+| Term | Definition |
+| --- | --- |
+| **Activity** | The engagement record for a document, link, or room: views, unique viewers, time spent, downloads, device, location, and link-level events. See [Analytics overview](/analytics). |
+| **Time spent** | Measured dwell time on a page, sheet, or playback segment. Replays add time but not unique playback time. See [Metric glossary](/analytics/metric-glossary). |
+| **Completion** | The average per-view share of a document or media file consumed, capped at 100%. See [Metric glossary](/analytics/metric-glossary). |
+| **Download** | One recorded download of a document, room file, or bulk export. The same file downloaded twice counts twice. Team downloads are recorded in the audit log. See [Metric glossary](/analytics/metric-glossary). |
+| **Internal view** | A visit from a team member, marked internal. Some analytics surfaces can exclude internal visits. See [Metric glossary](/analytics/metric-glossary). |
+| **Most visited** | The room table that ranks documents by views and distinct visitors. See [Data room analytics](/analytics/data-room-analytics). |
+| **Recent visits** | The room table that lists visit sessions with documents, downloads, uploads, and first and last visit times. See [Data room analytics](/analytics/data-room-analytics). |
+| **Audit record** | The durable, append-only history of viewer, team, system, and API actions. The room surface is **Audit Log**; **audit record** is the concept. See [Audit records](/security/audit-records). |
+| **Actor** | The viewer, team member, system process, or API actor that performs an audit action. See [Audit records](/security/audit-records). |
+
+## Plans, billing, and storage
+
+| Term | Definition |
+| --- | --- |
+| **Plan** | The entitlement tier for a workspace: **Personal**, **Pro**, **Business**, **Business+**, or **Advanced**. A plan sets feature gates and capacity. See [Plans and limits](/reference/plans-and-limits). |
+| **Subscription** | The billing state for a workspace's plan, including interval, renewal or cancellation, and payment. A trial uses a plan without an active paid subscription. See [Billing and plans](/workspace/billing-and-plans). |
+| **Trial** | A time-limited use of a plan. Each workspace gets one trial, and adding a card can extend it. See [Plans and limits](/reference/plans-and-limits). |
+| **Plan gate** | The minimum plan required for a feature, such as data rooms on **Business** or groups on **Business+**. See [Plans and limits](/reference/plans-and-limits). |
+| **Hvelv-managed storage** | Hvelv-operated storage in the region selected for the workspace. See [Storage overview](/connect-s3). |
+| **Connected storage** | A customer-owned S3-compatible bucket connected to Hvelv. Also called connected S3 storage. See [Storage overview](/connect-s3). |
+| **Storage region** | The region for Hvelv-managed storage, or the region of a connected bucket. The managed-storage region is chosen at workspace creation. See [Data regions](/security/data-regions). |
+| **Bucket** | The S3-compatible container that holds objects in connected storage. See [Storage overview](/connect-s3). |
+| **Import** | Copying objects that already exist in a connected bucket into Hvelv. Connecting storage does not move existing objects; import is a separate opt-in. See [Import from S3](/connect-s3/import-from-s3). |
+
+## API and webhooks
+
+| Term | Definition |
+| --- | --- |
+| **API key** | An organization-scoped Bearer secret for the v1 API. Its effective role comes from its owner type; it can also have data room or link narrowing, an expiry, and an IP allowlist. See [API keys](/api-reference/guides/api-keys). |
+| **Minimum role** | The lowest workspace role allowed to call an API endpoint: **Member**, **Admin**, or **Owner**. A request below the minimum returns `403 forbidden`. See [API permissions](/api-reference/guides/scopes). |
+| **Visibility scope** | How much of a workspace a role can see: `ALL` for owners and admins, `SHARED` for members (subject to room exclusions). |
+| **API key narrowing** | An optional limit that restricts a key to selected data rooms or links. Resources outside the allowed set return `404`. See [API authentication](/api-reference/guides/authentication). |
+| **Idempotency key** | The `Idempotency-Key` header that lets a client retry a write without duplicating it. Successful responses and `404` from `DELETE` replay for 24 hours. See [Idempotency](/api-reference/guides/idempotency). |
+| **Webhook** | A workspace endpoint that receives signed HTTP `POST` callbacks when subscribed events occur. See [Webhooks](/webhooks). |
+| **Event** | A named change in the form `{object}.{action}`, such as `link.created` or `document.downloaded`. See [Event catalog](/webhooks/events). |
+| **Delivery** | One HTTP `POST` attempt of one event to one webhook endpoint. Retries repeat the delivery, not the event, and keep the same delivery ID. See [Deliveries and retries](/webhooks/deliveries-and-retries). |
+| **Webhook signature** | The HMAC-SHA256 value in the request header that lets the receiver verify a delivery. It is not an agreement signature. See [Verify signatures](/webhooks/signatures). |
+
+## Acronyms
+
+| Acronym | Expansion |
+| --- | --- |
+| **2FA** | Two-factor authentication |
+| **API** | Application programming interface |
+| **CORS** | Cross-Origin Resource Sharing, the browser rule that controls cross-origin requests |
+| **CSV** | Comma-separated values |
+| **DPA** | Data Processing Agreement |
+| **HMAC** | Hash-based Message Authentication Code |
+| **IP** | Internet Protocol address |
+| **JSON** | JavaScript Object Notation |
+| **KMS** | Key Management Service |
+| **OTP** | One-time password |
+| **S3** | Amazon Simple Storage Service; also the compatible object-storage protocol |
+| **SAML** | Security Assertion Markup Language, used for enterprise single sign-on |
+| **SSO** | Single sign-on |
+| **TTL** | Time to live |
+| **UUID** | Universally unique identifier |
+| **XLSX** | Microsoft Excel workbook format |
+
+## Terms people confuse
+
+| Terms | Distinction |
+| --- | --- |
+| **Viewer** and **team member** | A viewer is external, arrives through a link, needs no account, and consumes no seat. A team member is invited to the workspace, holds a role, and consumes a seat. |
+| **Link** and **invitation** | A link is the access grant and URL. An invitation is an email delivery and tracking record for named recipients. One link can have many invitations, and a document invitation can mint a personal link. |
+| **Data room** and **folder** | A folder stores files. A data room wraps a folder tree with audiences, permissions, links, agreements, analytics, and an audit record. |
+| **Document** and **version** | A document is the stable identity, history, and access record. A version is a file snapshot. A new version becomes Primary, and existing links keep working. |
+| **Link document** and **document link** | A link document is content: a public URL stored as a document. A document link is the access grant that opens a document in Hvelv. |
+| **View** and **visitor** | A view is one visit or session. A visitor is a distinct viewer label in analytics. One visitor can create many views. |
+| **Event** and **delivery** | An event is a named change. A delivery is one HTTP attempt to one endpoint. A retry repeats the delivery, not the event. |
+| **Plan** and **subscription** | A plan is the entitlement tier. A subscription is the billing state for that plan. A trial uses a plan without an active paid subscription. |
+| **Role** and **group** | A role is a workspace permission for a team member. A group is an audience of viewers inside one data room. |
+| **Seat** and **viewer** | A seat is a team-member slot. Viewers never consume seats. |
+| **Group** and **room member** | A group is an external viewer audience. A room member is an internal team member with access to that room. |
+| **Agreement** and **agreement acceptance** | An agreement is the document and gate. Acceptance is the record stored in **Agreement activity**. |
+| **Download-only** and **Allow Download** | Download-only is a document property that forces download when view is allowed. **Allow Download** is a link-level fallback for items without their own permission. |
+| **Section** and **folder** | A section is a room heading that contains folders. A folder contains documents and nested folders. |
+
+## Terms to avoid
+
+| Avoid | Use instead | Why |
+| --- | --- | --- |
+| Dataroom | Data room | Use two words in prose. API fields and code may use `dataroom`. |
+| Team member as viewer | Team member | Viewers are external; team members are internal. |
+| Visitor when you mean the person | Viewer | **Visitor** is an analytics label for a distinct viewer. |
+| Signature register in UI instructions | Agreement activity | The product surface is titled **Agreement activity**. |
+| Business Plus in customer-facing copy | Business+ | The plan label is **Business+**. |
+| Audit trail | Audit record | The concept is the **audit record**; the room surface is **Audit Log**. |
+| Library when you mean the destination name | All Documents | **Library** is a common noun; **All Documents** is the destination. |
+| Share link when context is clear | Link | The link is the access grant. |
+
+## Related
+
+- [Concepts](/getting-started/concepts): How workspaces, documents, data rooms, links, viewers, and storage fit together.
+- [Plans and limits](/reference/plans-and-limits): Plan names, seats, capacity, trials, and feature gates.
+- [Limits](/reference/limits): Hard, plan, surface, and provider limits.
+- [Metric glossary](/analytics/metric-glossary): View, viewer, time, completion, and download definitions.
+- [Audit records](/security/audit-records): How Hvelv records viewer, team, system, and API actions.
+- [Notification kinds](/reference/notification-kinds): Notification categories, triggers, and retention.

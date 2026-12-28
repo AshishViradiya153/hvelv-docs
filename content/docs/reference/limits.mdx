@@ -1,0 +1,446 @@
+---
+title: Limits
+description: Exact plan, hard, surface, and provider limits for uploads, pages, imports, archives, collect links, exports, the API, webhooks, and notifications.
+---
+
+Hvelv applies four kinds of limits. Plan limits come from your subscription, and hard limits are fixed for every workspace. Surface limits apply to one workflow or request path. Provider limits come from the storage provider behind your bucket.
+
+This page lists the exact values, the scope each limit uses, and what happens when you reach it.
+
+## How limits combine
+
+| Type | Set by | Scope | Examples |
+| --- | --- | --- | --- |
+| **Plan limit** | Your workspace plan | Workspace or data room | Documents, data rooms, versions, maximum file size |
+| **Hard limit** | Hvelv | Every workspace | 40 GiB upload ceiling, 1,000-page documents, 20,000-row exports |
+| **Surface limit** | Hvelv | One workflow or request path | 500 files per viewer on a collect link, 100 files per upload batch |
+| **Provider limit** | Your storage provider | Bucket or account | Bucket quotas, request rates, object-size limits |
+
+A plan limit is usually lower than the hard limit. When both apply, the smaller value is the effective limit. Surface limits sit on top of both because they count a different thing, such as one viewer's files on one link.
+
+### Effective limit formulas
+
+| Workflow | Effective limit |
+| --- | --- |
+| Dashboard upload | Lower of the plan maximum file size and the 40 GiB hard ceiling |
+| Collect upload | Lower of the plan file size, the 40 GiB hard ceiling, and the viewer's remaining 5 GiB quota |
+| Connected storage import | 1,000 objects, with total copied bytes capped at 40 GiB |
+| Export | 20,000 rows, then truncation |
+| Data room content | The plan's per-room document cap, independent of the library cap |
+
+The 40 GiB ceiling is absolute. Every self-serve plan sets a lower maximum file size, so the plan value is the one that usually applies in uploads. A file above 40 GiB is rejected even when a storage path could accept it.
+
+### Worked examples
+
+**Plan binds before hard.** On **Advanced**, the plan allows a 25 GiB file and the hard ceiling allows 40 GiB. A 30 GiB upload is refused with `File size exceeds the plan limit (25 GB)`. Upgrade or split the file; the hard ceiling is not the blocker.
+
+**Hard binds in imports.** A 41 GiB object exceeds the connected-storage import ceiling of 40 GiB. Split the object before import. This is the case where the hard ceiling, rather than a plan file size, is the value that blocks the work.
+
+**Surface binds before plan.** On **Business+**, the plan allows a 15 GiB file. A viewer on a collect link has 5 GiB total. A 6 GiB upload fails the viewer quota even though the file size is allowed by the plan. Use a new collect link or reduce the file.
+
+**Two surfaces count different things.** A workspace can have room for another document and still reject a collect upload when that viewer has used 500 file slots on that link.
+
+Plan capacity applies to one workspace. Adding a second workspace does not raise the first workspace's limits. See [Plans and limits](/reference/plans-and-limits) for entitlements and seats.
+
+## Plan ceilings
+
+Document, data room, version, folder, tag, preset, and maximum file-size caps are set per plan. See [Plans and limits](/reference/plans-and-limits#capacity-by-plan) for the full matrix by plan, and [Seats and invitations](/reference/plans-and-limits#seats-and-invitations) for seat limits.
+
+Plan upload sizes are binary gibibytes. The dashboard displays them as GB. See [Uploads and processing](#uploads-and-processing) for the hard ceiling and processing limits.
+
+### What counts against each limit
+
+| Limit | What counts |
+| --- | --- |
+| **Library documents** | Active document placements in **All Documents**. Trashed or removed placements do not count. |
+| **Data room documents** | Active document placements in that room. The same document placed in two rooms counts against both rooms. |
+| **Data rooms** | Non-archived rooms. Archiving a room frees a slot. |
+| **Library folders** | Active library folder nodes. Data room folders do not count against the library folder cap. |
+| **Tags and link presets** | Every tag and preset in the workspace. |
+| **Versions** | Every stored version of a document, including the primary version. |
+| **Seats** | Active team members, including the owner, plus pending invitations in the automatic seat target. |
+
+Limits are checked on the server. The dashboard can show a cap before you start an action, and the API returns `403 exceeded_limit` when a write would cross a plan cap.
+
+### When a plan limit is reached
+
+| Action | Message |
+| --- | --- |
+| Add a library document above the cap | `Document limit reached (300) for your document library. Upgrade to add more documents.` |
+| Add a data room document above the cap | `Document limit reached (1500) for this dataroom. Upgrade to add more documents.` |
+| Add a data room above the cap | `Dataroom limit reached (50). Upgrade to create more.` |
+| Add a version above the cap | `Version limit reached (5). Upgrade to add more versions.` |
+| Add a library folder above the cap | `Folder limit reached (50). Upgrade to create more.` |
+| Add a tag above the cap | `Tag limit reached (25). Upgrade to create more.` |
+| Add a link preset above the cap | `Link preset limit reached (25). Upgrade to create more.` |
+| Upload a file above the plan size | `File size exceeds the plan limit (<limit>). Upgrade to upload larger files.` |
+| Use a feature above the current plan | `exceeded_limit` or a feature-specific upgrade message |
+
+To recover, archive or delete content, move documents out of the capped room, or upgrade the workspace. Removing a plan feature can clear link settings that depend on it.
+
+## Uploads and processing
+
+| Limit | Value | Scope | When exceeded |
+| --- | --- | --- | --- |
+| Maximum file size | Plan value, up to the 40 GiB hard ceiling | Per file | The upload is refused before or during the transfer |
+| Files per dashboard batch | 100 | Per batch | Add another batch; successful files are not uploaded again |
+| Upload chunk size | 4 MiB | Transfer granularity | A large file uses many chunks; this value does not cap file size |
+| PDF pages per document | 1,000 | Per document | Processing fails with the page-limit message |
+| Page image size | 8,000 px per side or 32,000,000 pixels | Per rendered page | Hvelv reduces the render scale instead of failing |
+| PDF page pre-scan and native processing | 64 MiB | Per file | Above 64 MiB, client page counting is skipped and preview processing fails with `Too large to process previews (limit 64 MiB). The original file remains available to download.` |
+| Spreadsheet preview | 20 MiB | Per file for in-browser viewing | The file is available as a download |
+| XLSX viewer | 50 MiB | Per file | The file opens as a download |
+| CAD viewer | 50 MiB | Per file | The file opens as a download |
+| CSV viewer | 25 MiB or 25,000,000 characters | Per file | The file opens as a download |
+| Audio and video transcoding input | 500 MiB | Per version | Transcoding is skipped and the original file is served |
+
+A file above the plan upload size returns an upgrade message. A file above 40 GiB is rejected regardless of plan.
+
+A document with more than 1,000 pages fails processing with `Document exceeds the maximum page limit of 1000 pages. Please contact us for assistance.` Uploads prepend the file name. Split the file into smaller documents and upload the parts. Retrying processing does not bypass the page cap.
+
+For page images, Hvelv lowers the scale until both the side limit and the total-pixel limit fit. Very large pages render at a reduced scale rather than failing.
+
+For files above the transcoding limit, Hvelv keeps the original audio or video and skips the derived stream. Viewers can still play formats their browser supports.
+
+See [Upload documents](/documents/upload) and [Processing and previews](/documents/processing-and-previews).
+
+## Imports from connected storage
+
+| Limit | Value |
+| --- | --- |
+| Scan prefixes per workspace | 20 |
+| Items selected in the import wizard | 500 |
+| Objects per import | 1,000 |
+| Total copied bytes per import | 40 GiB; unchanged ETag matches are excluded |
+| Object size | 40 GiB |
+| Folder depth | 50 |
+| Folder path length | 512 characters |
+| Objects copied with one server-side request | Up to 5 GiB |
+| Multipart copy part size | 64 MiB |
+| Concurrent copy jobs | 4 |
+| Active imports per workspace | 1 |
+| Idle timeout | 2 hours |
+
+An import with more than 1,000 objects fails as a whole before unsupported types are filtered. Objects that exceed the size, depth, or path limits are skipped individually, so valid items can still import. Unsupported file types are skipped without failing the job.
+
+Hvelv fails an import that stops updating after 2 hours so it does not block the next import. Starting another import while one is queued or running adopts the existing job. Completed objects are not copied again.
+
+Above the 5 GiB single-copy threshold, Hvelv uses a multipart copy with 64 MiB parts and up to 4 concurrent part copies.
+
+See [Import from S3](/connect-s3/import-from-s3) and [Bucket permissions and CORS](/connect-s3/permissions-and-cors#permissions).
+
+## Folder imports and bulk link creation
+
+| Limit | Value |
+| --- | --- |
+| Folder index file size | 5 MiB |
+| Folder index formats | XLSX, XLS, CSV |
+| Folder index depth | 10 levels |
+| Folders per index import | 500 |
+| Folder index path length | 400 characters |
+| Folder index name length | 1 to 255 characters |
+| Folder drag-and-drop depth | 20 levels |
+| Folders per drag-and-drop import | 1,000 |
+| Drag-and-drop path length | 400 characters |
+| Bulk link CSV file size | 5 MiB |
+| Bulk link CSV rows | 50 |
+
+A folder index above 5 MiB is rejected before parsing. An index that exceeds the depth, folder-count, or path limits returns a validation message; split the structure into smaller imports.
+
+Bulk link creation imports the first 50 rows and reports that extra rows were ignored. Remove the extra rows and import them in a second file.
+
+Folder index and drag-and-drop limits are separate from the 50-folder cap on the **Personal** plan. The plan cap still applies to the folders that are created.
+
+See [Import from a folder index](/documents/folders) and [Bulk link creation](/sharing/bulk-link-creation).
+
+## Automatic archive extraction
+
+Automatic extraction is available on **Advanced**.
+
+| Limit | Value |
+| --- | --- |
+| Archive upload size | 1.5 GiB |
+| Entries per archive | 10,000 |
+| Uncompressed size | 20 GiB |
+| Bytes per entry | 2 GiB |
+| Compression ratio | 1,000:1, checked after the first 100 MiB of uncompressed output |
+| Path depth | 50 |
+| Path length | 400 characters |
+| Parallel uploads | 4 |
+
+Extraction handles `.zip`, `.zipx`, `.jar`, `.war`, and `.cbz` archives. Nested archives are skipped. Encrypted entries, symlinks and special files, blocked executable and script types, and unsupported file types are skipped and listed in the summary.
+
+The archive stays in the folder as a download-only document. A job can finish as partial when some entries are skipped or fail. Cancelling an upload rolls back the archive and the extracted files. A failed extraction keeps the archive and any files already created so you can retry.
+
+An archive above 1.5 GiB is refused before extraction. Split the archive or upload the files directly.
+
+See [Upload documents](/documents/upload#extract-an-archive).
+
+## Collect links and viewer uploads
+
+| Limit | Value |
+| --- | --- |
+| Files per viewer per link | 500 |
+| Uploaded bytes per viewer per link | 5 GiB |
+| Files per viewer upload batch | 100 |
+| Collect upload session | 1 hour, renewed to a full hour when under 30 minutes remain |
+| Session scope | One link and viewer email; the client IP is recorded |
+
+Collect quotas follow the viewer email and the link, not the workspace or destination folder. A different email or a different collect link starts a separate quota.
+
+| Situation | Effect on quota |
+| --- | --- |
+| Upload a new file | Uses one file slot and the file size |
+| Replace a file or add a version | Does not add a file; all retained versions count toward storage |
+| Permanently delete a submission | Frees the file slot and its storage |
+| Move a submission to trash | Frees its file slot; its bytes stay charged until the file is permanently purged |
+| Rename or move to a folder | No change |
+| Same person uses a different email | A separate viewer and a separate quota |
+| Use a different collect link | A separate quota for that link |
+
+Quota checks return `409` with `code` set to `quota_files` or `quota_bytes`. The messages are `Upload limit reached: this link allows 500 files per viewer (N uploaded).` and `Storage limit reached: this link allows 5 GB per viewer (X uploaded).` A retry does not help because the upload is deleted before the error returns; free space or open a new collect link.
+
+The per-link allowance is fixed. To give a viewer a fresh allowance, open a new collect link. Deleting a submission moves it to the destination trash; permanent deletion frees its stored bytes.
+
+See [Quotas and sessions](/collect-documents/quotas-and-sessions).
+
+## Library structure and bulk actions
+
+| Limit | Value | Scope |
+| --- | --- | --- |
+| Folder tree traversal | 64 levels | Server folder walk |
+| Library folders on Personal | 50 | Workspace |
+| Tags on Personal | 25 | Workspace |
+| Link presets on Personal | 25 | Workspace |
+| Custom fields per link | 3 | Link |
+| Bulk selection | 500 items | Per action |
+| Folder name length | 255 characters | Per folder |
+| Custom slug length | 100 characters | Per link |
+| Reserved custom slugs | 79 | Per domain |
+
+A custom slug is a readable link path. Hvelv stores at most 100 characters and reserves 79 slugs for product routes. Names such as `api`, `admin`, and `view` are rejected. Custom slugs require **Pro**. See [Custom slugs](/branding/custom-slugs).
+
+Sections exist only in data rooms. A section contains folders, not documents. See [Sections, folders, and content](/data-rooms/structure).
+
+Bulk actions count documents and folders together against the 500-item selection limit. Above the limit, Hvelv returns `Select up to 500 items at a time.` Run the action in smaller selections.
+
+See [Link presets](/sharing/presets) and [Custom fields](/sharing/custom-fields).
+
+## Exports and downloads
+
+| Limit | Value |
+| --- | --- |
+| Rows per export | 20,000 |
+| Export formats | CSV, JSON, XLSX |
+| Export processing batch | 100 rows |
+| Room index generation | 10 requests per minute per IP |
+| Single document download | 30 requests per minute per IP |
+| Bulk ZIP download | 10 requests per minute per IP |
+| Data room folder ZIP download | 10 requests per minute per IP |
+| Files per ZIP export | 1,000 |
+| Rows per room index file | 20,000 |
+
+Exports above 20,000 rows are truncated. The warning appears in the toast after the download starts, so check the row count before relying on a filtered export. Narrow the filters or export a smaller date range.
+
+A ZIP export holds at most 1,000 files. Above that, Hvelv returns `This export holds too many files. Download it in smaller parts (max 1000).` Export smaller folder selections when you need more files.
+
+A room index file holds at most 20,000 rows (root, folders, and documents). Above that, generation returns `413 payload_too_large` with `This dataroom has too many items to generate an index file (limit 20,000).` instead of a partial file.
+
+Room index generation is rate-limited to 10 requests per minute per IP. Wait and retry after the window resets.
+
+See [Exports](/analytics/exports) and [Room index file](/data-rooms/index-file).
+
+## API request and pagination limits
+
+API request budgets belong to the API contract, not the workspace plan.
+
+| Limit | Value |
+| --- | --- |
+| Requests per key per bucket | 100 per 60 seconds |
+| Requests per key across all buckets | 600 per 60 seconds |
+| Pre-authentication requests per IP | 3,000 per 60 seconds |
+| Failed authentication | 60 per minute per IP |
+| OpenAPI spec requests | 60 per minute per IP |
+| JSON request body | 1,000,000 bytes (about 0.95 MiB) |
+| List page size | 1 to 100 items, default 25 |
+| Cursor length | 512 characters |
+| Audit `since` delta scan | 2,000 matching events per window |
+| Idempotency key | 1 to 256 characters from `A-Z`, `a-z`, `0-9`, `-`, `_` |
+| Idempotency record | 24 hours |
+| Presigned upload URL | 1 hour for a single PUT; 24 hours for a part and for the upload record |
+| Presigned upload part size | 100 MiB, or one PUT for a file up to 100 MiB |
+
+Lists use `limit` and `cursor`. Pass the `nextCursor` from the previous page as `cursor`. A cursor from another list returns `400 bad_request` with `Invalid cursor`.
+
+A limited request returns `429 rate_limit_exceeded`. Read `Retry-After` and the `X-RateLimit-*` headers, wait, add jitter, then retry. An idempotency replay is checked before rate enforcement, so a replayed request does not consume budget and does not carry rate headers.
+
+The API JSON body cap returns `413 payload_too_large`. Upload bytes do not pass through the JSON API; presigned parts carry them directly to storage.
+
+See [API rate limits](/api-reference/guides/rate-limits), [API pagination](/api-reference/guides/pagination), and [API idempotency](/api-reference/guides/idempotency).
+
+## Webhooks
+
+| Limit | Value |
+| --- | --- |
+| Custom headers per endpoint | 10 |
+| Header name length | 64 characters |
+| Header value length | 1,024 characters |
+| Secret format | `whsec_` + base64 of 24 to 64 bytes |
+| Test sends | 10 per rolling hour per team member, shared across endpoints |
+| Delivery attempts | 8 |
+| Delivery timeout | 15 seconds |
+| Response body | 256 KiB |
+| Delivery history | 90 days |
+| Event payload retention | 90 days, matching delivery history |
+| Retry schedule | 60 seconds base, factor 3, 6-hour cap, with jitter |
+| Retry window | About 12 hours |
+| Auto-disable | 5 days of continuous failure |
+| Manual retry budget | 8 additional attempts |
+
+A `2xx` response within 15 seconds acknowledges the delivery. Redirects and most `4xx` responses are not retried. `429`, `5xx`, timeouts, and network errors are retried. A response body above 256 KiB is truncated in the delivery record; the delivery still succeeds or fails on its HTTP status.
+
+After 5 days of continuous failure, Hvelv disables the endpoint and sends an email and in-app notification. Test sends and retries return `409` while the endpoint is disabled. A manual retry after the payload is purged returns `404 Event payload expired`.
+
+To re-enable an endpoint, save it with delivery on, patch `enabled` to `true`, or change the target URL or operations to a different value. A secret-only PATCH or a secret rotation does not re-enable it. A successful re-enable clears the failure counter.
+
+See [Deliveries and retries](/webhooks/deliveries-and-retries).
+
+## Notifications
+
+| Limit | Value |
+| --- | --- |
+| Retained notifications per user per workspace | 2,000 |
+| View and download notification expiry | 90 days |
+| Other notification expiry | 180 days |
+| Feed page size | 30 |
+| API page size | 20 default, 50 maximum |
+| Unread badge | Capped display at `99+` |
+
+The daily purge removes expired notifications and trims each user's retained notifications to the newest 2,000, counting both read and unread rows. The unread badge probes up to 99 and renders `99+` at 99 or more, so the exact unread total at or above 99 is not displayed.
+
+See [Notification kinds](/reference/notification-kinds) and [Notifications](/workspace/notifications).
+
+## Q&A, tasks, and agreements
+
+| Limit | Value |
+| --- | --- |
+| Question length | 2,000 characters |
+| Answer length | 10,000 characters |
+| Task and submission counts | No fixed count |
+| Agreement acceptance rows | No fixed count |
+
+A question above 2,000 characters or an answer above 10,000 characters is refused with `Answer cannot exceed 10000 characters` or the question equivalent. Shorten the text and submit again.
+
+Task counts, submission counts, and agreement acceptance rows are bounded by workspace access and storage rather than a fixed product cap.
+
+See [Q&A](/collaboration/q-and-a), [Tasks](/collaboration/tasks), and [Agreement acceptance register](/collaboration/signature-register).
+
+## Viewer verification and sessions
+
+| Limit | Value |
+| --- | --- |
+| View OTP per recipient | 1 per 60 seconds |
+| View OTP per recipient per hour | 5 |
+| View OTP per link per hour | 60 |
+| View OTP lifetime | 10 minutes |
+| View OTP wrong attempts | 5, then the code is destroyed |
+| Document view session | 23 hours |
+| Data room session | 2 hours |
+| Collect session | 1 hour |
+| Idle auto-pause | 60 seconds |
+
+OTP limits follow the recipient email and link. A new code replaces the earlier code for that email and link. A wrong-code lockout returns `429` and asks for a new code.
+
+A data room session expires after 2 hours. A collect session lasts 1 hour and is renewed to a full hour when under 30 minutes remain, so upload activity can extend it. An IP change is logged and viewer sessions continue.
+
+File-management writes on submitted files, such as replace, version, and delete, require the original IP and ask the viewer to verify again. A password, agreement, email requirement, or allow and block list change also ends the session and asks the viewer to verify again.
+
+A document opened inside a room uses the data room session and the 23-hour document view session; Hvelv issues no separate in-room cookie. After 60 seconds without activity, Hvelv pauses the view: it hides the content and stops view-time accounting. Press `Esc`, click, or move the mouse to resume; media playback counts as activity.
+
+See [Sessions and access gates](/sharing/sessions-and-gates).
+
+## Account security
+
+| Limit | Value |
+| --- | --- |
+| Email sign-in | 5 attempts per 60 seconds |
+| Email OTP send | 3 per 60 seconds |
+| Email OTP verify | 5 per 60 seconds |
+| Password reset request | 3 per 60 seconds |
+| Two-factor verify and manage | 5 per 60 seconds |
+| Passkey options and verification | 10 per 60 seconds |
+| Two-factor enrollment lease | 1 hour |
+| Trusted device | 1 day |
+
+Rate-limited sign-in and account actions ask you to wait before retrying. Enroll or verify again after the lease expires.
+
+See [Two-factor authentication](/workspace/two-factor-authentication) and [Sign in and sign up](/workspace/sign-in-and-sign-up).
+
+## Viewer and upload request budgets
+
+These budgets protect viewer and upload routes. Most are counted per IP address and per link.
+
+| Surface | Budget |
+| --- | --- |
+| Create a view session | 60 requests per minute per IP |
+| Data room view | 60 requests per minute per IP |
+| Page image | 120 requests per minute per IP per link |
+| Media stream | 120 requests per minute per IP per link |
+| Document preview | 30 requests per minute per IP per link |
+| Download URL | 20 requests per minute per IP per link |
+| Download list | 30 requests per minute per IP per link |
+| PDF download URL | 30 requests per minute per IP per link |
+| Viewer image | 60 requests per minute per IP per link |
+| Asset token | 30 requests per minute per IP per link |
+| Custom field response | 20 requests per minute per IP per link |
+| Agreement handoff | 30 requests per minute per IP |
+| Agreement pages | 60 requests per minute per IP per link |
+| Agreement page image | 120 requests per minute per IP per link |
+| Agreement access token | 20 requests per minute per IP per link |
+| Agreement accept | 30 requests per minute per IP per link |
+| Analytics proof | 60 requests per minute per IP |
+| Page analytics | 600 requests per minute per IP |
+| Video analytics | 120 requests per minute per IP |
+| Published Q&A list | 60 requests per minute per IP per data room |
+| Published Q&A answers | 120 requests per minute per IP per data room |
+| Dashboard upload create | 200 requests per minute per IP |
+| Dashboard upload chunk | 2,000 requests per minute per IP |
+| Collect upload create | 120 requests per minute per IP per link |
+| Collect upload chunk | 2,000 requests per minute per IP per link |
+
+When Hvelv cannot resolve a client IP, those clients share one wider bucket with 20 times the listed budget. A `429` includes `Retry-After`; wait for the window to reset before retrying.
+
+## Images and workspace assets
+
+| Limit | Value |
+| --- | --- |
+| Logo, banner, and profile image | 10 MiB |
+| Watermark image URL | 2,048 characters |
+| Folder index file | 5 MiB |
+| Custom fields per link | 3 |
+
+Images above 10 MiB are refused at upload. Compress or resize the image and upload it again.
+
+See [Branding](/branding) and [Watermarking](/branding/watermarking).
+
+## Provider limits
+
+Hvelv does not apply a separate total-storage quota by plan. Capacity is expressed as document counts and maximum file size.
+
+Where files are stored determines the remaining limits:
+
+- **Hvelv-managed storage** uses Hvelv-operated buckets in the workspace's selected region. Plan counts and file-size limits still apply.
+- **Connected storage** uses your own S3-compatible bucket. Your provider's object-size limits, request rates, bucket quotas, and billing apply in addition to the Hvelv limits on this page.
+
+Provider limits are set outside Hvelv and can change. Check your provider's documentation for bucket quotas and request budgets, and keep the bucket permissions from [Bucket permissions and CORS](/connect-s3/permissions-and-cors) in place.
+
+See [Storage overview](/connect-s3) and [Hvelv-managed storage](/connect-s3/managed-storage).
+
+## Related
+
+- [Plans and limits](/reference/plans-and-limits): Plan capacity, seats, and trials.
+- [Supported file types](/reference/supported-file-types): Formats, previews, and download-only rules.
+- [Compatibility](/reference/compatibility): Browser and preview requirements.
+- [API rate limits](/api-reference/guides/rate-limits): Request budgets and retry headers.
+- [Deliveries and retries](/webhooks/deliveries-and-retries): Delivery outcomes, retries, and endpoint health.
+- [Exports](/analytics/exports): Export surfaces, filters, and formats.
