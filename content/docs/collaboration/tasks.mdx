@@ -1,0 +1,187 @@
+---
+title: Tasks and document requests
+description: Assign internal work, request files from viewers, and review submissions.
+---
+
+Tasks track work inside a data room. They can carry an internal assignment, a due date, comments, subtasks, and an action for the viewer: open a link, download a file, or upload a document.
+
+Tasks require **Advanced**. A link shows tasks only when you turn on **Connect tasks** in **Viewer tasks** and select one or more board sections.
+
+Working on tasks requires room access; submission review controls also require the **Admin** or **Owner** role.
+
+## Open tasks
+
+Open the data room and select **Tasks**.
+
+The page shows status filters, attention banners, and the task board grouped by section.
+
+| Filter | Shows |
+| --- | --- |
+| **Open** | Open and In Progress tasks |
+| **Overdue** | Open tasks past their due date |
+| **Complete** | Completed tasks |
+| **Cancelled** | Cancelled tasks |
+| **Archived** | Archived tasks |
+| **All** | Every task |
+
+The attention banner links to requests that **need review** or are **overdue**.
+
+## Create a task
+
+<Steps>
+  <Step title="Create or choose a section">
+    Select **Add section** to create a board section, or use an existing section.
+  </Step>
+  <Step title="Create the task">
+    Select **Create task**, or press `N`.
+  </Step>
+  <Step title="Fill the task">
+    Enter **Title**, **Description**, **Status**, **Assignees**, **Start date**, **Due date**, and **Section**.
+  </Step>
+  <Step title="Close the task sheet">
+    Changes autosave. The task appears in its section.
+  </Step>
+</Steps>
+
+| Field | Notes |
+| --- | --- |
+| **Title** | Required for a complete task, up to 500 characters. Autosave can create an **Untitled task** before you add one. |
+| **Description** | Up to 5,000 characters |
+| **Status** | **Open**, **In Progress**, **Complete**, or **Cancelled** |
+| **Assignees** | One or more team members |
+| **Start date** | Task start |
+| **Due date** | Must be on or after the start date |
+| **Section** | The board section that groups the task |
+
+Task details also support **Subtasks** and **Comments**.
+
+## Add an action
+
+A task can carry one action:
+
+| Action | What it gives the viewer |
+| --- | --- |
+| **Link** | A button that opens a URL |
+| **File download** | A button that downloads a chosen file |
+| **Upload file** | A document request: the viewer uploads one file into a chosen room folder |
+
+For **Link**, enter a **Name** and **URL**. For **File download**, upload the file to attach. For **Upload file**, choose the destination folder.
+
+## Document requests
+
+An **Upload file** action turns a task into a document request.
+
+- The destination folder is fixed when you configure the action.
+- The viewer uploads one file per submission.
+- The upload creates a document in that folder.
+- The request moves through **Requested**, **Submitted**, **Under review**, **Approved**, **Waived**, or **Cancelled**.
+- The submission can be **Pending review**, **Approved**, **Rejected**, or **Replaced**.
+
+An upload moves the request to **Submitted**. Opening the task detail as a reviewer moves a submitted request with a pending submission to **Under review**. Approving the last pending submission sets the request to **Approved** and the task to **Complete** when no rejected submissions remain; otherwise the request returns to **Requested**. Rejecting resets the request to **Requested** when no pending submission remains.
+
+The review controls live in the task detail sheet under the **Submissions** section, not in the task row.
+
+Review a submission from the task:
+
+| Action | Result |
+| --- | --- |
+| **Approve** | Accepts the submitted file |
+| **Reject** | Rejects it; a rejection reason is required |
+| **Close request** | Sets the request to **Approved** and the task to **Complete** |
+| **Waive** | Sets the request to **Waived**, the task to **Cancelled**, and marks pending submissions **Replaced** |
+
+A rejected submission lets the viewer upload again. The viewer sees the rejection reason.
+
+### Multiple submissions
+
+Each upload creates one submission with one file. A viewer can have several submissions on the same request:
+
+- Uploading again after a rejection marks the earlier submission **Replaced**.
+- Approving one submission marks that viewer's other open submissions **Replaced**.
+- Closing or waiving a request marks its pending submissions **Replaced**.
+- The task detail lists every submission, newest pending first. The viewer checklist loads the 8 most recent submissions.
+
+An uploaded file stays hidden from room links until you approve its submission. Approval publishes the file to the room's links, and each link's own permissions decide who can see it.
+
+## Show tasks on a link
+
+Tasks are private to the team until you expose them.
+
+<Steps>
+  <Step title="Create or edit the link">
+    Create or edit a data room link.
+  </Step>
+  <Step title="Open Viewer tasks">
+    Open **Viewer tasks**.
+  </Step>
+  <Step title="Connect tasks">
+    Turn on **Connect tasks** and select the sections to share.
+  </Step>
+  <Step title="Save">
+    Save the link.
+  </Step>
+</Steps>
+
+Only tasks in the selected sections appear in the viewer's **Tasks** tab. Cancelled and archived tasks are excluded. Tasks in **General** are not shared until you move them into a section. Sections can be shared across multiple links. Changing **Connect tasks** or its sections requires the **Admin** or **Owner** role.
+
+## What the viewer sees
+
+The viewer's **Tasks** tab shows the task, status, dates, and the action.
+
+Required uploads carry a **Required** badge, and the tab shows **X of Y required** progress. The count includes only required uploads that are still active; waived and cancelled requests do not count. An upload counts as done while its submission is **Pending review** or **Approved**.
+
+Tasks with no action still appear with an empty action cell.
+
+If the link shares no tasks, the viewer sees **No tasks yet** with **The host has not shared any tasks on this link yet.**
+
+- **Link** opens the URL.
+- **Download** downloads the configured file.
+- **Upload** opens a one-file upload and saves it to the configured folder.
+- A required upload shows **Upload** until the viewer submits it.
+- Statuses show **Pending review**, **Approved**, **Rejected**, or **Replaced**. **Replaced** means a newer submission replaced that file.
+- A rejected task shows the reason and allows another upload.
+- A task past its due date closes its actions 24 hours after the due time.
+
+## Troubleshooting
+
+For locked controls, missing viewer tasks, upload errors, and review failures, see [Troubleshooting Q&A and tasks](/troubleshooting/qa-and-tasks).
+
+## Examples
+
+### Request an executed contract
+
+- Section: **Contracts**
+- Task: **Upload the executed MSA**
+- Action: **Upload file**, destination `Contracts/Executed`
+- Due date: Friday
+
+The viewer opens **Tasks**, selects **Upload**, and submits the executed PDF. The request moves to **Submitted** and the file shows **Pending review**. The team opens the task's **Submissions** section, selects **Approve**, and the request moves to **Approved** while the task moves to **Complete**.
+
+### Send a client a required download
+
+- Task: **Download the diligence checklist**
+- Action: **File download**, attached checklist PDF
+
+The viewer sees a **Download** button on the task. Downloading the file does not change the task status; the task remains open until the team completes it.
+
+### Keep internal work out of the viewer
+
+- Section: **Internal review** (not attached to any link)
+- Task: **Review Q3 financials**
+- Assignee: the deal lead
+- Subtasks: reconcile revenue, confirm margins, draft comments
+
+Viewers do not see this section. Only sections connected with **Viewer tasks → Connect tasks** appear on a link.
+
+### Reject a wrong upload
+
+The viewer submits the wrong file. The team selects **Reject**, enters a rejection reason, and confirms. The request returns to **Requested**, the viewer sees the reason, and the uploader can submit a replacement. Approving the replacement completes the request.
+
+## Related
+
+- [Collaboration overview](/collaboration): Agreements, Q&A, and tasks that run alongside a share.
+- [Q&A](/collaboration/q-and-a): Collect questions, answer them as a team, and publish a shared FAQ.
+- [Manage submissions](/collect-documents/manage-submissions): Let uploaders correct, version, or remove the files they submitted.
+- [Data room links](/data-rooms/links): Create one link per audience, configure access, and maintain each link.
+- [Viewer experience](/sharing/viewer-experience): What recipients see from the first gate to content, downloads, uploads, and tasks.
+- [List data room tasks](/api-reference/data-rooms/listDataroomTasks): Read board sections and task items from the API.

@@ -1,0 +1,95 @@
+---
+title: Collaboration overview
+description: Use agreements, Q&A, and tasks to move work forward after you share a link.
+---
+
+Agreements, Q&A, and tasks run alongside a share: get terms accepted before content opens, answer viewer questions, publish a shared FAQ, and track internal work. To collect files from outside your workspace, use a collect link in [Collect documents](/collect-documents).
+
+## Start with a task
+
+<Cards columns={3}>
+  <Card icon="share" title="Require an NDA" description="Upload an agreement and gate a link with one-click acceptance." href="/collaboration/agreements" />
+  <Card icon="collaborate" title="Run Q&A" description="Collect viewer questions and publish a shared FAQ." href="/collaboration/q-and-a" />
+  <Card icon="data-room" title="Track tasks" description="Assign work and request files inside a data room." href="/collaboration/tasks" />
+  <Card icon="collect" title="Collect files" description="Use a file-request link that accepts uploads only." href="/collect-documents/create-a-collect-link" />
+  <Card icon="collaborate" title="Review acceptance" description="See who accepted an agreement and through which link." href="/collaboration/signature-register" />
+  <Card icon="api" title="Follow the viewer flow" description="See how a viewer accepts an agreement before content loads." href="/collaboration/agreement-signing" />
+</Cards>
+
+## Compare the collaboration tools
+
+| Tool | Use it for | Where | Plan |
+| --- | --- | --- | --- |
+| **Agreements** | Require acceptance of an NDA or terms before content loads | **Agreements** page, or a link's **Require Agreement** setting | Business and higher |
+| **Q&A** | Collect questions, answer them as a team, and publish a FAQ | A data room's **Q&A** page and the viewer **Q&A** dialog | Advanced |
+| **Tasks and document requests** | Assign internal work and ask viewers to upload documents | A data room's **Tasks** page and the viewer **Tasks** tab | Advanced |
+| **File requests** | Collect files through a dedicated upload link without sharing content | A **collect** link, also called a file request | Business+ and higher |
+
+## How the tools connect to a link
+
+- **Agreements** attach to a link. The viewer accepts the agreement on the gate screen before seeing content. Agreements use one-click acceptance.
+- **Q&A** is enabled per data room. Published questions appear to viewers on the room's links.
+- **Tasks** live in a data room and are exposed to a link through attached task board sections.
+- **File requests** use a collect link that accepts uploads without showing a document library. See [Create a collect link](/collect-documents/create-a-collect-link).
+
+## Choose the right tool
+
+| Goal | Use |
+| --- | --- |
+| Require an NDA or terms before access | [Agreements and NDAs](/collaboration/agreements) |
+| Let viewers ask questions and publish a shared FAQ | [Q&A](/collaboration/q-and-a) |
+| Track internal work with owners and due dates | [Tasks and document requests](/collaboration/tasks) |
+| Ask a viewer to upload a missing document | A task with an upload action, or [Create a collect link](/collect-documents/create-a-collect-link) |
+| Record who accepted an agreement | The document's **Agreement activity** tab |
+| Know when a viewer accepts, asks, or responds | [Notification kinds](/reference/notification-kinds) |
+
+## Viewer surfaces
+
+Viewers meet collaboration in three places:
+
+- The **agreement gate** on a link, with a checkbox and a link that opens the agreement reader in a side panel, then **Accept and Continue**.
+- The **Q&A** dialog from the room header, with published questions and **Ask a Question**.
+- The **Tasks** tab on a room link, with required uploads and review statuses.
+
+Viewers see only published questions, tasks shared on the link, and the agreement they must accept. Internal comments, assignees, and analytics stay with the team.
+
+## Plans and roles
+
+Agreements require **Business** or higher, Q&A and tasks require **Advanced**, and file requests require **Business+**. To expose tasks on a link, turn on **Connect tasks** in **Viewer tasks** on that link.
+
+| Role | What the role can do |
+| --- | --- |
+| Viewer | Accept a required agreement, read and ask questions, and see tasks shared on the link. |
+| Team member | Create and publish Q&A, and manage task sections and tasks. |
+| Owner or admin | Upload, attach, archive, unarchive, and delete agreements, and review viewer submissions. |
+
+Agreement management and link protection are restricted to **Admin** and **Owner** roles. See [Roles](/workspace/roles).
+
+## Example: fundraising diligence
+
+<Steps>
+  <Step title="Gate the link">
+    Gate the data room link with an NDA that uses one-click acceptance.
+  </Step>
+  <Step title="Answer questions">
+    Let the investor ask questions in **Q&A**; the team answers and publishes the useful ones as a FAQ.
+  </Step>
+  <Step title="Request the cap table">
+    Create a task with an **Upload file** action so the investor can send the missing cap table.
+  </Step>
+  <Step title="Review the submission">
+    Open the task, expand **Submissions**, review the uploaded file, and approve it.
+  </Step>
+  <Step title="Check the record">
+    Check the NDA's **Agreement activity** tab for the acceptance record.
+  </Step>
+</Steps>
+
+## Related
+
+- [Agreements and NDAs](/collaboration/agreements): Upload an agreement document, attach it to a link, and require acceptance.
+- [Accept an agreement](/collaboration/agreement-signing): What a viewer does to accept an agreement before content loads.
+- [Agreement acceptance register](/collaboration/signature-register): Review who accepted an agreement, when, and through which link.
+- [Q&A](/collaboration/q-and-a): Collect questions, answer them as a team, and publish a shared FAQ.
+- [Tasks and document requests](/collaboration/tasks): Assign internal work, request files from viewers, and review submissions.
+- [Link access and security](/sharing/access-control): Control who can open a link with email, one-time codes, passwords, lists, expiry, watermark, and agreements.
