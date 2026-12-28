@@ -1,0 +1,132 @@
+---
+title: Two-factor authentication
+description: Enable authenticator codes, save backup codes, trust a device, and recover access.
+---
+
+Two-factor authentication (2FA) adds a one-time authenticator code after any first-factor sign-in: password, email code, passkey, or social provider. It protects the account even if the password is exposed.
+
+Hvelv uses a time-based one-time password (TOTP) from an authenticator app such as 1Password, Authy, Google Authenticator, or a hardware authenticator.
+
+## Before you start
+
+- Sign in to the account.
+- Install an authenticator app or prepare a hardware authenticator.
+- Have a way to save the backup codes securely.
+- Keep access to the account email for recovery.
+
+You can enable 2FA with or without a password. Passwordless accounts can still use 2FA.
+
+## Enable 2FA
+
+<Steps>
+  <Step title="Open security">
+    Open **Account → Security**.
+  </Step>
+  <Step title="Start setup">
+    Select **Enable 2FA**.
+  </Step>
+  <Step title="Confirm with your password">
+    If the account has a password, enter it when prompted.
+  </Step>
+  <Step title="Scan the QR code">
+    Open the authenticator app and scan the QR code. If scanning is not possible, select **Copy setup key** and add it manually.
+  </Step>
+  <Step title="Save the backup codes">
+    Copy or download the backup codes. Each code works once.
+  </Step>
+  <Step title="Enter the code">
+    Enter the 6-digit code from the authenticator. The enrollment lease is 1 hour.
+  </Step>
+  <Step title="Finish">
+    Hvelv enables 2FA and shows **2FA enabled.**
+  </Step>
+</Steps>
+
+## Backup codes
+
+Backup codes let you sign in when the authenticator is unavailable.
+
+- Each code works once.
+- Regenerating backup codes makes the old codes invalid.
+- Store the codes separately from the device that holds the authenticator.
+- Copy or download them from the setup screen or the **New backup codes** action.
+
+If you lose both the authenticator and the backup codes, sign in on a browser that still trusts the device, or ask a workspace admin for a recovery code. A passkey or another first-factor method does not bypass the second factor.
+
+## Recovery codes
+
+A recovery code is an admin-issued, one-time code that resets 2FA for a member who lost both the authenticator and the backup codes.
+
+- An owner or admin generates it from **Settings → Members**, using the key icon on the member's row.
+- The code expires after 1 hour and works once. Generating a new code replaces a pending one, and a pending code can be revoked.
+- Share the code over a secure channel. It is shown only once.
+- The member enters it on the 2FA screen under **Lost your authenticator? Use a recovery code**, then selects **Reset authenticator**.
+- Redeeming the code removes the authenticator and signs out every session. The member must set up 2FA again.
+
+You cannot issue a code for yourself. An admin cannot issue one for the owner or another admin.
+
+## Sign in with 2FA
+
+After the password or passkey step, Hvelv asks for the second factor.
+
+| Option | What to enter |
+| --- | --- |
+| **Authenticator code** | The current 6-digit code |
+| **Backup code** | One unused backup code |
+| Trust-device option | Skips the code on this browser for 1 day; signing out does not remove it |
+
+The **Two-factor authentication (2FA)** screen lets you switch to a backup code if the authenticator is unavailable.
+
+## Manage 2FA
+
+Open **Account → Security → Two-factor authentication**.
+
+| Action | Result |
+| --- | --- |
+| **Show QR** | Opens the authenticator setup QR again. Requires the account password or a session younger than 15 minutes |
+| **New backup codes** | Generates a new set and invalidates the old set. Requires the account password or a session younger than 15 minutes |
+| **Disable** | Turns off the second factor after confirmation. Requires the account password or a session younger than 15 minutes |
+
+Disabling 2FA lowers account protection. Keep a passkey or strong password in place.
+
+## Trusted devices
+
+Select the trust-device option to skip the 2FA prompt on that browser for 1 day. Signing out does not remove the trust; clearing the browser's site data does.
+
+- The trust is tied to the browser and device.
+- Signing out does not remove the trust.
+- Clearing the browser's site data or the `trust_device` cookie removes it.
+- The trust expires after 1 day.
+- Do not trust a shared or public device.
+
+## Rate limits
+
+Hvelv limits 2FA verification and management to 5 attempts per minute. The enrollment lease lasts 1 hour. If an attempt is refused, wait and try again with the current code.
+
+## Example: secure an account with 2FA and a passkey
+
+1. Add a passkey on your laptop.
+2. Enable 2FA and scan the QR with your authenticator.
+3. Save the backup codes in your password manager.
+4. Sign out and test passkey sign-in plus the 2FA code.
+5. Add a second passkey on your phone as a backup first factor. The 2FA step still applies.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The code is rejected | Device clock is off, or the code expired | Sync the device clock and enter the current code |
+| The QR code does not scan | Screen brightness or camera focus | Use **Copy setup key** and add it manually |
+| Backup codes are lost | They were not saved, or a new set was generated | Use a trusted browser, or ask a workspace admin for a recovery code. Another first factor does not bypass 2FA |
+| **2FA is not enabled** after setup | The 6-digit code was not verified | Start setup again and complete verification |
+| The second factor is not requested | The browser is trusted, or 2FA is disabled | Check the trusted browser and the 2FA status |
+| The authenticator was lost | The device is unavailable | Use a backup code, a trusted browser, or ask a workspace admin for a recovery code. A passkey still requires the second factor |
+| Too many attempts | Rate limit reached | Wait and retry with a valid code |
+
+## Related
+
+- [Account security](/workspace/account-security): Password, 2FA, and sign-in methods.
+- [Members and roles](/workspace/members-and-roles): Where admins issue recovery codes.
+- [Passkeys](/workspace/passkeys): Device-based passwordless sign-in.
+- [Sign in and sign up](/workspace/sign-in-and-sign-up): Sign-in methods and 2FA prompts.
+- [Password reset](/workspace/password-reset): Recover a forgotten password.

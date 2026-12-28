@@ -1,0 +1,124 @@
+---
+title: Seat management
+description: Understand included seats, extra seats, automatic seat sync, and prorated billing.
+---
+
+A seat is a workspace membership slot for a team member. Seats are not viewer access, data room access, or link access. External viewers never consume a seat.
+
+Each plan includes a number of seats. Hvelv keeps the paid seat quantity in step with your active members, and you can add or reduce extra seats from billing.
+
+## Where seats appear
+
+| Surface | What it shows |
+| --- | --- |
+| **Settings → Members** | The member list and role controls. Invitations are not capped by seats |
+| **Settings → Billing and invoice → Add-ons** | Total seats (included + extra), extra seats, and the extra-seat rate |
+| **Add seats** dialog | How many extra seats to add or reduce, the prorated effect, and the lowest count your members allow |
+
+## Included seats
+
+Each plan includes a set number of seats. See [Plans and trials](/workspace/billing-and-plans#plans-and-trials) for the per-plan seat table and trial lengths.
+
+Extra seats are available as an add-on, up to 10,000 per workspace. The billing page shows the current extra-seat rate for the plan, currency, and billing interval.
+
+<Callout type="note" title="Self-hosted deployments">
+When billing is disabled, member seats are unlimited. The seat caps used for hosted subscriptions do not apply.
+</Callout>
+
+## What consumes a seat
+
+| Item | Consumes a seat |
+| --- | --- |
+| **Active workspace member** | Yes |
+| **Pending team invitation** | Included in the automatic extra-seat target |
+| **Incoming invitation you have not accepted** | No |
+| **Viewer or contact** | No |
+| **Data room member access** | No, if the person is already a workspace member |
+| **Link invitation recipient** | No |
+
+Only workspace members consume seats, but pending invitations are included in the automatic extra-seat target. Sending enough invitations can add billed extra seats before they are accepted. Seats are per workspace, so a person in two workspaces consumes a seat in each one.
+
+## Automatic seat sync
+
+Hvelv computes the target extra-seat quantity from active members plus pending invitations beyond the included seats, and the automatic sync increases the paid quantity to cover it. You do not need to buy seats before inviting someone.
+
+Invitations, cancellations, and expiry queue the automatic seat sync because they change the pending-invitation count. The sync never lowers the paid quantity; use **Reduce seats** to lower it. It runs asynchronously and is coalesced, so **Billing and invoice** can lag behind a change.
+
+## Invitations and seats
+
+Invitations are not limited by purchased seats. Two limits still apply:
+
+- A lapsed subscription blocks new invitations and new members until billing is restored.
+- A workspace can have at most 1,000 pending invitations.
+
+See [Team invitations](/workspace/invitations) for the invitation workflow.
+
+## Add or reduce extra seats
+
+<Steps>
+  <Step title="Open billing">
+    Open **Settings → Billing and invoice**.
+  </Step>
+  <Step title="Find Add-ons">
+    Select **Add seats** in the **Add-ons** card.
+  </Step>
+  <Step title="Choose the count">
+    Use the stepper or a quick-add button. The dialog shows the total users and the extra seats.
+  </Step>
+  <Step title="Review the charge">
+    Outside a trial, the dialog explains that the charge is prorated for the current billing period. During a trial, billing starts when the trial ends.
+  </Step>
+  <Step title="Confirm">
+    Select **Add seats**. The new capacity applies immediately.
+  </Step>
+</Steps>
+
+To reduce extra seats, open the same dialog and select **Reduce seats**. Choose the target count and confirm. You cannot reduce below the seats your active members need; remove members first.
+
+## Remove seats
+
+Reducing extra seats lowers the paid quantity. Removing a member frees their membership slot, but the automatic sync does not reduce paid seats; use **Reduce seats** in the Add seats dialog when you want to lower billing.
+
+A member removal takes effect for workspace access immediately, but the billing quantity can lag until the sync runs.
+
+## Trials
+
+During a trial:
+
+- Adding seats does not charge immediately.
+- The seat dialog states that billing starts when the trial ends.
+- A trial lasts 10 days without a card and 30 days with a card.
+- Adding a card can extend the trial. The billing page shows the current end date.
+- If the trial ends without a plan, the workspace is retained for 14 days for reactivation, then permanently deleted.
+
+## Example: add two analysts
+
+The workspace is on **Business** with 2 included seats and 2 members. You need 2 more people.
+
+1. Invite both analysts from **Settings → Members → Add Member**.
+2. The automatic seat sync includes the 2 pending invitations and bills 2 extra seats.
+3. They accept from the **Incoming** tab and become members, keeping the same 4-seat total.
+4. Open **Settings → Billing and invoice → Add-ons** to see the new seat total and rate.
+
+Pending invitations are included in the automatic seat target, so the paid quantity can increase before invitations are accepted.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Invitations are blocked | The workspace subscription lapsed or access was denied | Restore billing, or ask an owner or admin |
+| Invitations are blocked with active billing | The workspace has 1,000 pending invitations | Cancel old pending invitations |
+| Adding seats is locked | Your role or plan cannot manage billing | Ask an owner or admin |
+| **Add seats** is unavailable | The plan has no extra-seat price, the subscription is set to cancel, or there is no active subscription or trial | Subscribe or continue the plan, or contact support |
+| The seat count does not match members | Seat changes reach billing after a short sync | Wait a minute, then refresh the billing page |
+| Cannot reduce extra seats | Active members still need them | Remove members first, then reduce |
+| A viewer appears to need a seat | Viewers do not consume seats | Keep the person as a link recipient, not a workspace member |
+| Trial seat charge appears | The trial ended or billing started | Check the trial end date on **Billing and invoice** |
+
+## Related
+
+- [Members and roles](/workspace/members-and-roles): Manage members and roles.
+- [Team invitations](/workspace/invitations): Invite, cancel, and accept invitations.
+- [Billing and plans](/workspace/billing-and-plans): Plan, payment, invoices, and plan limits.
+- [Organizations](/workspace/organizations): How seats work across workspaces.
+- [Private S3 storage add-on](/connect-s3/private-s3-add-on): The separate add-on for connected buckets.

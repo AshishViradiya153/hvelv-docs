@@ -1,0 +1,103 @@
+---
+title: Passkeys
+description: Add, rename, and remove passkeys for passwordless sign-in with Face ID, Touch ID, or a security key.
+---
+
+A passkey signs you in with your device lock instead of a password or email code. It uses Face ID, Touch ID, Windows Hello, Android biometrics, or a hardware security key.
+
+Passkeys are personal to your account and work across every workspace you belong to.
+
+## Before you start
+
+| Requirement | Detail |
+| --- | --- |
+| **Device** | A device with a supported biometric or screen lock |
+| **Browser** | A browser that supports passkeys |
+| **Connection** | HTTPS or localhost |
+| **Account** | You must be signed in |
+
+Passkeys are an alternative first-factor sign-in method. Keep a password, another passkey, or a linked OAuth provider available. Backup codes satisfy the second factor only; they are not a substitute for a passkey.
+
+## Add a passkey
+
+<Steps>
+  <Step title="Open passkeys">
+    Open **Account → Passkeys**.
+  </Step>
+  <Step title="Select Add">
+    Select the button in the **Add a passkey** card.
+  </Step>
+  <Step title="Confirm with your device">
+    Use Face ID, Touch ID, Windows Hello, your device PIN, or your security key.
+  </Step>
+  <Step title="Name it">
+    Hvelv suggests a name based on your email. You can rename it later.
+  </Step>
+  <Step title="Check the list">
+    The new passkey appears with its name and last-used date when available.
+  </Step>
+</Steps>
+
+You can add more than one passkey. Add a second one on a backup device so you can still sign in if your primary device is unavailable.
+
+## Sign in with a passkey
+
+1. Open the Hvelv sign-in page.
+2. Select **Log in with passkey**.
+3. Choose the passkey or use the device prompt.
+4. Confirm with the device lock.
+5. If 2FA is enabled, enter the authenticator code or a backup code unless this browser is trusted.
+
+The passkey replaces the password or email code, not the second factor.
+
+## Manage passkeys
+
+| Action | What it does |
+| --- | --- |
+| **Rename** | Changes the passkey label. Use the pencil control |
+| **Remove** | Deletes the passkey after confirmation |
+| **Last used** | Shows the last sign-in date when the authenticator provides it |
+
+Removing a passkey prevents it from being used to sign in. It does not delete your account or change your password. Removing the last passkey is blocked when the account has no password or linked OAuth provider. Adding or removing a passkey requires a sign-in younger than 15 minutes (or your password); renaming only requires a signed-in session.
+
+## Security notifications
+
+Hvelv sends an in-app security alert to you and the current workspace admins when a passkey is added or removed. If you did not make the change, remove the unknown passkey and reset your password immediately.
+
+## Supported devices
+
+| Platform | Typical method |
+| --- | --- |
+| **macOS / iOS** | Touch ID or Face ID |
+| **Windows** | Windows Hello |
+| **Android** | Fingerprint, face, or screen lock |
+| **Hardware key** | USB or NFC security key |
+
+The exact prompt depends on the device and browser. A synced passkey can be available across devices signed into the same platform account.
+
+## Example: add a backup passkey
+
+1. Add a passkey on your laptop.
+2. Add a second passkey on your phone.
+3. Rename them `Laptop` and `Phone`.
+4. Sign out and test **Log in with passkey** on both devices.
+5. Keep a password, another passkey, or a linked OAuth provider as a fallback.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Passkey option is missing | The browser or device does not support passkeys | Use a supported browser and device |
+| **Use HTTPS or localhost** | The page is not served over a secure origin | Open the HTTPS URL or `http://localhost` |
+| A localhost origin error appears | The app was opened with `127.0.0.1` | Open `http://localhost:3000` |
+| The passkey is not recognized | It was removed, or the device/account changed | Add a new passkey and keep a fallback method |
+| The device prompt does not appear | The browser blocked the prompt or the device lock is unavailable | Check browser permissions and device lock settings |
+| A passkey was added unexpectedly | Someone has access to your account or device | Remove it, reset your password, and review active security |
+| The last passkey cannot be removed | Hvelv requires another sign-in method | Add a password or OAuth provider first |
+
+## Related
+
+- [Account security](/workspace/account-security): Password, 2FA, and sign-in methods.
+- [Two-factor authentication](/workspace/two-factor-authentication): Authenticator codes and backup codes.
+- [Sign in and sign up](/workspace/sign-in-and-sign-up): All sign-in methods.
+- [Password reset](/workspace/password-reset): Recover access.

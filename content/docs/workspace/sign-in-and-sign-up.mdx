@@ -1,0 +1,111 @@
+---
+title: Sign in and sign up
+description: Use email, a one-time code, Google, LinkedIn, Apple, or a passkey to access Hvelv.
+---
+
+Hvelv accounts support several sign-in methods. Use the email address on your Hvelv account when you sign in with a provider.
+
+The product labels the sign-in screen **Log in**. Sign in and log in mean the same thing; this page uses both, with **Log in** for the UI.
+
+## Sign up
+
+1. Open **Sign up**.
+2. Choose a method:
+   - **Continue with email** sends a one-time code.
+   - **Use email and password instead** creates a password account.
+   - **Continue with Google**, **LinkedIn**, or **Apple** when the provider is available.
+3. Complete the provider or email step.
+4. Verify your email when prompted.
+5. Finish onboarding and create or join a workspace.
+
+By signing up, you agree to Hvelv's **Terms of Service** and **Privacy Policy**.
+
+If you were invited to a workspace, the sign-up screen shows **You've been invited!** with the workspace name. Create the account with the invited email, then accept the invitation.
+
+## Log in
+
+1. Open **Log in**.
+2. Choose a method:
+   - **Continue with email** sends a one-time code.
+   - **Use email and password instead** asks for the password.
+   - **Continue with Google**, **LinkedIn**, or **Apple**.
+   - **Log in with passkey**.
+3. Complete the step.
+4. If 2FA is enabled, enter the authenticator code or a backup code.
+5. Open the workspace or the workspace list.
+
+The last method you used is marked **Last** on the **Log in** screen.
+
+## Email and password
+
+The sign-up and password-reset forms use the same password rules. See [Password reset](/workspace/password-reset#choose-a-new-password) for the length and character requirements.
+
+Select **Forgot password?** if you do not remember it.
+
+## Email one-time code
+
+With **Continue with email**, Hvelv sends a one-time code to the address. Enter it on **Check your email inbox**.
+
+- The code is valid for 5 minutes and allows 3 attempts.
+- A resend action is available after a 60-second cooldown.
+- If the code expires, request a new one.
+- Entering the code verifies the email and signs you in.
+
+You can switch between email code and password with the link below the form.
+
+## Social sign-in
+
+**Continue with Google**, **Continue with LinkedIn**, and **Continue with Apple** open the provider's sign-in flow. Use the email address on your Hvelv account when you sign in with a provider.
+
+If a provider sign-in fails, choose another sign-in method.
+
+## Passkeys
+
+**Log in with passkey** opens the device prompt. Use the same device lock you used when you added the passkey. See [Passkeys](/workspace/passkeys).
+
+## Two-factor authentication
+
+If 2FA is enabled, Hvelv shows the second-factor screen after the first sign-in step.
+
+- Enter the 6-digit authenticator code, or switch to a backup code.
+- Select the trust-device option to skip the 2FA prompt on that browser for 1 day. Signing out does not remove the trust; clearing the browser's site data does.
+- If the code fails repeatedly, wait for the rate limit and try a fresh code.
+
+See [Two-factor authentication](/workspace/two-factor-authentication).
+
+## Invitations
+
+A workspace invitation can open the **Log in** or **Sign up** screen with an invitation banner.
+
+- Existing account: sign in with the invited email, then accept the invitation.
+- New account: create the account with the invited email, then accept the invitation from the **Incoming** tab.
+- The invited email must match the account email.
+
+## Example: first sign-in from an invitation
+
+1. Open the invitation link.
+2. Select **Continue with email**.
+3. Enter the invited email and the one-time code.
+4. Complete your name and profile if prompted.
+5. Accept the invitation.
+6. Hvelv opens the workspace.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The one-time code does not arrive | Wrong address, spam filter, or delivery delay | Check the address and spam, then resend after the cooldown |
+| The code is expired | Too much time passed | Request a new code |
+| The password is rejected | Wrong password, or the account uses another method | Use **Forgot password?** or the original sign-in method |
+| A provider sign-in starts a different account | The provider email differs from the Hvelv account email | Sign in with the email on your Hvelv account, or use email sign-in |
+| The passkey prompt does not appear | Unsupported browser or no passkey on the device | Use another method or add a passkey |
+| 2FA code is rejected | Device clock or expired code | Sync the clock and use the current code |
+| The invitation is missing after sign-up | The account email differs from the invited email | Sign in with the invited email, or ask an admin to re-invite the address |
+
+## Related
+
+- [Password reset](/workspace/password-reset): Recover a forgotten password.
+- [Two-factor authentication](/workspace/two-factor-authentication): Set up and use a second factor.
+- [Passkeys](/workspace/passkeys): Passwordless sign-in with a device.
+- [Account security](/workspace/account-security): Manage all sign-in methods.
+- [Team invitations](/workspace/invitations): Accept or manage workspace invitations.
