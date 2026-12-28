@@ -1,0 +1,35 @@
+---
+title: Audit records and the API
+description: Where audit activity lives, which endpoints expose it, and how the dashboard audit view works.
+---
+
+Room audit activity is a dashboard surface in **Audit Log** on each data room. The public v1 API exposes engagement and resource endpoints; it does not provide a room audit-log endpoint. Use the dashboard for per-action room audit records and exports.
+
+## Dashboard room audit
+
+Open a data room and select **Audit Log**. The page has two tabs:
+
+| Tab | Contents | Plan |
+| --- | --- | --- |
+| **Viewer** | Viewer sessions and their device, location, and per-view events | Every plan |
+| **All** | Viewer, team, API, and system actions, with actor and action filters | **Advanced** |
+
+Both tabs support a time range and verified-viewer filtering, and export as Excel (.xlsx), CSV, or JSON. See [Audit logs](/analytics/audit-logs) for the table, filters, and exports, and [Audit records](/security/audit-records) for what is recorded.
+
+## Related activity in v1 endpoints
+
+Some v1 endpoints expose related activity records:
+
+| Endpoint | What it returns | Minimum role |
+| --- | --- | --- |
+| [`GET /datarooms/{id}/questions`](/api-reference/data-rooms/listDataroomQuestions) | Q&A questions in a room | Member |
+| [`GET /datarooms/{id}/tasks`](/api-reference/data-rooms/listDataroomTasks) | Task-board items in a room | Member |
+| [`GET /documents/{id}/acceptances`](/api-reference/documents/listDocumentAcceptances) | Agreement acceptances for a document | **Admin** |
+
+API-key actions are recorded at the organization level with the key ID as the actor name. Room and storage audit records are dashboard-only and are not exposed through a Bearer key.
+
+## Related
+
+- [Audit logs](/analytics/audit-logs): Room audit tabs, filters, and exports.
+- [Audit records](/security/audit-records): Scope of the room record.
+- [API permissions](/api-reference/guides/scopes): Minimum-role rules for API endpoints.

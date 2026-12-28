@@ -1,0 +1,203 @@
+---
+title: API keys
+description: Create, narrow, expire, and revoke workspace API keys, and understand how owner type and role bound each key.
+---
+
+API keys authenticate v1 API requests. Each key belongs to one workspace (called an organization in the API) and acts with a role determined by its owner type. A key can also be narrowed to data rooms or links, restricted by an IP allowlist, and given an expiry.
+
+Creating a key requires the **Business+** plan and a dashboard session held by an owner or admin. Listing, updating, and revoking keys use the same session-only routes.
+
+## Key management routes
+
+| Route | Purpose | Idempotency |
+| --- | --- | --- |
+| `GET /api/v1/api-keys` | List keys | Not used |
+| `POST /api/v1/api-keys` | Create a key | Required |
+| `GET /api/v1/api-keys/{id}` | Get one key | Not used |
+| `PATCH /api/v1/api-keys/{id}` | Update a key | Optional |
+| `DELETE /api/v1/api-keys/{id}` | Revoke a key | Optional |
+
+All five routes are session-only. A Bearer key cannot call them and receives `401 unauthorized`. Create, update, and delete also require a session no older than 15 minutes; an older session receives `403 forbidden`, so sign in again first.
+
+## Create a key in the dashboard
+
+1. Open **Settings → Developers → API keys**.
+2. Select **New API key**.
+3. Enter a **Name**.
+4. Choose an **Owner**: **Organization** keeps working if you leave; **You** acts as you and is revoked if you leave.
+5. Choose an **Expiry**: **Never**, **30 days**, **90 days**, or **1 year**.
+6. Select **Create key**.
+7. In **Save your API key**, select **Copy API key**, then **Done**.
+
+The list shows **Name** (with a **Personal** badge for personal keys), **Prefix**, **Expires**, **Last used**, **Created**, and **Status**, with a delete action. To set `dataroomIds`, `linkIds`, or `ipAllowlist`, or to change a key after creation, use the API.
+
+<Callout type="warning" title="The secret is shown once">
+  Copy the secret before you select **Done**. Hvelv stores only a digest and cannot show it again. If you lose it, revoke the key and create a replacement.
+</Callout>
+
+## Create a key with the API
+
+`POST /api/v1/api-keys` requires `Idempotency-Key` and a dashboard session, and accepts:
+
+| Field | Required | Limits |
+| --- | --- | --- |
+| `owner` | No | `organization` (default) or `personal` |
+| `name` | Yes | String, 1 to 100 characters after trimming |
+| `expiresInDays` | No | Integer 1 to 365, `null`, or omitted. Omit or send `null` for no expiry |
+| `dataroomIds` | No | Up to 100 IDs, each 1 to 100 characters. Non-empty. Cannot combine with `linkIds` |
+| `linkIds` | No | Up to 100 IDs, each 1 to 100 characters. Non-empty. Cannot combine with `dataroomIds` |
+| `ipAllowlist` | No | Up to 20 IPv4/IPv6 addresses or CIDR ranges, each 1 to 50 characters. Non-empty |
+
+Keys do not take a `roleId`. Organization keys act as **Admin**; personal keys act as their creator, capped at **Admin**. The schema is strict: an unknown field returns `422`. Data room and link IDs must belong to the workspace, or the request returns `404 not_found`.
+
+```http title="Create request"
+POST /api/v1/api-keys HTTP/1.1
+Host: app.hvelv.io
+Authorization: Bearer <dashboard session>
+Idempotency-Key: create-ci-key-2026-11-05
+Content-Type: application/json
+
+{
+  "name": "CI pipeline",
+  "owner": "organization",
+  "expiresInDays": 90,
+  "dataroomIds": ["0199c0a4-2b3c-7d4e-8f5a-6b7c8d9e0f1a"],
+  "ipAllowlist": ["203.0.113.0/24"]
+}
+```
+
+A first create returns `201` with the key record plus `secret`, and sets `Location: /api/v1/api-keys/{id}`:
+
+```json title="Create response"
+{
+  "data": {
+    "id": "0199c0a4-7f3e-7c2a-9b3d-1a2b3c4d5e6f",
+    "organizationId": "0199c0a4-1a2b-7c3d-8e4f-5a6b7c8d9e0f",
+    "name": "CI pipeline",
+    "keyPrefix": "hv_live_dGhpc2",
+    "role": "admin",
+    "dataroomIds": ["0199c0a4-2b3c-7d4e-8f5a-6b7c8d9e0f1a"],
+    "linkIds": null,
+    "owner": "organization",
+    "expiresAt": "2026-02-03T00:00:00.000Z",
+    "lastUsedAt": null,
+    "ipAllowlist": ["203.0.113.0/24"],
+    "createdAt": "2025-11-05T00:00:00.000Z",
+    "updatedAt": "2025-11-05T00:00:00.000Z",
+    "secret": "hv_live_dGhpc2lzYWZha2VzZWNyZXRrZXkxMjM0NTY3ODkw"
+  }
+}
+```
+
+The secret is `hv_live_` plus 32 random bytes encoded as base64url. `keyPrefix` is the first 14 characters, such as `hv_live_dGhpc2`. It is safe to display and does not authenticate.
+
+Hvelv stores only an HMAC-SHA256 digest of the secret, keyed with a server-side pepper. A previous pepper is accepted during rotation. The plaintext secret never touches the database.
+
+Create requires `Idempotency-Key`. A same-key retry returns `422 idempotency_key_reuse` because the secret-bearing response cannot be replayed. If you lose the response, revoke the key and create a replacement with a new idempotency key. See [API idempotency](/api-reference/guides/idempotency).
+
+## Update a key
+
+`PATCH /api/v1/api-keys/{id}` accepts:
+
+| Field | Required | Behavior |
+| --- | --- | --- |
+| `name` | No | String, 1 to 100 characters after trimming |
+| `expiresAt` | No | ISO 8601 timestamp, `null` to clear, at most 365 days in the future |
+| `dataroomIds` | No | Up to 100 IDs. Send `null` to clear. A non-empty list clears `linkIds` |
+| `linkIds` | No | Up to 100 IDs. Send `null` to clear. A non-empty list clears `dataroomIds` |
+| `ipAllowlist` | No | Up to 20 addresses or CIDR ranges. Send `null` to clear |
+
+At least one field is required. An empty body, an unknown field, or `expiresInDays` returns `422`. An empty narrowing array is rejected; send `null` to clear. A successful update returns `200` with the key record, without `secret`. A key that is not in the workspace returns `404 not_found`.
+
+## Revoke a key
+
+`DELETE /api/v1/api-keys/{id}` deletes the key immediately and returns `204` with no body.
+
+Requests with the revoked key fail with `401 unauthorized` on the next call. Revocation is immediate and is not plan-gated, so you can revoke keys after a downgrade. An unknown key returns `404 not_found`.
+
+To rotate without downtime, create a replacement with the same owner and narrowing, deploy it, confirm the workload, then revoke the old key.
+
+## Owner type and effective role
+
+The `owner` field decides how a key relates to its creator.
+
+| Behavior | `organization` key | `personal` key |
+| --- | --- | --- |
+| Identity | A machine user named `<key name> (API key)` with a non-deliverable `@machine.hvelv.invalid` email. It is never a member and cannot sign in | The creator |
+| Effective role on each request | **Admin** | The lower of **Admin** and the creator's live role |
+| Creator demoted to Member | No change | Requests act as **Member** immediately |
+| Creator removed | No change | The key is revoked |
+
+Organization keys outlive their creator by design. Personal keys never exceed their creator. See [API permissions](/api-reference/guides/scopes) for the endpoint minimum-role rules.
+
+## Narrowing
+
+A key is unnarrowed, data-room-narrowed with `dataroomIds`, or link-narrowed with `linkIds`. The two lists cannot be set together; sending both returns `422 unprocessable_entity`. An empty array is rejected. IDs must belong to the workspace.
+
+| Narrowing | List behavior | Resource behavior |
+| --- | --- | --- |
+| **None** | Normal list responses | Any resource the effective role allows |
+| **`dataroomIds`** | Link, document, folder, group, and viewer lists require `?dataroomId=`; missing it returns `400 bad_request`. The data room list returns allowed rooms | Resources outside the allowed rooms return `404 not_found`. Link creation must target an allowed data room |
+| **`linkIds`** | Lists for links, documents, folders, groups, viewers, and data rooms return `404 not_found` | Only allowed links, and documents directly targeted by an allowed document link. Cannot create links, data rooms, folders, or groups; upload files; or add versions |
+
+Resources outside the allowed data rooms or links return `404 not_found`, the same response as a missing resource.
+
+## Expiry and IP allowlist
+
+**Expiry.** `expiresInDays` sets `expiresAt` at creation and accepts 1 to 365 days; omit it or send `null` for no expiry. `PATCH` can change or clear `expiresAt` as long as the new value is at most 365 days away. An expired key stays in the list with status **Expired** and returns `401 key_expired`.
+
+**IP allowlist.** `ipAllowlist` accepts up to 20 IPv4/IPv6 addresses or CIDR ranges. The check is fail-closed: a request from an address outside the list returns `403 forbidden`, and a request whose client IP cannot be resolved also fails. On self-hosted deployments, set `TRUSTED_PROXY_HEADER` to a header your reverse proxy overwrites, and set `TRUSTED_PROXY_CIDRS` when the header carries a proxy chain.
+
+## Plan gate
+
+Creating a key requires **Business+** (`apiKeys` entitlement). If the workspace is below it, create returns `403 exceeded_limit`. Listing, reading, updating, and revoking keys are not plan-gated, so you can audit and revoke access after a downgrade.
+
+Every request still passes the organization access gate: an organization with no usable plan returns `403 exceeded_limit` until billing is resolved.
+
+## Response fields
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | string | Key ID |
+| `organizationId` | string | Workspace ID |
+| `name` | string | Dashboard label |
+| `keyPrefix` | string | First 14 characters of the secret. Safe to display |
+| `role` | string | `admin` for every key; personal keys are capped by their creator at request time |
+| `dataroomIds` | string array or `null` | `null` means all data rooms |
+| `linkIds` | string array or `null` | `null` means all links |
+| `owner` | string | `organization` or `personal` |
+| `expiresAt` | ISO 8601 string or `null` | `null` means no expiry |
+| `lastUsedAt` | ISO 8601 string or `null` | Last recorded use. `null` until first use |
+| `ipAllowlist` | string array or `null` | `null` means any client IP |
+| `createdAt` | ISO 8601 string | Creation time |
+| `updatedAt` | ISO 8601 string | Last update time |
+| `secret` | string | Create response only. Never returned again |
+
+## List keys
+
+`GET /api/v1/api-keys` returns keys newest first. Use `limit` (default `25`, range 1 to 100) and the opaque `cursor` from `pagination.nextCursor`:
+
+```json
+{
+  "data": [],
+  "pagination": {
+    "nextCursor": null,
+    "prevCursor": null,
+    "hasMore": false,
+    "direction": "forward"
+  },
+  "pageInfo": {
+    "hasNextPage": false,
+    "hasPreviousPage": false,
+    "startCursor": null,
+    "endCursor": null
+  }
+}
+```
+
+## Related
+
+- [API keys overview](/api-reference): Base URL, authentication, and narrowing summary.
+- [API permissions](/api-reference/guides/scopes): Minimum-role rules and narrowing.
+- [API authentication](/api-reference/guides/authentication): Bearer auth and session-only routes.
+- [API idempotency](/api-reference/guides/idempotency): Retry behavior for `POST /api-keys`.

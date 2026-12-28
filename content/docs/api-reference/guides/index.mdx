@@ -1,0 +1,25 @@
+---
+title: API guides
+description: Authentication, permissions, errors, rate limits, pagination, idempotency, uploads, versioning, and audit logs.
+---
+
+These guides explain the behavior behind the v1 API reference: how a request is authenticated, what a key can do, how responses are shaped, and how to retry safely. Each operation page links back to the relevant guide.
+
+<Cards columns={2}>
+  <Card icon="api" title="API authentication" description="Send a Bearer key, understand the check order, and read auth errors." href="/api-reference/guides/authentication" />
+  <Card icon="workspace" title="API keys" description="Create, narrow, expire, and revoke keys." href="/api-reference/guides/api-keys" />
+  <Card icon="workspace" title="API permissions" description="How minimum roles, visibility scope, and key narrowing combine." href="/api-reference/guides/scopes" />
+  <Card icon="api" title="Errors" description="The error envelope, status map, and code dictionary." href="/api-reference/guides/errors" />
+  <Card icon="api" title="Rate limits" description="Budgets, headers, and 429 behavior." href="/api-reference/guides/rate-limits" />
+  <Card icon="api" title="Pagination" description="Cursor rules, aliases, and the response envelope." href="/api-reference/guides/pagination" />
+  <Card icon="api" title="Idempotency" description="Required writes, fingerprints, and replay." href="/api-reference/guides/idempotency" />
+  <Card icon="share" title="Uploads and versions" description="Presigned uploads, finalization, and processing states." href="/api-reference/guides/uploads-and-versions" />
+  <Card icon="api" title="Versioning" description="Path versioning, discovery, and conditional requests." href="/api-reference/guides/versioning" />
+  <Card icon="data-room" title="Audit logs" description="Room audit filters, delta sync, and plans." href="/api-reference/guides/audit-logs" />
+</Cards>
+
+## Related
+
+- [API reference](/api-reference): Every endpoint by resource.
+- [Webhooks](/webhooks): Receive signed events.
+- [Status codes](/reference/status-codes): The short HTTP status map.

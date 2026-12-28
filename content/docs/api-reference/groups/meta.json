@@ -1,0 +1,18 @@
+{
+  "title": "Groups",
+  "icon": "Users",
+  "description": "Reusable sets of viewers for link permissions.",
+  "pages": [
+    "listGroups",
+    "createGroup",
+    "getGroup",
+    "updateGroup",
+    "deleteGroup",
+    "getGroupDetail",
+    "listGroupMembers",
+    "addGroupMember",
+    "removeGroupMember",
+    "getGroupPermissions",
+    "updateGroupPermissions"
+  ]
+}

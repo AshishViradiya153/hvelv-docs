@@ -1,0 +1,16 @@
+{
+  "title": "Viewers",
+  "icon": "Eye",
+  "description": "People who viewed shared content.",
+  "pages": [
+    "listContactVisits",
+    "getContact",
+    "listViewers",
+    "createViewer",
+    "getViewer",
+    "updateViewer",
+    "deleteViewer",
+    "listViewerInvitations",
+    "listViewerVisits"
+  ]
+}

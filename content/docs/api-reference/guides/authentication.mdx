@@ -1,0 +1,204 @@
+---
+title: API authentication
+description: Send a Bearer API key, understand what it identifies, and handle the authentication checks, errors, and rate limits.
+---
+
+The Hvelv v1 API authenticates requests with a workspace API key over HTTPS. Send the key in the `Authorization` header using the `Bearer` scheme. Dashboard requests use a signed-in session instead.
+
+## Send the key
+
+```bash
+export HVELV_API_KEY="hv_live_..."
+
+curl -sS https://app.hvelv.io/api/v1/organizations/current \
+  -H "Authorization: Bearer $HVELV_API_KEY"
+```
+
+The response identifies the organization bound to the key:
+
+```json
+{
+  "data": {
+    "id": "0199c0a4-1a2b-7c3d-8e4f-5a6b7c8d9e0f",
+    "name": "Acme",
+    "slug": "acme",
+    "timezone": "Europe/Berlin"
+  }
+}
+```
+
+The scheme is matched case-insensitively, and extra whitespace is ignored. Any other scheme is rejected. Do not send the key in a query string, a custom header, or a URL.
+
+## Key format and storage
+
+| Property | Behavior |
+| --- | --- |
+| Prefix | `hv_live_` |
+| Secret | `hv_live_` plus 32 random bytes encoded as base64url |
+| Display | Shown once in the `201` create response |
+| Stored in the key record | A short `keyPrefix` and an HMAC-SHA256 digest; the full secret is never stored |
+| Pepper | HMAC-SHA256 with a server-side pepper; a previous pepper is accepted during rotation |
+| Lifetime | `expiresInDays` from 1 to 365 at creation, or no expiry; `PATCH` can change or clear `expiresAt` |
+| Rotation | Create a replacement key, switch the client, then revoke the old key |
+| Revocation | Immediate; the next request with the revoked key fails |
+
+`keyPrefix` is the first 14 characters of the secret. It is safe to display and does not authenticate. Hvelv issues one live key type; there are no test-mode keys.
+
+If the create response is lost, the full secret cannot be recovered. Revoke the key and create another.
+
+## What the key identifies
+
+A key belongs to one organization. The organization comes from the key record, not from an `organizationId`, `orgId`, or `slug` query parameter.
+
+A key also carries:
+
+- **Owner type**: `organization` (default) acts as its own machine user and outlives the creator; `personal` acts as the creator and is capped by their live role.
+- **Effective role**: `admin` for organization keys, or the lower of `admin` and the creator's live role for personal keys.
+- **Narrowing**: an optional `dataroomIds` or `linkIds` list of up to 100 IDs.
+- **Expiry**: an optional `expiresAt`.
+- **IP allowlist**: up to 20 IPv4 or IPv6 addresses and CIDR ranges.
+
+### Owner type and effective role
+
+| Key owner | Acts as | Creator demoted | Creator removed |
+| --- | --- | --- | --- |
+| `organization` | A machine user, never a member | No change | No change |
+| `personal` | The creator | Access shrinks immediately | The key is deleted |
+
+A personal key acts as the lower of **Admin** and its creator's live role, so demoting the creator shrinks the key's access immediately. An organization key acts as **Admin** and is unaffected by membership changes.
+
+### Permissions and narrowing
+
+A Bearer key acts with its effective role, and each endpoint declares a minimum role. A role below the minimum returns `403 forbidden`.
+
+- **Data-room-narrowed key**: link, document, folder, group, and viewer lists require `?dataroomId=`; missing it returns `400 bad_request`. The data room list returns only allowed rooms.
+- **Link-narrowed key**: cannot list links, documents, folders, groups, viewers, or data rooms, create links or data rooms, or upload. It can reach only its allowed link IDs. Room analytics and document visits return `404`.
+- `dataroomIds` and `linkIds` cannot both be set.
+- Resources outside the allowed rooms or links return the same `404` as missing resources.
+
+See [API permissions](/api-reference/guides/scopes) for the permission model and [API keys](/api-reference/guides/api-keys) for key fields.
+
+## Authentication check order
+
+For a Bearer request, Hvelv checks in this order. The first failing check decides the response:
+
+1. `Hvelv-Version` pin, if sent. An unknown value returns `400 bad_request`.
+2. Declared body size. A multipart body without `Content-Length` returns `411 length_required`; an oversized body returns `413 payload_too_large`.
+3. Authorization header shape. A header that is present but not `Bearer <token>` returns `401 unauthorized` before the pre-authentication budget is charged. The failure still counts against the failed-authentication budget.
+4. Pre-authentication rate limit per client IP.
+5. Failed-authentication budget per client IP.
+6. Secret digest lookup.
+7. Key expiry.
+8. IP allowlist.
+9. Role resolution: the key's role assignment and, for personal keys, the creator's live membership and role.
+10. Minimum-role check for the endpoint.
+11. Organization access gate (a usable plan).
+12. Per-key rate limits.
+13. Idempotency claim, then the handler.
+
+Narrowing is applied inside the handler after these checks, so an out-of-scope resource returns `404`, not `403`.
+
+A session request follows the same version and body-size checks, then a cross-site request check, the pre-authentication rate limit, session lookup, organization membership resolution, the organization's two-factor mandate, the endpoint minimum-role check, the organization access gate, and the session rate limit.
+
+## Error responses
+
+Authentication failures use the standard error envelope. Branch on `error.code`, not the message.
+
+| Condition | Status | Code |
+| --- | --- | --- |
+| Missing or malformed `Authorization` header, and no session | `401` | `unauthorized` |
+| Unknown or revoked key, key with no live role, or personal key whose creator left | `401` | `unauthorized` |
+| Expired key | `401` | `key_expired` |
+| Client IP outside the key's allowlist | `403` | `forbidden` |
+| Effective role is below the endpoint minimum role | `403` | `forbidden` |
+| Session user is below the endpoint minimum role | `403` | `forbidden` |
+| Cross-site session request | `403` | `forbidden` |
+| Organization requires two-factor authentication and the session user has not enabled it | `403` | `two_factor_required` |
+| Organization access is denied until billing is resolved | `403` | `exceeded_limit` |
+| Unknown `Hvelv-Version` value | `400` | `bad_request` |
+| Invalid or missing organization ID on a session request | `400` | `bad_request` |
+| Resource outside the key's data room or link narrowing | `404` | `not_found` |
+| Multipart upload without `Content-Length` | `411` | `length_required` |
+| Request body over the endpoint's size cap | `413` | `payload_too_large` |
+| Too many requests or failed authentication attempts | `429` | `rate_limit_exceeded` |
+
+`401` means the credential is missing, unknown, expired, or no longer valid. `403` means the credential is valid but is not permitted to do this.
+
+```json
+{
+  "error": {
+    "code": "forbidden",
+    "message": "This API key's role cannot perform this operation",
+    "requestId": "req_01JXYZ..."
+  }
+}
+```
+
+There is no `invalid_scope` error. A permission denial is `403 forbidden`.
+
+See [API errors](/api-reference/guides/errors) for the full envelope and status list.
+
+## Rate limits
+
+| Budget | Limit | Window | Subject |
+| --- | --- | --- | --- |
+| Pre-authentication | 3,000 requests (20,000 when the client IP is unknown) | 60 seconds | Client IP |
+| Failed authentication | 60 requests | 60 seconds | Client IP |
+| Key-wide | 600 requests | 60 seconds | API key |
+| Per resource bucket | 100 requests | 60 seconds | API key and bucket |
+| Session | 600 requests (analytics reads 60, exports 30) | 60 seconds | User in organization |
+
+Only `401 unauthorized` responses count against the failed-authentication budget. A `429` carries `Retry-After` and the `X-RateLimit-*` headers. Limits are not per plan. See [API rate limits](/api-reference/guides/rate-limits) for the full bucket list.
+
+## Session-only endpoints
+
+6 operations require a dashboard session. A Bearer key cannot call them and receives `401 unauthorized`.
+
+| Resource | Operations | Who can call them |
+| --- | --- | --- |
+| API keys | 5: `GET`/`POST /api-keys`, `GET`/`PATCH`/`DELETE /api-keys/{id}` | Owner or Admin dashboard session |
+| Organization | 1: `PATCH /organizations/current` | Owner or Admin dashboard session |
+
+`POST /api/v1/api-keys` requires `Idempotency-Key`; the other session routes accept it optionally. `GET /api/v1/errors` is public and needs no session or key.
+
+## Discovery endpoints
+
+| Route | Access | Rate limit | Cache |
+| --- | --- | --- | --- |
+| `GET /api/v1/openapi.json` | Public. Anonymous callers receive a stub with the document metadata and empty `paths` and `components`; a signed-in session receives the full document | 60 requests per minute per IP | `Cache-Control: private, no-store` |
+| `GET /api/v1/docs` | Requires a session; otherwise `401 unauthorized` | 60 requests per minute per IP | `Cache-Control: private, no-store` |
+| `GET /api/v1/errors` | Public error catalogue | 120 requests per minute per IP | `Cache-Control: public, max-age=300` |
+
+## Request IDs
+
+Every authenticated response includes `X-Request-Id`. Error responses also include the same value in `error.requestId`.
+
+| Header | Meaning |
+| --- | --- |
+| `X-Request-Id` | Request correlation ID, echoed from the request or generated |
+| `Cache-Control` | `private, no-store` on authenticated responses |
+
+Send `X-Request-Id` from your client to correlate your logs with Hvelv logs. Accepted characters are `A-Z`, `a-z`, `0-9`, `.`, `_`, `:`, and `-`, up to 128 characters. An invalid value is replaced with the platform request ID or a generated UUID.
+
+## Safe key handling
+
+Treat the secret like a password:
+
+- Store it in a secret manager or environment variable, never in source control or client-side code.
+- Use HTTPS in production. Local development can use HTTP.
+- Use a separate key for each workload so rate limits and revocation stay isolated.
+- Assign the smallest role, narrow the key to the data rooms or links it needs, and add an expiry and IP allowlist where the workload allows it.
+- Never log the full secret. Use `keyPrefix` or the key ID in records.
+- Review `lastUsedAt` in the key list. It updates at most once per hour, so it is a usage signal, not a per-request log.
+- Revoke a compromised key immediately, then create a replacement.
+
+On self-hosted deployments with an IP allowlist, set `TRUSTED_PROXY_HEADER` so Hvelv resolves the real client IP, and `TRUSTED_PROXY_CIDRS` when the header carries a proxy chain. If the IP cannot be resolved, the allowlist denies the request.
+
+## Related
+
+- [API keys](/api-reference/guides/api-keys): Create, narrow, expire, and revoke keys.
+- [API permissions](/api-reference/guides/scopes): Roles, minimum-role rules, and narrowing.
+- [API errors](/api-reference/guides/errors): Error envelope, statuses, and request IDs.
+- [API rate limits](/api-reference/guides/rate-limits): Per-key budgets and failed-auth throttling.
+- [API idempotency](/api-reference/guides/idempotency): Replay behavior for retried writes.
+- [API reference](/api-reference): Endpoint index.

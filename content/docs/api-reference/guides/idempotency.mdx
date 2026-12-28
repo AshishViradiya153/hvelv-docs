@@ -1,0 +1,242 @@
+---
+title: API idempotency
+description: Required write routes, key rules, request fingerprinting, replay behavior, and retry guidance.
+---
+
+Idempotency makes a write safe to retry. Send an `Idempotency-Key` with a `POST`, `PATCH`, or `DELETE` request. Hvelv stores the first response and replays it for 24 hours when the same key, method, path, query, and body arrive again. `POST /uploads` replays for 30 minutes so a replay cannot outlive a presigned URL.
+
+## Required and optional writes
+
+Hvelv requires `Idempotency-Key` on 39 write operations, including the session-only `POST /api-keys`.
+
+| Resource | Operations that require `Idempotency-Key` |
+| --- | --- |
+| Uploads and documents | `POST /uploads`, `POST /upload-image`, `POST /documents`, `POST /documents/bulk`, `POST /documents/{id}/versions`, `POST /documents/{id}/restore`, `POST /documents/{id}/versions/{versionId}/restore` |
+| Data rooms and their nodes | `POST /datarooms`, `POST /datarooms/{id}/access`, `POST /datarooms/{id}/documents`, `POST /datarooms/{id}/nodes`, `PATCH /datarooms/{id}/nodes/{nodeId}`, `DELETE /datarooms/{id}/nodes/{nodeId}`, `POST /datarooms/{id}/nodes/{nodeId}/restore`, `POST /datarooms/{id}/nodes/rebalance` |
+| Folders and library nodes | `POST /folders`, `POST /folders/{id}/restore`, `POST /nodes`, `PATCH /nodes/{id}`, `DELETE /nodes/{id}`, `POST /nodes/{id}/restore` |
+| Links and presets | `POST /links`, `POST /links/{id}/invitations`, `POST /links/{id}/retarget`, `POST /links/{id}/duplicate`, `POST /link-presets` |
+| People and organization | `POST /groups`, `POST /groups/{id}/members`, `POST /tags`, `POST /members`, `POST /members/{id}/content`, `POST /invitations/{id}/cancel`, `POST /invitations/{id}/role`, `POST /viewers`, `POST /domains`, `POST /domains/domain-connect`, `POST /domains/{domain}/primary`, `POST /domains/{domain}/verify`, `POST /api-keys` |
+
+`POST /api-keys` uses a dashboard session, not a Bearer key. Authentication, role, and plan checks still apply before the idempotency layer runs.
+
+Every other `POST`, `PATCH`, or `DELETE` route accepts the header optionally. When you send one, the same replay rules apply. Common optional writes include `PATCH /links/{id}`, `DELETE /documents/{id}`, `PATCH /datarooms/{id}`, `PATCH /folders/{id}`, `PATCH /groups/{id}`, `PATCH /api-keys/{id}` with a session, and `PATCH /viewers/{id}`.
+
+`POST /uploads` declares a presigned upload target. The follow-up finalize routes, `POST /documents` and `POST /documents/{id}/versions`, also require the header.
+
+## Key rules
+
+```http
+Idempotency-Key: create-series-b-link-2026-11-05
+```
+
+- Length is 1 to 256 characters.
+- Allowed characters are `A-Z`, `a-z`, `0-9`, `-`, and `_`.
+- Keys are case-sensitive.
+- A missing or malformed key on a required route returns `400 idempotency_key_invalid` with `Idempotency-Key header is required for this operation`.
+- A malformed key on an optional route returns `400 idempotency_key_invalid` instead of running the request.
+- Without a key on an optional route, Hvelv runs the request normally and stores nothing.
+
+The record is namespaced by credential, method, and path. Two API keys, two dashboard sessions, or two endpoints do not share a record even when they send the same key value.
+
+Use a UUIDv4 or another high-entropy value. Do not put credentials, email addresses, or personal data in the key.
+
+<Callout type="important" title="Use one key per logical request">
+  Reuse the key only for retries of the same request. A new request needs a new key. Reusing a key with a different request is rejected and does not run the handler.
+</Callout>
+
+## Request fingerprint
+
+Hvelv compares a fingerprint made from the query and body. The method and path are part of the storage name.
+
+| Part | Comparison |
+| --- | --- |
+| Method and path | Part of the storage name. The same key on another route is independent |
+| Query | Normalized and sorted, then hashed with the body. Parameter order does not matter |
+| JSON or other raw body | SHA-256 of the exact request bytes. Whitespace and key order matter |
+| Empty body | The literal `empty`, combined with the query when one is present |
+| Multipart | Sorted `name:value` field projection plus each file part's field name, size, and SHA-256. Field values over 64 KiB are hashed. Boundaries, filenames, content types, and other part headers are ignored |
+
+A completed record reused with a different fingerprint returns `422 idempotency_key_reuse`. The check runs before the handler, so no second resource is created.
+
+Headers other than `Idempotency-Key` are not fingerprinted. A replay with a different `If-Match` still returns the stored first response.
+
+## Replay lifecycle
+
+```text
+Request with Idempotency-Key
+            |
+            v
+  Completed record stored? -- yes --> Fingerprint matches? -- yes --> Replay stored response
+            |                                  |
+            | no                               no
+            v                                  v
+   Claim the key                        422 idempotency_key_reuse
+      |               |
+   claimed          held
+      |               |
+      v               v
+  Run handler     Poll every 250 ms for up to 30 s
+      |               |
+      |               +--> result stored --> replay
+      |               +--> claim released --> try to claim
+      |               +--> deadline -------> 409 idempotency_key_conflict
+      v
+  Replayable response?
+  (2xx, or DELETE 404)
+      |               |
+     yes              no
+      |               |
+      v               v
+ Store for 24 h,   Release claim,
+ return response   return response
+```
+
+## Stored responses
+
+| First response | Stored | Replay |
+| --- | --- | --- |
+| `2xx` (`200`, `201`, `202`, `204`, `205`) | Yes | Same status and body for 24 hours; 30 minutes for `POST /uploads` |
+| `404` from `DELETE` | Yes | Same `404` for 24 hours, so a retry gets the same "already gone" answer |
+| `404` from `POST` or `PATCH` | No | Key released. A later retry can succeed if the resource becomes reachable |
+| Other `4xx` (`400`, `409`, `412`, `422`) | No | Key released. The next attempt runs |
+| `5xx` | No | Key released. The next attempt runs |
+| Any other status | No | Key released |
+
+A stored record expires 24 hours after it is written, except for `POST /uploads`, which expires after 30 minutes. Reusing the key after that runs a new request.
+
+Replays include the original status, body, and most headers. They also carry:
+
+- `Idempotency-Replayed: true`
+- `Idempotency-Key` with the submitted value
+
+A stored result that contained a shown-once secret is not replayed. A same-key retry returns `422 idempotency_key_reuse`; see [Shown-once secrets](#shown-once-secrets).
+
+A replay drops `content-length`, `content-encoding`, `transfer-encoding`, `set-cookie`, `set-cookie2`, `Retry-After`, and `X-RateLimit-*` from the stored headers. A `204` or `205` replay has no body.
+
+## Shown-once secrets
+
+Credential-like fields are removed before a response is stored. Names are normalized by case and punctuation, so `secret`, `clientSecret`, `token`, `apiKey`, and `downloadUrl` are all redacted. This covers `POST /api-keys`.
+
+The first response still includes the secret. Hvelv stores the result as redacted, so a same-key retry returns `422 idempotency_key_reuse` with:
+
+```text
+The resource was created, but its response contained a one-time secret that cannot be replayed. Use a new Idempotency-Key to create another resource.
+```
+
+There is no `Idempotency-Redacted` header and no partial replay. If the first response is lost, the secret cannot be recovered from a replay. Revoke the API key and create a new one, or rotate the webhook secret again.
+
+## Concurrent requests
+
+With a shared store configured, a same-key request that arrives while the first is still processing becomes a waiter.
+
+- The leader holds a processing claim for 60 seconds by default.
+- `POST /documents` and `POST /documents/{id}/versions` hold the claim for 600 seconds because upload finalization can outlast the default.
+- Waiters poll every 250 milliseconds for up to 30 seconds.
+- If the leader finishes, waiters replay the stored result.
+- If the leader released the claim after an error, a waiter can take over.
+- If no result exists by the deadline, the waiter returns `409 idempotency_key_conflict`.
+
+A retry sent after the claim expires can become the new leader. That is why the finalize routes use the longer claim.
+
+A `409 idempotency_key_conflict` is safe to retry with the same key and body. Starting a new key because of a conflict can create a duplicate.
+
+## Errors
+
+| Status | Code | Cause | What to do |
+| --- | --- | --- | --- |
+| `400` | `idempotency_key_invalid` | Missing key on a required route, or a malformed key | Send 1 to 256 characters from `A-Z`, `a-z`, `0-9`, `-`, `_` |
+| `409` | `idempotency_key_conflict` | The same key is still processing after the 30-second wait | Wait, then retry with the same key and body |
+| `409` | `conflict` | A route-specific conflict, such as a disabled webhook or an upload that already finalized | Resolve the resource state. This is not an idempotency conflict |
+| `412` | `precondition_failed` | Your `If-Match` no longer matches | The key is released. Re-read the resource, reapply the edit, and retry with the same key |
+| `422` | `idempotency_key_reuse` | The key already completed with a different query or body, or the stored response contained a shown-once secret | Use the original request or a new key for a different request. If the secret is gone, revoke and recreate the credential |
+| `429` | `rate_limit_exceeded` | A request budget is exhausted | Wait for `Retry-After` when present, then retry with the same key and body |
+| `500` | `internal_server_error` | The shared store is missing in production, or a store read, claim, or write failed | Retry. A retry can repeat a write whose response was not recorded |
+| `503` | `service_unavailable` | No limiter store in fail-closed production. A Bearer write can see this before idempotency runs | Restore the store or allow fail-open. Honor `Retry-After: 30` |
+
+## Rate limits and preconditions
+
+The key's resource and key-wide budgets run before idempotency lookup. A replay:
+
+- Returns the stored response after consuming those budgets and the pre-auth IP budget.
+- Carries the current `X-RateLimit-*` headers and drops `Retry-After` from the stored headers.
+
+An invalid key or a reuse mismatch is rejected during replay lookup, after the rate check. On Bearer routes, a `409 idempotency_key_conflict` is also reached after the rate check, so an in-flight waiter consumes the request budget.
+
+`If-Match` is not part of the fingerprint. A `412 precondition_failed` releases the key, so you can re-read and retry with the same key. A completed `2xx` replay does not re-evaluate `If-Match` or the current resource state. For a fresh precondition check, read the resource again and start a new write with a new key.
+
+## Retry examples
+
+This request creates a link. If the response is lost, run the same request with the same `key` and `body`.
+
+```bash
+key="create-series-b-link-2026-11-05"
+body='{"documentId":"doc_018f...","name":"Series B"}'
+
+curl -X POST https://app.hvelv.io/api/v1/links \
+  -H "Authorization: Bearer $HVELV_API_KEY" \
+  -H "Idempotency-Key: $key" \
+  -H "Content-Type: application/json" \
+  -d "$body"
+```
+
+If the server processed the first request, the retry returns the stored `201` with `Idempotency-Replayed: true` instead of creating a second link.
+
+Use a bounded retry loop for automated clients. Keep the same key and the exact same body bytes on every attempt.
+
+```ts
+const key = crypto.randomUUID();
+const body = JSON.stringify({ documentId: "doc_018f...", name: "Series B" });
+
+async function send(): Promise<Response> {
+  return fetch("https://app.hvelv.io/api/v1/links", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.HVELV_API_KEY}`,
+      "Content-Type": "application/json",
+      "Idempotency-Key": key,
+    },
+    body,
+  });
+}
+
+let response: Response | undefined;
+for (let attempt = 0; attempt < 5; attempt++) {
+  try {
+    response = await send();
+  } catch (error) {
+    if (attempt === 4) throw error;
+    await new Promise((resolve) => setTimeout(resolve, 500 * 2 ** attempt));
+    continue;
+  }
+
+  if (response.status !== 429 && response.status < 500) {
+    if (response.status !== 409) break;
+    const code = await response
+      .clone()
+      .json()
+      .then((value) => value.error?.code)
+      .catch(() => undefined);
+    if (code !== "idempotency_key_conflict") break;
+  }
+
+  if (attempt === 4) break;
+  const retryAfter = Number(response.headers.get("Retry-After") ?? 0);
+  const delay = retryAfter > 0 ? retryAfter * 1000 : 500 * 2 ** attempt;
+  await new Promise((resolve) =>
+    setTimeout(resolve, delay + Math.random() * 250),
+  );
+}
+
+if (!response) throw new Error("No response");
+```
+
+Change the key only when the method, path, query, or body changes. Do not reuse a key across different logical requests.
+
+## Related
+
+- [API reference](/api-reference): Endpoint index and conventions.
+- [Authentication](/api-reference/guides/authentication): Bearer auth and session-only routes.
+- [Errors](/api-reference/guides/errors): Error envelope and status codes.
+- [Rate limits](/api-reference/guides/rate-limits): Budgets, headers, and replay exemptions.
+- [Uploads and versions](/api-reference/guides/uploads-and-versions): Upload and finalization flow.
+- [API keys](/api-reference/guides/api-keys): Create-key replay and secret handling.
