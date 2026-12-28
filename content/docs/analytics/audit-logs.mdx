@@ -1,0 +1,126 @@
+---
+title: "Audit logs"
+description: "Review viewer, team, and system actions in the room audit record."
+---
+
+Audit logs are the durable record of actions in a data room. Review them to see who viewed, downloaded, uploaded, archived, changed, or deleted content, and when. Analytics aggregates engagement at query time. The audit record keeps the per-action history.
+
+The room audit record covers viewer, team-member, API, and system actions. API downloads carry the user behind the key, the document and version, and a room ID when the document is placed in a visible data room.
+
+## Before you start
+
+| Requirement | Detail |
+| --- | --- |
+| **Plan** | The **Viewer** tab is available on every plan to any member with room access. The **All** tab requires **Advanced**. |
+| **Access** | Room access controls the room audit page. |
+| **Time range** | Both tabs default to **7 days** and share a time-range picker. The range scopes the tables, counts, expanded viewer logs, and exports. |
+| **IP handling** | Audit records withhold IP in privacy-restricted countries. No audit surface returns IP. |
+
+## How the audit record works
+
+Each audit row has an actor, action, target, and timestamp. The room page reads the audit event store directly, which makes it the stable history behind analytics.
+
+Audit history is append-only during normal operation and follows your [plan history window](/reference/plans-and-limits). Contact support for a longer window or earlier erasure.
+
+## Where to find audit data
+
+| Surface | Path |
+| --- | --- |
+| **Data room** | Open the room → **Audit Log** |
+
+Both tabs have an **Export** action. The **Viewer** tab exports viewer sessions, and the **All** tab exports room audit entries, in Excel (.xlsx), CSV, or JSON.
+
+## What the audit record shows
+
+| Field | Meaning |
+| --- | --- |
+| **Actor** | The viewer, team member, or system actor that performed the action. Room audit focuses on room actors |
+| **Action** | What happened. The label set includes viewed, downloaded, uploaded, archived, deleted, created, updated, `Access denied`, `Invitation created`/`sent`/`send failed`/`revoked`/`deleted`, agreement signed, export lifecycle actions, link state changes, folder and section changes, content moves, and Q&A actions |
+| **Target** | The document, room, link, group, folder, section, question, user, or bulk download the action touched |
+| **Time** | When it happened, in your resolved user time zone |
+
+There is no IP column in the UI, the `/v1` response, or the viewer export. Audit records withhold IP when the request resolves to a privacy-restricted country.
+
+## Data room audit page
+
+Open the room and select **Audit Log**. The page has two tabs.
+
+| Tab | Shows | Plan |
+| --- | --- | --- |
+| **Viewer** | Viewers who accessed the room, with when they visited and what they accessed. Expand a viewer for device, OS, location, and nested per-view events. The session-open row is replaced by the device panel, and the nested table has no toolbar or pagination. | All plans |
+| **All** | Audit entries for the room, including viewer activity, admin changes, and system events, organized by date. | **Advanced** only |
+
+Both tabs have a time-range picker and a **Verified viewer** filter (`View.verified` for that visit). The **All** tab also has **Actor** and **Action** multi-selects, **Reset**, and **View options**.
+
+The **Viewer** tab has **Viewer** and **Target** multi-selects and **Export**. The **All** tab searches its **Actor** and **Action** options through the scoped audit API, so the choices cover the room's matching entries rather than only the rows on the current page.
+
+### Export viewer activity
+
+On the **Viewer** tab, select **Export** to open **Export viewers**. Choose **Excel (.xlsx)**, **CSV**, or **JSON**. The export covers the currently filtered viewer sessions and follows the selected time range. The export focuses on viewer sessions and omits IP.
+
+## Scope of the room record
+
+| Event | How it appears |
+| --- | --- |
+| Gate failures | Failed gate attempts create no view or analytics row, but the **All** tab records `Access denied` (`DATAROOM_ACCESS_DENIED`) for wrong passwords, invalid OTPs, allow/block-list hits, and unavailable agreements |
+| Staff previews | Preview embeds and staff tokens stay out of the audit record |
+| Room invitation sends | Invitation lifecycle events are recorded in `audit_logs__v1` with `DATAROOM_INVITATION_*` actions; a separate console seam keeps operational logs |
+| API downloads | API-actor downloads carry `actorType=API`, the user behind the key, the document and version, and a room ID when the document is placed in a visible data room; they appear on that room's **All** tab, not the default **Viewer** tab |
+
+Internal team visits are labeled in the Viewer column. Filter by **Viewer** on the **Viewer** tab, or switch to **All** and filter by **Actor**, to focus on external viewers.
+
+## Privacy and IP in audit data
+
+Audit records store an IP only where permitted by the rules below. The room audit list, `/v1` schema, and viewer export focus on activity and omit IP. Analytics events never store an IP. For acceptance evidence, use the agreement activity register.
+
+| Region | IP handling |
+| --- | --- |
+| **EU 27** | No IP stored |
+| **EEA, UK, Switzerland** | No IP stored |
+| **EU and EEA territories** | No IP stored |
+| **EU adequacy decisions** | No IP stored |
+| **Unknown country** | Treated as restricted; no IP stored |
+
+See [Privacy and IP handling](/analytics/privacy-and-ip) for the full list and your controls.
+
+## Roles and plans
+
+| Capability | Required role | Plan |
+| --- | --- | --- |
+| View the room audit **Viewer** tab | Any member with room access | Available on every plan |
+| Export viewer activity | Admin or Owner; the **Viewer** tab also requires room access | No export-specific plan check |
+| View the room audit **All** tab | Admin or Owner | **Advanced** |
+| Export the room audit **All** tab | Admin or Owner | **Advanced** |
+
+## Dashboard export and activity
+
+The room audit page exports the **Viewer** tab as Excel (.xlsx), CSV, or JSON and the **All** tab in the same formats on **Advanced**. Room Q&A and task activity also appear in the room's audit view. For the underlying event types, see [Audit records](/security/audit-records).
+
+## Examples
+
+### Investigate access before a deal closes
+
+The **All** tab shows that a viewer downloaded `Project_Atlas_MSA.pdf` at 14:03, then the link was archived at 14:05. You select the target to confirm which file was taken, then narrow the time range to the deal window.
+
+### Separate viewer activity from admin activity
+
+The **Viewer** tab lists only viewers who accessed the room. When a team member asks who changed permissions, switch to **All** and filter by **Action** or **Actor** to find the admin change.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| An action is missing | It was a staff preview or occurred outside this room | Confirm the action writes to this room's audit record |
+| The **All** tab asks for an upgrade | It requires **Advanced** | Upgrade, or use the **Viewer** tab and the API's default viewer actor |
+| API returns 403 for `actorType=all` | Full audit logs require **Advanced** | Use `actorType=VIEWER`, or upgrade |
+| `since` fails or returns a partial set | `since` cannot combine with `verifiedOnly`, and the incremental view keeps at most 2,000 merged events per window | Remove `verifiedOnly` when using `since`, and follow `nextCursor` for the rest |
+| Counts do not match analytics | Audit includes actions outside engagement and is range-scoped; analytics aggregates live views | Align the time range and compare like-for-like actions |
+| Viewer export has no IP | No audit surface returns IP | Use the agreement activity register for acceptance evidence |
+
+## Related
+
+- [Analytics overview](/analytics): How views become analytics.
+- [Data room analytics](/analytics/data-room-analytics): Room-level engagement built on the same visits.
+- [Exports](/analytics/exports): Export engagement, contacts, and viewer activity.
+- [Privacy and IP handling](/analytics/privacy-and-ip): What is stored and what is withheld.
+- [Security and trust](/security): How access is controlled and recorded.

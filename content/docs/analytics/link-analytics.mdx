@@ -1,0 +1,153 @@
+---
+title: "Link analytics"
+description: "Link-scoped visits, invitation activity, and document charts for one link."
+---
+
+Link analytics shows what happened around one link. Open the link from **Links**, then select the **Analytics** tab, or select the **Views** card on **Overview**.
+
+The tab is not identical for every link type. A data room link shows a link-scoped **Recent Visits** table. A document link shows document charts plus an all-time **Visits** table.
+
+A collect link shows its own **Visits** table. Read the section for your link type before comparing numbers.
+
+## Before you start
+
+| Requirement | Detail |
+| --- | --- |
+| **Plan** | Link analytics is included with link access. **Data room analytics** is available on **Business**; **viewer location** requires **Pro**. Sending invitations requires **Advanced**. |
+| **Access** | Any member with link access. |
+| **Date range** | A data room link reuses the room **Recent Visits** query with the URL range and defaults to **7 days**, but shows no range control. A document link's chart has its own **Date**, **Viewer**, and **Verified viewer** filters; its **Visits** table is all-time. A collect link's **Visits** table is all-time. |
+| **Exports** | The embedded tables on the **Analytics** tab hide **Export** for every link type. Export from the room **Analytics** page, the document **Visits** table, or the Collect documents page instead. |
+
+## Where link analytics lives
+
+| Tab | What it shows |
+| --- | --- |
+| **Overview** | Cards for **Views**, **Invitations**, **Created**, and **Expires** (or **Never**). Only **Views** and **Invitations** link to their tabs. |
+| **Analytics** | A link-scoped visits table, plus document charts when the link points to a document. |
+| **Invitations** | Campaigns and recipients. |
+
+The detail view is a team surface. Viewers never see it; they see the public link.
+
+## Which table you get
+
+| Link type | What the **Analytics** tab shows |
+| --- | --- |
+| **Data room link** | **Recent Visits**, scoped to that link, with the room cards and **Export** hidden. The date range comes from the URL and defaults to 7 days. |
+| **Document link** | A document analytics chart with its own **Date**, **Viewer**, and **Verified viewer** filters, followed by an all-time **Visits** table. The chart is scoped to the document, not to the link; only the visit table is link-scoped. |
+| **Collect link** | A **Visits** table with **Viewer**, **Files uploaded**, and **Opened at**. Collect visits are a separate dataset from room visits. |
+
+## Recent Visits (data room links)
+
+One row is one view session. A viewer who reloads the room stays one session. The session includes documents opened, downloads, and uploads; it does not roll up time spent. Time appears per document in the expanded row.
+
+| Column | What it shows |
+| --- | --- |
+| **Viewer** | Name, email, verification and agreement badges, and internal flag. Anonymous visits show **Anonymous viewer**. Select the name to open the contact when one exists. |
+| **Documents** | Documents visited in this session. Expand to see documents and uploads together. |
+| **Downloads** | Downloads in this session. |
+| **Files uploaded** | Files uploaded in this session. |
+| **First Visited** | First room or file-request open in this session, not the viewer's first visit across all sessions. |
+| **Last Visited** | Last room or file-request open in this session. |
+
+Default sort is **Last Visited**, descending. Expand one row to see the documents and uploaded files for that session, plus per-document **View Duration**.
+
+### Verified filter
+
+The visits table has a **Filter visits** button (funnel icon) with **Verified viewer**. It keeps sessions where `View.verified` is true for that visit. The link tab hides the cards, so the filter narrows this table only. For a high-volume link, narrow the range in the URL before filtering.
+
+## Document link visits
+
+For a document link, the **Visits** table lists one row per view. It is not date-filtered; the chart's **Date** filter above it applies to the chart only.
+
+| Column | What it shows |
+| --- | --- |
+| **Viewer** | Name, email, verification state, and internal flag |
+| **View Duration** | Measured time for the view. **N/A** for download-only views; **-** when never measured |
+| **Content** | Which document was viewed. Appears only when views span more than one document |
+| **Completion** | Share of the document read. **N/A** for download-only views |
+| **Downloaded** | Download icon when the viewer downloaded the document |
+| **Viewed At** | View time |
+
+Expand a row for page-duration or playback timing, clicked hyperlinks, and device and location (requires **Pro** or higher). Custom-field responses have their own expand icon and panel; they are not in the normal row expansion.
+
+The document chart above the table is a document analytics surface. It uses the document ID, not the link ID, so its totals can include views from other links to the same document.
+
+For a link document, the chart is replaced by a **Link activity** panel with **Link clicks** and **Unique visitors**. There is no duration chart, completion figure, or page breakdown because the content opens outside Hvelv. See [Add a link as a document](/documents/link-documents).
+
+## Collect link visits
+
+Collect links use a minimal **Visits** table: **Viewer**, **Files uploaded**, and **Opened at**. Expand to see the uploads. There are no document, duration, or completion columns. The same table also appears on the [Collect documents page](/collect-documents/collect-analytics).
+
+## Invitations and activity
+
+The **Invitations** tab shows pending and past campaigns and the per-recipient table. Available actions depend on status:
+
+- **Remind** appears for sent or clicked recipients who have not viewed. It is disabled during a 30-minute cooldown and uses the tooltip **Send reminder**.
+- **Resend** appears for expired recipients, or pending recipients in a partially failed campaign, and only when they have not viewed. It uses the tooltip **Resend invitation** and has the same 30-minute cooldown.
+- **Revoke** uses **Revoke access**. **Delete** uses **Delete record**.
+
+| Column | What it shows |
+| --- | --- |
+| **Recipient** | Email address |
+| **Status** | Delivery state per recipient |
+| **Last sent** | Most recent send time |
+| **Viewed** | First content view or upload, not the invitation-open time |
+| **Follow-ups** | Resends plus reminders |
+| **Actions** | **Remind**, **Resend**, **Revoke**, or **Delete**, when the status allows it |
+
+Sending, reminding, and resending require **Advanced**. See [Invitations](/sharing/invitations).
+
+## Attribution
+
+Hvelv attributes a view by the email the viewer enters, by the invitation recipient, or by a per-recipient link.
+
+| Method | When it is used |
+| --- | --- |
+| **Email entered at the gate** | Email Protection is on and the viewer types an email |
+| **Invitation recipient** | A single-link invitation matches the viewer by email or child-link ID; opening the shared link alone does not attribute the view |
+| **Per-recipient link** | **Unique link per recipient** is on; each recipient gets a separate personal child link, and its views stay on that child link rather than the parent's **Analytics** tab |
+
+Use per-recipient links when you need one attributable identity per person, and open the generated personal link to review its activity. Anonymous views cannot be deduplicated into unique viewers.
+
+## How visits are counted and excluded
+
+- Previews are never tracked.
+- Team visits are recorded and badged **Internal visitor**. The link tables show them by default and have no internal filter. The document chart above a document-link table has its own **Exclude internal visitors** switch.
+- The `bot` flag exists on page and playback events, not on link visit rows. Link visit counts are not bot-filtered.
+- Duration and completion show **N/A** for download-only views and **-** when never measured.
+- Return visits count again as new rows; reloads inside one room session stay one session row.
+
+## Example: see who returned after a follow-up
+
+You send a data room link to a buyer, then send a follow-up a week later. **Recent Visits** shows two sessions for the same **Viewer**, each with its own **First Visited** and **Last Visited** values. The first session opened the financial model; the second opened it again and downloaded the cap table. The **Follow-ups** count in **Invitations** shows one resend plus one reminder, and **Views** confirms the return visit.
+
+## Roles and plans
+
+| Capability | Role | Plan |
+| --- | --- | --- |
+| View link analytics | Any member with link access | No analytics-specific plan gate |
+| View **Invitations** tab | Member with link access | No plan gate to view |
+| Send, remind, or resend | Member with link access | **Advanced** |
+| Device and location | Member with link access | **Pro** or higher; locked placeholder below |
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Analytics** tab is empty | No views through this link in the range, or the URL range is narrow | Open the link again so the range resets, or use the room **Analytics** page to choose a wider range |
+| An inactive link shows no data | Inactive links do not appear in the active links table, but their historical views still exist | Open the link from the archived or inactive filter |
+| Document link shows no **Content** column | Only one document was viewed through the link | Expected, the column appears only when views span more than one document |
+| Document chart totals exceed this link's visits | The chart is scoped to the document, not the link | Compare the chart only with other document views, or use the link **Visits** table |
+| Collect link table looks different | Collect visits are their own dataset | Use the **Visits** table on the Collect documents page for the full view |
+| Views cannot be attributed to a person | Email Protection is off and no invitation was sent | Enable Email Protection or use per-recipient links |
+| **Visits could not be loaded.** | Transient load failure | Reload the page; if it persists, clear the viewer filter |
+| Invitation sent but no view | The recipient did not open the link, or the link expired | Check the link state and expiry |
+
+## Related
+
+- [Data room analytics](/analytics/data-room-analytics): The room-level tables and date controls.
+- [Document analytics](/analytics/document-analytics): Page time and playback for one document.
+- [Contacts](/analytics/contacts): The same viewers across all links.
+- [Invitations](/sharing/invitations): Send a link to named recipients and track each invitation.
+- [Link lifecycle](/sharing/link-lifecycle): Activate, deactivate, expire, and archive a link.
+- [Metric glossary](/analytics/metric-glossary): Definitions for views, visitors, time, and completion.

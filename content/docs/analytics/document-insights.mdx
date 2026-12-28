@@ -1,0 +1,125 @@
+---
+title: "Document insights"
+description: "Read views and visitors over time, downloads over time, and the most engaged viewers for a document."
+---
+
+Document insights is the lower section of a document's **Analytics** tab. It shows **Views over time**, **Downloads over time**, and a **Most engaged viewers** table. Use these panels to see when interest rose, how downloads tracked, and which viewers engaged most.
+
+These panels extend [Document analytics](/analytics/document-analytics), which covers reading time, completion, and devices. This page explains only the charts and table below the type-specific chart.
+
+## Open document insights
+
+<Steps>
+  <Step title="Open the document">Open a document from **All Documents** or a data room.</Step>
+  <Step title="Open Analytics">Select the **Analytics** tab, beside **Overview**, **Versions**, and **Permissions**.</Step>
+  <Step title="Read the charts">Below the type-specific chart, read **Views over time**, then **Downloads over time**, then **Most engaged viewers**.</Step>
+  <Step title="Scope the data">Use **Filter** in the chart toolbar to set **Date**, **Viewer**, **Verified viewer**, **Exclude internal visitors**, or **Data room**. Use the version buttons and the **Chart interval** tabs for the time charts.</Step>
+</Steps>
+
+The same panel appears on a link's **Analytics** tab. Link documents are the exception: they show a **Link activity** panel with **Link clicks** and **Unique visitors**, and no insights charts or viewer table. See [Add a link as a document](/documents/link-documents).
+
+## Before you start
+
+| Requirement | Detail |
+| --- | --- |
+| **Access** | Any member with document access, the same access required for document analytics. |
+| **Plan** | These panels have no separate plan gate in the product source. The per-visit device and location drilldown on document analytics requires **Pro** or higher and is not part of insights. |
+| **Time zone** | Dates and buckets use your resolved time zone. |
+| **Versions** | The charts use the versions selected in the version buttons. The primary version is selected by default, or the highest version when no version is primary. |
+
+## Views over time
+
+**Views over time** is an area chart of unique document views per interval across the selected versions. Its hint reads: "Unique document views per time interval across the selected versions. New and returning are based on a visitor's first view."
+
+| Series | Meaning |
+| --- | --- |
+| **Views** | Distinct view sessions with a page event. One point per view, stamped at its first page event. |
+| **Visitors** | Distinct visitors in the interval. |
+| **New visitors** | Distinct visitors whose first view of the document falls in that interval. |
+| **Returning visitors** | Distinct visitors whose first view of the document falls in a different interval. |
+
+New visitors plus returning visitors equal visitors for the interval.
+
+**Chart interval** offers **Day**, **Week**, and **Month**. **Day** buckets by hour, **Week** by day, and **Month** by week starting Monday. With no **Date** filter applied, the chart defaults to the last 24 hours on **Day**, the last 7 days on **Week**, and the last 30 days on **Month**.
+
+A chart holds up to 1,000 intervals. When a range produces more, Hvelv switches to a coarser interval and disables the denser tabs with **Too many intervals for this date range**.
+
+## Downloads over time
+
+**Downloads over time** is an area chart of downloads per interval across the selected versions. It covers external viewers in data rooms and on standalone document links. **Verified viewer** applies only while a data room is selected, and the **Viewer** filter narrows the chart to the selected viewers.
+
+| Series | Meaning |
+| --- | --- |
+| **Downloads** | Download rows for external viewers across data rooms and standalone document links, including bulk downloads whose version is unknown. |
+| **Download actions** | Distinct download actions in the interval. |
+
+The chart shares its interval with **Views over time**. It has its own **Date** control and, when a data room is selected, a **Verified viewer** control. Its filter menu does not include a **Viewer** picker, but the page's **Viewer** filter narrows the chart. If the query is capped, the chart shows **Some rows were omitted by the query limit; the chart and totals are incomplete.**
+
+## Most engaged viewers
+
+**Most engaged viewers** ranks the viewers of the document in the selected period. The table sorts by **Views** descending, then **Time spent** descending. Rows are grouped by viewer email, or by contact ID when no email is present; visits without either are grouped as anonymous. The response keeps 500 rows, while the header count reflects the full viewer total.
+
+| Column | Meaning |
+| --- | --- |
+| **Viewer** | Name and email from the view, shown as **Anonymous** when neither is present. |
+| **Views** | Distinct view sessions for that viewer. |
+| **Avg Viewed %** | Mean of each view's furthest-read percentage, on a 0–100 scale, rounded to 1 decimal. |
+| **Time spent** | Total dwell or watch time in seconds, including replays. |
+| **Downloads** | Completed viewer downloads for the selected versions in the period. |
+| **Last Downloaded** | Most recent download, or **Never**. |
+| **Last Viewed** | Most recent view timestamp. |
+
+Use **Export** to download the rows as CSV with the columns `Viewer`, `Views`, `Avg Viewed %`, `Time spent (seconds)`, `Last Downloaded`, and `Last Viewed`.
+
+The table follows the page's date, version, viewer, verified, and excluded-internal filters.
+
+## How new and returning visitors are defined
+
+A visitor is identified by the viewer attached to the view. Anonymous visits are keyed by their view ID, so an anonymous visit never merges with a named viewer. A visitor's first view is the earliest page event for the document across every version and session. Hvelv computes it before version, date, view, or data room filters are applied.
+
+<Callout type="note" title="First view is document-wide">
+  A first view in an unselected version or an excluded session still makes later views returning. Changing the version buttons or the date filter does not move a visitor from returning to new.
+</Callout>
+
+For each interval, Hvelv takes each distinct view and places it at its first page event. A visitor counts as **New visitors** when that first-view bucket equals the interval bucket, and as **Returning visitors** when it does not. Retries and corrections for the same page event collapse into one view, and download-only or metadata-only events do not create chart points.
+
+## Date range, granularity, and filters
+
+| Control | Effect |
+| --- | --- |
+| **Date** | Custom range in your resolved time zone; applies to the chart where you set it |
+| **Viewer** | Searchable multi-select of viewers, including **Anonymous viewer**; applies to **Views over time**, **Downloads over time**, and **Most engaged viewers** |
+| **Verified viewer** | Restricts to verified views or verified contacts; applies to the views chart and engaged viewers table, and to downloads only when a data room is selected |
+| **Exclude internal visitors** | Drops internal team views from the charts and the engaged viewers table |
+| **Data room** | Scopes the charts and table to one data room when the document belongs to several |
+| Version buttons | Select the versions included in the charts and table |
+| **Chart interval** | Choose **Day**, **Week**, or **Month**; shared between the two time charts |
+
+An **Active analytics filters** chip bar lists the filters currently applied. **Clear** removes them.
+
+## What is not included
+
+- Link documents render **Link activity** instead of these panels, with no time or completion charts.
+- Team and in-app downloads are audit-only and do not appear in the table's **Downloads** column.
+- Previews, gate failures, and download-only or metadata-only events do not create views in the time charts.
+- The engaged viewers response keeps 500 rows; use **Export** to download them, and the file notes truncation when the table is capped.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **Getting data...** stays visible | The chart is still fetching | Wait for the request to finish |
+| A muted zero baseline instead of a curve | No measured views in the range, or the chart is loading | Widen **Date** or change the selected versions |
+| **Error loading data** | The chart query failed | Retry, or clear **Viewer** and **Verified viewer** |
+| **Too many intervals for this date range** | The interval is too dense for the range | Choose **Week** or **Month** |
+| Download totals show the row-limit message | The downloads query was capped | Narrow **Date** and reload |
+| **Engaged viewers could not be loaded.** | The table query failed | Use the retry action on the error banner |
+| New and returning counts look unexpected | First view is computed across all versions and sessions, before filters | Confirm the viewer identity and time zone |
+
+## Related
+
+- [Data room analytics](/analytics/data-room-analytics): room-level views and visits that can open a document panel.
+- [Link analytics](/analytics/link-analytics): the same document panel scoped to one link.
+- [Exports](/analytics/exports): formats and limits for analytics exports.
+- [Versions](/documents/versions): how document versions are created and selected.
+- [Privacy and IP handling](/analytics/privacy-and-ip): what is stored for each view.

@@ -1,0 +1,147 @@
+---
+title: "Analytics overview"
+description: "Track views, viewers, time spent, downloads, and engagement across documents, links, and data rooms."
+---
+
+Hvelv analytics shows how viewers engage with your documents: which files they open, how long they spend, and what they download. Use it to report on a data room, link, document, or viewer and decide who to follow up with.
+
+## Choose an analytics task
+
+<Cards columns={3}>
+  <Card icon="data-room" title="Analyze a data room" description="See which documents carry the room and who visited recently." href="/analytics/data-room-analytics" />
+  <Card icon="share" title="Analyze a link" description="Read the visit table and document chart for one link." href="/analytics/link-analytics" />
+  <Card icon="data-room" title="Analyze a document" description="Check reading time, completion, playback, and devices." href="/analytics/document-analytics" />
+  <Card icon="workspace" title="Read document insights" description="See views and visitors over time, downloads over time, and the most engaged viewers." href="/analytics/document-insights" />
+  <Card icon="workspace" title="Find a viewer" description="See who opened your content across all links." href="/analytics/contacts" />
+  <Card icon="collaborate" title="Read the audit record" description="Trace per-action viewer, team, and system history." href="/analytics/audit-logs" />
+  <Card icon="api" title="Export analytics" description="Download engagement and audit data as XLSX, CSV, or JSON." href="/analytics/exports" />
+  <Card icon="api" title="Look up a metric" description="Find what each view, visitor, time, and completion number counts." href="/analytics/metric-glossary" />
+  <Card icon="workspace" title="Check privacy and IP handling" description="See what is stored per visit, which IPs are withheld, and how erasure works." href="/analytics/privacy-and-ip" />
+</Cards>
+
+Every number in Hvelv analytics comes from a **view**. A view is one visit to a document or data room through a link after the viewer has passed that link's gates. It is not the same as a page load. Not every view is verified: a view can be recorded with or without a verified viewer identity, depending on the link's gates.
+
+<Callout type="note" title="View eligibility">
+  A view is created after the viewer passes the link gates. Previews and staff tokens stay out of analytics. Internal team visits are recorded and marked internal. **Exclude internal visitors** is a toggle in **Filter** on the document analytics chart, including the chart expanded from room Most Visited. It filters that chart's core metrics and device breakdown, **Views over time**, **Downloads over time**, and **Most engaged viewers**.
+</Callout>
+
+## What analytics shows
+
+| Metric | What it tells you |
+| --- | --- |
+| **Total views** | How many times content was opened. The unit depends on the surface: room KPIs count room or document-view events, while document analytics counts distinct views with measured dwell. Return visits can add a view; a playback replay adds time, not a view. |
+| **Unique viewers** | How many distinct identified recipients opened content. One email equals one viewer identity. |
+| **Documents viewed** | How many document-view events the room recorded. Repeated opens can add to the count. |
+| **Time spent** | How long viewers kept documents in view, measured as page, sheet, or playback dwell. Idle and hidden-tab time are excluded. |
+| **Downloads** | How many times a viewer downloaded a document. Team downloads are recorded in the audit log, not in viewer-download analytics. |
+| **Files uploaded** | How many files viewers uploaded through a link or room. |
+| **Device and location** | Browser, OS, device, city, and country for visits. The per-visit device and location drilldown requires **Pro** or higher. The document-level **Devices · OS · Browsers** breakdown is not plan-gated. |
+| **Completion** | Average per-view share of a document or media file that was read or watched. |
+
+See [Metric glossary](/analytics/metric-glossary) for exact definitions, formulas, and what is not counted.
+
+## Choose the right analytics surface
+
+Four core surfaces hold the analytics tables. Each answers a different question.
+
+| Surface | Question it answers | When to use it |
+| --- | --- | --- |
+| **Data room analytics** | Which documents carry the room, and who visited recently? | Room-level reporting and follow-up |
+| **Link analytics** | How did viewers of one link behave? | Link-scoped visit tables and document charts; invitations live on a separate tab |
+| **Document analytics** | How did one document perform across its versions? | Reading time, completion, and playback; charts cover the document, not a single link |
+| **Contacts** | Who opened your content across all links? | Cross-link viewer history and export |
+
+The task cards above also open document insights, audit logs, and exports, which build on these surfaces.
+
+## What you need before you start
+
+| Requirement | Detail |
+| --- | --- |
+| **Room or link access** | Any member with room access can open room analytics. Link analytics requires access to the link. |
+| **Plan** | Room analytics is included with room access on **Business**. The audit **Viewer** tab is available on every plan; the **All** tab requires **Advanced**. Contacts, document analytics, and link analytics are included with the access you already have; exports require the **Admin** or **Owner** role. Device and location require **Pro** or higher. |
+| **Verified views** | The **Verified viewer** filter appears on **Recent Visits**, document analytics, and both audit tabs; **Most Visited** has no verified filter. A view counts as verified only when `View.verified` is true for that visit; a later contact verification does not change older visits. |
+
+## Where analytics lives
+
+| You are looking at | Path |
+| --- | --- |
+| One data room | Open the room → **Analytics** |
+| One link | Open the link → **Analytics** tab |
+| One document | Open the document → **Analytics** tab |
+| One room group | Open the room → **Groups** → open a group → **Analytics** |
+| All viewers | Workspace navigation → **Contacts / Viewer** |
+
+Room analytics has two tabs: **Most Visited Documents** and **Recent Visits**. Both share the same date filter. Group analytics uses the same tables and adds a group scope.
+
+## How views become analytics
+
+1. A viewer opens a link and passes its gates (email, password, allow list, agreement, or expiry).
+2. Hvelv creates a **view** record with the viewer identity, content, and time. Device, browser, and location live on page and playback events. Hvelv records unverified and anonymous views; previews and gate failures stay out of analytics.
+3. The viewer opens documents inside the room or link. Each open creates engagement events for duration, pages visited, downloads, and uploads.
+4. Duration, completion, location, and click metrics are aggregated from engagement events; visit counts and visit tables come from view records. Trashing or deleting a document drops it from the Most Visited rows, but room cards and audit-based visits can still include it.
+
+Anonymous views cannot be deduplicated into unique viewers. Enable **Email Protection** on a link or use per-recipient links when you need one viewer identity per person.
+
+## Date ranges and time zones
+
+| Behavior | Detail |
+| --- | --- |
+| **Time range filter** | Both room analytics tabs share one date filter. Choose **7 days**, **14 days**, **30 days**, or a custom range. |
+| **Time zone** | Dates render in your resolved user time zone. Exports use the same user or browser time zone; some API routes fall back to the organization time zone when no timezone is sent. Range values are sent as UTC wall-clock strings, so a self-managed analytics store must run in UTC for boundaries to line up. |
+| **Internal visitors** | Internal visits are recorded and marked internal. Use **Exclude internal visitors** in **Filter** on the document analytics chart to remove team views from that chart, its device breakdown, **Views over time**, **Downloads over time**, and **Most engaged viewers**. |
+
+## Retention
+
+Analytics history follows your [plan window](/reference/plans-and-limits); contact support for a longer window or earlier erasure. Database deletes are mostly archive or trash actions, and the analytics store is managed separately. See [Privacy and retention](/security/privacy-and-retention).
+
+Notification rows expire after 90 days for view and download kinds and 180 days for other kinds, with a 2,000-row cap. See [Privacy and IP handling](/analytics/privacy-and-ip) for the data map and deletion path.
+
+## Exports
+
+Some analytics tables have an **Export** button. Exports require the **Admin** or **Owner** role, support Excel (.xlsx), CSV, and JSON, and cap at 20,000 rows. Contacts exports apply the table's archived tab, verified, search, tag, date, downloaded, invitation, internal, and room filters. See [Exports](/analytics/exports) for formats, columns, and per-surface behavior.
+
+## Privacy and IP handling
+
+Analytics events never store an IP address, in any country. Audit records withhold IP in privacy-restricted countries (EU, EEA, UK, Switzerland, and their territories); unknown countries are treated as restricted. Country, device, and referer are still collected. See [Privacy and IP handling](/analytics/privacy-and-ip) for the full list and your controls.
+
+## Roles and plans
+
+| Capability | Required role | Plan |
+| --- | --- | --- |
+| View room analytics | Any member with room access | **Business** and higher; no analytics-specific plan check |
+| View link analytics | Any member with link access | No analytics-specific plan check |
+| View document analytics | Any member with document access | No analytics-specific plan check |
+| View contacts | Any member | No analytics-specific check |
+| View room **All** audit tab | Any member with room access | **Advanced** |
+| View room **Viewer** audit tab | Any member with room access | Available on every plan |
+| Export analytics | Admin or Owner | No analytics-specific plan check |
+| Per-visit device and location drilldown | Member with access to the surface | **Pro** or higher; locked below |
+| Document device/OS/browser breakdown | Member with document access | No plan gate |
+| Group analytics | Member with group access | Room groups feature (**Business+**) |
+
+## Examples
+
+### Prove a proposal was read
+
+A sales team sends a pricing proposal PDF. Two investors open it. One spends 12 minutes on page 3 and never opens page 5; the other reads through page 5 and downloads it. Document analytics shows **2 views** and the per-page time so the team can follow up with the right investor.
+
+### Follow up on a room
+
+In a data room, **Most Visited Documents** shows the financial model carrying the room. **Recent Visits** shows one buyer visited three times in the last week and uploaded a file. The team follows up with that buyer before sending a new version.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Numbers look low | Anonymous views cannot be deduplicated | Enable **Email Protection** or use per-recipient links |
+| **Location shows Unknown** | Geolocation is unavailable | Expected, see [Privacy and IP handling](/analytics/privacy-and-ip) |
+| An analytics export needs IP evidence | Analytics exports focus on engagement | Use the agreement activity register for acceptance evidence |
+| A visit is missing | The viewer did not pass the gates, or the view was a staff preview | Test the link as a viewer; confirm gates |
+| Team views inflate totals | Internal visitors are included by default | Use **Exclude internal visitors** on the document analytics chart to remove team views from that chart |
+| Export is capped | The export exceeded 20,000 rows | Narrow the filters and export again |
+
+## Related
+
+- [Metric glossary](/analytics/metric-glossary): Exact definitions, formulas, and what is not counted.
+- [Privacy and IP handling](/analytics/privacy-and-ip): What is stored per view and which data is withheld.
+- [Security and trust](/security): Controls and retention behind the analytics record.
