@@ -1,0 +1,99 @@
+---
+title: Resources and pagination
+description: Call typed resource methods, use exported domain types, and iterate cursor pages.
+---
+
+`HvelvClient` exposes one namespace per API tag. Method names drop the resource noun, so `hvelv.links.list()` calls `GET /links` and `hvelv.documents.addVersion(id, body)` adds a version to a document.
+
+```ts title="Create a link"
+const link = await hvelv.links.create({
+  documentId: "doc_123",
+  linkType: "DOCUMENT_LINK",
+});
+```
+
+## Resource namespaces
+
+| Namespace | Namespace | Namespace |
+| --- | --- | --- |
+| `agreements` | `documents` | `nodes` |
+| `analytics` | `domains` | `notifications` |
+| `brandKits` | `errors` | `organizations` |
+| `contacts` | `folders` | `tags` |
+| `content` | `groups` | `viewers` |
+| `datarooms` | `invitations` | `watermarks` |
+| `linkPresets` | `links` | `webhooks` |
+| `members` |  | `workbench` |
+
+Each method carries the operation summary, description, path, and operation ID in editor hover documentation. These types are generated from the SDK's OpenAPI snapshot, so method signatures follow the published v1 contract.
+
+## Domain types
+
+Import domain aliases for function signatures instead of repeating `OperationResult<"...">`:
+
+```ts title="Type a helper"
+import type { Document, Link } from "@hvelv/sdk";
+
+function describe(document: Document, link: Link): string {
+  return `${document.name ?? "Untitled"} — ${link.name ?? "Untitled Link"}`;
+}
+```
+
+Exported aliases include `Link`, `Document`, `Dataroom`, `Folder`, `Group`, `Viewer`, `Webhook`, `WebhookDelivery`, `Tag`, `LinkPreset`, `BrandKit`, `Organization`, `LinkPermission`, `LinkVisit`, `DocumentVisit`, `DataroomVisit`, and `CollectVisit`. The package also exports `paths`, `operations`, and `components` generated schema types.
+
+## Cursor pages
+
+List methods return a `CursorPage`, which exposes both a page of rows and async iteration across pages:
+
+```ts title="Read a single page"
+const page = await hvelv.documents.list({ limit: 100 });
+console.log(page.data, page.pagination, page.pageInfo, page.totalCount);
+```
+
+```ts title="Iterate every row"
+for await (const document of hvelv.documents.iterate()) {
+  console.log(document.id, document.name);
+}
+```
+
+A returned page can also continue in its own traversal direction with `await page.nextPage()`, which returns `null` when no more pages exist. Cursors are opaque and expire after 30 days; restart without a cursor if the API returns `400 bad_request`.
+
+## Sparse fields
+
+Detail methods accept `fields`; the returned object is a sparse subset of the declared type, so treat omitted top-level keys as absent. For projected list rows, use `listProjected` and `iterateProjected`.
+
+```ts title="Projected list rows"
+const page = await hvelv.links.listProjected({ fields: ["id", "name"] });
+```
+
+## Inspect the operation manifest
+
+`API_OPERATIONS` lists every generated operation with its method, path, resource, method name, pagination flag, iterator availability, and whether a response body is modeled. Use it when building tooling around the SDK:
+
+```ts title="Inspect generated operations"
+import { API_OPERATIONS } from "@hvelv/sdk";
+
+console.log(API_OPERATIONS.filter((op) => op.resource === "links").length);
+```
+
+The package also exports generated `paths`, `operations`, and `components` schema types for type-level inspection.
+
+## Raw requests
+
+Use `requestBytes`, `requestRaw`, or `request` when you need file bytes, headers, or an endpoint without a generated method:
+
+```ts title="Read preview bytes"
+const bytes = await hvelv.requestBytes({
+  method: "GET",
+  path: "/documents/{id}/preview",
+  pathParams: { id: "doc_123" },
+});
+```
+
+`requestRaw` returns the final `Response` even for non-2xx statuses; pass `throwOnError: true` to throw instead. `request<T>()` unwraps a single-key `{ data }` envelope and returns JSON, text, or bytes by `Content-Type`.
+
+## Related
+
+- [Configure the client](/sdk/client): Constructor options and per-call overrides.
+- [Uploads and webhooks](/sdk/uploads-and-webhooks): High-level upload helpers and webhook verification.
+- [API pagination](/api-reference/guides/pagination): Cursor rules and response envelopes.

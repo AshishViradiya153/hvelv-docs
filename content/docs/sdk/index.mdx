@@ -1,0 +1,101 @@
+---
+title: TypeScript SDK
+description: Install @hvelv/sdk, create a client, and make your first typed API call.
+---
+
+`@hvelv/sdk` is the official TypeScript client for the Hvelv v1 API. It ships typed methods for every API-key operation, cursor pagination, automatic retries, presigned uploads, and Standard Webhooks verification.
+
+The package is ESM, has zero runtime dependencies, and requires Node.js 22.12 or later for native `fetch` and Web Crypto.
+
+## Install
+
+```bash
+pnpm add @hvelv/sdk
+```
+
+## Quick start
+
+Create an API key in **Settings → Developers → API keys**, then pass it to `HvelvClient`:
+
+```ts title="List links"
+import { HvelvClient } from "@hvelv/sdk";
+
+const hvelv = new HvelvClient({ apiKey: process.env.HVELV_API_KEY! });
+
+const page = await hvelv.links.list({ limit: 25 });
+for await (const link of page) {
+  console.log(link.id, link.name);
+}
+```
+
+The client sends the key as `Authorization: Bearer <key>` and follows `pagination.nextCursor` until every link is read.
+
+<Callout type="warning" title="Keep the key server-side">
+  Organization API keys carry full API access. Store the key in a secret manager or environment variable, never in client-side code or source control.
+</Callout>
+
+## Share a file in one workflow
+
+Upload a document, create a link, and read its visits with the same client:
+
+```ts title="Upload, share, and read visits"
+import { readFile } from "node:fs/promises";
+import { HvelvClient } from "@hvelv/sdk";
+
+const hvelv = new HvelvClient({ apiKey: process.env.HVELV_API_KEY! });
+
+const document = await hvelv.uploadDocument({
+  data: await readFile("board-pack.pdf"),
+  fileName: "board-pack.pdf",
+  name: "Board pack",
+});
+
+const link = await hvelv.links.create({
+  documentId: document.id,
+  linkType: "DOCUMENT_LINK",
+});
+
+const visits = await hvelv.links.listVisits(link.id, { limit: 25 });
+console.log(visits.data);
+```
+
+Each call returns a typed result derived from the v1 OpenAPI contract, so editors surface field names and method signatures as you write.
+
+## What the SDK handles
+
+| Concern | SDK behavior |
+| --- | --- |
+| Authentication | Sends `Authorization: Bearer <key>` on every request |
+| Payloads | Typed request bodies, query parameters, and response models |
+| Pagination | `CursorPage` with `nextPage()` and async iteration |
+| Failures | Typed `HvelvError` subclasses with `code`, `requestId`, and `details` |
+| Retries | Exponential backoff with jitter on transient failures |
+| Idempotency | Generates and reuses a key across retries of each mutation |
+| Uploads | Runs the presigned PUT flow and finalizes the document or version |
+| Webhooks | Verifies Standard Webhooks signatures with Web Crypto |
+
+You still create the API key, choose narrowing, and configure webhook endpoints in the dashboard. Dashboard-session-only routes are excluded from the SDK.
+
+## Point at another deployment
+
+The default API root is `https://app.hvelv.io/api/v1`. Set `baseUrl` for self-hosted or local deployments:
+
+```ts title="Custom API root"
+const hvelv = new HvelvClient({
+  apiKey: process.env.HVELV_API_KEY!,
+  baseUrl: "http://localhost:3000/api/v1",
+});
+```
+
+## What to do next
+
+- [Configure the client](/sdk/client): options, hooks, per-call overrides, and contract versioning.
+- [Use resources and pagination](/sdk/resources-and-pagination): resource namespaces, typed models, and cursor iteration.
+- [Upload files and verify webhooks](/sdk/uploads-and-webhooks): presigned uploads and signature verification.
+- [Handle errors and retries](/sdk/errors-and-retries): error classes, backoff, and idempotency keys.
+
+## Related
+
+- [API reference](/api-reference): Endpoints, parameters, and response schemas.
+- [API authentication](/api-reference/guides/authentication): Key checks and session-only routes.
+- [Webhooks](/webhooks): Delivery headers and endpoint setup.

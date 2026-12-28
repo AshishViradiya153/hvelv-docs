@@ -1,0 +1,73 @@
+---
+title: Errors and retries
+description: Catch typed SDK errors, tune automatic retries, and use idempotency keys safely.
+---
+
+Every SDK failure extends `HvelvError`, which exposes `status`, `code`, `requestId`, `details`, `headers`, `body`, `retryable`, and `retryAfter`.
+
+```ts title="Handle SDK errors"
+import { HvelvError, HvelvNotFoundError, HvelvRateLimitError } from "@hvelv/sdk";
+
+try {
+  await hvelv.links.get("lnk_123");
+} catch (error) {
+  if (error instanceof HvelvNotFoundError) {
+    console.log("Link missing or out of scope");
+  } else if (error instanceof HvelvRateLimitError) {
+    await new Promise((r) => setTimeout(r, (error.retryAfter ?? 1) * 1000));
+  } else if (error instanceof HvelvError) {
+    console.error(error.code, error.requestId, error.details);
+  } else {
+    throw error;
+  }
+}
+```
+
+## Error classes
+
+| Class | When it is thrown |
+| --- | --- |
+| `HvelvConfigurationError` | Invalid client options or request input |
+| `HvelvAuthenticationError` | `401` missing, invalid, or expired key |
+| `HvelvPermissionError` | `403` role or IP allowlist denial |
+| `HvelvPlanLimitError` | `403` plan or feature gate |
+| `HvelvNotFoundError` | `404` missing or out-of-scope resource |
+| `HvelvConflictError` | `409` duplicate value or conflict |
+| `HvelvPreconditionFailedError` | `412` stale `If-Match` token |
+| `HvelvValidationError` | `422` invalid fields, with `details` |
+| `HvelvRateLimitError` | `429` rate budget exhausted |
+| `HvelvServerError` | `5xx` server failure |
+| `HvelvNotModifiedError` | `304` for a conditional GET with `ifNoneMatch` |
+| `HvelvConnectionError`, `HvelvTimeoutError`, `HvelvAbortError` | Transport failures |
+| `HvelvUploadError`, `HvelvWebhookError` | Upload helper or webhook verification failures |
+
+Branch on `error.code` for logging or metrics; use the class for control flow.
+
+## Automatic retries
+
+The transport retries HTTP `408`, `425`, `429`, `500`, `502`, `503`, and `504`, plus `409 idempotency_key_conflict`, network errors, and timeouts. It respects `Retry-After` and uses exponential backoff with jitter, capped by `maxRetryDelay`. A `Retry-After` longer than `maxRetryDelay` is surfaced to the caller instead of retried early.
+
+Configure defaults with `maxRetries` (default `2`), `retryBaseDelay` (`500` ms), and `maxRetryDelay` (`30000` ms), or override them per call. Use `hooks.onRetry` to observe attempts.
+
+## Idempotency
+
+Mutations (`POST`, `PATCH`, `PUT`, `DELETE`) automatically receive one `Idempotency-Key` that is reused across every retry of that call. Pass your own key when a retry must span processes or deployments:
+
+```ts title="Supply an idempotency key"
+await hvelv.links.create(
+  { documentId: "doc_123", linkType: "DOCUMENT_LINK" },
+  { idempotencyKey: "create-link-orders-42" },
+);
+```
+
+Pass `idempotencyKey: false` to opt out. `POST` and `PATCH` without a key are not retried, because the server may already have applied them. `GET`, `PUT`, and `DELETE` remain retryable. See [API idempotency](/api-reference/guides/idempotency) for the replay window and conflict codes.
+
+## Conditional requests
+
+Pass `ifMatch` with an `ETag` from a detail `GET` to prevent overwriting a resource that changed. Pass `ifNoneMatch` for a conditional `GET`; an unchanged representation throws `HvelvNotModifiedError`, or use `requestRaw` for the bare `304` response. See [API versioning](/api-reference/guides/versioning).
+
+## Related
+
+- [Configure the client](/sdk/client): Retry defaults, hooks, and per-call overrides.
+- [API status codes](/reference/status-codes): Status map, error codes, and backoff policy.
+- [API errors](/api-reference/guides/errors): Error envelope and client guidance.
