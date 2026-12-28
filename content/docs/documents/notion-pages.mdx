@@ -1,0 +1,79 @@
+---
+title: Add a Notion page
+description: Share a public Notion page as a document in All Documents or a data room, with viewer tracking.
+---
+
+Add a public Notion page as a document when the content already lives in Notion. Hvelv stores the page URL, renders the page in its own viewer, and records views on the link. The page stays in Notion: Hvelv reads it when a viewer opens the link and does not copy the page into your storage.
+
+## Before you start
+
+- The Notion page must be shared publicly. Hvelv checks public access when you save and again when a viewer opens the link.
+- Any workspace member with access to the destination can upload.
+- Notion ingestion is available on every plan. See [Plans and limits](/reference/plans-and-limits).
+- Data rooms can use the **Let me approve each file** new-content policy, which asks which links should see the new document.
+
+<Callout type="note" title="Public sharing stays in Notion">
+In Notion, share the page with anyone who has the link. Notion sharing stays under your control; Hvelv reads the page with the viewer's access, so keep the source page public for viewers to load it.
+</Callout>
+
+## Add a Notion page
+
+<Steps>
+  <Step title="Open the upload menu">
+    In **All Documents**, open the **Upload** split button. In a data room, open the same menu in the room or folder where the page belongs.
+  </Step>
+  <Step title="Select Add Notion Page">
+    Select **Add Notion Page**, or press `N`. The **Add Notion Page** dialog opens.
+  </Step>
+  <Step title="Enter the page URL">
+    Paste the public address into **Notion Page URL**. Hvelv shows **Validating URL...** while it checks the address, then **✓ This page is publicly accessible** or **This page is not publicly accessible**. The dialog notes that **Your Notion page needs to be shared publicly**; Hvelv checks real public access when you save.
+  </Step>
+  <Step title="Save the document">
+    Select **Save**. Hvelv adds the document and confirms with **"Name" has been added to your documents**. The name comes from the URL's page slug, or **Notion Page** when Hvelv cannot read one.
+  </Step>
+</Steps>
+
+Inside a data room, Hvelv may then ask which links should see the new file. If you skip that step, set the document's link permissions later.
+
+## What Hvelv stores and refreshes
+
+Hvelv stores the URL on a Notion document version, not a copy of the page. Viewer requests read the page from Notion through Hvelv, so the content stays under Notion's sharing settings.
+
+Sub-pages linked from the root page are available in the viewer's page tree; other pages are outside the document. The allowed sub-page set is cached for 5 minutes, so changes to the page tree appear after that cache expires. Reload the viewer after you publish content changes in Notion to fetch the latest page. To point the document at a different page, add a Notion version as described in [Versions](/documents/versions).
+
+## What viewers see
+
+A link to a Notion document opens the Notion viewer with the page, sub-page navigation, a back action, fullscreen, and light or dark appearance. External links in the page are tracked and open outside the viewer. Q&A appears for data room links when the link enables it and your plan includes Q&A. See [Viewer media types](/sharing/viewer-media-types) for the full control set and [Viewer experience](/sharing/viewer-experience) for the path from the gate to content.
+
+## Limits and gates
+
+| Behavior | Detail |
+| --- | --- |
+| Plans | Notion ingestion is available on every plan. |
+| **Allow Download** | Not exposed on Notion links; there is no file to download. |
+| ZIP exports | Notion pages are excluded from folder and data room ZIP downloads. |
+| Watermarking and screen fencing | Not applied to Notion pages. Use link identity, agreements, and access controls instead. |
+| Search | The Notion viewer has no in-document search. Library search finds the document by its name, not by the page's content. |
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| **This page is not publicly accessible** in the dialog | The address does not contain a valid Notion page ID | Copy the full page URL from Notion and try again |
+| The document is not added | The page failed public-access validation on save | Make the page public in Notion, then add it again |
+| **This Notion page couldn't be loaded** in the viewer | Hvelv could not fetch the page from Notion at view time | Open the source URL, confirm it is still public, then reload the link |
+| A sub-page is unavailable | The sub-page is not part of the linked page's tree | Add that sub-page as its own document |
+| The page is missing from a ZIP | ZIP exports exclude Notion pages | Open the page through its link, or share the Notion URL directly |
+
+## Next steps
+
+Create a link for the document to choose an audience, gates, and expiry, then copy the URL. See [Create a link](/sharing/create-a-link). For engagement, use [Document analytics](/analytics/document-analytics); the Notion viewer records a single page view when its content loads.
+
+## Related
+
+- [Upload documents](/documents/upload): Add files to All Documents or a data room, retry failures, and control room-only placement.
+- [Add a link as a document](/documents/link-documents): Share a public web URL as a click-only document.
+- [Choose a file format](/documents/file-types): Pick a format that previews, converts, or downloads as expected.
+- [Folders and structure](/documents/folders): Create folders or import a structure from a spreadsheet.
+- [Keyboard shortcuts](/reference/keyboard-shortcuts): Use `N` for **Add Notion Page** in the upload menu.
+- [Document analytics](/analytics/document-analytics): Read views, visitors, and time spent for a document.

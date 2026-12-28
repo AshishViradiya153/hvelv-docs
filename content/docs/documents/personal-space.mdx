@@ -1,0 +1,65 @@
+---
+title: Personal documents
+description: Keep private files in your own space inside the workspace, separate from All Documents.
+---
+
+Personal Documents is a private area for each member inside a workspace. Files you put there are visible only to you, with your own folder tree, trash, and downloads. Use it for drafts, working files, and material you are not ready to share with the team.
+
+<Callout type="note" title="Plan">
+  Personal Documents requires **Business+**. On a lower plan the entry is hidden or locked, and opening it shows **Personal space requires the Business+ plan. Upgrade to use private per-member workspaces.**
+</Callout>
+
+## Open Personal Documents
+
+1. Open the workspace.
+2. In the sidebar, select **Personal Documents** under the workspace tree.
+3. Use **Trash** in the same tree to review deleted personal files.
+
+Your personal space is scoped to your membership: another member opening their own Personal Documents sees a different tree. Team members cannot browse yours, and viewers never see it at all.
+
+## What lives there
+
+| Area | What it holds |
+| --- | --- |
+| Folders | Your own folder tree, with nesting |
+| Documents | Files you upload or move in |
+| Trash | Deleted personal items, per user |
+| Downloads | Bulk downloads you start from personal files |
+
+On **Business+** and **Advanced**, where Personal Documents is available, the document cap applies per data room and personal uploads are unmetered; folder capacity is unlimited. Personal files still use the workspace's storage allowance.
+
+## Move content in and out
+
+- Use **Move to Personal Documents** on a document or folder row, or the bulk move dialog for several items.
+- Moving a folder moves its contents.
+- Only the owner of an item or an admin can move it into Personal Documents.
+- Move items back to All Documents the same way to share them with the team again.
+- Agreement documents cannot move to a personal space. They carry legal retention duties and must stay in the workspace library.
+- Personal space cannot be combined with a data room in the same folder operation.
+
+## Links to personal documents
+
+A link can target a document in your personal space. That link is personal-only: it shares the document through the link, without placing the file in All Documents. See [Link types](/sharing/link-types).
+
+## Trash and recovery
+
+Personal trash is per user and recoverable on every plan. Restoring an item returns it to its original personal folder. Permanent deletion removes it for good and frees its file slot; stored bytes are released asynchronously.
+
+## Use the API
+
+Personal content is available through the same endpoints as library content:
+
+- `GET /content` lists library and personal nodes.
+- `GET /folders/tree?space=personal` returns your personal tree.
+- `POST /nodes` with a personal parent creates folders in your space.
+- `GET /downloads?space=personal` lists your personal bulk downloads.
+
+A key can only reach personal content that belongs to its acting user. See [Folders](/api-reference/folders/listFolders) and [Downloads and exports](/documents/downloads-and-exports).
+
+## Related
+
+- [Documents overview](/documents): What All Documents holds and how documents move between places.
+- [Folders](/documents/folders): Create, nest, and move folders.
+- [Trash and restore](/documents/trash): Recover deleted content.
+- [Downloads and exports](/documents/downloads-and-exports): Download files and bulk archives.
+- [Plans and limits](/reference/plans-and-limits): What each plan includes.

@@ -1,0 +1,73 @@
+---
+title: Bulk actions
+description: Move, tag, trash, and transfer many documents and folders at once.
+---
+
+Select multiple rows to act on them together. The bulk bar shows only the actions that apply to the selection and your plan.
+
+## Select items
+
+- Select the checkbox on each row.
+- Select the header checkbox to select the visible page.
+- The bulk bar shows the selection count. Bulk actions process up to 500 items per selection; Hvelv shows **Select up to 500 items at a time.**
+
+## Actions in All Documents
+
+| Action | What it does |
+| --- | --- |
+| **Add to dataroom** | Adds the selected documents or folders to a data room and keeps the library placement |
+| **Move to dataroom** | Adds the selected documents or folders to a data room and removes the library placement |
+| **Create dataroom from folder** | Creates a room from exactly one selected folder |
+| **Move to folder** | Moves the selection into another library folder |
+| **Move to Personal Documents** / **Move to All Documents** | Moves the selection between the library and Personal Documents |
+| **Hide from All Documents** / **Show in All Documents** | Toggles the library placement for selected documents that are in a data room |
+| **Assign tags** | Replaces the tags on every selected item |
+| **Move to trash** | Sends the selection to trash |
+| **Delete permanently** | Removes the selection for good; shown when trash recovery is unavailable or sections are selected, and only for owners and admins. On lower plans this is the only delete path, and it cannot be undone. |
+
+**Create dataroom from folder** requires exactly one folder. If you select anything else, Hvelv asks you to select one folder.
+
+## Actions in a data room
+
+| Action | What it does |
+| --- | --- |
+| **Move to folder** | Moves the selection within the room |
+| **Add to another dataroom** | Copies the selection into another room |
+| **Move to another dataroom** | Moves the selection into another room |
+| **Assign tags** | Applies tags to every selected item |
+| **Hide from All Documents** / **Show in All Documents** | Toggles the library placement for selected documents |
+| **Move to trash** | Sends the selection to trash |
+
+## Actions in trash
+
+| Action | What it does |
+| --- | --- |
+| **Restore** | Returns the selection to its previous place |
+| **Delete permanently** | Removes the selection for good; admins and owners only |
+
+## How bulk actions behave
+
+- Bulk actions respect the same permissions and plan gates as single-row actions.
+- **Add to dataroom**, **Move to dataroom**, **Add to another dataroom**, **Move to another dataroom**, and **Create dataroom from folder** require a data room plan (**Business** or higher).
+- Moving a document keeps its versions, links, and engagement history. Tags are stored per placement, so moving between the library and a room can change or drop placement tags.
+- Adding or copying a document into a room creates a placement, not a duplicate file.
+- Tags are replaced with the set you save. If you clear the selection and save, tags are removed from every selected placement.
+- Trashed items close their open tabs.
+- A document still placed in a data room cannot be moved to trash from **All Documents**. Remove it from the room first.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| An action is missing | The selection type or plan does not support it | Select the right row type, or check your plan |
+| **Create dataroom from folder** is disabled | More than one row is selected, or the row is not a folder | Select exactly one folder |
+| **Move to dataroom** is missing | You are already in a data room | Use **Move to another dataroom** |
+| **Delete permanently** is locked | You are not an owner or admin | Ask an owner or admin |
+| Bulk move failed for some items | A destination permission or plan limit blocked them | Retry the failed items separately and check the destination |
+
+## Related
+
+- [Documents overview](/documents): Use All Documents as the workspace library for uploads, versions, permissions, and sharing.
+- [Folders and structure](/documents/folders): Organize documents with folders, nest them, and move content between places.
+- [Tags](/documents/tags): Label documents and other content, then filter by tag across the workspace.
+- [Trash and restore](/documents/trash): Recover deleted content, or remove it permanently when you have the right role.

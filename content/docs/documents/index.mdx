@@ -1,0 +1,106 @@
+---
+title: Documents overview
+description: Use All Documents as the workspace library for uploads, versions, permissions, and sharing.
+---
+
+**All Documents** is the workspace library. Upload files, organize them, open a document, and share it through links or data rooms. Most uploads land here, but room-only and collect-link uploads can stay out of it.
+
+A document keeps one identity across the workspace. It has a name, type, uploader, versions, tags, engagement data, links, and permissions. When you add it to a data room, the room references the same document; it does not create a copy.
+
+## Start with a task
+
+<Cards columns={3}>
+  <Card icon="collect" title="Upload documents" description="Add files to All Documents or a data room and retry failures." href="/documents/upload" />
+  <Card icon="workspace" title="Organize the library" description="Group files into nested folders and move content between places." href="/documents/folders" />
+  <Card icon="share" title="Share a document" description="Create a controlled link and see who opens the file." href="/getting-started/share-a-document" />
+  <Card icon="data-room" title="Control access" description="Set view and download rules by link, group, folder, or file." href="/documents/permissions" />
+  <Card icon="workspace" title="Add a new version" description="Replace a file while keeping its history and engagement." href="/documents/versions" />
+  <Card icon="collect" title="Download and export" description="Get a single copy or run a ZIP export for many files." href="/documents/downloads-and-exports" />
+</Cards>
+
+## What a document contains
+
+| Part | What it gives you |
+| --- | --- |
+| **File and preview** | The original file, a processed preview, and page count |
+| **Versions** | The current version and every earlier version, each with its own download and engagement |
+| **Placement** | The data rooms that reference the document, and whether it is visible in **All Documents** |
+| **Tags** | Workspace-wide labels you can filter by |
+| **Links** | Every link that can open the document |
+| **Permissions** | Per-link, per-group, and per-file view and download rules |
+| **Activity** | Views, unique viewers, time spent, downloads, device, and location |
+
+## Find and filter documents
+
+The library table shows **Name**, **Added By**, **Tags**, **Links**, **Views**, **Dataroom**, and **Created At**. Folder rows also show the number of documents and folders they contain, including nested content. Sort by **Name**, **Added By**, **Links**, **Views**, or **Created At**.
+
+Open the filter menu to filter by **Date**, **Tag**, **User**, **Data room**, **Added By**, **File type**, **Views**, **Links**, **Agreement**, or **Library**. Filters apply to the list and can be cleared from the active filters bar.
+
+## Upload documents
+
+Select **Upload** or press `U` in All Documents, or use the upload button in a data room folder. Hvelv processes each file for preview and page count, and you can retry a failed file without uploading it again. Use **Upload auto-unzip** for archives, **Add Link** (`L`) for a public URL, or **Add Notion Page** (`N`) for a public Notion page. See [add a link document](/documents/link-documents), [add a Notion page](/documents/notion-pages), [Upload documents](/documents/upload), and [Processing and previews](/documents/processing-and-previews). Formats and plan limits are in [File types](/documents/file-types).
+
+## Organize documents
+
+Folders and tags organize the library, and row actions control visibility and recovery.
+
+### Folders
+
+Group related files, nest folders, and drag files between them. A folder in All Documents is separate from a data room folder; a document can appear in both. See [Folders](/documents/folders).
+
+### Tags
+
+Assign workspace-wide tags, then filter the library by tag. Tags cut across folders. See [Tags](/documents/tags).
+
+### Library visibility
+
+A document used in a data room can be hidden from **All Documents** without leaving the room. Use **Hide from All Documents** and **Show in All Documents** in the row actions menu.
+
+### Trash and recovery
+
+Move a document to trash when it is no longer needed. Trash recovery is included from **Pro** onward; on **Personal**, deletion is permanent, so keep a copy of anything you may need again. See [Trash](/documents/trash).
+
+## Personal documents
+
+**Personal Documents** is a private space for each team member, available on **Business+** and higher. Open it from the documents sidebar; it has its own folders, trash, and downloads, and other members cannot see its contents. Use **Move to Personal Documents** and **Move to All Documents** to move items between it and the library. A document that lives only in Personal Documents gets a personal link when you share it, so the links table shows it under **Personal links**. See [Personal documents](/documents/personal-space) for the full behavior.
+
+## Work with one document
+
+Open a document to reach its detail page. The header has the name, placement bar, tags, and actions such as **Add Version**, **Create link**, and the options menu for view orientation, **Download only** versus **Viewable**, and agreements. The page has **Overview**, **Analytics**, **Versions**, and **Permissions** tabs, plus **Agreement activity** when the document is an agreement or shares an agreement link and you can manage agreements. See [Document detail](/documents/document-detail) for what each tab contains.
+
+## Share documents
+
+Links control who can open a document and what they can do with it. Data rooms add per-folder and per-file permissions.
+
+### Create a link
+
+Select **Create link** or press `C`, then choose the audience and gates. See [Share your first document](/getting-started/share-a-document) and [Link access and security](/sharing/access-control).
+
+### Create many links
+
+Select **Import from CSV** to create links in bulk when each recipient needs a separate link. See [Bulk link creation](/sharing/bulk-link-creation).
+
+### Control access
+
+Download and view access can be set on the link, on a per-link document, folder, or file permission, or on a group permission for group links. A per-link permission wins over a group permission, and a **Download only** document always downloads when the viewer can view it. See [Document permissions](/documents/permissions) for the order and the viewer result.
+
+### Download and export
+
+Download a single copy from the row actions menu or the preview. For many files, run a ZIP export from a data room or folder; exports appear in **Downloads**, expire after 3 days, and their owner can extend them in 3-day increments up to 30 days in total. See [Downloads and exports](/documents/downloads-and-exports) and [Data room downloads](/data-rooms/downloads).
+
+## Bulk work
+
+Select multiple rows to assign tags, move documents, or move them to trash. Bulk actions respect the same permissions as single-row actions. See [Bulk actions](/documents/bulk-actions) and [Workbench and shortcuts](/documents/workbench-and-shortcuts).
+
+## When to use a data room
+
+Use All Documents for storage, organization, and single-file sharing. Use a data room when different audiences need different views of many files, with groups, links, Q&A, tasks, and an audit record. A room placement references the same document, so you never maintain two copies. See [Create your first data room](/getting-started/create-a-data-room).
+
+## Related
+
+- [Upload documents](/documents/upload): Add files to All Documents or a data room, retry failures, and control room-only placement.
+- [Search inside documents](/documents/search): Find text in a PDF, Word, or slide document, jump between matches, and enable search on a link.
+- [Document detail](/documents/document-detail): Rename a document, add versions, create links, and review its placements, tags, and activity.
+- [Document permissions](/documents/permissions): Control view and download through links, groups, folders, and per-file permissions, and see exactly what each viewer gets.
+- [Versions](/documents/versions): Replace a document with a new version while keeping the history and engagement.
+- [Share your first document](/getting-started/share-a-document): Upload a file, create a controlled link, share it with a recipient, and track engagement.
